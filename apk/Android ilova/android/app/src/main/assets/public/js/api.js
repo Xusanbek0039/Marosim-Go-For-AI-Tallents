@@ -8,7 +8,8 @@
  * - Tarmoq so'rovlari Capacitor native HTTP orqali ketadi, shuning uchun CORS muammo emas.
  */
 
-export const DEFAULT_SERVER = "http://192.168.1.10:3002";
+// USB orqali: `adb reverse tcp:3002 tcp:3002` telefondagi 127.0.0.1:3002 ni kompyuterdagi serverga ulaydi.
+export const DEFAULT_SERVER = "http://127.0.0.1:3002";
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },

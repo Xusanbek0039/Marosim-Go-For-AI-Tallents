@@ -303,7 +303,8 @@ window.addEventListener("hashchange", render);
 
 const started = Date.now();
 render().finally(() => {
-  const wait = Math.max(0, 1300 - (Date.now() - started));
+  // Loading ekrani kamida 2.2 s ko'rinadi (animatsiya to'liq o'ynab bo'lishi uchun).
+  const wait = Math.max(0, 2200 - (Date.now() - started));
   setTimeout(() => {
     const splash = document.getElementById("splash");
     splash.classList.add("hide");
