@@ -269,8 +269,8 @@ window.addEventListener("hashchange", render);
 
 const started = Date.now();
 render().finally(() => {
-  // Loading ekrani kamida 2.2 s ko'rinadi (animatsiya to'liq o'ynab bo'lishi uchun).
-  const wait = Math.max(0, 2200 - (Date.now() - started));
+  // Loading ekrani logo to'liq chizilib (2.4 s), "Marosim GO" yozuvi ko'ringuncha turadi.
+  const wait = Math.max(0, 3100 - (Date.now() - started));
   setTimeout(() => {
     const splash = document.getElementById("splash");
     splash.classList.add("hide");

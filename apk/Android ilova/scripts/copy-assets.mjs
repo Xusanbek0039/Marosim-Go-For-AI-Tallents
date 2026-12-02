@@ -18,7 +18,7 @@ const files = [
 ];
 for (const [src, dst] of files) cpSync(nm(src), join(out, dst));
 
-cpSync(join(root, "resources", "logo.png"), join(root, "www", "assets", "logo.png"));
+for (const f of ["logo.png", "loading-logo.png", "loading-prog.png"]) cpSync(join(root, "resources", f), join(root, "www", "assets", f));
 
 const css = `
 @font-face{font-family:"Alata";font-weight:400;font-display:swap;src:url(fonts/alata-400.woff2) format("woff2")}

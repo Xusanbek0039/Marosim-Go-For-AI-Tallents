@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="uz"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MG Loading</title><style>
-:root{--bg:#fff;--sub:#64748b}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--sub:#94a3b8}}
-:root[data-theme="dark"]{--bg:#0b1220;--sub:#94a3b8}
+:root{--bg:#fbf9f6;--sub:#6e585b;--a:#640023;--b:#9b4500}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141513;--sub:#a58a8d;--a:#ffb2bd;--b:#ffb68e}}
+:root[data-theme="dark"]{--bg:#141513;--sub:#a58a8d;--a:#ffb2bd;--b:#ffb68e}
 html,body{height:100%;margin:0}
 body{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-family:system-ui,sans-serif}
 canvas{width:min(62vw,340px);height:auto;display:block}
@@ -11,7 +11,7 @@ canvas{width:min(62vw,340px);height:auto;display:block}
 .t i{font-style:normal;animation:bl 1.2s infinite}.t i:nth-child(2){animation-delay:.2s}.t i:nth-child(3){animation-delay:.4s}
 @keyframes bl{50%{opacity:.2}}
 .bar{width:min(46vw,190px);height:3px;background:color-mix(in srgb,var(--sub) 25%,transparent);border-radius:3px;overflow:hidden}
-.bar b{display:block;height:100%;width:40%;background:linear-gradient(90deg,#1d6fe8,#19d3da);animation:sl 1.4s ease-in-out infinite}
+.bar b{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--a),var(--b));animation:sl 1.4s ease-in-out infinite}
 @keyframes sl{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 </style></head><body>
 <canvas id="c" width="725" height="580" aria-label="MG logo"></canvas>
