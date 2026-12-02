@@ -130,7 +130,7 @@ function loaderHtml({ subtitle, icon, themeKey, themeDefault, fontUrl }) {
     `<style>${CSS(fontUrl)}</style>` +
     `<div id="mgl" role="status" aria-live="polite" aria-label="Yuklanmoqda">` +
     `<div class="mgl-mid">${logoSvg({ id: "mgl" })}<div class="mgl-word">Marosim<b> GO</b></div>${chip}</div>` +
-    `<div class="mgl-foot"><div class="mgl-dots"><i></i><i></i><i></i></div><div class="mgl-txt">Yuklanmoqda</div></div>` +
+    `<div class="mgl-dots"><i></i><i></i><i></i></div><div class="mgl-foot"><div class="mgl-txt">Yuklanmoqda</div></div>` +
     `</div>` +
     controller
   );
