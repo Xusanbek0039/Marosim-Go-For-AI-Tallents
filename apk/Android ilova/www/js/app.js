@@ -95,7 +95,7 @@ function shell(route) {
           <li id="nav-pill" class="nav-pill grad" aria-hidden="true"></li>
           ${TABS.map((t) => html`<li><button data-tab="${t.path}" class="nav-btn pressable w-full flex flex-col items-center justify-center gap-[3px] py-gutter-sm rounded-md ${t.path === route.tab ? "text-light-on-primary" : "text-light-outline"}" ${raw(t.path === route.tab ? 'aria-current="page"' : "")}>
             ${icon(t.icon, "nav-ic text-[24px]", t.path === route.tab)}
-            <span class="nav-label font-label text-[12.5px] leading-4 whitespace-nowrap">${t.label}</span>
+            <span class="nav-label font-label text-[12.5px] leading-4 tracking-[-0.2px] whitespace-nowrap">${t.label}</span>
           </button></li>`)}
         </ul>
       </nav>`
