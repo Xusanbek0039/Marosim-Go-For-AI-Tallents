@@ -153,7 +153,7 @@ export async function chat(ctx) {
   const bubble = (m, animate) => html`<div class="flex ${m.from_studio ? "justify-start" : "justify-end"}">
     <div class="${animate ? (m.from_studio ? "bubble-in" : "bubble-out") : ""} max-w-[80%] px-gutter-md py-gutter-sm rounded-2xl ${m.from_studio ? "bg-light-surface-container-lowest border border-light-outline-variant rounded-bl-md" : "grad text-white rounded-br-md"}">
       <p class="font-body text-body-md whitespace-pre-wrap break-words">${m.body}</p>
-      <p class="font-mono text-[10px] mt-1 ${m.from_studio ? "text-light-outline" : "text-white/75"} text-right">${formatTime(m.created_at)}</p>
+      <p class="font-mono text-[12px] mt-1 ${m.from_studio ? "text-light-outline" : "text-white/75"} text-right">${formatTime(m.created_at)}</p>
     </div>
   </div>`;
 
@@ -270,7 +270,7 @@ export async function ticket(ctx) {
         <div class="max-w-[85%] px-gutter-md py-gutter-sm rounded-2xl ${m.is_mine ? "grad text-white rounded-br-md" : "bg-light-surface-container-lowest border border-light-outline-variant rounded-bl-md"}">
           <p class="font-label text-label-sm ${m.is_mine ? "text-white/80" : "text-brand-pink"}">${m.is_mine ? "Siz" : m.author_name}</p>
           <p class="font-body text-body-md whitespace-pre-wrap break-words">${m.body}</p>
-          <p class="font-mono text-[10px] mt-1 text-right ${m.is_mine ? "text-white/75" : "text-light-outline"}">${formatDateTime(m.created_at)}</p>
+          <p class="font-mono text-[12px] mt-1 text-right ${m.is_mine ? "text-white/75" : "text-light-outline"}">${formatDateTime(m.created_at)}</p>
         </div></div>`)}</div>
       ${t.can_reply ? html`<form id="reply" class="flex items-end gap-gutter-sm">
         <textarea id="text" rows="2" placeholder="Javob yozing..." class="flex-1 px-gutter-md py-gutter-sm rounded-xl bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md outline-none focus:border-brand-pink"></textarea>
