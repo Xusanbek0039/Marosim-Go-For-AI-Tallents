@@ -18,7 +18,7 @@
 
     <!-- Tizim ekrani (Android 12+ uni o'chirib bo'lmaydi): logosiz, faqat MG loader foni. MainActivity uni
          www/index.html dagi loader birinchi kadrini chizguncha ushlab turadi, shuning uchun ikonka bosilganda
-         ko'zga darhol loading ekrani ko'rinadi. Ranglar tools/mg-loader dagi --bg bilan bir xil. -->
+         ko'zga darhol loading ekrani ko'rinadi. Ranglar tools/mg-loader dagi fon rangi bilan bir xil. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:windowBackground">@color/mg_loader_bg</item>
         <item name="windowSplashScreenBackground">@color/mg_loader_bg</item>
