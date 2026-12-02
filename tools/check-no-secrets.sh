@@ -28,7 +28,10 @@ fi
 # Private keys, Google OAuth client secrets / refresh tokens, and any *KEY*/*SECRET* variable assigned a
 # Fernet-shaped value (44 url-safe base64 chars) — whatever the file is called (upstream leaked a
 # dot-less `backend/env`).
-patterns='-----BEGIN [A-Z ]*PRIVATE KEY-----|GOCSPX-[A-Za-z0-9_-]{10,}|"refresh_token" *: *"1//'
+# A private-key header counts only when key data follows it: at the end of a line (PEM file) or followed by
+# an escaped "\n" and base64 (key embedded in a string). Bundled crypto libraries (e.g. jose's PKCS#8
+# import in the static panels) only compare against the bare header string and must not trip the check.
+patterns='-----BEGIN [A-Z ]*PRIVATE KEY-----([[:space:]]*$|\\n[A-Za-z0-9+/]{16})|GOCSPX-[A-Za-z0-9_-]{10,}|"refresh_token" *: *"1//'
 patterns+='|^[A-Z0-9_]*(KEY|KEYS|SECRET)[A-Z0-9_]* *= *["'"'"']?[A-Za-z0-9_-]{43}='
 # git grep exits 0 = matches, 1 = no match, anything else = error (must fail the check, not pass it).
 grep_status=0
