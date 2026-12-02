@@ -12,6 +12,7 @@ qolgani va nima yangi qo'shilgani [quyida](#meros-va-yangi-qismlar) aniq ko'rsat
 
 ---
 
+
 ## Mundarija
 
 1. [Kim nima qila oladi](#kim-nima-qila-oladi)

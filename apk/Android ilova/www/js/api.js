@@ -1,0 +1,250 @@
+/**
+ * MarosimGo backend user API klienti (mobil rejim).
+ *
+ * - `X-Client: mobile` — login/register/refresh tokenlarni javob tanasida qaytaradi.
+ * - Har so'rov `Authorization: Bearer <access>` bilan ketadi (cookie va CSRF kerak emas).
+ * - 401 bo'lsa bitta refresh (parallel so'rovlar uchun umumiy), keyin bitta qayta urinish.
+ * - Refresh token bir martalik: har refreshda yangi juftlik saqlanadi.
+ * - Tarmoq so'rovlari Capacitor native HTTP orqali ketadi, shuning uchun CORS muammo emas.
+ */
+
+export const DEFAULT_SERVER = "http://192.168.1.10:3002";
+
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* */ } },
+};
+
+export function getServer() {
+  return (store.get("mg_server") || DEFAULT_SERVER).replace(/\/+$/, "");
+}
+export function setServer(url) {
+  store.set("mg_server", url ? url.trim().replace(/\/+$/, "") : null);
+}
+
+/** Backend qaytargan media yo'lini to'liq URLga aylantiradi ("/media/x.jpg" -> server + yo'l). */
+export function mediaUrl(path) {
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  return getServer() + (path.startsWith("/") ? path : `/${path}`);
+}
+
+const tokens = {
+  get access() { return store.get("mg_access"); },
+  get refresh() { return store.get("mg_refresh"); },
+  save({ access, refresh }) {
+    if (access) store.set("mg_access", access);
+    if (refresh) store.set("mg_refresh", refresh);
+  },
+  clear() { store.set("mg_access", null); store.set("mg_refresh", null); store.set("mg_me", null); },
+};
+
+export const isLoggedIn = () => Boolean(tokens.refresh || tokens.access);
+
+export class ApiError extends Error {
+  constructor(status, code, message, details = null) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+  get fieldErrors() {
+    if (this.code !== "validation_error" || !this.details) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(this.details)) out[k] = Array.isArray(v) ? String(v[0]) : String(v);
+    return out;
+  }
+}
+
+let onExpired = null;
+export function setSessionExpiredHandler(fn) { onExpired = fn; }
+
+function buildUrl(path, params) {
+  const url = new URL(`${getServer()}/api/v1${path.startsWith("/") ? path : `/${path}`}`);
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
+    }
+  }
+  return url.toString();
+}
+
+async function parseError(res) {
+  try {
+    const data = await res.json();
+    const err = data && data.error;
+    if (err) return new ApiError(res.status, err.code, err.message, err.details);
+  } catch { /* JSON emas */ }
+  return new ApiError(res.status, "server_error", "Server bilan bog'lanishda xatolik yuz berdi.");
+}
+
+let refreshing = null;
+function refreshSession() {
+  refreshing ??= (async () => {
+    const refresh = tokens.refresh;
+    if (!refresh) return false;
+    try {
+      const res = await fetch(buildUrl("/auth/refresh/"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json", "X-Client": "mobile" },
+        body: JSON.stringify({ refresh }),
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      tokens.save(data);
+      return Boolean(data.access);
+    } catch {
+      return false;
+    } finally {
+      setTimeout(() => (refreshing = null), 0);
+    }
+  })();
+  return refreshing;
+}
+
+export async function request(path, { method = "GET", body, params, auth = true, noRefresh = false, timeout = 20000 } = {}) {
+  method = method.toUpperCase();
+  const send = async () => {
+    const headers = { Accept: "application/json", "X-Client": "mobile" };
+    if (auth && tokens.access) headers.Authorization = `Bearer ${tokens.access}`;
+    let payload;
+    if (body !== undefined) {
+      headers["Content-Type"] = "application/json";
+      payload = JSON.stringify(body);
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeout);
+    try {
+      return await fetch(buildUrl(path, params), { method, headers, body: payload, signal: ctrl.signal, cache: "no-store" });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  let res;
+  try {
+    res = await send();
+  } catch {
+    throw new ApiError(0, "network_error", "Serverga ulanib bo'lmadi. Internet va server manzilini tekshiring.");
+  }
+
+  if (res.status === 401 && auth && !noRefresh) {
+    if (await refreshSession()) {
+      try { res = await send(); } catch { throw new ApiError(0, "network_error", "Tarmoq xatosi."); }
+    } else {
+      tokens.clear();
+      onExpired?.();
+    }
+  }
+
+  if (!res.ok) throw await parseError(res);
+  if (res.status === 204) return undefined;
+  const text = await res.text();
+  return text ? JSON.parse(text) : undefined;
+}
+
+export const api = {
+  get: (path, params) => request(path, { params }),
+  post: (path, body, opts = {}) => request(path, { ...opts, method: "POST", body }),
+  patch: (path, body) => request(path, { method: "PATCH", body }),
+  put: (path, body) => request(path, { method: "PUT", body }),
+  del: (path) => request(path, { method: "DELETE" }),
+};
+
+// ------------------------------------------------------------------- auth
+export const auth = {
+  async login(phone_number, password) {
+    const data = await request("/auth/login/", { method: "POST", body: { phone_number, password }, auth: false });
+    if (data.user && data.user.role !== "USER") {
+      await request("/auth/logout/", { method: "POST", body: { refresh: data.refresh }, auth: false }).catch(() => {});
+      throw new ApiError(403, "wrong_app", "Bu hisob mijoz ilovasi uchun emas. O'z kabinetingizdan kiring.");
+    }
+    tokens.save(data);
+    cacheMe(data.user);
+    return data.user;
+  },
+  async register(phone_number, password, password_confirm) {
+    const data = await request("/auth/register/", { method: "POST", body: { phone_number, password, password_confirm }, auth: false });
+    if (data.access) {
+      tokens.save(data);
+      cacheMe(data.user);
+      return data.user;
+    }
+    return auth.login(phone_number, password);
+  },
+  async logout() {
+    const refresh = tokens.refresh;
+    tokens.clear();
+    await request("/auth/logout/", { method: "POST", body: { refresh }, auth: false }).catch(() => {});
+  },
+  async me() {
+    const me = await api.get("/auth/me/");
+    cacheMe(me);
+    return me;
+  },
+  updateMe: async (body) => { const me = await api.patch("/auth/me/", body); cacheMe(me); return me; },
+  cachedMe() { try { return JSON.parse(store.get("mg_me") || "null"); } catch { return null; } },
+};
+function cacheMe(me) { if (me) store.set("mg_me", JSON.stringify(me)); }
+
+// --------------------------------------------------------------- resources
+export const venues = {
+  catalog: (params) => api.get("/venues/", params),
+  search: (params) => api.get("/venues/search/", params),
+  detail: (id) => api.get(`/venues/${id}/`),
+  availability: (id, from, to) => api.get(`/venues/${id}/availability/`, { from, to }),
+  myBookings: () => api.get("/me/venue-bookings/"),
+  book: (body) => api.post("/me/venue-bookings/", body),
+  cancel: (id) => api.post(`/me/venue-bookings/${id}/cancel/`),
+};
+
+export const studios = {
+  catalog: (q) => api.get("/public/studios/", { q }),
+  detail: (id) => api.get(`/public/studios/${id}/`),
+  react: (studioId, itemId, value) =>
+    value
+      ? api.put(`/public/studios/${studioId}/portfolio/${itemId}/reaction/`, { value })
+      : request(`/public/studios/${studioId}/portfolio/${itemId}/reaction/`, { method: "DELETE" }),
+  chats: () => api.get("/me/studio-chats/"),
+  thread: (studioId) => api.get(`/me/studio-chats/${studioId}/`),
+  send: (studioId, body) => api.post(`/me/studio-chats/${studioId}/`, { body }),
+};
+
+/** Auth talab qiladigan rasmni (masalan marosim thumbnaili) Bearer bilan yuklab, blob URL qaytaradi. */
+export async function authImage(path, params) {
+  const send = () => fetch(buildUrl(path, params), { headers: { Authorization: `Bearer ${tokens.access}`, "X-Client": "mobile" } });
+  let res = await send();
+  if (res.status === 401 && (await refreshSession())) res = await send();
+  if (!res.ok) throw new ApiError(res.status, "image_error", "Rasm yuklanmadi");
+  return URL.createObjectURL(await res.blob());
+}
+
+export const ceremonies = {
+  mine: () => api.get("/me/ceremonies/", { page_size: 50 }),
+  detail: (id) => api.get(`/me/ceremonies/${id}/`),
+  media: (id) => api.get(`/me/ceremonies/${id}/media/`),
+  thumb: (id, mediaId) => authImage(`/me/ceremonies/${id}/media/${mediaId}/thumbnail/`, { size: 480 }),
+  invitations: () => api.get("/me/invitations/"),
+  respond: (id, answer) => api.post(`/me/invitations/${id}/${answer}/`),
+};
+
+export const planner = {
+  status: () => api.get("/ai-planner/status/"),
+  plans: () => api.get("/ai-planner/plans/", { page_size: 50 }),
+  plan: (id) => api.get(`/ai-planner/plans/${id}/`),
+  summary: (id) => api.get(`/ai-planner/plans/${id}/summary/`),
+  items: (id) => api.get(`/ai-planner/plans/${id}/items/`),
+  create: (body) => api.post("/ai-planner/plans/", body),
+};
+
+export const subscriptions = {
+  status: () => api.get("/me/subscriptions/status/"),
+  request: (plan, user_note) => api.post("/me/subscriptions/", { plan, user_note }),
+};
+
+export const support = {
+  tickets: () => api.get("/support/tickets/", { page_size: 50 }),
+  ticket: (id) => api.get(`/support/tickets/${id}/`),
+  create: (subject, body) => api.post("/support/tickets/", { subject, body }),
+  reply: (id, body) => api.post(`/support/tickets/${id}/messages/`, { body }),
+};

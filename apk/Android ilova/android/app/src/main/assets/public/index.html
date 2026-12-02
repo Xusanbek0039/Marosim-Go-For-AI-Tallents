@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>MarosimGo</title>
+  <link rel="stylesheet" href="assets/fonts.css" />
+  <link rel="stylesheet" href="assets/app.css" />
+  <script>
+    try { if (localStorage.getItem("mg_theme") === "dark") document.documentElement.classList.add("dark"); } catch (e) {}
+  </script>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+  <!-- Splash -->
+  <div id="splash" class="splash">
+    <div class="relative">
+      <span class="material-symbols-outlined sparkle fill-icon" style="top:-14px;left:-22px;font-size:18px">auto_awesome</span>
+      <span class="material-symbols-outlined sparkle fill-icon" style="top:6px;right:-26px;font-size:14px;animation-delay:.8s">auto_awesome</span>
+      <img src="assets/logo.png" alt="MarosimGo" class="splash-logo object-contain" />
+    </div>
+    <div class="splash-word flex items-baseline font-headline text-headline-lg">
+      <span class="text-light-on-surface">Marosim</span><span class="text-brand-orange">Go</span>
+    </div>
+    <div class="splash-bar"><div class="grad"></div></div>
+  </div>
+
+  <div id="app" class="max-w-md mx-auto min-h-full relative"></div>
+  <div id="overlay-root"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

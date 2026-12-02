@@ -1,0 +1,32 @@
+// Gradle bilan APK yig'adi va natijani loyiha ildizidagi apk/ papkasiga ko'chiradi.
+// JDK va Android SDK joyi: JAVA_HOME / ANDROID_HOME, bo'lmasa C:\Users\<user>\android-build\{jdk,sdk}.
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const android = join(root, "android");
+const toolDir = join(homedir(), "android-build");
+const JAVA_HOME = process.env.JAVA_HOME || join(toolDir, "jdk");
+const ANDROID_HOME = process.env.ANDROID_HOME || join(toolDir, "sdk");
+
+writeFileSync(join(android, "local.properties"), `sdk.dir=${ANDROID_HOME.replace(/\\/g, "/")}\n`);
+
+const isWin = process.platform === "win32";
+const env = { ...process.env, JAVA_HOME, ANDROID_HOME, ANDROID_SDK_ROOT: ANDROID_HOME };
+env.PATH = `${join(JAVA_HOME, "bin")}${isWin ? ";" : ":"}${env.PATH}`;
+
+// Yo'lda bo'sh joy bor ("Android ilova"), shuning uchun gradlew'ni cwd orqali nisbiy chaqiramiz.
+const args = ["assembleDebug", "--no-daemon", "--console=plain"];
+if (isWin) execFileSync("cmd.exe", ["/d", "/c", ".\\gradlew.bat", ...args], { cwd: android, env, stdio: "inherit" });
+else execFileSync("./gradlew", args, { cwd: android, env, stdio: "inherit" });
+
+const built = join(android, "app", "build", "outputs", "apk", "debug", "app-debug.apk");
+if (!existsSync(built)) throw new Error(`APK topilmadi: ${built}`);
+const outDir = root;
+mkdirSync(outDir, { recursive: true });
+const out = join(outDir, "MarosimGo.apk");
+copyFileSync(built, out);
+console.log(`\nAPK tayyor: ${out}`);
