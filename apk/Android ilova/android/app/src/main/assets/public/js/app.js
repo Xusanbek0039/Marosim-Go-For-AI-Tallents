@@ -1,5 +1,5 @@
 import { auth, isLoggedIn, setSessionExpiredHandler } from "./api.js";
-import { closeTopSheet, html, icon, initials, installRipple, raw, toast } from "./ui.js";
+import { closeTopSheet, html, icon, installRipple, raw, toast } from "./ui.js";
 
 import * as authScreens from "./screens/auth.js";
 import * as home from "./screens/home.js";
@@ -63,7 +63,6 @@ function resolve(hash) {
 
 /* ------------------------------------------------------------------ shell */
 function shell(route) {
-  const me = auth.cachedMe();
   const header = route.tab
     ? html`<header class="sticky top-0 z-30 safe-top bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant">
         <div class="px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
@@ -80,9 +79,6 @@ function shell(route) {
               ${icon("chat_bubble_outline", "text-title-md")}
               <span id="chat-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-pink pulse-dot"></span>
             </button>
-            <button id="open-drawer" aria-label="Menyu" class="pressable inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface">
-              ${icon("menu", "text-title-md")}
-            </button>
           </div>
         </div>
       </header>`
@@ -97,119 +93,82 @@ function shell(route) {
     ? html`<nav aria-label="Asosiy panel" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-light-surface-container-lowest/95 backdrop-blur border-t border-light-outline-variant px-gutter-sm pt-gutter-sm safe-bottom">
         <ul id="tabbar" class="relative grid grid-cols-5 items-center gap-gutter-xs">
           <li id="nav-pill" class="nav-pill grad" aria-hidden="true"></li>
-          ${TABS.map((t) => html`<li><button data-tab="${t.path}" class="nav-btn pressable w-full flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm rounded-md ${t.path === route.tab ? "text-light-on-primary" : "text-light-outline"}" ${raw(t.path === route.tab ? 'aria-current="page"' : "")}>
-            ${icon(t.icon, "text-title-md", t.path === route.tab)}
-            <span class="font-label text-label-sm">${t.label}</span>
+          ${TABS.map((t) => html`<li><button data-tab="${t.path}" class="nav-btn pressable w-full flex flex-col items-center justify-center gap-[3px] py-gutter-sm rounded-md ${t.path === route.tab ? "text-light-on-primary" : "text-light-outline"}" ${raw(t.path === route.tab ? 'aria-current="page"' : "")}>
+            ${icon(t.icon, "nav-ic text-[24px]", t.path === route.tab)}
+            <span class="nav-label font-label text-[12.5px] leading-4 whitespace-nowrap">${t.label}</span>
           </button></li>`)}
         </ul>
       </nav>`
     : "";
 
-  const drawer = route.tab ? drawerHtml(me) : "";
-
   app.innerHTML = String(html`<div class="min-h-screen bg-light-surface flex flex-col">
     ${header}
     <main id="view" class="flex-1 px-page-margin pt-gutter-lg ${route.tab ? "pb-28" : "pb-gutter-xl"} flex flex-col gap-gutter-lg"></main>
     ${tabs}
-    ${drawer}
   </div>`);
 
-  app.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { closeDrawer(); nav(b.dataset.go); }));
+  app.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => nav(b.dataset.go)));
   app.querySelector("#back-btn")?.addEventListener("click", back);
   app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => {
-    if (b.dataset.tab === route.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    movePill(b);
-    setTimeout(() => nav(b.dataset.tab, { replace: true }), 140);
+    if (b.dataset.tab === current?.route?.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    nav(b.dataset.tab, { replace: true });
   }));
   const pillTarget = app.querySelector('[data-tab][aria-current="page"]');
-  if (pillTarget) requestAnimationFrame(() => movePill(pillTarget, true));
-
-  const backdrop = app.querySelector("#drawer");
-  app.querySelector("#open-drawer")?.addEventListener("click", () => backdrop.classList.add("open"));
-  backdrop?.addEventListener("click", (e) => { if (e.target === backdrop || e.target.closest("[data-close-drawer]")) closeDrawer(); });
-  app.querySelector("#drawer-logout")?.addEventListener("click", logout);
+  if (pillTarget) requestAnimationFrame(() => movePill(pillTarget, { animate: lastPillX !== null }));
   return app.querySelector("#view");
 }
 
+/** Tabdan tabga o'tishda header va pastki menyu qayta chizilmaydi: faqat sahifa almashadi,
+ *  shuning uchun indikator animatsiyasi uzilmaydi. */
+function switchTab(route) {
+  const old = app.querySelector("#view");
+  const view = document.createElement("main");
+  view.id = "view";
+  view.className = [...old.classList].filter((c) => c !== "page" && !c.startsWith("page-enter")).join(" ");
+  old.replaceWith(view);
+  const btn = app.querySelector(`[data-tab="${route.tab}"]`);
+  app.querySelectorAll("[data-tab]").forEach((b) => {
+    const on = b === btn;
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    b.querySelector(".nav-ic")?.classList.toggle("fill-icon", on);
+  });
+  movePill(btn, { animate: true });
+  return view;
+}
+
 let lastPillX = null;
-function movePill(btn, initial = false) {
+/** Indikator "suyuqlik" kabi cho'ziladi: avval oldingi chet yangi tabgacha yetadi, keyin orqa chet tortiladi. */
+function movePill(btn, { animate = true } = {}) {
   const pill = document.getElementById("nav-pill");
-  if (!pill) return;
+  if (!pill || !btn) return;
   const bar = document.getElementById("tabbar").getBoundingClientRect();
   const r = btn.getBoundingClientRect();
   const x = r.left - bar.left;
-  if (initial && lastPillX !== null) {
-    pill.style.transition = "none";
-    pill.style.width = `${r.width}px`;
-    pill.style.transform = `translateX(${lastPillX}px)`;
-    void pill.offsetWidth;
-    pill.style.transition = "";
-  }
-  pill.style.width = `${r.width}px`;
+  const w = r.width;
+  const from = lastPillX;
+  pill.getAnimations?.().forEach((a) => a.cancel());
+  pill.style.width = `${w}px`;
   pill.style.transform = `translateX(${x}px)`;
   lastPillX = x;
+  if (animate && from !== null && Math.abs(from - x) > 1 && pill.animate) {
+    const left = Math.min(from, x);
+    const span = Math.abs(x - from) + w;
+    pill.animate(
+      [
+        { transform: `translateX(${from}px) scaleY(1)`, width: `${w}px` },
+        { transform: `translateX(${left}px) scaleY(.86)`, width: `${span}px`, offset: 0.45 },
+        { transform: `translateX(${x}px) scaleY(1)`, width: `${w}px` },
+      ],
+      { duration: 460, easing: "cubic-bezier(.3, 0, .2, 1)" },
+    );
+  }
   document.querySelectorAll("[data-tab]").forEach((b) => {
     const on = b === btn;
     b.classList.toggle("text-light-on-primary", on);
     b.classList.toggle("text-light-outline", !on);
+    if (on && animate) { b.classList.remove("nav-pop"); void b.offsetWidth; b.classList.add("nav-pop"); }
   });
 }
-
-function drawerHtml(me) {
-  const link = (go, ic, label, extra = "") => html`<button data-go="${go}" class="pressable w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container text-left">
-    <span class="flex items-center gap-gutter-md">${icon(ic, "text-title-md text-light-outline")}<span class="font-body text-body-md">${label}</span></span>${extra}</button>`;
-  const name = me ? (me.full_name || me.first_name || "Mijoz") : "Mijoz";
-  return html`<div id="drawer" class="drawer-backdrop fixed inset-0 z-40 bg-black/40 flex justify-end">
-    <aside class="drawer-panel w-80 max-w-[85vw] h-full bg-light-surface-container-lowest border-l border-light-outline-variant p-gutter-lg safe-top flex flex-col justify-between gap-gutter-lg overflow-y-auto">
-      <div class="flex flex-col gap-gutter-lg">
-        <div class="flex items-center justify-between gap-gutter-sm">
-          <div class="flex items-center gap-gutter-sm">
-            <img src="assets/logo.png" alt="" class="w-8 h-8 object-contain" />
-            <span class="font-title text-title-md text-light-on-surface">Marosim<span class="text-brand-orange">Go</span></span>
-          </div>
-          <button data-close-drawer aria-label="Yopish" class="pressable w-9 h-9 rounded-full bg-light-surface-container border border-light-outline-variant flex items-center justify-center text-light-on-surface">${icon("close", "text-title-sm")}</button>
-        </div>
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-light-outline px-gutter-sm">ASOSIY</span>
-          ${link("home", "home", "Mening marosimlarim")}
-          ${link("plans", "smart_toy", "AI reja")}
-          ${link("ai", "auto_awesome", "AI Studio", html`<span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-highest text-brand-pink">AI</span>`)}
-        </div>
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-light-outline px-gutter-sm">KATALOG</span>
-          ${link("catalog", "castle", "To'yxonalar")}
-          ${link("catalog/studios", "photo_camera", "Studiyalar")}
-          ${link("bookings", "event_available", "Bronlarim")}
-        </div>
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-light-outline px-gutter-sm">SHAXSIY</span>
-          ${link("chats", "chat_bubble_outline", "Xabarlar")}
-          ${link("subscription", "workspace_premium", "Obuna")}
-          ${link("support", "help_outline", "Yordam")}
-          ${link("profile", "person", "Profil")}
-        </div>
-      </div>
-      <div class="p-gutter-md rounded-lg bg-light-surface-container border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
-        <div class="flex items-center gap-gutter-md min-w-0">
-          <div class="w-10 h-10 rounded-full grad-br flex items-center justify-center shrink-0">
-            <span class="font-label text-label-lg text-light-on-primary">${initials(me?.first_name, me?.last_name)}</span>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-gutter-xs">
-              <span class="font-title text-title-sm text-light-on-surface truncate">${name}</span>
-              ${me?.is_verified ? icon("verified", "text-body-md text-brand-verified", true) : ""}
-            </div>
-            <span class="font-body text-body-sm text-light-outline">Shaxsiy kabinet</span>
-          </div>
-        </div>
-        <button id="drawer-logout" aria-label="Chiqish" class="pressable w-9 h-9 rounded-full flex items-center justify-center text-light-outline">${icon("logout", "text-title-md")}</button>
-      </div>
-    </aside>
-  </div>`;
-}
-
-function closeDrawer() { document.getElementById("drawer")?.classList.remove("open"); }
-function drawerOpen() { return document.getElementById("drawer")?.classList.contains("open"); }
 
 export async function logout() {
   await auth.logout();
@@ -231,7 +190,12 @@ async function render() {
   if (idx >= 0 && idx === history_.length - 2) { direction = "back"; history_.pop(); }
   else if (idx === history_.length - 1) direction = "same";
   else history_.push(path);
-  if (route.tab && current?.route?.tab) direction = "tab";
+  const prevTab = current?.route?.tab;
+  const tabSwitch = Boolean(route.tab && prevTab && document.getElementById("tabbar"));
+  if (route.tab && prevTab) {
+    const order = (t) => TABS.findIndex((x) => x.path === t);
+    direction = order(route.tab) > order(prevTab) ? "tab-right" : order(route.tab) < order(prevTab) ? "tab-left" : "same";
+  }
 
   const token = ++renderToken;
   current = { route, params, path };
@@ -241,10 +205,13 @@ async function render() {
   if (route.bare) {
     app.innerHTML = '<main id="view" class="min-h-screen"></main>';
     view = app.querySelector("#view");
+  } else if (tabSwitch) {
+    view = switchTab(route);
   } else {
     view = shell(route);
   }
-  view.classList.add("page", direction === "back" ? "page-enter-back" : direction === "tab" || direction === "same" ? "page-enter-tab" : "page-enter-forward");
+  const enter = { back: "page-enter-back", same: "page-enter-tab", "tab-right": "page-enter-tab-right", "tab-left": "page-enter-tab-left" };
+  view.classList.add("page", enter[direction] || "page-enter-forward");
 
   const ctx = {
     view,
@@ -279,7 +246,6 @@ function setupNative() {
   } catch { /* brauzerda */ }
   plugins.App?.addListener("backButton", () => {
     if (closeTopSheet()) return;
-    if (drawerOpen()) { closeDrawer(); return; }
     const { route, path } = resolve(location.hash);
     if (route.tab === "home" || path === "login") { plugins.App.exitApp(); return; }
     if (path === "register" || path === "server") { nav("login", { replace: true }); return; }

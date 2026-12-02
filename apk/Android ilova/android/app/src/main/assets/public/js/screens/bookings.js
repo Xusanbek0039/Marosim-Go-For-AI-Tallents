@@ -110,7 +110,7 @@ function detailSheet(b, reload) {
     <ol class="relative flex flex-col gap-gutter-lg pl-gutter-xl stagger">
       <span class="absolute left-[11px] top-2 bottom-2 w-0.5 bg-light-outline-variant"></span>
       ${steps.map(([ic, t, sub, done], i) => html`<li class="relative" style="--i:${i}">
-        <span class="absolute -left-[24px] top-0 w-6 h-6 rounded-full flex items-center justify-center ${done ? "grad text-white" : "bg-light-surface-container-highest text-light-outline"}">${icon(ic, "text-[14px]", true)}</span>
+        <span class="absolute -left-[24px] top-0 w-6 h-6 rounded-full flex items-center justify-center ${done ? "grad text-white" : "bg-light-surface-container-highest text-light-outline"}">${icon(ic, "text-[16px]", true)}</span>
         <p class="font-title text-title-sm">${t}</p><p class="font-body text-body-sm text-light-outline">${sub}</p>
       </li>`)}
     </ol>
