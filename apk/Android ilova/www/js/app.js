@@ -124,7 +124,7 @@ function switchTab(route) {
   const old = app.querySelector("#view");
   const view = document.createElement("main");
   view.id = "view";
-  view.className = old.className.replace(/page(-enter-\S+)?/g, "").trim();
+  view.className = [...old.classList].filter((c) => c !== "page" && !c.startsWith("page-enter")).join(" ");
   old.replaceWith(view);
   const btn = app.querySelector(`[data-tab="${route.tab}"]`);
   app.querySelectorAll("[data-tab]").forEach((b) => {
