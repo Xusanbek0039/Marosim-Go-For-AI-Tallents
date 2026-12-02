@@ -66,5 +66,17 @@ public class MainActivity extends BridgeActivity {
         public void setTheme(String theme) {
             if (theme != null) saveTheme(theme);
         }
+
+        /** Butun ekran markazi va WebView'ning ekrandagi yuqori cheti (CSS px): loader nuqtalari tizim
+         *  ekranidagi nuqtalar turgan joydan boshlanishi uchun. */
+        @JavascriptInterface
+        public String geometry() {
+            float density = getResources().getDisplayMetrics().density;
+            int[] loc = new int[2];
+            bridge.getWebView().getLocationOnScreen(loc);
+            float screenH = getWindow().getDecorView().getHeight();
+            if (screenH <= 0) screenH = getResources().getDisplayMetrics().heightPixels;
+            return "{\"cy\":" + (screenH / 2f / density) + ",\"top\":" + (loc[1] / density) + "}";
+        }
     }
 }
