@@ -256,6 +256,8 @@ function setupNative() {
 export function applyTheme(dark) {
   document.documentElement.classList.toggle("dark", dark);
   try { localStorage.setItem("mg_theme", dark ? "dark" : "light"); } catch { /* */ }
+  // Keyingi ishga tushirishda Android'ning tizim ekrani ham shu mavzu fonida chiqsin.
+  try { window.MGNative?.setTheme(dark ? "dark" : "light"); } catch { /* */ }
   const plugins = window.Capacitor?.Plugins || {};
   try {
     plugins.StatusBar?.setStyle({ style: dark ? "DARK" : "LIGHT" });
@@ -267,13 +269,7 @@ installRipple();
 setupNative();
 window.addEventListener("hashchange", render);
 
-const started = Date.now();
 render().finally(() => {
-  // Loading ekrani logo to'liq chizilib (2.4 s), "Marosim GO" yozuvi ko'ringuncha turadi.
-  const wait = Math.max(0, 3100 - (Date.now() - started));
-  setTimeout(() => {
-    const splash = document.getElementById("splash");
-    splash.classList.add("hide");
-    setTimeout(() => splash.remove(), 500);
-  }, wait);
+  // Loading ekran (tools/mg-loader) o'z intro animatsiyasini oxirigacha ko'rsatib, keyin yopiladi.
+  window.MGLoader?.ready();
 });

@@ -16,11 +16,18 @@
     </style>
 
 
-    <!-- Tizim splash'i (Android 12+): ilova fonida logo; keyin www/index.html dagi loading ekran davom etadi -->
+    <!-- Tizim ekrani (Android 12+ uni o'chirib bo'lmaydi): logosiz, faqat MG loader foni. MainActivity uni
+         www/index.html dagi loader birinchi kadrini chizguncha ushlab turadi, shuning uchun ikonka bosilganda
+         ko'zga darhol loading ekrani ko'rinadi. Ranglar tools/mg-loader dagi --bg bilan bir xil. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">#FBF9F6</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="android:windowBackground">@color/mg_loader_bg</item>
+        <item name="windowSplashScreenBackground">@color/mg_loader_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.Dark">
+        <item name="android:windowBackground">@color/mg_loader_bg_dark</item>
+        <item name="windowSplashScreenBackground">@color/mg_loader_bg_dark</item>
     </style>
 </resources>

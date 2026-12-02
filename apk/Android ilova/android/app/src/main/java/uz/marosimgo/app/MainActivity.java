@@ -1,39 +1,70 @@
 package uz.marosimgo.app;
 
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 
 import androidx.core.splashscreen.SplashScreen;
 
 import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.WebViewListener;
 
+/**
+ * Ilova ikonkasi bosilganda darhol MG loading ekrani (www/index.html, tools/mg-loader) ko'rinadi.
+ * Android 12+ tizim ekranini butunlay o'chirib bo'lmaydi, shuning uchun u logosiz, faqat loader fonida
+ * chiqadi va loader birinchi kadrini chizguncha turadi: ko'zga bitta uzluksiz loading bo'lib ko'rinadi.
+ */
 public class MainActivity extends BridgeActivity {
 
-    /** Ilova ikonkasi bosilgan zahoti tizim splash'i chiqadi va www/index.html dagi loading ekran
-     *  chizilmaguncha ekranda turadi: oradagi bo'sh oq ekran yo'qoladi. */
-    private static final long MAX_SPLASH_MS = 3000;
-    private volatile boolean webReady = false;
+    private static final String PREFS = "mg_native";
+    private static final long MAX_HOLD_MS = 2500;
+    private volatile boolean loaderShown = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        boolean dark = isDark();
+        // Android 11 va undan past: tizim ekranini shu activity chizadi, mavzuni shu yerda tanlaymiz.
+        setTheme(dark ? R.style.AppTheme_NoActionBarLaunch_Dark : R.style.AppTheme_NoActionBarLaunch);
         SplashScreen splash = SplashScreen.installSplashScreen(this);
-        splash.setKeepOnScreenCondition(() -> !webReady);
+        splash.setKeepOnScreenCondition(() -> !loaderShown);
 
         super.onCreate(savedInstanceState);
 
-        WebView webView = bridge.getWebView();
-        webView.setBackgroundColor(Color.parseColor("#FBF9F6"));
-        bridge.addWebViewListener(new WebViewListener() {
-            @Override
-            public void onPageLoaded(WebView view) {
-                webReady = true;
-            }
-        });
-        // Sahifa biror sabab bilan kechiksa ham splash abadiy qolib ketmasin.
-        new Handler(Looper.getMainLooper()).postDelayed(() -> webReady = true, MAX_SPLASH_MS);
+        bridge.getWebView().setBackgroundColor(Color.parseColor(dark ? "#141513" : "#FBF9F6"));
+        bridge.getWebView().addJavascriptInterface(new NativeBridge(), "MGNative");
+        new Handler(Looper.getMainLooper()).postDelayed(() -> loaderShown = true, MAX_HOLD_MS);
+    }
+
+    private boolean isDark() {
+        return "dark".equals(getSharedPreferences(PREFS, MODE_PRIVATE).getString("theme", "light"));
+    }
+
+    private void saveTheme(String theme) {
+        boolean dark = "dark".equals(theme);
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (dark == isDark()) return;
+        prefs.edit().putString("theme", dark ? "dark" : "light").apply();
+        // Android 13+: keyingi ishga tushirishda tizim ekrani shu mavzu fonida chiqadi.
+        if (Build.VERSION.SDK_INT >= 33) {
+            int style = dark ? R.style.AppTheme_NoActionBarLaunch_Dark : R.style.AppTheme_NoActionBarLaunch;
+            runOnUiThread(() -> getSplashScreen().setSplashScreenTheme(style));
+        }
+    }
+
+    /** window.MGNative — loader va ilova JS'i chaqiradi. */
+    private class NativeBridge {
+        @JavascriptInterface
+        public void shown(String theme) {
+            if (theme != null) saveTheme(theme);
+            loaderShown = true;
+        }
+
+        @JavascriptInterface
+        public void setTheme(String theme) {
+            if (theme != null) saveTheme(theme);
+        }
     }
 }
