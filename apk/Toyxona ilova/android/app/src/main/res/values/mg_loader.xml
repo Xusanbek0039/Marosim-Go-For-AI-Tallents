@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mg_loader_bg">#FBF9F6</color>
+    <color name="mg_loader_bg_dark">#141513</color>
+</resources>

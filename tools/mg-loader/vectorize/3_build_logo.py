@@ -84,3 +84,39 @@ swimg=bleed(swin&(im[:,:,3]>250)&(r>105))
 b64=lambda img: base64.b64encode(cv2.imencode('.webp',img,[cv2.IMWRITE_WEBP_QUALITY,90])[1]).decode()
 json.dump({'W':W,'H':H,'parts':parts,'swoosh':swoosh_path,'main':b64(main),'sw':b64(swimg)},open('logo2.json','w'))
 print({k:len(v) for k,v in parts.items()}, len(swoosh_path))
+
+# ---- draw order: the per-pixel "progress map" of the original loading template (Loading/MG logo loading
+# animatsiyasi.html). The swoosh starts at its tip by the G, runs down and up the M, then the G is written,
+# ending with its bar; stars and arcs come last. The map is 725x580 (the logo at 1.25x, no offset).
+import re
+TPL=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','Loading','MG logo loading animatsiyasi.html')
+tpl=open(TPL,encoding='utf-8').read()
+def tpl_img(name):
+    b=re.search(name+r'="data:image/png;base64,([A-Za-z0-9+/=]+)"',tpl).group(1)
+    return cv2.imdecode(np.frombuffer(base64.b64decode(b),np.uint8),cv2.IMREAD_UNCHANGED)
+PG=tpl_img('PROG'); LG=tpl_img('LOGO')
+prog=(PG[:,:,2].astype(np.float64)*256+PG[:,:,1])/65535
+valid=LG[:,:,3]>200
+PW,PH=prog.shape[1],prog.shape[0]
+up=lambda m: cv2.resize(m.astype(np.uint8),(PW,PH),interpolation=cv2.INTER_NEAREST)>0
+in_sw=up(sw)  # the fitted swoosh (incl. the cleaned tip wedge)
+def fill(values, known):
+    """Spread known values into unknown pixels (average of already-known neighbours, ring by ring)."""
+    out=np.where(known,values,0.0); acc=known.astype(np.float64); k=np.ones((3,3))
+    for _ in range(3000):
+        s=cv2.filter2D(out,-1,k,borderType=cv2.BORDER_REPLICATE); c=cv2.filter2D(acc,-1,k,borderType=cv2.BORDER_REPLICATE)
+        new=(c>0)&(acc==0)
+        if not new.any(): break
+        out[new]=s[new]/c[new]; acc[new]=1
+    return out
+# swoosh pixels take their time only from the swoosh, everything else only from the rest, so the
+# boundary between them stays sharp in time too
+p_sw=fill(prog, valid&in_sw&(LG[:,:,2]>150))
+p_rest=fill(prog, valid&~cv2.dilate(in_sw.astype(np.uint8),np.ones((5,5),np.uint8)).astype(bool))
+p=np.where(in_sw,p_sw,p_rest)
+p=p/p[up(bodyS[::S,::S]|sw)].max()
+p8=np.clip(np.round(p*255),0,255).astype(np.uint8)
+ok,png=cv2.imencode('.png',p8,[cv2.IMWRITE_PNG_COMPRESSION,9])
+d=json.load(open('logo2.json')); d['prog']=base64.b64encode(png.tobytes()).decode(); d['progSize']=[PW,PH]
+json.dump(d,open('logo2.json','w'))
+print('progress map',PW,'x',PH,len(d['prog']),'b64 chars')

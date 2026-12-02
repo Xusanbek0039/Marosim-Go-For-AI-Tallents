@@ -19,7 +19,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..");
 const logo = JSON.parse(readFileSync(join(here, "logo.json"), "utf8"));
 const ALATA = join(repo, "apk", "Android ilova", "node_modules", "@fontsource", "alata", "files", "alata-latin-400-normal.woff2");
-const INTRO_MS = 2000;
+const INTRO_MS = 3100;
 
 // Lucide icons (ISC), 24x24 stroke icons for the subtitle chip.
 const ICONS = {
@@ -33,33 +33,17 @@ const ICONS = {
 
 /** The logo as layered SVG. Every part is clipped by its own vector path, so edges stay sharp at any size,
  *  and the fills were bled outward from the shapes, so no background colour can show along an edge. */
-function logoSvg({ id = "mgl", animated = true } = {}) {
+function logoSvg(id = "mg") {
   const P = logo.parts;
   const clip = (k, d) => `<clipPath id="${id}-c-${k}"><path d="${d}" clip-rule="evenodd"/></clipPath>`;
   const img = (k, data) => `<image id="${id}-i-${k}" href="data:image/webp;base64,${data}" width="580" height="464"/>`;
   const part = (k) => `<use href="#${id}-i-main" clip-path="url(#${id}-c-${k})"/>`;
-  // A wipe: a gradient rect inside a mask slides across, revealing the part with a soft leading edge.
-  const wipe = (name, rotate) =>
-    `<mask id="${id}-m-${name}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="700" height="600">` +
-    `<g transform="rotate(${rotate} 290 300)"><rect class="mgl-w mgl-w-${name}" x="-760" y="-500" width="1520" height="1500" fill="url(#${id}-g)"/></g></mask>`;
-  const defs =
-    Object.entries(P).map(([k, d]) => clip(k, d)).join("") +
-    clip("sw", logo.swoosh) +
-    img("main", logo.main) +
-    img("sw", logo.sw) +
-    (animated
-      ? `<linearGradient id="${id}-g" x1="0" x2="1" y1="0" y2="0"><stop offset=".42" stop-color="#fff"/><stop offset=".5" stop-color="#000"/></linearGradient>` +
-        wipe("body", 0) +
-        wipe("sw", -32)
-      : "");
-  const m = (n) => (animated ? ` mask="url(#${id}-m-${n})"` : "");
-  const star = (k, cls) => `<g class="mgl-star ${cls}"><g class="mgl-tw">${part(k)}</g></g>`;
+  const defs = Object.entries(P).map(([k, d]) => clip(k, d)).join("") + clip("sw", logo.swoosh) + img("main", logo.main) + img("sw", logo.sw);
   return (
-    `<svg class="mgl-logo" viewBox="0 0 580 464" role="img" aria-label="MarosimGo"><defs>${defs}</defs>` +
-    `<g class="mgl-body"${m("body")}>${part("body")}</g>` +
-    `<g class="mgl-sw"${m("sw")}><g clip-path="url(#${id}-c-body)"><use href="#${id}-i-sw" clip-path="url(#${id}-c-sw)"/></g></g>` +
-    `<g class="mgl-arc mgl-arcL">${part("arcL")}</g><g class="mgl-arc mgl-arcR">${part("arcR")}</g>` +
-    star("star", "mgl-s0") + star("starL", "mgl-s1") + star("starR", "mgl-s2") +
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 580 464" width="580" height="464"><defs>${defs}</defs>` +
+    part("body") +
+    `<g clip-path="url(#${id}-c-body)"><use href="#${id}-i-sw" clip-path="url(#${id}-c-sw)"/></g>` +
+    ["arcL", "arcR", "star", "starL", "starR"].map(part).join("") +
     `</svg>`
   );
 }
@@ -74,7 +58,7 @@ html[data-mgl=dark] #mgl{--bg:#141513;--ink:#ecebe8;--sub:#a58a8d;--go:#ffb68e;-
 #mgl.mgl-out{opacity:0;visibility:hidden}
 #mgl.mgl-out .mgl-mid{transform:scale(1.03)}
 #mgl .mgl-mid{display:flex;flex-direction:column;align-items:center;transition:transform .45s ease;margin-top:-6vh}
-#mgl .mgl-logo{width:min(54vw,236px);height:auto;display:block;overflow:visible}
+#mgl .mgl-logo{width:min(54vw,236px);aspect-ratio:580/464;height:auto;display:block}
 #mgl .mgl-word{margin-top:26px;font:400 clamp(32px,9.4vw,42px)/1 "MGL Alata","Alata",system-ui,sans-serif;letter-spacing:-.005em;white-space:nowrap}
 #mgl .mgl-word b{font-weight:inherit;color:var(--go)}
 #mgl .mgl-chip{margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 13px;border-radius:999px;background:var(--chip);color:var(--chip-ink);font-size:15px;font-weight:600;line-height:1}
@@ -86,27 +70,15 @@ html[data-mgl=dark] #mgl{--bg:#141513;--ink:#ecebe8;--sub:#a58a8d;--go:#ffb68e;-
 #mgl .mgl-dots i:nth-child(2){background:var(--d2);animation-delay:.16s}
 #mgl .mgl-dots i:nth-child(3){background:var(--d3);animation-delay:.32s}
 #mgl .mgl-txt{font-size:12px;font-weight:500;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:var(--sub)}
-/* intro: ribbon draws left to right, the swoosh sweeps up to its tip, arcs swing in, stars pop, then the text */
-#mgl .mgl-w{animation:mgl-wipe .85s cubic-bezier(.62,0,.32,1) .38s both}
-#mgl .mgl-w-sw{animation-duration:.7s;animation-delay:.8s}
-#mgl .mgl-arc{opacity:0;transform-origin:290px 290px;animation:mgl-arc .65s cubic-bezier(.2,.8,.25,1) 1.1s forwards}
-#mgl .mgl-arcL{--r:24deg}#mgl .mgl-arcR{--r:-24deg}
-#mgl .mgl-star{opacity:0;transform-box:fill-box;transform-origin:center;animation:mgl-pop .6s cubic-bezier(.3,1.5,.5,1) 1.3s forwards}
-#mgl .mgl-s1{animation-delay:1.42s}#mgl .mgl-s2{animation-delay:1.52s}
-#mgl .mgl-tw{transform-box:fill-box;transform-origin:center;animation:mgl-tw 2.6s ease-in-out 2.2s infinite}
-#mgl .mgl-s1 .mgl-tw{animation-delay:2.6s}#mgl .mgl-s2 .mgl-tw{animation-delay:3s}
-#mgl .mgl-word,#mgl .mgl-chip{opacity:0;transform:translateY(10px);animation:mgl-rise .6s cubic-bezier(.2,.7,.2,1) 1.35s forwards}
-#mgl .mgl-chip{animation-delay:1.5s}
+/* the logo is written by the script below; the wordmark and subtitle rise as it finishes */
+#mgl .mgl-word,#mgl .mgl-chip{opacity:0;transform:translateY(10px);animation:mgl-rise .6s cubic-bezier(.2,.7,.2,1) 2.35s forwards}
+#mgl .mgl-chip{animation-delay:2.5s}
 #mgl .mgl-foot{opacity:0;animation:mgl-fade .5s ease .85s forwards}
-@keyframes mgl-wipe{from{transform:translateX(0)}to{transform:translateX(730px)}}
-@keyframes mgl-arc{from{opacity:0;transform:rotate(var(--r))}to{opacity:1;transform:none}}
-@keyframes mgl-pop{0%{opacity:0;transform:scale(0) rotate(-90deg)}60%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes mgl-tw{0%,100%{transform:none}50%{transform:scale(.84)}}
 @keyframes mgl-rise{to{opacity:1;transform:none}}
 @keyframes mgl-fade{to{opacity:1}}
 @keyframes mgl-dot{from{transform:scale(.7);opacity:.4}to{transform:scale(1.15);opacity:1}}
 @keyframes mgl-dots-down{to{top:var(--end)}}
-@media (prefers-reduced-motion:reduce){#mgl *{animation:none!important;opacity:1!important;transform:none!important}#mgl .mgl-w{transform:translateX(730px)!important}#mgl .mgl-dots{top:var(--end)!important;transform:translate(-50%,-50%)!important}}`
+@media (prefers-reduced-motion:reduce){#mgl *{animation:none!important;opacity:1!important;transform:none!important}#mgl .mgl-dots{top:var(--end)!important;transform:translate(-50%,-50%)!important}}`
   .replace(/\n/g, "");
 
 /** Runs before the loader is parsed, so it paints in the right theme from the first frame. */
@@ -121,6 +93,34 @@ window.MGLoader={ready:function(){if(ok)return;ok=1;setTimeout(hide,Math.max(0,$
 setTimeout(hide,15000);
 if(window.MGNative)requestAnimationFrame(function(){requestAnimationFrame(function(){try{MGNative.shown(d.getAttribute("data-mgl"))}catch(e){}})})})()</script>`.replace(/\n/g, "");
 
+/** Writes the logo the way the original loading template did (Loading/MG logo loading animatsiyasi.html): each
+ *  pixel appears at its time from the template's progress map: the swoosh from its tip by the G, down and up
+ *  the M, then the G, ending with its bar; stars and arcs last. The pixels themselves come from the vector logo
+ *  drawn at the screen's real resolution, so the result is sharp; the map only says *when* a pixel shows. */
+const writer = `<script>(function(){var cv=document.querySelector("#mgl .mgl-logo");if(!cv)return;
+var DELAY=350,DRAW=2300,SOFT=.02,t0=performance.now(),SVG=${JSON.stringify(logoSvg("mgw"))},MAP="data:image/png;base64,${logo.prog}";
+var dpr=Math.min(3,window.devicePixelRatio||1),w=cv.getBoundingClientRect().width||236,W=Math.round(w*dpr),H=Math.round(W*464/580);
+cv.width=W;cv.height=H;var ctx=cv.getContext("2d"),url=URL.createObjectURL(new Blob([SVG],{type:"image/svg+xml"}));
+function load(src){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=src})}
+function mk(){var c=document.createElement("canvas");c.width=W;c.height=H;return c}
+function full(){ctx.globalCompositeOperation="copy";ctx.drawImage(logo,0,0);ctx.globalCompositeOperation="source-over"}
+var logo;
+Promise.all([load(url),load(MAP)]).then(function(im){
+logo=mk();logo.getContext("2d").drawImage(im[0],0,0,W,H);
+var pm=mk(),px=pm.getContext("2d");px.drawImage(im[1],0,0,W,H);
+var P=px.getImageData(0,0,W,H).data,n=W*H,pr=new Float32Array(n),i;for(i=0;i<n;i++)pr[i]=P[i*4]/255;
+var mask=mk(),mx=mask.getContext("2d"),md=mx.createImageData(W,H),D=md.data,k=1/SOFT;
+function frame(t){for(var i=0,j=3;i<n;i++,j+=4){var v=(t-pr[i])*k+.5;D[j]=v<=0?0:v>=1?255:255*v*v*(3-2*v)}
+mx.putImageData(md,0,0);ctx.globalCompositeOperation="copy";ctx.drawImage(mask,0,0);
+ctx.globalCompositeOperation="source-in";ctx.drawImage(logo,0,0);ctx.globalCompositeOperation="source-over"}
+function ease(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2}
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){full();return}
+var start=Math.max(performance.now(),t0+DELAY);
+(function loop(now){if(!cv.isConnected)return;var u=(now-start)/DRAW;
+if(u>=1){full();URL.revokeObjectURL(url);return}
+if(u>0)frame(ease(u)*(1+SOFT));requestAnimationFrame(loop)})(performance.now())
+}).catch(function(){var img=new Image();img.className="mgl-logo";img.alt="";img.src=url;cv.parentNode.replaceChild(img,cv)})})()</script>`.replace(/\n/g, "");
+
 function loaderHtml({ subtitle, icon, themeKey, themeDefault, fontUrl }) {
   const chip = subtitle
     ? `<div class="mgl-chip">${icon ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>` : ""}${subtitle}</div>`
@@ -129,14 +129,15 @@ function loaderHtml({ subtitle, icon, themeKey, themeDefault, fontUrl }) {
     themeScript(themeKey, themeDefault) +
     `<style>${CSS(fontUrl)}</style>` +
     `<div id="mgl" role="status" aria-live="polite" aria-label="Yuklanmoqda">` +
-    `<div class="mgl-mid">${logoSvg({ id: "mgl" })}<div class="mgl-word">Marosim<b> GO</b></div>${chip}</div>` +
+    `<div class="mgl-mid"><canvas class="mgl-logo" role="img" aria-label="MarosimGo"></canvas><div class="mgl-word">Marosim<b> GO</b></div>${chip}</div>` +
     `<div class="mgl-dots"><i></i><i></i><i></i></div><div class="mgl-foot"><div class="mgl-txt">Yuklanmoqda</div></div>` +
     `</div>` +
+    writer +
     controller
   );
 }
 
-const staticLogo = `<?xml version="1.0" encoding="UTF-8"?>\n${logoSvg({ id: "mg", animated: false }).replace('<svg class="mgl-logo"', '<svg xmlns="http://www.w3.org/2000/svg"')}\n`;
+const staticLogo = `<?xml version="1.0" encoding="UTF-8"?>\n${logoSvg("mg")}\n`;
 
 // ---- targets ----------------------------------------------------------------------------------------------
 const APKS = [

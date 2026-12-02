@@ -1,0 +1,23 @@
+{
+	"appId": "uz.marosimgo.app",
+	"appName": "MarosimGo",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "https",
+		"cleartext": true
+	},
+	"android": {
+		"allowMixedContent": true,
+		"backgroundColor": "#FBF9F6"
+	},
+	"plugins": {
+		"CapacitorHttp": {
+			"enabled": true
+		},
+		"StatusBar": {
+			"overlaysWebView": false,
+			"style": "LIGHT",
+			"backgroundColor": "#FFFFFF"
+		}
+	}
+}
