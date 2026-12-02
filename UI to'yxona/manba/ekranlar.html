@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=390" />
+<title>MarosimGo — To'yxona ilovasi (UI maketlar)</title>
+<!-- To'yxona egalari uchun mobil ilova maketlari. Har bir ekran: ekranlar.html#<id>; render.mjs PNG qiladi. -->
+<style>
+@font-face{font-family:"Alata";src:url(fonts/alata-400.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:400;src:url(fonts/instrument-400.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:500;src:url(fonts/instrument-500.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url(fonts/instrument-600.woff2) format("woff2")}
+@font-face{font-family:"Source Code Pro";font-weight:500;src:url(fonts/sourcecode-500.woff2) format("woff2")}
+@font-face{font-family:"MS";font-weight:100 700;src:url(fonts/material-symbols-outlined.woff2) format("woff2")}
+:root{--pink:#881337;--orange:#9b4500;--primary:#640023;--green:#00603a;--green-bg:#dff3e6;--amber:#b45309;--amber-bg:#fdf0dc;--red:#ba1a1a;--red-bg:#fde7e7;--blue:#0369a1;--blue-bg:#e0f0fa;
+  --bg:#fbf9f6;--card:#fff;--sc-low:#f5f3f0;--sc:#efeeeb;--sc-high:#eae8e5;--ink:#1b1c1a;--ink2:#574144;--muted:#6e585b;--line:#ead6d8;--grad:linear-gradient(120deg,#640023,#9b4500)}
+.dark{--bg:#141513;--card:#1e1f1d;--sc-low:#222321;--sc:#272826;--sc-high:#323330;--ink:#e4e2df;--ink2:#debfc2;--muted:#a58a8d;--line:#3d3335;--green-bg:#17372a;--amber-bg:#3a2a12;--red-bg:#3d1a1a;--blue-bg:#12303f;--pink:#ffb2bd;--orange:#ffb68e;--grad:linear-gradient(120deg,#8a1538,#b95a10)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ddd}
+body{font-family:"Instrument Sans",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.screen{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);display:none;flex-direction:column}
+.screen.on{display:flex}
+.ic{font-family:"MS";font-weight:normal;font-style:normal;font-size:22px;line-height:1;display:inline-block;white-space:nowrap;font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 400,"opsz" 24;vertical-align:middle}
+.ic.f{font-variation-settings:"FILL" 1,"wght" 400,"opsz" 24}
+.h{font-family:"Alata",sans-serif;font-weight:400}
+.mono{font-family:"Source Code Pro",monospace}
+/* status bar */
+.sb{height:36px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font:600 14px "Instrument Sans";color:var(--ink);flex-shrink:0}
+.sb .r{display:flex;gap:5px;align-items:center}.sb .ic{font-size:17px}
+/* header */
+.hd{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .lg{width:38px;height:38px;border-radius:11px;background:var(--sc-high);border:1px solid var(--line);display:grid;place-items:center}
+.brand .lg img{width:29px;height:29px;object-fit:contain}
+.brand .nm{font-family:"Alata";font-size:23px;line-height:1}.brand .nm b{font-weight:400;color:var(--orange)}
+.brand .sub{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
+.icbtn{width:42px;height:42px;border-radius:50%;background:var(--sc);border:1px solid var(--line);display:grid;place-items:center;position:relative;color:var(--ink)}
+.dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--pink);border:2px solid var(--sc)}
+.bk{display:flex;align-items:center;gap:12px;padding:8px 16px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.bk h1{font-family:"Alata";font-weight:400;font-size:23px}
+/* body */
+.body{flex:1;overflow:hidden;padding:16px 16px 0;display:flex;flex-direction:column;gap:16px}
+.title{font-family:"Alata";font-size:28px;line-height:34px}
+.lead{font-size:15px;color:var(--muted);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.row{display:flex;align-items:center}.between{justify-content:space-between}.g8{gap:8px}.g12{gap:12px}.g6{gap:6px}.g4{gap:4px}
+.col{display:flex;flex-direction:column}
+.sec{font:600 13px "Instrument Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.t16{font-size:16px}.t15{font-size:15px}.t14{font-size:14px}.t13{font-size:13px}.t18{font-size:18px}.b{font-weight:600}.m{color:var(--muted)}
+.btn{border-radius:14px;padding:13px 18px;font:600 16px "Instrument Sans";display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0}
+.btn.p{background:var(--grad);color:#fff}.btn.s{background:var(--sc-high);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:12px}
+.btn.ok{background:var(--green);color:#fff}.btn.no{background:var(--card);color:var(--red);border:1px solid #f1c4c4}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font:600 12.5px "Instrument Sans";white-space:nowrap}
+.c-green{background:var(--green-bg);color:var(--green)}.c-amber{background:var(--amber-bg);color:var(--amber)}.c-red{background:var(--red-bg);color:var(--red)}.c-blue{background:var(--blue-bg);color:var(--blue)}.c-grey{background:var(--sc);color:var(--muted)}
+.c-pink{background:#fbe3e8;color:var(--pink)}
+.fchip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font:500 14px "Instrument Sans";background:var(--card);white-space:nowrap}
+.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font:600 15px "Instrument Sans";flex-shrink:0}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:14px;color:var(--ink2);font-weight:500}
+.inp{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.divl{height:1px;background:var(--line)}
+/* bottom nav */
+.nav{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);padding:8px 8px 22px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:14px;color:var(--muted);font:500 12.5px "Instrument Sans";position:relative}
+.nav a .ic{font-size:25px}
+.nav a.on{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 6px 16px -6px rgba(136,19,55,.55)}
+.nav .badge{position:absolute;top:3px;right:14px;min-width:18px;height:18px;border-radius:9px;background:var(--pink);color:#fff;font:600 11px "Instrument Sans";display:grid;place-items:center;padding:0 5px;border:2px solid var(--card)}
+.home-ind{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.85}
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.stat .k{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.stat .v{font-family:"Alata";font-size:27px;margin-top:6px}
+.stat .d{font-size:12.5px;margin-top:2px;font-weight:600}
+.hero{border-radius:22px;background:var(--grad);color:#fff;padding:18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.1)}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:5px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal .wd{font:600 12px "Instrument Sans";color:var(--muted);padding-bottom:4px}
+.cal .d{height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font:600 15px "Instrument Sans";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cal .d.x{opacity:.35;background:transparent;border-color:transparent}
+.cal .d.sel{background:var(--grad);color:#fff;border-color:transparent}
+.cal .d.today{border:2px solid var(--pink)}
+.dots{display:flex;gap:3px}.dots i{width:6px;height:6px;border-radius:50%}
+.i-c{background:var(--green)}.i-r{background:var(--amber)}.i-b{background:#8a8486}.i-f{background:var(--line)}
+.sel .dots i{box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.slot{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.slot .tm{width:66px;flex-shrink:0}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(20,10,12,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;padding:10px 18px 30px;display:flex;flex-direction:column;gap:14px}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--sc-high);margin:0 auto 4px}
+.kv{display:flex;justify-content:space-between;font-size:15px;padding:10px 0;border-bottom:1px dashed var(--line)}.kv span:first-child{color:var(--muted)}.kv span:last-child{font-weight:600}
+.toggle{width:46px;height:28px;border-radius:14px;background:var(--grad);position:relative;flex-shrink:0}.toggle:after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.toggle.off{background:var(--sc-high)}.toggle.off:after{left:3px;right:auto}
+.thumb{border-radius:14px;overflow:hidden;position:relative}
+.ph{width:100%;height:100%;display:grid;place-items:center;color:rgba(255,255,255,.85)}
+/* splash */
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(136,19,55,.18)}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ 01 splash -->
+<section class="screen" id="01-yuklanish">
+  <div class="sb"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="splash">
+    <div style="position:relative;width:150px;height:150px;display:grid;place-items:center">
+      <span class="ring" style="transform:scale(1.55);opacity:.45"></span><span class="ring" style="transform:scale(1.2)"></span>
+      <img src="logo.png" style="width:118px;height:118px;object-fit:contain;position:relative" />
+    </div>
+    <div class="h" style="font-size:36px;margin-top:30px">Marosim <span style="color:var(--orange)">GO</span></div>
+    <div class="chip c-pink" style="margin-top:12px;font-size:14px;padding:6px 14px"><span class="ic f" style="font-size:17px">castle</span>To'yxona kabineti</div>
+  </div>
+  <div class="col" style="align-items:center;gap:12px;padding-bottom:70px">
+    <div class="row g8"><i style="width:9px;height:9px;border-radius:50%;background:#881337;opacity:.5"></i><i style="width:11px;height:11px;border-radius:50%;background:#b5446b"></i><i style="width:9px;height:9px;border-radius:50%;background:#9b4500;opacity:.5"></i></div>
+    <span style="font:500 12px 'Instrument Sans';letter-spacing:.14em;color:var(--muted)">YUKLANMOQDA</span>
+  </div>
+  <div class="home-ind"></div>
+</section>
+
+<!-- ============================================================ 02 login -->
+<section class="screen" id="02-kirish">
+  <div style="background:var(--grad);color:#fff;padding:0 0 70px;position:relative;overflow:hidden">
+    <div class="sb" style="color:#fff"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+    <div style="position:absolute;right:-70px;top:-40px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+    <div style="padding:18px 20px 0">
+      <div class="row g12"><div style="width:62px;height:62px;border-radius:18px;background:#fff;display:grid;place-items:center"><img src="logo.png" style="width:48px" /></div>
+        <div><div class="h" style="font-size:27px;line-height:1">Marosim GO</div><div style="font-size:14px;opacity:.85;margin-top:4px">To'yxona egalari uchun</div></div></div>
+      <div class="h" style="font-size:36px;margin-top:30px;line-height:1.1">Xush kelibsiz</div>
+      <div style="font-size:16px;opacity:.9;margin-top:6px">Zallar, bronlar va bandlik jadvali — cho'ntagingizda</div>
+    </div>
+  </div>
+  <div class="card" style="margin:-46px 16px 0;padding:20px;position:relative;box-shadow:0 18px 40px -22px rgba(100,0,35,.35);display:flex;flex-direction:column;gap:16px">
+    <div class="field"><label>Telefon raqam</label><div class="inp"><span>+998 91 200 00 01</span><span class="ic m">call</span></div></div>
+    <div class="field"><label>Parol</label><div class="inp"><span style="letter-spacing:3px">••••••••••</span><span class="ic m">visibility</span></div></div>
+    <div class="row between t14"><span class="row g6"><span class="toggle" style="transform:scale(.8);margin-left:-4px"></span>Eslab qolish</span><span style="color:var(--pink);font-weight:600">Parolni unutdim?</span></div>
+    <div class="btn p" style="width:100%">Kirish <span class="ic">arrow_forward</span></div>
+  </div>
+  <div class="col" style="align-items:center;gap:10px;margin-top:26px">
+    <span class="t15 m">To'yxonangiz hali ro'yxatda yo'qmi?</span>
+    <div class="btn s" style="width:calc(100% - 32px)"><span class="ic">add_business</span>To'yxonani ro'yxatdan o'tkazish</div>
+    <span class="t14 m row g4" style="margin-top:8px"><span class="ic" style="font-size:18px">dns</span>Server: api.marosimgo.uz</span>
+  </div>
+  <div class="home-ind"></div>
+</section>
+
+<!-- ============================================================ 03 dashboard -->
+<section class="screen" id="03-bosh-sahifa">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="hd">
+    <div class="brand"><div class="lg"><img src="logo.png" /></div><div><div class="nm">Oqsaroy</div><div class="sub row g4"><span class="ic f" style="font-size:14px;color:var(--blue)">verified</span>Yunusobod · 2 zal</div></div></div>
+    <div class="row g8"><div class="icbtn"><span class="ic">swap_horiz</span></div><div class="icbtn"><span class="ic">notifications</span><span class="dot"></span></div></div>
+  </div>
+  <div class="body">
+    <div class="hero">
+      <div class="row between" style="position:relative;z-index:1"><span style="font-size:14px;opacity:.9">Dekabr daromadi (tasdiqlangan)</span><span class="chip" style="background:rgba(255,255,255,.2);color:#fff">+18%</span></div>
+      <div class="h" style="font-size:34px;margin-top:6px;position:relative;z-index:1">412 mln <span style="font-size:20px">so'm</span></div>
+      <div class="row between" style="font-size:13.5px;margin:12px 0 6px;opacity:.95;position:relative;z-index:1"><span>Bandlik: 46 / 62 smena</span><span>74%</span></div>
+      <div class="bar" style="position:relative;z-index:1"><i style="width:74%"></i></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k"><span class="ic" style="font-size:19px;color:var(--amber)">pending_actions</span>Yangi so'rovlar</div><div class="v">5</div><div class="d" style="color:var(--amber)">2 tasi bugun keldi</div></div>
+      <div class="stat"><div class="k"><span class="ic" style="font-size:19px;color:var(--green)">event_available</span>Bu hafta</div><div class="v">7</div><div class="d" style="color:var(--green)">tasdiqlangan to'y</div></div>
+    </div>
+    <div class="row between"><span class="sec">Bugun · 2-dekabr</span><span class="t14 b" style="color:var(--pink)">Jadval</span></div>
+    <div class="card">
+      <div class="slot"><div class="tm"><div class="b t15">12:00</div><div class="t13 m">Kunduzgi</div></div><div style="width:3px;align-self:stretch;border-radius:2px;background:var(--green)"></div><div style="flex:1"><div class="b t16">Nikoh to'yi · Karimovlar</div><div class="t14 m">Oltin zal · 450 mehmon</div></div><span class="chip c-green">Tasdiqlangan</span></div>
+      <div class="divl"></div>
+      <div class="slot"><div class="tm"><div class="b t15">18:00</div><div class="t13 m">Kechki</div></div><div style="width:3px;align-self:stretch;border-radius:2px;background:var(--amber)"></div><div style="flex:1"><div class="b t16">Fotiha · Aliyevlar</div><div class="t14 m">Kumush zal · 180 mehmon</div></div><span class="chip c-amber">So'rov</span></div>
+    </div>
+    <div class="row g8"><div class="btn p sm" style="flex:1"><span class="ic" style="font-size:19px">add</span>Mijoz yozish</div><div class="btn s sm" style="flex:1"><span class="ic" style="font-size:19px">block</span>Slotni yopish</div></div>
+  </div>
+  <nav class="nav"><a class="on"><span class="ic f">dashboard</span>Bosh sahifa</a><a><span class="ic">calendar_month</span>Jadval</a><a><span class="ic">inbox</span>So'rovlar<span class="badge">5</span></a><a><span class="ic">meeting_room</span>Zallar</a><a><span class="ic">storefront</span>Biznes</a></nav>
+  <div class="home-ind"></div>
+</section>
+
+<!-- ============================================================ 04 calendar -->
+<section class="screen" id="04-jadval">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="hd"><div><div class="h" style="font-size:25px">Bandlik jadvali</div><div class="t14 m">Har bir zal alohida yuritiladi</div></div><div class="icbtn"><span class="ic">tune</span></div></div>
+  <div class="body" style="gap:12px">
+    <div class="row g8"><span class="fchip on">Oltin zal · 600</span><span class="fchip">Kumush zal · 300</span></div>
+    <div class="row between"><div class="icbtn" style="width:36px;height:36px"><span class="ic">chevron_left</span></div><span class="h" style="font-size:21px">Dekabr 2026</span><div class="icbtn" style="width:36px;height:36px"><span class="ic">chevron_right</span></div></div>
+    <div class="cal">
+      <div class="wd">Du</div><div class="wd">Se</div><div class="wd">Ch</div><div class="wd">Pa</div><div class="wd">Ju</div><div class="wd">Sh</div><div class="wd">Ya</div>
+      <div class="d x">30</div>
+      <div class="d">1<span class="dots"><i class="i-c"></i><i class="i-f"></i><i class="i-f"></i></span></div>
+      <div class="d today">2<span class="dots"><i class="i-f"></i><i class="i-c"></i><i class="i-r"></i></span></div>
+      <div class="d">3<span class="dots"><i class="i-f"></i><i class="i-f"></i><i class="i-c"></i></span></div>
+      <div class="d">4<span class="dots"><i class="i-c"></i><i class="i-c"></i><i class="i-c"></i></span></div>
+      <div class="d sel">5<span class="dots"><i class="i-c"></i><i class="i-r"></i><i class="i-c"></i></span></div>
+      <div class="d">6<span class="dots"><i class="i-c"></i><i class="i-c"></i><i class="i-b"></i></span></div>
+      <div class="d">7<span class="dots"><i class="i-f"></i><i class="i-f"></i><i class="i-f"></i></span></div>
+      <div class="d">8<span class="dots"><i class="i-f"></i><i class="i-r"></i><i class="i-f"></i></span></div>
+      <div class="d">9<span class="dots"><i class="i-f"></i><i class="i-f"></i><i class="i-c"></i></span></div>
+      <div class="d">10<span class="dots"><i class="i-f"></i><i class="i-f"></i><i class="i-f"></i></span></div>
+      <div class="d">11<span class="dots"><i class="i-c"></i><i class="i-f"></i><i class="i-c"></i></span></div>
+      <div class="d">12<span class="dots"><i class="i-c"></i><i class="i-c"></i><i class="i-c"></i></span></div>
+      <div class="d">13<span class="dots"><i class="i-c"></i><i class="i-r"></i><i class="i-c"></i></span></div>
+      <div class="d">14<span class="dots"><i class="i-b"></i><i class="i-b"></i><i class="i-b"></i></span></div>
+      <div class="d">15<span class="dots"><i class="i-f"></i><i class="i-f"></i><i class="i-f"></i></span></div>
+      <div class="d">16<span class="dots"><i class="i-f"></i><i class="i-f"></i><i class="i-r"></i></span></div>
+      <div class="d">17<span class="dots"><i class="i-f"></i><i class="i-f"></i><i class="i-f"></i></span></div>
+      <div class="d">18<span class="dots"><i class="i-c"></i><i class="i-f"></i><i class="i-c"></i></span></div>
+      <div class="d">19<span class="dots"><i class="i-c"></i><i class="i-c"></i><i class="i-c"></i></span></div>
+      <div class="d">20<span class="dots"><i class="i-c"></i><i class="i-f"></i><i class="i-c"></i></span></div>
+    </div>
+    <div class="legend"><span><i class="i-c"></i>Band</span><span><i class="i-r"></i>So'rov</span><span><i class="i-b"></i>Yopiq</span><span><i class="i-f" style="border:1px solid #cdb"></i>Bo'sh</span></div>
+    <div class="card">
+      <div class="row between" style="padding:12px 14px 4px"><span class="b t16">Shanba, 5-dekabr</span><span class="t13 m">3 smena</span></div>
+      <div class="slot"><div class="tm"><div class="b t15">06–10</div><div class="t13 m">Nahor</div></div><div style="flex:1"><div class="b t15">Nahorgi osh · Tojiyevlar</div></div><span class="chip c-green">Band</span></div>
+      <div class="divl"></div>
+      <div class="slot"><div class="tm"><div class="b t15">12–16</div><div class="t13 m">Kunduzgi</div></div><div style="flex:1"><div class="b t15">3 ta so'rov kutmoqda</div></div><span class="chip c-amber">Ko'rish</span></div>
+    </div>
+  </div>
+  <nav class="nav"><a><span class="ic">dashboard</span>Bosh sahifa</a><a class="on"><span class="ic f">calendar_month</span>Jadval</a><a><span class="ic">inbox</span>So'rovlar<span class="badge">5</span></a><a><span class="ic">meeting_room</span>Zallar</a><a><span class="ic">storefront</span>Biznes</a></nav>
+  <div class="home-ind"></div>
+</section>
+
+<!-- ============================================================ 05 requests -->
+<section class="screen" id="05-sorovlar">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="hd"><div><div class="h" style="font-size:25px">Bron so'rovlari</div><div class="t14 m">Bir slotga bir nechta so'rov kelishi mumkin</div></div><div class="icbtn"><span class="ic">search</span></div></div>
+  <div class="body" style="gap:12px">
+    <div class="row g8"><span class="fchip on">Kutilmoqda · 5</span><span class="fchip">Tasdiqlangan</span><span class="fchip">Rad etilgan</span></div>
+    <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+      <div class="row g12"><div class="av">AK</div><div style="flex:1"><div class="b t16">Aziza Karimova</div><div class="t14 m">Nikoh to'yi · 450 mehmon</div></div><span class="chip c-amber">Yangi</span></div>
+      <div class="row g8 t14" style="background:var(--sc-low);border-radius:12px;padding:10px 12px;flex-wrap:wrap"><span class="row g4"><span class="ic" style="font-size:18px">event</span>Sh, 5-dek</span><span class="row g4"><span class="ic" style="font-size:18px">schedule</span>Kunduzgi 12–16</span><span class="row g4"><span class="ic" style="font-size:18px">meeting_room</span>Oltin zal</span></div>
+      <div class="row between"><span class="t14 m">Narx (so'rov vaqtidagi)</span><span class="mono b t16">45 000 000 so'm</span></div>
+      <div class="row g8"><div class="btn no sm" style="flex:1"><span class="ic" style="font-size:19px">close</span>Rad etish</div><div class="btn ok sm" style="flex:1.4"><span class="ic" style="font-size:19px">check</span>Tasdiqlash</div></div>
+    </div>
+    <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+      <div class="row g12"><div class="av" style="background:linear-gradient(120deg,#0369a1,#00603a)">JA</div><div style="flex:1"><div class="b t16">Jahongir Aliyev</div><div class="t14 m">Fotiha · 180 mehmon</div></div><span class="chip c-red"><span class="ic" style="font-size:15px">warning</span>Raqobat</span></div>
+      <div class="row g8 t14" style="background:var(--sc-low);border-radius:12px;padding:10px 12px;flex-wrap:wrap"><span class="row g4"><span class="ic" style="font-size:18px">event</span>Sh, 5-dek</span><span class="row g4"><span class="ic" style="font-size:18px">schedule</span>Kunduzgi 12–16</span><span class="row g4"><span class="ic" style="font-size:18px">meeting_room</span>Oltin zal</span></div>
+      <div class="t13" style="color:var(--red)">Shu slotga yana 2 ta so'rov bor — bittasini tasdiqlasangiz, qolganlari avtomatik rad etiladi.</div>
+    </div>
+    <div class="card" style="padding:14px"><div class="row g12"><div class="av" style="background:linear-gradient(120deg,#b45309,#881337)">MY</div><div style="flex:1"><div class="b t16">Madina Yusupova</div><div class="t14 m">Sunnat to'yi · 16-dek, Kechki</div></div><span class="ic m">chevron_right</span></div></div>
+  </div>
+  <nav class="nav"><a><span class="ic">dashboard</span>Bosh sahifa</a><a><span class="ic">calendar_month</span>Jadval</a><a class="on"><span class="ic f">inbox</span>So'rovlar</a><a><span class="ic">meeting_room</span>Zallar</a><a><span class="ic">storefront</span>Biznes</a></nav>
+  <div class="home-ind"></div>
+</section>
+
+<!-- ============================================================ 06 request detail sheet -->
+<section class="screen" id="06-sorov-tafsiloti">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="hd"><div><div class="h" style="font-size:25px">Bron so'rovlari</div><div class="t14 m">Bir slotga bir nechta so'rov kelishi mumkin</div></div><div class="icbtn"><span class="ic">search</span></div></div>
+  <div class="body"><div class="card" style="height:200px"></div><div class="card" style="height:160px"></div></div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="row g12"><div class="av" style="width:52px;height:52px;font-size:17px">AK</div><div style="flex:1"><div class="h" style="font-size:22px">Aziza Karimova</div><div class="t14 m row g4"><span class="ic" style="font-size:16px">call</span>+998 91 400 00 01</div></div><div class="icbtn"><span class="ic">call</span></div></div>
+    <div>
+      <div class="kv"><span>Marosim turi</span><span>Nikoh to'yi</span></div>
+      <div class="kv"><span>Sana va smena</span><span>Sh, 5-dekabr · 12:00–16:00</span></div>
+      <div class="kv"><span>Zal</span><span>Oltin zal (600)</span></div>
+      <div class="kv"><span>Mehmonlar soni</span><span>450</span></div>
+      <div class="kv"><span>Narx</span><span class="mono">45 000 000 so'm</span></div>
+    </div>
+    <div style="background:var(--sc-low);border-radius:14px;padding:12px 14px"><div class="t13 m b" style="margin-bottom:4px">MIJOZ IZOHI</div><div class="t15">Jonli musiqa va kelin uchun alohida xona kerak bo'ladi.</div></div>
+    <div class="field"><label>Ichki izoh (mijozga ko'rinmaydi)</label><div class="inp m"><span>Avans 30% — 9-dekabrgacha</span><span class="ic">edit_note</span></div></div>
+    <div class="row g8"><div class="btn no" style="flex:1">Rad etish</div><div class="btn ok" style="flex:1.5"><span class="ic">check_circle</span>Tasdiqlash</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 07 halls -->
+<section class="screen" id="07-zallar">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="hd"><div><div class="h" style="font-size:25px">Zallar va smenalar</div><div class="t14 m">Narx, sig'im va kun bo'linishi</div></div><div class="btn p sm"><span class="ic" style="font-size:19px">add</span>Zal</div></div>
+  <div class="body" style="gap:12px">
+    <div class="card" style="overflow:hidden">
+      <div style="height:110px;background:linear-gradient(135deg,#c9a227,#7a4e1d);position:relative"><div style="position:absolute;inset:auto 14px 12px 14px;color:#fff" class="row between"><span class="h" style="font-size:24px">Oltin zal</span><span class="chip" style="background:rgba(255,255,255,.22);color:#fff">Faol</span></div></div>
+      <div style="padding:12px 14px" class="col g12">
+        <div class="row g12 t14"><span class="row g4"><span class="ic m" style="font-size:19px">groups</span>600 kishi</span><span class="row g4"><span class="ic m" style="font-size:19px">payments</span><span class="mono b">45 mln so'm</span></span></div>
+        <div class="sec" style="font-size:12px">Smenalar</div>
+        <div class="row g6" style="flex-wrap:wrap"><span class="chip c-grey"><span class="ic" style="font-size:15px">wb_twilight</span>Nahor 06–10</span><span class="chip c-grey"><span class="ic" style="font-size:15px">light_mode</span>Kunduzgi 12–16</span><span class="chip c-grey"><span class="ic" style="font-size:15px">dark_mode</span>Kechki 18–23</span></div>
+        <div class="row g8"><div class="btn s sm" style="flex:1"><span class="ic" style="font-size:18px">edit</span>Tahrirlash</div><div class="btn s sm" style="flex:1"><span class="ic" style="font-size:18px">schedule</span>Smenalar</div></div>
+      </div>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div style="height:84px;background:linear-gradient(135deg,#9aa5b1,#4b5563);position:relative"><div style="position:absolute;inset:auto 14px 12px 14px;color:#fff" class="row between"><span class="h" style="font-size:24px">Kumush zal</span><span class="chip" style="background:rgba(255,255,255,.22);color:#fff">Faol</span></div></div>
+      <div style="padding:12px 14px" class="row between"><div class="row g12 t14"><span class="row g4"><span class="ic m" style="font-size:19px">groups</span>300 kishi</span><span class="row g4"><span class="ic m" style="font-size:19px">payments</span><span class="mono b">28 mln so'm</span></span></div><span class="ic m">chevron_right</span></div>
+    </div>
+    <div class="card" style="padding:14px;border-style:dashed" ><div class="row g12"><div class="icbtn"><span class="ic">add</span></div><div><div class="b t16">Yangi zal qo'shish</div><div class="t14 m">Har bir zal o'z jadvali bilan</div></div></div></div>
+  </div>
+  <nav class="nav"><a><span class="ic">dashboard</span>Bosh sahifa</a><a><span class="ic">calendar_month</span>Jadval</a><a><span class="ic">inbox</span>So'rovlar<span class="badge">5</span></a><a class="on"><span class="ic f">meeting_room</span>Zallar</a><a><span class="ic">storefront</span>Biznes</a></nav>
+  <div class="home-ind"></div>
+</section>
+
+<!-- ============================================================ 08 new booking form -->
+<section class="screen" id="08-mijoz-yozish">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="bk"><div class="icbtn"><span class="ic">arrow_back</span></div><h1>Mijoz yozish</h1></div>
+  <div class="body" style="gap:14px">
+    <div class="row g8" style="background:var(--sc);padding:4px;border-radius:14px"><div class="btn p sm" style="flex:1">Mijoz bron</div><div class="btn sm" style="flex:1;background:transparent;color:var(--muted)">Slotni yopish</div></div>
+    <div class="row g8"><div class="field" style="flex:1"><label>Sana</label><div class="inp"><span>5-dek, Shanba</span><span class="ic m">event</span></div></div><div class="field" style="flex:1"><label>Zal</label><div class="inp"><span>Oltin zal</span><span class="ic m">expand_more</span></div></div></div>
+    <div class="field"><label>Smena</label><div class="row g8"><span class="fchip" style="opacity:.45;text-decoration:line-through">Nahor</span><span class="fchip on">Kunduzgi 12–16</span><span class="fchip">Kechki</span></div></div>
+    <div class="field"><label>Marosim turi</label><div class="inp"><span>Nikoh to'yi</span><span class="ic m">expand_more</span></div></div>
+    <div class="row g8"><div class="field" style="flex:1.3"><label>Mijoz ismi</label><div class="inp"><span>Sardor Tojiyev</span></div></div><div class="field" style="flex:1"><label>Mehmonlar</label><div class="inp"><span>350</span></div></div></div>
+    <div class="field"><label>Telefon</label><div class="inp"><span>+998 90 123 45 67</span><span class="ic m">contacts</span></div></div>
+    <div class="row between card" style="padding:12px 14px"><span class="t15">Narx (zal narxidan)</span><span class="mono b t16">45 000 000 so'm</span></div>
+  </div>
+  <div style="padding:12px 16px 34px;border-top:1px solid var(--line);background:var(--card)"><div class="btn p" style="width:100%"><span class="ic">check</span>Saqlash va tasdiqlash</div></div>
+</section>
+
+<!-- ============================================================ 09 business / gallery -->
+<section class="screen" id="09-biznes-profil">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="hd"><div><div class="h" style="font-size:25px">Biznes profili</div><div class="t14 m">Mijozlar katalogda shuni ko'radi</div></div><div class="icbtn"><span class="ic">visibility</span></div></div>
+  <div class="body" style="gap:12px">
+    <div class="card" style="overflow:hidden">
+      <div style="height:120px;background:linear-gradient(135deg,#c9a227,#7a4e1d);display:grid;place-items:center;color:#fff;position:relative"><span class="h" style="font-size:28px">Oqsaroy To'yxonasi</span><span class="chip" style="position:absolute;top:10px;left:10px;background:#fff;color:var(--ink)"><span class="ic" style="font-size:15px">photo_camera</span>Muqova</span></div>
+      <div style="padding:12px 14px" class="col g8">
+        <div class="row between"><span class="chip c-green"><span class="ic f" style="font-size:15px">check_circle</span>Tasdiqlangan · katalogda</span><span class="chip c-blue"><span class="ic f" style="font-size:15px">verified</span>Galichka</span></div>
+        <div class="t14 m row g4"><span class="ic" style="font-size:18px">location_on</span>Toshkent sh., Yunusobod · Amir Temur 108</div>
+      </div>
+    </div>
+    <div class="row between"><span class="sec">Galereya · 6 / 20</span><span class="t14 b" style="color:var(--pink)">+ Rasm</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <div class="thumb" style="height:96px;background:linear-gradient(135deg,#e86a92,#7b2c56)"><div class="ph"><span class="ic">image</span></div></div>
+      <div class="thumb" style="height:96px;background:linear-gradient(135deg,#f2994a,#8e3b12)"><div class="ph"><span class="ic">image</span></div></div>
+      <div class="thumb" style="height:96px;background:linear-gradient(135deg,#2e86ab,#1b3b6f)"><div class="ph"><span class="ic">image</span></div></div>
+      <div class="thumb" style="height:96px;background:linear-gradient(135deg,#27ae60,#145a32)"><div class="ph"><span class="ic">image</span></div></div>
+      <div class="thumb" style="height:96px;background:linear-gradient(135deg,#9b51e0,#4a1e7a)"><div class="ph"><span class="ic">image</span></div></div>
+      <div class="thumb" style="height:96px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted)"><span class="ic">add_photo_alternate</span></div>
+    </div>
+    <div class="card">
+      <div class="slot"><span class="ic m">groups</span><div style="flex:1" class="b t15">Jamoa</div><span class="t14 m">3 a'zo</span><span class="ic m">chevron_right</span></div><div class="divl"></div>
+      <div class="slot"><span class="ic m">star</span><div style="flex:1" class="b t15">Sharhlar</div><span class="t14 m">4.8 · 37</span><span class="ic m">chevron_right</span></div><div class="divl"></div>
+      <div class="slot"><span class="ic m">edit_square</span><div style="flex:1" class="b t15">Ma'lumotlarni tahrirlash</div><span class="ic m">chevron_right</span></div>
+    </div>
+  </div>
+  <nav class="nav"><a><span class="ic">dashboard</span>Bosh sahifa</a><a><span class="ic">calendar_month</span>Jadval</a><a><span class="ic">inbox</span>So'rovlar<span class="badge">5</span></a><a><span class="ic">meeting_room</span>Zallar</a><a class="on"><span class="ic f">storefront</span>Biznes</a></nav>
+  <div class="home-ind"></div>
+</section>
+
+<!-- ============================================================ 10 team -->
+<section class="screen" id="10-jamoa">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="bk"><div class="icbtn"><span class="ic">arrow_back</span></div><h1>Jamoa</h1></div>
+  <div class="body" style="gap:12px">
+    <div class="t15 m">Menejer va jadval yurituvchilarni telefon raqami orqali qo'shing. Har bir rolning huquqlari alohida.</div>
+    <div class="card">
+      <div class="slot"><div class="av">OT</div><div style="flex:1"><div class="b t16">Oqsaroy To'yxona</div><div class="t14 m">+998 91 200 00 01 · Siz</div></div><span class="chip c-pink">Egasi</span></div><div class="divl"></div>
+      <div class="slot"><div class="av" style="background:linear-gradient(120deg,#0369a1,#00603a)">BN</div><div style="flex:1"><div class="b t16">Bekzod Nazarov</div><div class="t14 m">Bronlar, narxlar, zallar</div></div><span class="chip c-blue">Menejer</span></div><div class="divl"></div>
+      <div class="slot"><div class="av" style="background:linear-gradient(120deg,#b45309,#881337)">NE</div><div style="flex:1"><div class="b t16">Nilufar Ergasheva</div><div class="t14 m">Faqat kalendar</div></div><span class="chip c-amber">Jadval</span></div><div class="divl"></div>
+      <div class="slot" style="opacity:.55"><div class="av" style="background:#8a8486">DR</div><div style="flex:1"><div class="b t16">Doston Rahimov</div><div class="t14 m">Kuzatuvchi · nofaol</div></div><span class="toggle off"></span></div>
+    </div>
+    <div class="sec">Yangi a'zo</div>
+    <div class="card" style="padding:14px" >
+      <div class="col g12"><div class="field"><label>Telefon raqam</label><div class="inp m"><span>+998</span><span class="ic">person_add</span></div></div>
+      <div class="row g6" style="flex-wrap:wrap"><span class="fchip on">Menejer</span><span class="fchip">Jadval yurituvchi</span><span class="fchip">Kuzatuvchi</span></div>
+      <div class="btn p" style="width:100%">Jamoaga qo'shish</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 11 galichka -->
+<section class="screen" id="11-galichka">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="bk"><div class="icbtn"><span class="ic">arrow_back</span></div><h1>Galichka va to'lovlar</h1></div>
+  <div class="body" style="gap:14px">
+    <div class="hero" style="padding:20px">
+      <div class="row g12" style="position:relative;z-index:1"><div style="width:54px;height:54px;border-radius:16px;background:#fff;display:grid;place-items:center"><span class="ic f" style="font-size:34px;color:#0369a1">verified</span></div><div><div class="h" style="font-size:24px">Galichka faol</div><div style="font-size:14px;opacity:.9">31-dekabrgacha · 29 kun qoldi</div></div></div>
+      <div style="margin-top:14px;font-size:14.5px;opacity:.95;position:relative;z-index:1;line-height:1.45">Katalogda yuqorida ko'rinasiz, "Top tanlov" belgisi va mijozlar ishonchi.</div>
+    </div>
+    <div class="sec">Tariflar</div>
+    <div class="card" style="padding:14px;border:2px solid var(--pink)"><div class="row between"><div><div class="b t16">3 oy</div><div class="t14 m">Eng ko'p tanlanadi</div></div><div style="text-align:right"><div class="mono b t16">1 350 000</div><div class="t13 m">so'm · −10%</div></div></div></div>
+    <div class="card" style="padding:14px"><div class="row between"><div><div class="b t16">1 oy</div><div class="t14 m">Har oy uzaytirish</div></div><div style="text-align:right"><div class="mono b t16">500 000</div><div class="t13 m">so'm</div></div></div></div>
+    <div class="card" style="padding:14px"><div class="row between"><div class="row g8"><span class="ic" style="color:var(--amber)">receipt_long</span><div><div class="b t15">Oylik majburiy to'lov</div><div class="t14 m">Dekabr — to'langan</div></div></div><span class="chip c-green">To'langan</span></div></div>
+    <div class="btn p" style="width:100%"><span class="ic">bolt</span>Uzaytirish</div>
+  </div>
+</section>
+
+<!-- ============================================================ 12 dark dashboard -->
+<section class="screen dark" id="12-tungi-rejim">
+  <div class="sb" style="background:var(--card)"><span>9:41</span><span class="r"><span class="ic">signal_cellular_alt</span><span class="ic">wifi</span><span class="ic">battery_full</span></span></div>
+  <div class="hd">
+    <div class="brand"><div class="lg"><img src="logo.png" /></div><div><div class="nm">Oqsaroy</div><div class="sub">Yunusobod · 2 zal</div></div></div>
+    <div class="row g8"><div class="icbtn"><span class="ic">swap_horiz</span></div><div class="icbtn"><span class="ic">notifications</span><span class="dot"></span></div></div>
+  </div>
+  <div class="body">
+    <div class="hero">
+      <div class="row between" style="position:relative;z-index:1"><span style="font-size:14px;opacity:.9">Dekabr daromadi (tasdiqlangan)</span><span class="chip" style="background:rgba(255,255,255,.2);color:#fff">+18%</span></div>
+      <div class="h" style="font-size:34px;margin-top:6px;position:relative;z-index:1">412 mln <span style="font-size:20px">so'm</span></div>
+      <div class="row between" style="font-size:13.5px;margin:12px 0 6px;position:relative;z-index:1"><span>Bandlik: 46 / 62 smena</span><span>74%</span></div>
+      <div class="bar" style="position:relative;z-index:1"><i style="width:74%"></i></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k"><span class="ic" style="font-size:19px;color:#f5b65a">pending_actions</span>Yangi so'rovlar</div><div class="v">5</div><div class="d" style="color:#f5b65a">2 tasi bugun keldi</div></div>
+      <div class="stat"><div class="k"><span class="ic" style="font-size:19px;color:#91d5ac">event_available</span>Bu hafta</div><div class="v">7</div><div class="d" style="color:#91d5ac">tasdiqlangan to'y</div></div>
+    </div>
+    <div class="row between"><span class="sec">Bugun · 2-dekabr</span><span class="t14 b" style="color:var(--pink)">Jadval</span></div>
+    <div class="card">
+      <div class="slot"><div class="tm"><div class="b t15">12:00</div><div class="t13 m">Kunduzgi</div></div><div style="width:3px;align-self:stretch;border-radius:2px;background:#91d5ac"></div><div style="flex:1"><div class="b t16">Nikoh to'yi · Karimovlar</div><div class="t14 m">Oltin zal · 450 mehmon</div></div><span class="chip c-green" style="color:#91d5ac">Tasdiqlangan</span></div>
+      <div class="divl"></div>
+      <div class="slot"><div class="tm"><div class="b t15">18:00</div><div class="t13 m">Kechki</div></div><div style="width:3px;align-self:stretch;border-radius:2px;background:#f5b65a"></div><div style="flex:1"><div class="b t16">Fotiha · Aliyevlar</div><div class="t14 m">Kumush zal · 180 mehmon</div></div><span class="chip c-amber" style="color:#f5b65a">So'rov</span></div>
+    </div>
+    <div class="row g8"><div class="btn p sm" style="flex:1"><span class="ic" style="font-size:19px">add</span>Mijoz yozish</div><div class="btn s sm" style="flex:1"><span class="ic" style="font-size:19px">block</span>Slotni yopish</div></div>
+  </div>
+  <nav class="nav"><a class="on"><span class="ic f">dashboard</span>Bosh sahifa</a><a><span class="ic">calendar_month</span>Jadval</a><a><span class="ic">inbox</span>So'rovlar<span class="badge">5</span></a><a><span class="ic">meeting_room</span>Zallar</a><a><span class="ic">storefront</span>Biznes</a></nav>
+  <div class="home-ind"></div>
+</section>
+
+<script>
+  // ekranlar.html#03-bosh-sahifa -> faqat shu ekran; # bo'lmasa hammasi yonma-yon (umumiy ko'rinish).
+  const id = location.hash.slice(1);
+  const all = [...document.querySelectorAll(".screen")];
+  if (id) { document.getElementById(id)?.classList.add("on"); document.body.style.background = "transparent"; }
+  else {
+    Object.assign(document.body.style, { display: "flex", flexWrap: "wrap", gap: "28px", padding: "36px", width: "2100px", background: "#ece6e2" });
+    all.forEach((s) => { s.classList.add("on"); s.style.borderRadius = "34px"; s.style.boxShadow = "0 20px 50px -20px rgba(60,10,25,.35)"; });
+  }
+</script>
+</body>
+</html>
