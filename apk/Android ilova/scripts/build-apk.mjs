@@ -10,17 +10,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const android = join(root, "android");
 const toolDir = join(homedir(), "android-build");
 const JAVA_HOME = process.env.JAVA_HOME || join(toolDir, "jdk");
-const ANDROID_HOME = process.env.ANDROID_HOME || join(toolDir, "sdk");
+// Android Studio SDK'ni standart holatda %LOCALAPPDATA%\Android\Sdk ga o'rnatadi.
+const studioSdk = process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, "Android", "Sdk") : "";
+const ANDROID_HOME = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT
+  || (existsSync(join(toolDir, "sdk")) || !studioSdk || !existsSync(studioSdk) ? join(toolDir, "sdk") : studioSdk);
 
 writeFileSync(join(android, "local.properties"), `sdk.dir=${ANDROID_HOME.replace(/\\/g, "/")}\n`);
 
 const isWin = process.platform === "win32";
 const env = { ...process.env, JAVA_HOME, ANDROID_HOME, ANDROID_SDK_ROOT: ANDROID_HOME };
-env.PATH = `${join(JAVA_HOME, "bin")}${isWin ? ";" : ":"}${env.PATH}`;
+// Windows'da kalit "Path" bo'ladi: yangi "PATH" qo'shsak, ikkita kalit chiqib cmd.exe topilmay qoladi.
+const pathKey = Object.keys(env).find((k) => k.toUpperCase() === "PATH") || "PATH";
+env[pathKey] = `${join(JAVA_HOME, "bin")}${isWin ? ";" : ":"}${env[pathKey] || ""}`;
 
 // Yo'lda bo'sh joy bor ("Android ilova"), shuning uchun gradlew'ni cwd orqali nisbiy chaqiramiz.
 const args = ["assembleDebug", "--no-daemon", "--console=plain"];
-if (isWin) execFileSync("cmd.exe", ["/d", "/c", ".\\gradlew.bat", ...args], { cwd: android, env, stdio: "inherit" });
+if (isWin) execFileSync(process.env.ComSpec || "cmd.exe",["/d", "/c", ".\\gradlew.bat", ...args], { cwd: android, env, stdio: "inherit" });
 else execFileSync("./gradlew", args, { cwd: android, env, stdio: "inherit" });
 
 const built = join(android, "app", "build", "outputs", "apk", "debug", "app-debug.apk");
