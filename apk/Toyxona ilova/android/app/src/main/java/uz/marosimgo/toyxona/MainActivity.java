@@ -1,4 +1,4 @@
-package uz.marosimgo.app;
+package uz.marosimgo.toyxona;
 
 import android.content.SharedPreferences;
 import android.graphics.Color;

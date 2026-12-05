@@ -66,7 +66,8 @@ def _normalize_input_mp4(src: Path, dst: Path) -> None:
     """Transcode browser WebM/MP4 into a clean ≥720p H.264 MP4 (3–5 s) accepted by Kling v3 Omni."""
     ffmpeg = _ffmpeg_bin()
     # Kling v3 Omni requires: .mp4, duration 3-10s, shorter side >= 720px and <= 2160px.
-    # Scale so min(w,h) >= 720 while preserving aspect ratio and even dimensions; pad to at least 3.1s if slightly short.
+    # Scale so min(w,h) >= 720 while preserving aspect ratio and even dimensions;
+    # pad to at least 3.1s if slightly short.
     vf = (
         "scale='if(lt(iw,ih),max(720,iw),-2)':'if(lt(iw,ih),-2,max(720,ih))',"
         "scale=trunc(iw/2)*2:trunc(ih/2)*2,"
@@ -99,7 +100,7 @@ def _normalize_input_mp4(src: Path, dst: Path) -> None:
         "+faststart",
         str(dst),
     ]
-    proc = subprocess.run(cmd, capture_output=True, timeout=45, check=False)
+    proc = subprocess.run(cmd, capture_output=True, timeout=45, check=False)  # noqa: S603 — fixed argv, no shell
     if proc.returncode != 0 or not dst.is_file():
         logger.warning("ffmpeg normalize_input_mp4 failed: %s", proc.stderr.decode(errors="ignore")[-400:])
         raise ValidationError("Videoni qayta ishlab bo'lmadi. Qayta yozib ko'ring.")
@@ -107,7 +108,7 @@ def _normalize_input_mp4(src: Path, dst: Path) -> None:
 
 def _extract_poster(mp4_path: Path, poster_path: Path) -> tuple[bytes, int, int]:
     ffmpeg = _ffmpeg_bin()
-    subprocess.run(
+    subprocess.run(  # noqa: S603 — fixed argv, no shell
         [ffmpeg, "-y", "-i", str(mp4_path), "-frames:v", "1", "-q:v", "2", str(poster_path)],
         capture_output=True,
         timeout=20,
@@ -196,7 +197,9 @@ def _render_via_replicate(*, src: Path, work: Path, garment) -> VideoTryOnResult
             422: "provider_rejected_request",
             429: "provider_rate_limited",
         }.get(create_res.status_code, "provider_unavailable")
-        logger.warning("replicate prediction create failed: HTTP %s (%s)", create_res.status_code, create_res.text[:300])
+        logger.warning(
+            "replicate prediction create failed: HTTP %s (%s)", create_res.status_code, create_res.text[:300]
+        )
         raise openai_tryon.OpenAITryOnError(code, create_res.status_code)
 
     pred = create_res.json()
@@ -213,7 +216,9 @@ def _render_via_replicate(*, src: Path, work: Path, garment) -> VideoTryOnResult
         pred = poll_res.json()
 
     if pred.get("status") != "succeeded":
-        logger.warning("replicate prediction %s ended with %s: %s", pred.get("id"), pred.get("status"), pred.get("error"))
+        logger.warning(
+            "replicate prediction %s ended with %s: %s", pred.get("id"), pred.get("status"), pred.get("error")
+        )
         raise openai_tryon.OpenAITryOnError("provider_rejected_request")
 
     output = pred.get("output")
@@ -256,7 +261,7 @@ def _extract_keyframes(video_path: Path, out_dir: Path, count: int = KEYFRAME_CO
         "24",
         str(pattern),
     ]
-    subprocess.run(cmd, capture_output=True, timeout=30, check=False)
+    subprocess.run(cmd, capture_output=True, timeout=30, check=False)  # noqa: S603 — fixed argv, no shell
     files = sorted(out_dir.glob("frame_*.png"))
     if not files:
         raise ValidationError("Videodan kadr ajratib bo'lmadi. Qayta yozib ko'ring.")
@@ -305,7 +310,7 @@ def _assemble_motion_mp4(frame_jpegs: list[bytes], work_dir: Path) -> tuple[byte
         "+faststart",
         str(out_mp4),
     ]
-    proc = subprocess.run(cmd, capture_output=True, timeout=60, check=False)
+    proc = subprocess.run(cmd, capture_output=True, timeout=60, check=False)  # noqa: S603 — fixed argv, no shell
     if proc.returncode != 0 or not out_mp4.is_file():
         raise openai_tryon.OpenAITryOnError("provider_unavailable")
     return out_mp4.read_bytes(), target_w, target_h

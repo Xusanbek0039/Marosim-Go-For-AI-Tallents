@@ -230,8 +230,7 @@ paths:
       - expected_version majburiy (parallel tahrir 409).
       - Provayder/model/yoqish/texnik rejim/flaglar uchun confirm=true; har o'zgarish
         audit qilinadi.
-      - Kalit faqat muhit o'zgaruvchisida (ANTHROPIC_API_KEY) — API uni hech qachon
-        qaytarmaydi.
+      - Kalit faqat muhit o'zgaruvchisida (OPENAI_API_KEY) — API uni hech qachon qaytarmaydi.
       x-access-status: DERIVED
       x-access-policy:
         allowed_roles:
@@ -244,7 +243,7 @@ paths:
         - expected_version majburiy (parallel tahrir 409).
         - Provayder/model/yoqish/texnik rejim/flaglar uchun confirm=true; har o'zgarish
           audit qilinadi.
-        - Kalit faqat muhit o'zgaruvchisida (ANTHROPIC_API_KEY) — API uni hech qachon
+        - Kalit faqat muhit o'zgaruvchisida (OPENAI_API_KEY) — API uni hech qachon
           qaytarmaydi.
         permission_classes:
         - IsSuperAdmin
@@ -258,7 +257,7 @@ paths:
         **Shartlar:**
         * expected_version majburiy (parallel tahrir 409).
         * Provayder/model/yoqish/texnik rejim/flaglar uchun confirm=true; har o'zgarish audit qilinadi.
-        * Kalit faqat muhit o'zgaruvchisida (ANTHROPIC_API_KEY) — API uni hech qachon qaytarmaydi.
+        * Kalit faqat muhit o'zgaruvchisida (OPENAI_API_KEY) — API uni hech qachon qaytarmaydi.
       x-documentation:
         status: DOCUMENTED
         missing: []
@@ -1608,6 +1607,1588 @@ paths:
         label: SUPER_ADMIN yoki `ai.view` ruxsatli ADMIN
       x-api-version: v1
       description: '**Ruxsat:** SUPER_ADMIN yoki `ai.view` ruxsatli ADMIN'
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/:
+    get:
+      operationId: admin_backup_list
+      summary: Foydalanuvchilarning Backup holati
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Ism yoki telefon
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - BACKUP
+          - NO_VIDEO
+          - PREMIUM
+          - TRIAL
+      tags:
+      - admin-backup
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminBackupRowList'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.view
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.view
+      x-ownership-scope: Barcha mijoz (USER) hisoblarining Backup holati.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.view
+        role_requirements:
+          ADMIN:
+          - backup.view
+        ownership_scope: Barcha mijoz (USER) hisoblarining Backup holati.
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Barcha mijoz (USER) hisoblarining Backup holati.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/{id}/:
+    get:
+      operationId: admin_backup_retrieve
+      summary: Foydalanuvchi Backup tafsiloti
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-backup
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.view
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.view
+      x-ownership-scope: Barcha mijoz (USER) hisoblarining Backup holati.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.view
+        role_requirements:
+          ADMIN:
+          - backup.view
+        ownership_scope: Barcha mijoz (USER) hisoblarining Backup holati.
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Barcha mijoz (USER) hisoblarining Backup holati.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/{id}/backup/:
+    post:
+      operationId: admin_backup_backup_create
+      summary: Backup rejimiga o'tkazish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-backup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBackupRow'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.manage
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.manage
+      x-ownership-scope: Barcha mijoz (USER) hisoblarining Backup holati.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.manage
+        role_requirements:
+          ADMIN:
+          - backup.manage
+        ownership_scope: Barcha mijoz (USER) hisoblarining Backup holati.
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Barcha mijoz (USER) hisoblarining Backup holati.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/{id}/extend-premium/:
+    post:
+      operationId: admin_backup_extend_premium_create
+      summary: Premium tugash sanasini o'zgartirish (uzaytirish)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-backup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DateBodyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DateBodyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DateBodyRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBackupRow'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.manage
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.manage
+      x-ownership-scope: Barcha mijoz (USER) hisoblarining Backup holati.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.manage
+        role_requirements:
+          ADMIN:
+          - backup.manage
+        ownership_scope: Barcha mijoz (USER) hisoblarining Backup holati.
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Barcha mijoz (USER) hisoblarining Backup holati.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/{id}/release/:
+    post:
+      operationId: admin_backup_release_create
+      summary: Backupdan chiqarish / bepul muddatni belgilash
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-backup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DateBodyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DateBodyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DateBodyRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBackupRow'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.manage
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.manage
+      x-ownership-scope: Barcha mijoz (USER) hisoblarining Backup holati.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.manage
+        role_requirements:
+          ADMIN:
+          - backup.manage
+        ownership_scope: Barcha mijoz (USER) hisoblarining Backup holati.
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Barcha mijoz (USER) hisoblarining Backup holati.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/ceremonies/{ceremony_id}/media/:
+    get:
+      operationId: admin_backup_ceremonies_media_list
+      description: |-
+        Admin / Super Admin see (originals) and remove the media of any couple's ceremony.
+
+        **Ruxsat:** SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Istalgan mijoz marosimining media fayllari (faqat ruxsati borlar).
+      summary: Marosim rasm va videolari
+      parameters:
+      - in: path
+        name: ceremony_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyMedia'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.view
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.view
+      x-ownership-scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+        borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.view
+        role_requirements:
+          ADMIN:
+          - backup.view
+        ownership_scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+          borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/ceremonies/{ceremony_id}/media/{media_id}/:
+    delete:
+      operationId: admin_backup_ceremonies_media_destroy
+      description: |-
+        Admin / Super Admin see (originals) and remove the media of any couple's ceremony.
+
+        **Ruxsat:** SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Istalgan mijoz marosimining media fayllari (faqat ruxsati borlar).
+      summary: Faylni o'chirish (Drive savatchasiga)
+      parameters:
+      - in: path
+        name: ceremony_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-backup
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.manage
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.manage
+      x-ownership-scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+        borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.manage
+        role_requirements:
+          ADMIN:
+          - backup.manage
+        ownership_scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+          borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/ceremonies/{ceremony_id}/media/{media_id}/download/:
+    get:
+      operationId: admin_backup_ceremonies_media_download_retrieve
+      description: |-
+        Admin / Super Admin see (originals) and remove the media of any couple's ceremony.
+
+        **Ruxsat:** SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Istalgan mijoz marosimining media fayllari (faqat ruxsati borlar).
+      summary: Faylni yuklab olish (faqat obunasi faol ega, logosiz original)
+      parameters:
+      - in: path
+        name: ceremony_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '403':
+          description: No response body
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.view
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.view
+      x-ownership-scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+        borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.view
+        role_requirements:
+          ADMIN:
+          - backup.view
+        ownership_scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+          borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/ceremonies/{ceremony_id}/media/{media_id}/stream/:
+    get:
+      operationId: admin_backup_ceremonies_media_stream_retrieve
+      description: |-
+        Admin / Super Admin see (originals) and remove the media of any couple's ceremony.
+
+        **Ruxsat:** SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Istalgan mijoz marosimining media fayllari (faqat ruxsati borlar).
+      summary: Faylni ko'rish (oqim, Range)
+      parameters:
+      - in: path
+        name: ceremony_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '206':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.view
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.view
+      x-ownership-scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+        borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.view
+        role_requirements:
+          ADMIN:
+          - backup.view
+        ownership_scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+          borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/ceremonies/{ceremony_id}/media/{media_id}/thumbnail/:
+    get:
+      operationId: admin_backup_ceremonies_media_thumbnail_retrieve
+      description: |-
+        Admin / Super Admin see (originals) and remove the media of any couple's ceremony.
+
+        **Ruxsat:** SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Istalgan mijoz marosimining media fayllari (faqat ruxsati borlar).
+      summary: Kichik rasm (preview)
+      parameters:
+      - in: path
+        name: ceremony_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: size
+        schema:
+          type: integer
+          enum:
+          - 240
+          - 480
+          - 960
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '404':
+          description: No response body
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.view
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.view
+      x-ownership-scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+        borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.view
+        role_requirements:
+          ADMIN:
+          - backup.view
+        ownership_scope: Istalgan mijoz marosimining media fayllari (faqat ruxsati
+          borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/summary/:
+    get:
+      operationId: admin_backup_summary_retrieve
+      summary: Holatlar soni
+      tags:
+      - admin-backup
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.view
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.view
+      x-ownership-scope: Barcha mijoz (USER) hisoblarining Backup holati.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.view
+        role_requirements:
+          ADMIN:
+          - backup.view
+        ownership_scope: Barcha mijoz (USER) hisoblarining Backup holati.
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** SUPER_ADMIN yoki `backup.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Barcha mijoz (USER) hisoblarining Backup holati.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/backup/sync/:
+    post:
+      operationId: admin_backup_sync_create
+      summary: Hammasini hozir qayta hisoblash
+      tags:
+      - admin-backup
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: backup.manage
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - backup.manage
+      x-ownership-scope: Barcha mijoz (USER) hisoblarining Backup holati.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - backup.manage
+        role_requirements:
+          ADMIN:
+          - backup.manage
+        ownership_scope: Barcha mijoz (USER) hisoblarining Backup holati.
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** SUPER_ADMIN yoki `backup.manage` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Barcha mijoz (USER) hisoblarining Backup holati.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/finance/:
+    get:
+      operationId: admin_finance_list
+      description: |-
+        Kirim-chiqim: income from payments, computed AI costs, manual expenses, business debts.
+
+        **Ruxsat:** SUPER_ADMIN yoki `finance.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Platforma moliyasi (faqat ruxsati borlar).
+      summary: Qo'lda kiritilgan xarajatlar
+      tags:
+      - admin-finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Expense'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: finance.view
+        label: SUPER_ADMIN yoki `finance.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - finance.view
+      x-ownership-scope: Platforma moliyasi (faqat ruxsati borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - finance.view
+        role_requirements:
+          ADMIN:
+          - finance.view
+        ownership_scope: Platforma moliyasi (faqat ruxsati borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `finance.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+    post:
+      operationId: admin_finance_create
+      description: |-
+        Kirim-chiqim: income from payments, computed AI costs, manual expenses, business debts.
+
+        **Ruxsat:** SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Platforma moliyasi (faqat ruxsati borlar).
+      summary: Xarajat qo'shish
+      tags:
+      - admin-finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: finance.manage
+        label: SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - finance.manage
+      x-ownership-scope: Platforma moliyasi (faqat ruxsati borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - finance.manage
+        role_requirements:
+          ADMIN:
+          - finance.manage
+        ownership_scope: Platforma moliyasi (faqat ruxsati borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/finance/{id}/:
+    delete:
+      operationId: admin_finance_destroy
+      description: |-
+        Kirim-chiqim: income from payments, computed AI costs, manual expenses, business debts.
+
+        **Ruxsat:** SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Platforma moliyasi (faqat ruxsati borlar).
+      summary: Xarajatni o'chirish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-finance
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: finance.manage
+        label: SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - finance.manage
+      x-ownership-scope: Platforma moliyasi (faqat ruxsati borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - finance.manage
+        role_requirements:
+          ADMIN:
+          - finance.manage
+        ownership_scope: Platforma moliyasi (faqat ruxsati borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/finance/rate/:
+    patch:
+      operationId: admin_finance_rate_partial_update
+      description: |-
+        Kirim-chiqim: income from payments, computed AI costs, manual expenses, business debts.
+
+        **Ruxsat:** SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Platforma moliyasi (faqat ruxsati borlar).
+      summary: Dollar kursini o'zgartirish (AI xarajatlari so'mga shu kurs bilan o'giriladi)
+      tags:
+      - admin-finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUsdRateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUsdRateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUsdRateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsdRate'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: finance.manage
+        label: SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - finance.manage
+      x-ownership-scope: Platforma moliyasi (faqat ruxsati borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - finance.manage
+        role_requirements:
+          ADMIN:
+          - finance.manage
+        ownership_scope: Platforma moliyasi (faqat ruxsati borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `finance.manage` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/finance/report/:
+    get:
+      operationId: admin_finance_report_retrieve
+      description: |-
+        Kirim-chiqim: income from payments, computed AI costs, manual expenses, business debts.
+
+        **Ruxsat:** SUPER_ADMIN yoki `finance.view` ruxsatli ADMIN
+
+        **Ma'lumot doirasi:** Platforma moliyasi (faqat ruxsati borlar).
+      summary: Oylik kirim-chiqim hisoboti
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: 'YYYY-MM (standart: joriy oy)'
+      tags:
+      - admin-finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: finance.view
+        label: SUPER_ADMIN yoki `finance.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - finance.view
+      x-ownership-scope: Platforma moliyasi (faqat ruxsati borlar).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - finance.view
+        role_requirements:
+          ADMIN:
+          - finance.view
+        ownership_scope: Platforma moliyasi (faqat ruxsati borlar).
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `finance.view` ruxsatli ADMIN
+      x-api-version: v1
       x-documentation:
         status: DOCUMENTED
         missing: []
@@ -7304,6 +8885,82 @@ paths:
       x-documentation:
         status: DOCUMENTED
         missing: []
+  /api/v1/admin/virtual-tryon/categories/:
+    get:
+      operationId: admin_virtual_tryon_categories_list
+      description: |-
+        List active garment categories for the Admin / Super Admin garment creation form.
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      summary: Kiyim kategoriyalari (admin)
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryRef'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.view
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.view
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.view
+        role_requirements:
+          ADMIN:
+          - tryon.view
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
   /api/v1/admin/virtual-tryon/garments/:
     get:
       operationId: admin_virtual_tryon_garments_list
@@ -8340,6 +9997,832 @@ paths:
         label: SUPER_ADMIN yoki `tryon.approve` ruxsatli ADMIN
       x-api-version: v1
       description: '**Ruxsat:** SUPER_ADMIN yoki `tryon.approve` ruxsatli ADMIN'
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/virtual-tryon/looks/:
+    get:
+      operationId: admin_virtual_tryon_looks_list
+      description: |-
+        Staff gallery of every virtual try-on look generated by users (with Google Drive sync status).
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      summary: Foydalanuvchilar kiyib ko'rgan obrazlar (admin)
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminSavedLookList'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.view
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.view
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.view
+        role_requirements:
+          ADMIN:
+          - tryon.view
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/virtual-tryon/looks/{id}/:
+    get:
+      operationId: admin_virtual_tryon_looks_retrieve
+      description: |-
+        Staff gallery of every virtual try-on look generated by users (with Google Drive sync status).
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      summary: Kiyib ko'rilgan obraz tafsilotlari
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSavedLook'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.view
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.view
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.view
+        role_requirements:
+          ADMIN:
+          - tryon.view
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+    delete:
+      operationId: admin_virtual_tryon_looks_destroy
+      description: |-
+        Staff gallery of every virtual try-on look generated by users (with Google Drive sync status).
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.delete` ruxsatli ADMIN
+      summary: Kiyib ko'rilgan obraz (rasm/video)ni o'chirish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.delete
+        label: SUPER_ADMIN yoki `tryon.delete` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.delete
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.delete
+        role_requirements:
+          ADMIN:
+          - tryon.delete
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.delete` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/virtual-tryon/looks/{id}/image/:
+    get:
+      operationId: admin_virtual_tryon_looks_image_retrieve
+      description: |-
+        Staff gallery of every virtual try-on look generated by users (with Google Drive sync status).
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      summary: Kiyib ko'rilgan obraz rasmi (admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.view
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.view
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.view
+        role_requirements:
+          ADMIN:
+          - tryon.view
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/virtual-tryon/looks/{id}/sync-drive/:
+    post:
+      operationId: admin_virtual_tryon_looks_sync_drive_create
+      description: |-
+        Staff gallery of every virtual try-on look generated by users (with Google Drive sync status).
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.update` ruxsatli ADMIN
+      summary: Obrazni Google Drive'ga yuklash
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSavedLook'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.update
+        label: SUPER_ADMIN yoki `tryon.update` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.update
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.update
+        role_requirements:
+          ADMIN:
+          - tryon.update
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.update` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/virtual-tryon/looks/{id}/video/:
+    get:
+      operationId: admin_virtual_tryon_looks_video_retrieve
+      description: |-
+        Staff gallery of every virtual try-on look generated by users (with Google Drive sync status).
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      summary: Kiyib ko'rilgan obraz videosi (admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.view
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.view
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.view
+        role_requirements:
+          ADMIN:
+          - tryon.view
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/virtual-tryon/orders/:
+    get:
+      operationId: admin_virtual_tryon_orders_list
+      description: |-
+        Staff view of all garment orders placed by users.
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      summary: Sotib olingan kiyim buyurtmalari (admin)
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminGarmentOrderList'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.view
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.view
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.view
+        role_requirements:
+          ADMIN:
+          - tryon.view
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/admin/virtual-tryon/orders/{id}/:
+    get:
+      operationId: admin_virtual_tryon_orders_retrieve
+      description: |-
+        Staff view of all garment orders placed by users.
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      summary: Buyurtma tafsilotlari (admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminGarmentOrder'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.view
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.view
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.view
+        role_requirements:
+          ADMIN:
+          - tryon.view
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.view` ruxsatli ADMIN
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+    patch:
+      operationId: admin_virtual_tryon_orders_partial_update
+      description: |-
+        Staff view of all garment orders placed by users.
+
+        **Ruxsat:** SUPER_ADMIN yoki `tryon.update` ruxsatli ADMIN
+      summary: Buyurtma holatini yangilash
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - admin-virtual-tryon
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderStatusUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderStatusUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderStatusUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminGarmentOrder'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - ADMIN
+        - SUPER_ADMIN
+        permission: tryon.update
+        label: SUPER_ADMIN yoki `tryon.update` ruxsatli ADMIN
+      x-allowed-roles:
+      - ADMIN
+      - SUPER_ADMIN
+      x-auth-type: JWT
+      x-required-permissions:
+      - tryon.update
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - ADMIN
+        - SUPER_ADMIN
+        auth_type: JWT
+        required_permissions:
+        - tryon.update
+        role_requirements:
+          ADMIN:
+          - tryon.update
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - HasAdminPermission
+        status: DERIVED
+        review_reasons: []
+        label: SUPER_ADMIN yoki `tryon.update` ruxsatli ADMIN
+      x-api-version: v1
       x-documentation:
         status: DOCUMENTED
         missing: []
@@ -14960,6 +17443,73 @@ paths:
       x-documentation:
         status: DOCUMENTED
         missing: []
+  /api/v1/me/backup/:
+    get:
+      operationId: me_backup_retrieve
+      summary: Mening Backup holatim
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyBackup'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z holati.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z holati.
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z holati.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
   /api/v1/me/ceremonies/:
     get:
       operationId: me_ceremonies_list
@@ -16997,6 +19547,230 @@ paths:
       x-documentation:
         status: DOCUMENTED
         missing: []
+  /api/v1/me/notifications/:
+    get:
+      operationId: me_notifications_list
+      summary: Bildirishnomalarim
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z bildirishnomalari; boshqasiniki 404.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z bildirishnomalari; boshqasiniki 404.
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z bildirishnomalari; boshqasiniki 404.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/me/notifications/{id}/read/:
+    post:
+      operationId: me_notifications_read_create
+      summary: O'qildi deb belgilash
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z bildirishnomalari; boshqasiniki 404.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z bildirishnomalari; boshqasiniki 404.
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z bildirishnomalari; boshqasiniki 404.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/me/notifications/read-all/:
+    post:
+      operationId: me_notifications_read_all_create
+      summary: Hammasini o'qildi deb belgilash
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z bildirishnomalari; boshqasiniki 404.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z bildirishnomalari; boshqasiniki 404.
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z bildirishnomalari; boshqasiniki 404.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
   /api/v1/me/studio-chats/:
     get:
       operationId: me_studio_chats_list
@@ -17513,6 +20287,81 @@ paths:
         **Ruxsat:** VENUE_OWNER yoki STUDIO yoki USER
 
         **Ma'lumot doirasi:** Faqat so'rovchining o'z obunalari; boshqasiniki 404.
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/me/subscriptions/billing/:
+    get:
+      operationId: me_subscriptions_billing_list
+      summary: O'z bizneslarimning majburiy oylik to'lov holati (OK / GRACE / OVERDUE)
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BusinessBilling'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        - STUDIO
+        - VENUE_OWNER
+        permission: null
+        label: VENUE_OWNER yoki STUDIO yoki USER
+      x-allowed-roles:
+      - USER
+      - STUDIO
+      - VENUE_OWNER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'zi egasi bo'lgan bizneslar.
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        - STUDIO
+        - VENUE_OWNER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'zi egasi bo'lgan bizneslar.
+        conditions: []
+        permission_classes:
+        - IsSubscriberAccount
+        status: DERIVED
+        review_reasons: []
+        label: VENUE_OWNER yoki STUDIO yoki USER
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** VENUE_OWNER yoki STUDIO yoki USER
+
+        **Ma'lumot doirasi:** Faqat o'zi egasi bo'lgan bizneslar.
       x-documentation:
         status: DOCUMENTED
         missing: []
@@ -27438,6 +30287,265 @@ paths:
       x-documentation:
         status: DOCUMENTED
         missing: []
+  /api/v1/virtual-tryon/ai/render/:
+    post:
+      operationId: virtual_tryon_ai_render_create
+      description: |-
+        Snapshot AI try-on: user camera photo + selected garment reference → OpenAI Image Edit.
+
+        **Ruxsat:** USER
+
+        **Shartlar:**
+        * Faqat tasdiqlangan va ai_reference_image ga ega kiyimlar uchun.
+        * Foydalanuvchi surati serverda saqlanmaydi; faqat AI xizmatiga yuboriladi.
+      summary: Kamera surati ustida kiyimni AI bilan kiyib ko'rish (OpenAI)
+      tags:
+      - virtual-tryon
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AiRenderRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiRenderResponse'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: null
+      x-access-conditions:
+      - Faqat tasdiqlangan va ai_reference_image ga ega kiyimlar uchun.
+      - Foydalanuvchi surati serverda saqlanmaydi; faqat AI xizmatiga yuboriladi.
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: null
+        conditions:
+        - Faqat tasdiqlangan va ai_reference_image ga ega kiyimlar uchun.
+        - Foydalanuvchi surati serverda saqlanmaydi; faqat AI xizmatiga yuboriladi.
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/virtual-tryon/ai/render-video/:
+    post:
+      operationId: virtual_tryon_ai_render_video_create
+      description: |-
+        Video Virtual Try-On: short camera video + garment → MP4.
+
+        With fal.ai configured the render runs in the background: the response is ``202`` with a
+        ``job_id``; poll ``ai/render-video/{job_id}/`` until ``status`` is ``DONE`` or ``FAILED``.
+        Otherwise (Replicate / OpenAI keyframes) it answers ``200`` with the finished video.
+
+        **Ruxsat:** USER
+      summary: Kamera videosi ustida kiyimni AI bilan kiyib ko'rish (MP4 video)
+      tags:
+      - virtual-tryon
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AiRenderVideoRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/virtual-tryon/ai/render-video/{job_id}/:
+    get:
+      operationId: virtual_tryon_ai_render_video_retrieve
+      description: |-
+        Status of a background video try-on; returns the finished video once it is ready.
+
+        **Ruxsat:** USER
+      summary: AI video tayyorlanish holati (PENDING / FINALIZING / DONE / FAILED)
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: null
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: null
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
   /api/v1/virtual-tryon/ai/status/:
     get:
       operationId: virtual_tryon_ai_status_retrieve
@@ -28341,6 +31449,87 @@ paths:
       x-documentation:
         status: DOCUMENTED
         missing: []
+  /api/v1/virtual-tryon/looks/{id}/download/:
+    get:
+      operationId: virtual_tryon_looks_download_retrieve
+      summary: 'Obrazni yuklab olish (Premium: logosiz, oddiy: MarosimGo logosi bilan)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z obrazlari (boshqalarniki 404).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z obrazlari (boshqalarniki 404).
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z obrazlari (boshqalarniki 404).
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
   /api/v1/virtual-tryon/looks/{id}/image/:
     get:
       operationId: virtual_tryon_looks_image_retrieve
@@ -28419,6 +31608,337 @@ paths:
         **Ruxsat:** USER
 
         **Ma'lumot doirasi:** Faqat o'z obrazlari (boshqalarniki 404).
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/virtual-tryon/looks/{id}/video/:
+    get:
+      operationId: virtual_tryon_looks_video_retrieve
+      summary: Saqlangan AI video (faqat egasi)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z obrazlari (boshqalarniki 404).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z obrazlari (boshqalarniki 404).
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      description: |-
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z obrazlari (boshqalarniki 404).
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/virtual-tryon/orders/:
+    get:
+      operationId: virtual_tryon_orders_list
+      description: |-
+        User garment orders placed after virtual try-on.
+
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z buyurtmalari (boshqalarniki 404).
+      summary: Mening kiyim buyurtmalarim
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGarmentOrderList'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z buyurtmalari (boshqalarniki 404).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z buyurtmalari (boshqalarniki 404).
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+    post:
+      operationId: virtual_tryon_orders_create
+      description: |-
+        User garment orders placed after virtual try-on.
+
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z buyurtmalari (boshqalarniki 404).
+      summary: Kiyim sotib olish (buyurtma berish)
+      tags:
+      - virtual-tryon
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GarmentOrderCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GarmentOrderCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GarmentOrderCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GarmentOrder'
+          description: ''
+        '400':
+          description: validation_error — maydonlar bo'yicha xatolar `details` ichida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z buyurtmalari (boshqalarniki 404).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z buyurtmalari (boshqalarniki 404).
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
+      x-documentation:
+        status: DOCUMENTED
+        missing: []
+  /api/v1/virtual-tryon/orders/{id}/:
+    get:
+      operationId: virtual_tryon_orders_retrieve
+      description: |-
+        User garment orders placed after virtual try-on.
+
+        **Ruxsat:** USER
+
+        **Ma'lumot doirasi:** Faqat o'z buyurtmalari (boshqalarniki 404).
+      summary: Buyurtma tafsilotlari
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - virtual-tryon
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GarmentOrder'
+          description: ''
+        '401':
+          description: not_authenticated / invalid_credentials / session_invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: permission_denied — rol yoki ruxsat yetarli emas (yoki CSRF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: throttled / account_locked — `details.retry_after` soniyalarda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-access:
+        auth_required: true
+        roles:
+        - USER
+        permission: null
+        label: USER
+      x-allowed-roles:
+      - USER
+      x-auth-type: JWT
+      x-required-permissions: []
+      x-ownership-scope: Faqat o'z buyurtmalari (boshqalarniki 404).
+      x-access-conditions: []
+      x-access-status: DERIVED
+      x-access-policy:
+        allowed_roles:
+        - USER
+        auth_type: JWT
+        required_permissions: []
+        role_requirements: {}
+        ownership_scope: Faqat o'z buyurtmalari (boshqalarniki 404).
+        conditions: []
+        permission_classes:
+        - IsClientUser
+        status: DERIVED
+        review_reasons: []
+        label: USER
+      x-api-version: v1
       x-documentation:
         status: DOCUMENTED
         missing: []
@@ -28936,7 +32456,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionsEnum'
-          maxItems: 37
+          maxItems: 41
       required:
       - created_at
       - full_name
@@ -28947,6 +32467,61 @@ components:
       - pinfl_masked
       - role
       - updated_at
+    AdminBackupRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        phone_number:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/BackupStateEnum'
+        first_video_at:
+          type: string
+          format: date-time
+          nullable: true
+        grace_started_at:
+          type: string
+          format: date-time
+          nullable: true
+        grace_ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        grace_reason:
+          type: string
+        backup_since:
+          type: string
+          format: date-time
+          nullable: true
+        premium_until:
+          type: string
+          format: date-time
+          nullable: true
+        ceremonies:
+          type: integer
+        videos:
+          type: integer
+        media_bytes:
+          type: integer
+      required:
+      - backup_since
+      - ceremonies
+      - first_video_at
+      - full_name
+      - grace_ends_at
+      - grace_reason
+      - grace_started_at
+      - id
+      - media_bytes
+      - phone_number
+      - premium_until
+      - status
+      - videos
     AdminConversation:
       type: object
       properties:
@@ -29084,6 +32659,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Color'
+        brand:
+          type: string
+          maxLength: 80
+        material:
+          type: string
+          maxLength: 120
+        stock_quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        delivery_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        care_instructions:
+          type: string
+          maxLength: 200
         cover_image_url:
           type: string
           nullable: true
@@ -29146,6 +32740,122 @@ components:
       - studio
       - tryon_ready
       - updated_at
+    AdminGarmentOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        garment:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        look:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        size:
+          type: string
+          readOnly: true
+        color:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        total_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        customer_phone:
+          type: string
+          readOnly: true
+        delivery_type:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryTypeEnum'
+          readOnly: true
+        delivery_type_label:
+          type: string
+          readOnly: true
+        delivery_address:
+          type: string
+          readOnly: true
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/GarmentPaymentMethodEnum'
+          readOnly: true
+        payment_method_label:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/GarmentOrderStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        user:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        look_image:
+          type: string
+          nullable: true
+          readOnly: true
+        look_drive_url:
+          type: string
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - color
+      - created_at
+      - currency
+      - customer_name
+      - customer_phone
+      - delivery_address
+      - delivery_type
+      - delivery_type_label
+      - garment
+      - id
+      - look
+      - look_drive_url
+      - look_image
+      - notes
+      - payment_method
+      - payment_method_label
+      - quantity
+      - size
+      - status
+      - status_label
+      - total_price
+      - unit_price
+      - updated_at
+      - user
     AdminGarmentRequest:
       type: object
       properties:
@@ -29177,6 +32887,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ColorRequest'
+        brand:
+          type: string
+          maxLength: 80
+        material:
+          type: string
+          maxLength: 120
+        stock_quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        delivery_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        care_instructions:
+          type: string
+          maxLength: 200
         cover_image:
           type: string
           format: binary
@@ -29325,7 +33054,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionsEnum'
-          maxItems: 37
+          maxItems: 41
     AdminReview:
       type: object
       description: 'Panel view: incl. the author''s account so moderators can act
@@ -29378,6 +33107,57 @@ components:
       - ADMIN
       type: string
       description: '* `ADMIN` - Admin'
+    AdminSavedLook:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        garment:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        image:
+          type: string
+          readOnly: true
+        video:
+          type: string
+          nullable: true
+          readOnly: true
+        width:
+          type: integer
+          readOnly: true
+        height:
+          type: integer
+          readOnly: true
+        drive_file_id:
+          type: string
+          readOnly: true
+        drive_web_url:
+          type: string
+          format: uri
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - drive_file_id
+      - drive_web_url
+      - garment
+      - height
+      - id
+      - image
+      - user
+      - video
+      - width
     AdminSubscription:
       type: object
       description: What the couple sees about their own purchase (no admin identity).
@@ -29427,6 +33207,12 @@ components:
           type: integer
           readOnly: true
         max_viewers:
+          type: integer
+          readOnly: true
+        ai_video_per_month:
+          type: integer
+          readOnly: true
+        ai_photo_per_month:
           type: integer
           readOnly: true
         starts_at:
@@ -29483,6 +33269,8 @@ components:
           nullable: true
       required:
       - admin_note
+      - ai_photo_per_month
+      - ai_video_per_month
       - created_at
       - currency
       - decided_at
@@ -29801,9 +33589,28 @@ components:
         * `ARCHIVED` - Arxiv
     AiProviderEnum:
       enum:
+      - openai
       - anthropic
       type: string
-      description: '* `anthropic` - Anthropic (Claude)'
+      description: |-
+        * `openai` - OpenAI (GPT)
+        * `anthropic` - Anthropic (Claude)
+    AiQuota:
+      type: object
+      properties:
+        video_limit:
+          type: integer
+        video_left:
+          type: integer
+        photo_limit:
+          type: integer
+        photo_left:
+          type: integer
+      required:
+      - photo_left
+      - photo_limit
+      - video_left
+      - video_limit
     AiReferenceUploadRequest:
       type: object
       properties:
@@ -29817,6 +33624,54 @@ components:
           maxLength: 300
       required:
       - image
+    AiRenderRequestRequest:
+      type: object
+      properties:
+        garment:
+          type: string
+          format: uuid
+        photo:
+          type: string
+          format: binary
+      required:
+      - garment
+      - photo
+    AiRenderResponse:
+      type: object
+      properties:
+        image:
+          type: string
+          description: Data URL (data:image/jpeg;base64,...) — AI kiyib ko'rish natijasi.
+        width:
+          type: integer
+        height:
+          type: integer
+        model:
+          type: string
+        latency_ms:
+          type: integer
+        garment:
+          type: string
+          format: uuid
+      required:
+      - garment
+      - height
+      - image
+      - latency_ms
+      - model
+      - width
+    AiRenderVideoRequestRequest:
+      type: object
+      properties:
+        garment:
+          type: string
+          format: uuid
+        video:
+          type: string
+          format: binary
+      required:
+      - garment
+      - video
     AiReportReasonEnum:
       enum:
       - WRONG_INFO
@@ -29906,9 +33761,27 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Server AI xizmati (Decart) kaliti bilan sozlangan.
+          description: Server AI xizmati (Decart yoki OpenAI) kaliti bilan sozlangan.
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          default: realtime
+          description: |-
+            realtime = Decart WebRTC jonli video; snapshot = OpenAI kamera kadri orqali AI kiyib ko'rish.
+
+            * `realtime` - realtime
+            * `snapshot` - snapshot
         model:
           type: string
+        is_premium:
+          type: boolean
+          default: false
+          description: 'Faol Premium obuna bormi: true = logosiz yuklab olish, false
+            = MarosimGo logosi bilan.'
+        quota:
+          allOf:
+          - $ref: '#/components/schemas/AiQuota'
+          description: Shu oydagi AI video / foto limiti va qolgani.
         max_session_seconds:
           type: integer
         seconds_left_today:
@@ -29924,6 +33797,7 @@ components:
       - enabled
       - max_session_seconds
       - model
+      - quota
       - seconds_left_today
       - sessions_left_today
     AiToken:
@@ -30195,6 +34069,18 @@ components:
       - target_id
       - target_label
       - target_type
+    BackupStateEnum:
+      enum:
+      - NO_VIDEO
+      - TRIAL
+      - PREMIUM
+      - BACKUP
+      type: string
+      description: |-
+        * `NO_VIDEO` - NO_VIDEO
+        * `TRIAL` - TRIAL
+        * `PREMIUM` - PREMIUM
+        * `BACKUP` - BACKUP
     BlankEnum:
       enum:
       - ''
@@ -30435,6 +34321,57 @@ components:
           type: string
           format: uuid
           writeOnly: true
+    BusinessBilling:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/BusinessKindEnum'
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/BusinessBillingStateEnum'
+        monthly_fee:
+          type: integer
+        paid_until:
+          type: string
+          format: date-time
+          nullable: true
+        grace_until:
+          type: string
+          format: date-time
+        visible:
+          type: boolean
+          description: Ommaviy katalogda ko'rinadimi
+      required:
+      - grace_until
+      - id
+      - kind
+      - monthly_fee
+      - name
+      - paid_until
+      - state
+      - visible
+    BusinessBillingStateEnum:
+      enum:
+      - OK
+      - GRACE
+      - OVERDUE
+      type: string
+      description: |-
+        * `OK` - OK
+        * `GRACE` - GRACE
+        * `OVERDUE` - OVERDUE
+    BusinessKindEnum:
+      enum:
+      - studio
+      - venue
+      type: string
+      description: |-
+        * `studio` - studio
+        * `venue` - venue
     Category:
       type: object
       properties:
@@ -30937,6 +34874,21 @@ components:
       - recent_profiles
       - role_distribution
       - totals
+    DateBodyRequest:
+      type: object
+      properties:
+        until:
+          type: string
+          format: date-time
+          description: Yangi tugash sanasi (ISO)
+        days:
+          type: integer
+          maximum: 3650
+          minimum: 1
+          description: Yoki bugundan N kun
+        note:
+          type: string
+          maxLength: 300
     DayStatusWriteRequest:
       type: object
       properties:
@@ -30976,6 +34928,14 @@ components:
           maxLength: 500
       required:
       - reason
+    DeliveryTypeEnum:
+      enum:
+      - DELIVERY
+      - PICKUP
+      type: string
+      description: |-
+        * `DELIVERY` - Kuryer orqali yetkazib berish
+        * `PICKUP` - Do'kondan olib ketish
     DevcenterChangelog:
       type: object
       properties:
@@ -31408,6 +35368,85 @@ components:
         * `BIRTHDAY` - Tug'ilgan kun
         * `ANNIVERSARY` - Yubiley
         * `OTHER` - Boshqa marosim
+    Expense:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          $ref: '#/components/schemas/ExpenseCategoryEnum'
+        title:
+          type: string
+          maxLength: 120
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        spent_on:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+        created_by_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - category
+      - created_at
+      - created_by_name
+      - id
+      - spent_on
+      - title
+    ExpenseCategoryEnum:
+      enum:
+      - AI
+      - SERVER
+      - STORAGE
+      - SMS
+      - MARKETING
+      - SALARY
+      - OTHER
+      type: string
+      description: |-
+        * `AI` - AI xizmatlari (qo'lda)
+        * `SERVER` - Server / hosting
+        * `STORAGE` - Bulutli xotira (Google Drive)
+        * `SMS` - SMS / aloqa
+        * `MARKETING` - Reklama
+        * `SALARY` - Ish haqi
+        * `OTHER` - Boshqa
+    ExpenseRequest:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/ExpenseCategoryEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        spent_on:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - amount
+      - category
+      - spent_on
+      - title
     Favorite:
       type: object
       properties:
@@ -31507,6 +35546,21 @@ components:
           items:
             $ref: '#/components/schemas/Color'
           readOnly: true
+        brand:
+          type: string
+          readOnly: true
+        material:
+          type: string
+          readOnly: true
+        stock_quantity:
+          type: integer
+          readOnly: true
+        delivery_days:
+          type: integer
+          readOnly: true
+        care_instructions:
+          type: string
+          readOnly: true
         cover_image:
           type: string
           nullable: true
@@ -31548,16 +35602,21 @@ components:
       - ai_ready
       - ai_reference_image
       - asset_type
+      - brand
+      - care_instructions
       - category
       - colors
       - cover_image
       - currency
+      - delivery_days
       - description
       - id
       - is_favorite
+      - material
       - name
       - price
       - sizes
+      - stock_quantity
       - studio_name
       - tryon_ready
       - updated_at
@@ -31649,6 +35708,179 @@ components:
         * `MEN` - Erkaklar
         * `WOMEN` - Ayollar
         * `UNISEX` - Hamma uchun
+    GarmentOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        garment:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        look:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        size:
+          type: string
+          readOnly: true
+        color:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        total_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        customer_phone:
+          type: string
+          readOnly: true
+        delivery_type:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryTypeEnum'
+          readOnly: true
+        delivery_type_label:
+          type: string
+          readOnly: true
+        delivery_address:
+          type: string
+          readOnly: true
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/GarmentPaymentMethodEnum'
+          readOnly: true
+        payment_method_label:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/GarmentOrderStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - color
+      - created_at
+      - currency
+      - customer_name
+      - customer_phone
+      - delivery_address
+      - delivery_type
+      - delivery_type_label
+      - garment
+      - id
+      - look
+      - notes
+      - payment_method
+      - payment_method_label
+      - quantity
+      - size
+      - status
+      - status_label
+      - total_price
+      - unit_price
+    GarmentOrderCreateRequest:
+      type: object
+      properties:
+        garment:
+          type: string
+          format: uuid
+        look:
+          type: string
+          format: uuid
+          nullable: true
+        size:
+          type: string
+          minLength: 1
+          maxLength: 20
+        color:
+          type: string
+          default: ''
+          maxLength: 40
+        quantity:
+          type: integer
+          maximum: 20
+          minimum: 1
+          default: 1
+        customer_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        customer_phone:
+          type: string
+          minLength: 1
+          maxLength: 32
+        delivery_type:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryTypeEnum'
+          default: DELIVERY
+        delivery_address:
+          type: string
+          default: ''
+          maxLength: 300
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/GarmentPaymentMethodEnum'
+          default: CASH
+        notes:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - customer_name
+      - customer_phone
+      - garment
+      - size
+    GarmentOrderStatusEnum:
+      enum:
+      - NEW
+      - CONFIRMED
+      - PREPARING
+      - SHIPPED
+      - DELIVERED
+      - CANCELLED
+      type: string
+      description: |-
+        * `NEW` - Yangi
+        * `CONFIRMED` - Tasdiqlangan
+        * `PREPARING` - Tayyorlanmoqda
+        * `SHIPPED` - Yo'lda
+        * `DELIVERED` - Yetkazildi
+        * `CANCELLED` - Bekor qilindi
+    GarmentPaymentMethodEnum:
+      enum:
+      - CASH
+      - CARD
+      type: string
+      description: |-
+        * `CASH` - Naqd (yetkazilganda)
+        * `CARD` - Karta orqali (Click / Payme)
     GoogleDriveConnect:
       type: object
       properties:
@@ -32465,6 +36697,14 @@ components:
         * `video/webm` - video/webm
         * `video/x-m4v` - video/x-m4v
         * `video/x-matroska` - video/x-matroska
+    ModeEnum:
+      enum:
+      - realtime
+      - snapshot
+      type: string
+      description: |-
+        * `realtime` - realtime
+        * `snapshot` - snapshot
     MonitoringEndpointCatalog:
       type: object
       properties:
@@ -32544,6 +36784,31 @@ components:
       - top_endpoints
       - totals
       - window
+    MyBackup:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/BackupStateEnum'
+        in_backup:
+          type: boolean
+        grace_ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        premium_until:
+          type: string
+          format: date-time
+          nullable: true
+        backup_since:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - backup_since
+      - grace_ends_at
+      - in_backup
+      - premium_until
+      - status
     MyBooking:
       type: object
       properties:
@@ -32902,6 +37167,12 @@ components:
         max_viewers:
           type: integer
           readOnly: true
+        ai_video_per_month:
+          type: integer
+          readOnly: true
+        ai_photo_per_month:
+          type: integer
+          readOnly: true
         starts_at:
           type: string
           format: date-time
@@ -32935,6 +37206,8 @@ components:
           nullable: true
       required:
       - admin_note
+      - ai_photo_per_month
+      - ai_video_per_month
       - created_at
       - currency
       - decided_at
@@ -32993,6 +37266,63 @@ components:
       - plans
       - purchase_enabled
       - viewer_limit
+    NoteRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 300
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/NotificationKindEnum'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          readOnly: true
+        link:
+          type: string
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - id
+      - kind
+      - link
+      - read_at
+      - title
+    NotificationKindEnum:
+      enum:
+      - TRIAL_ENDED
+      - PREMIUM_ENDED
+      - BACKUP_RELEASED
+      - BACKUP_ADMIN
+      - INFO
+      type: string
+      description: |-
+        * `TRIAL_ENDED` - Sinov muddati tugadi — Backup
+        * `PREMIUM_ENDED` - Premium tugadi
+        * `BACKUP_RELEASED` - Backupdan chiqarildi
+        * `BACKUP_ADMIN` - Admin Backupga o'tkazdi
+        * `INFO` - Xabar
     NullEnum:
       enum:
       - null
@@ -33613,6 +37943,35 @@ components:
           type: integer
         total_pages:
           type: integer
+    PaginatedAdminBackupRowList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminBackupRow'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
     PaginatedAdminConversationList:
       type: object
       required:
@@ -33700,6 +38059,35 @@ components:
           type: integer
         total_pages:
           type: integer
+    PaginatedAdminGarmentOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminGarmentOrder'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
     PaginatedAdminList:
       type: object
       required:
@@ -33781,6 +38169,35 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminReview'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+    PaginatedAdminSavedLookList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSavedLook'
         page:
           type: integer
         page_size:
@@ -34071,6 +38488,35 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Garment'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+    PaginatedGarmentOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GarmentOrder'
         page:
           type: integer
         page_size:
@@ -34520,6 +38966,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ColorRequest'
+        brand:
+          type: string
+          maxLength: 80
+        material:
+          type: string
+          maxLength: 120
+        stock_quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        delivery_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        care_instructions:
+          type: string
+          maxLength: 200
         cover_image:
           type: string
           format: binary
@@ -34538,6 +39003,11 @@ components:
         ai_prompt:
           type: string
           maxLength: 300
+    PatchedAdminOrderStatusUpdateRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/GarmentOrderStatusEnum'
     PatchedAdminReportUpdateRequest:
       type: object
       properties:
@@ -34596,7 +39066,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionsEnum'
-          maxItems: 37
+          maxItems: 41
     PatchedAdminReviewRequest:
       type: object
       description: 'Panel view: incl. the author''s account so moderators can act
@@ -35077,6 +39547,15 @@ components:
           type: integer
           maximum: 1000
           minimum: 1
+        ai_video_per_month:
+          type: integer
+          maximum: 500
+          minimum: 0
+        ai_photo_per_month:
+          type: integer
+          maximum: 5000
+          minimum: 0
+        perks: {}
         is_active:
           type: boolean
         position:
@@ -35148,6 +39627,13 @@ components:
           writeOnly: true
         is_active:
           type: boolean
+    PatchedUsdRateRequest:
+      type: object
+      properties:
+        usd_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
     PatchedVenueHallRequest:
       type: object
       properties:
@@ -35277,6 +39763,10 @@ components:
       - subscriptions.create
       - subscriptions.update
       - subscriptions.plans
+      - backup.view
+      - backup.manage
+      - finance.view
+      - finance.manage
       - requests.view
       - requests.media_delete
       - tryon.view
@@ -35316,6 +39806,10 @@ components:
         * `subscriptions.create` - subscriptions.create
         * `subscriptions.update` - subscriptions.update
         * `subscriptions.plans` - subscriptions.plans
+        * `backup.view` - backup.view
+        * `backup.manage` - backup.manage
+        * `finance.view` - finance.view
+        * `finance.manage` - finance.manage
         * `requests.view` - requests.view
         * `requests.media_delete` - requests.media_delete
         * `tryon.view` - tryon.view
@@ -35368,6 +39862,15 @@ components:
           type: integer
           maximum: 1000
           minimum: 1
+        ai_video_per_month:
+          type: integer
+          maximum: 500
+          minimum: 0
+        ai_photo_per_month:
+          type: integer
+          maximum: 5000
+          minimum: 0
+        perks: {}
         is_active:
           type: boolean
         position:
@@ -35413,6 +39916,15 @@ components:
           type: integer
           maximum: 1000
           minimum: 1
+        ai_video_per_month:
+          type: integer
+          maximum: 500
+          minimum: 0
+        ai_photo_per_month:
+          type: integer
+          maximum: 5000
+          minimum: 0
+        perks: {}
         is_active:
           type: boolean
         position:
@@ -35452,6 +39964,15 @@ components:
           type: integer
           maximum: 1000
           minimum: 1
+        ai_video_per_month:
+          type: integer
+          maximum: 500
+          minimum: 0
+        ai_photo_per_month:
+          type: integer
+          maximum: 5000
+          minimum: 0
+        perks: {}
         is_active:
           type: boolean
         position:
@@ -36315,6 +40836,11 @@ components:
           type: string
           readOnly: true
           description: Faqat egasi yuklab oladigan himoyalangan manzil.
+        video:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Agar video try-on bo'lsa — MP4 video manzili.
         width:
           type: integer
           readOnly: true
@@ -36331,6 +40857,7 @@ components:
       - height
       - id
       - image
+      - video
       - width
     SavedLookCreateRequest:
       type: object
@@ -36996,19 +41523,11 @@ components:
         name:
           type: string
         kind:
-          $ref: '#/components/schemas/SubscriptionTargetKindEnum'
+          $ref: '#/components/schemas/BusinessKindEnum'
       required:
       - id
       - kind
       - name
-    SubscriptionTargetKindEnum:
-      enum:
-      - studio
-      - venue
-      type: string
-      description: |-
-        * `studio` - studio
-        * `venue` - venue
     Summary:
       type: object
       properties:
@@ -37364,6 +41883,15 @@ components:
       - output_tokens
       - provider
       - status
+    UsdRate:
+      type: object
+      properties:
+        usd_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - usd_rate
     UserConversation:
       type: object
       properties:

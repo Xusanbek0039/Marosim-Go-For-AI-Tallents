@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "uz.marosimgo.app"
+    namespace "uz.marosimgo.toyxona"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "uz.marosimgo.app"
+        applicationId "uz.marosimgo.toyxona"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">MarosimGo</string>
-    <string name="title_activity_main">MarosimGo</string>
-    <string name="package_name">uz.marosimgo.app</string>
-    <string name="custom_url_scheme">uz.marosimgo.app</string>
+    <string name="app_name">"MG To'yxona"</string>
+    <string name="title_activity_main">"MarosimGo To'yxona"</string>
+    <string name="package_name">uz.marosimgo.toyxona</string>
+    <string name="custom_url_scheme">uz.marosimgo.toyxona</string>
 </resources>

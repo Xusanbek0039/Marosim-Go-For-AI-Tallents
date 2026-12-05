@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { injectLoader } from "../../tools/mg-loader/inject.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -22,6 +23,7 @@ const build = spawnSync(process.platform === "win32" ? "npx.cmd next build" : "n
 });
 if (build.status !== 0 || !existsSync(join(out, "index.html"))) process.exit(build.status || 1);
 
+injectLoader(out, "frontend");
 rmSync(target, { recursive: true, force: true });
 cpSync(out, target, { recursive: true });
 writeFileSync(

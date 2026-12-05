@@ -19,9 +19,9 @@ from django.utils import timezone
 from PIL import Image, ImageDraw
 
 from apps.accounts.models import Role
-from tests.conftest import subscribe
 from apps.virtual_tryon import decart
 from apps.virtual_tryon.models import AiTryOnSession, ApprovalStatus, Garment, GarmentCategory, SavedLook
+from tests.conftest import subscribe
 
 BASE = "/api/v1/virtual-tryon"
 PERMANENT_KEY = "dk_permanent_secret_never_leaves_server_123"
@@ -412,6 +412,7 @@ def test_admin_usage_dashboard(ai_on, user, super_admin, make_user, client_for):
 # ------------------------------------------------------------------ OpenAI snapshot try-on
 def test_openai_snapshot_status_and_render(settings, monkeypatch, user, client_for):
     import base64
+
     import requests
 
     settings.AI_TRYON = {**settings.AI_TRYON, "API_KEY": "", "OPENAI_MODEL": "gpt-image-1.5"}
@@ -563,6 +564,7 @@ def test_video_tryon_preserves_motion_sequence(settings, monkeypatch, user, clie
     import shutil
     import subprocess
     import tempfile
+
     from apps.virtual_tryon import openai_tryon
 
     if not shutil.which("ffmpeg"):
@@ -634,10 +636,11 @@ def test_video_tryon_preserves_motion_sequence(settings, monkeypatch, user, clie
 
 def test_video_tryon_replicate_kling_omni(settings, monkeypatch, user, client_for):
     subscribe(user)  # AI video is Premium only
-    import requests
     import shutil
     import subprocess
     import tempfile
+
+    import requests
 
     if not shutil.which("ffmpeg"):
         pytest.skip("ffmpeg not installed")
@@ -654,12 +657,34 @@ def test_video_tryon_replicate_kling_omni(settings, monkeypatch, user, client_fo
         src = Path(tmp) / "clip.webm"
         out_sample = Path(tmp) / "sample_out.mp4"
         subprocess.run(
-            ["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=duration=3:size=320x240:rate=12", "-c:v", "libvpx", str(src)],
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=duration=3:size=320x240:rate=12",
+                "-c:v",
+                "libvpx",
+                str(src),
+            ],
             check=True,
             capture_output=True,
         )
         subprocess.run(
-            ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=navy:s=720x960:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(out_sample)],
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=navy:s=720x960:d=3",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                str(out_sample),
+            ],
             check=True,
             capture_output=True,
         )
@@ -684,7 +709,14 @@ def test_video_tryon_replicate_kling_omni(settings, monkeypatch, user, client_fo
             return FakeRes(201, {"urls": {"get": f"https://api.replicate.com/v1/files/{fname}"}})
         captured["pred_url"] = url
         captured["input"] = json["input"]
-        return FakeRes(201, {"id": "pred_1", "status": "processing", "urls": {"get": "https://api.replicate.com/v1/predictions/pred_1"}})
+        return FakeRes(
+            201,
+            {
+                "id": "pred_1",
+                "status": "processing",
+                "urls": {"get": "https://api.replicate.com/v1/predictions/pred_1"},
+            },
+        )
 
     def fake_get(url, headers=None, timeout=None):
         if "predictions/pred_1" in url:
@@ -710,10 +742,12 @@ def test_video_tryon_replicate_kling_omni(settings, monkeypatch, user, client_fo
 
 def test_video_tryon_falls_back_to_openai_when_replicate_has_no_credits(settings, monkeypatch, user, client_for):
     subscribe(user)  # AI video is Premium only
-    import requests
     import shutil
     import subprocess
     import tempfile
+
+    import requests
+
     from apps.virtual_tryon import openai_tryon
 
     if not shutil.which("ffmpeg"):
@@ -761,7 +795,17 @@ def test_video_tryon_falls_back_to_openai_when_replicate_has_no_credits(settings
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "clip.webm"
         subprocess.run(
-            ["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=duration=3:size=320x240:rate=12", "-c:v", "libvpx", str(src)],
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=duration=3:size=320x240:rate=12",
+                "-c:v",
+                "libvpx",
+                str(src),
+            ],
             check=True,
             capture_output=True,
         )
@@ -781,10 +825,11 @@ def test_video_tryon_falls_back_to_openai_when_replicate_has_no_credits(settings
 
 def test_fal_photo_and_video_tryon_and_admin_video_gallery(settings, monkeypatch, user, make_user, client_for):
     subscribe(user)  # AI video is Premium only
-    import requests
     import shutil
     import subprocess
     import tempfile
+
+    import requests
 
     if not shutil.which("ffmpeg"):
         pytest.skip("ffmpeg not installed")
@@ -802,12 +847,34 @@ def test_fal_photo_and_video_tryon_and_admin_video_gallery(settings, monkeypatch
         src = Path(tmp) / "clip.webm"
         out_sample = Path(tmp) / "fal_out.mp4"
         subprocess.run(
-            ["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=duration=3:size=320x240:rate=12", "-c:v", "libvpx", str(src)],
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=duration=3:size=320x240:rate=12",
+                "-c:v",
+                "libvpx",
+                str(src),
+            ],
             check=True,
             capture_output=True,
         )
         subprocess.run(
-            ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=maroon:s=720x960:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(out_sample)],
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=maroon:s=720x960:d=3",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                str(out_sample),
+            ],
             check=True,
             capture_output=True,
         )
@@ -834,7 +901,13 @@ def test_fal_photo_and_video_tryon_and_admin_video_gallery(settings, monkeypatch
     def fake_post(url, headers=None, json=None, timeout=None):
         if "storage/upload/initiate" in url:
             fname = json["file_name"]
-            return FakeRes(200, {"upload_url": f"https://v3b.fal.media/upload/{fname}", "file_url": f"https://v3b.fal.media/files/{fname}"})
+            return FakeRes(
+                200,
+                {
+                    "upload_url": f"https://v3b.fal.media/upload/{fname}",
+                    "file_url": f"https://v3b.fal.media/files/{fname}",
+                },
+            )
         if "fashn/tryon" in url:
             captured["photo_input"] = json
             return FakeRes(
@@ -962,10 +1035,38 @@ def test_fast_video_pipeline_shows_the_photo_first_then_the_video(settings, monk
     garment = make_garment(name="Oq libos")
     with tempfile.TemporaryDirectory() as tmp:
         src, out = Path(tmp) / "clip.webm", Path(tmp) / "out.mp4"
-        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=duration=2:size=320x240:rate=12",
-                        "-c:v", "libvpx", str(src)], check=True, capture_output=True)
-        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=white:s=720x960:d=2", "-c:v", "libx264",
-                        "-pix_fmt", "yuv420p", str(out)], check=True, capture_output=True)
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=duration=2:size=320x240:rate=12",
+                "-c:v",
+                "libvpx",
+                str(src),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=white:s=720x960:d=2",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                str(out),
+            ],
+            check=True,
+            capture_output=True,
+        )
         clip, mp4 = src.read_bytes(), out.read_bytes()
 
     state = {"photo": "IN_PROGRESS", "video": "IN_QUEUE", "submitted": []}
@@ -982,8 +1083,15 @@ def test_fast_video_pipeline_shows_the_photo_first_then_the_video(settings, monk
             return Res(200, {"upload_url": "https://up/x", "file_url": f"https://files/{json['file_name']}"})
         kind = "video" if "ltx" in url else "photo"
         state["submitted"].append((kind, json))
-        return Res(200, {"request_id": f"req_{kind}", "status": "IN_QUEUE",
-                         "status_url": f"https://q/{kind}/status", "response_url": f"https://q/{kind}/result"})
+        return Res(
+            200,
+            {
+                "request_id": f"req_{kind}",
+                "status": "IN_QUEUE",
+                "status_url": f"https://q/{kind}/status",
+                "response_url": f"https://q/{kind}/result",
+            },
+        )
 
     def get(url, headers=None, timeout=None):
         return {
@@ -1000,9 +1108,11 @@ def test_fast_video_pipeline_shows_the_photo_first_then_the_video(settings, monk
     monkeypatch.setattr(requests, "get", get)
 
     client = client_for(user)
-    start = client.post(f"{BASE}/ai/render-video/",
-                        {"garment": str(garment.pk), "video": SimpleUploadedFile("c.webm", clip, content_type="video/webm")},
-                        format="multipart")
+    start = client.post(
+        f"{BASE}/ai/render-video/",
+        {"garment": str(garment.pk), "video": SimpleUploadedFile("c.webm", clip, content_type="video/webm")},
+        format="multipart",
+    )
     assert start.status_code == 202 and start.data["stage"] == "PHOTO"
     photo_req = state["submitted"][0][1]
     assert photo_req["image_urls"][0].endswith("frame.jpg")  # one frame of the clip + the garment photo
@@ -1058,8 +1168,11 @@ def test_motion_caption_puts_the_users_real_movement_into_the_video_prompt(setti
         pytest.skip("ffmpeg not installed")
     settings.AI_PLANNER = {**settings.AI_PLANNER, "OPENAI_API_KEY": "sk-test"}
     clip = tmp_path / "c.mp4"
-    subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=duration=4:size=320x240:rate=12", str(clip)],
-                   check=True, capture_output=True)
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=duration=4:size=320x240:rate=12", str(clip)],
+        check=True,
+        capture_output=True,
+    )
     sent = {}
 
     class Res:

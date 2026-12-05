@@ -146,9 +146,7 @@ class OpenAIProvider(BaseProvider):
         content = message.get("content")
         if isinstance(content, list):
             reply.text = "".join(
-                str(part.get("text", ""))
-                for part in content
-                if isinstance(part, dict) and part.get("type") == "text"
+                str(part.get("text", "")) for part in content if isinstance(part, dict) and part.get("type") == "text"
             )
         elif isinstance(content, str):
             reply.text = content

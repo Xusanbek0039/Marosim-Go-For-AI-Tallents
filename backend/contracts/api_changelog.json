@@ -1745,6 +1745,51 @@
         "POST /api/v1/virtual-tryon/favorites/",
         "POST /api/v1/virtual-tryon/looks/"
       ]
+    },
+    {
+      "revision": 32,
+      "date": "2026-12-03",
+      "note": "Backup admin + me/backup + me/notifications endpoints; enum names for garment orders, backup state, business kind",
+      "added": [
+        "DELETE /api/v1/admin/backup/ceremonies/{ceremony_id}/media/{media_id}/",
+        "GET /api/v1/admin/backup/",
+        "GET /api/v1/admin/backup/ceremonies/{ceremony_id}/media/",
+        "GET /api/v1/admin/backup/ceremonies/{ceremony_id}/media/{media_id}/download/",
+        "GET /api/v1/admin/backup/ceremonies/{ceremony_id}/media/{media_id}/stream/",
+        "GET /api/v1/admin/backup/ceremonies/{ceremony_id}/media/{media_id}/thumbnail/",
+        "GET /api/v1/admin/backup/summary/",
+        "GET /api/v1/admin/backup/{id}/",
+        "GET /api/v1/me/backup/",
+        "GET /api/v1/me/notifications/",
+        "POST /api/v1/admin/backup/sync/",
+        "POST /api/v1/admin/backup/{id}/backup/",
+        "POST /api/v1/admin/backup/{id}/extend-premium/",
+        "POST /api/v1/admin/backup/{id}/release/",
+        "POST /api/v1/me/notifications/read-all/",
+        "POST /api/v1/me/notifications/{id}/read/"
+      ],
+      "removed": [],
+      "changed": {
+        "GET /api/v1/admins/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admins/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admins/{id}/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admins/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "GET /api/v1/admins/",
+        "GET /api/v1/admins/{id}/",
+        "PATCH /api/v1/admins/{id}/",
+        "POST /api/v1/admins/"
+      ]
     }
   ]
 }

@@ -147,7 +147,16 @@ class Command(BaseCommand):
         garment.description = data["description"]
         garment.ai_prompt = data["prompt"]
         garment.sort_order = data["sort_order"]
-        for field in ("price", "currency", "sizes", "colors", "brand", "material", "delivery_days", "care_instructions"):
+        for field in (
+            "price",
+            "currency",
+            "sizes",
+            "colors",
+            "brand",
+            "material",
+            "delivery_days",
+            "care_instructions",
+        ):
             if field in data:
                 setattr(garment, field, data[field])
         garment.is_active = True

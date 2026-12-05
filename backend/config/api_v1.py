@@ -5,6 +5,7 @@ from rest_framework.routers import DefaultRouter
 
 from apps.accounts.policy_views import PlatformPolicyView
 from apps.accounts.views import AdminViewSet, UserViewSet
+from apps.backup.views import AdminBackupViewSet, MyBackupView, MyNotificationViewSet
 from apps.ceremonies.views import (
     CeremonyViewSet,
     InvitationViewSet,
@@ -21,7 +22,6 @@ from apps.reviews.views import AdminReviewViewSet, LikeView, MyReviewView, Targe
 from apps.studios import public_views as studio_views
 from apps.studios.public_views import PublicStudioViewSet, StudioMePortfolioImageView, StudioMePortfolioView
 from apps.studios.views import StudioViewSet
-from apps.backup.views import AdminBackupViewSet, MyBackupView, MyNotificationViewSet
 from apps.subscriptions.views import (
     AdminFinanceViewSet,
     AdminPlanViewSet,

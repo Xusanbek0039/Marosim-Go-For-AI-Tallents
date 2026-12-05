@@ -785,11 +785,7 @@ class GarmentOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         body.is_valid(raise_exception=True)
         data = body.validated_data
         garment = get_object_or_404(visible_garments(), pk=data["garment"])
-        look = (
-            SavedLook.objects.filter(user=request.user, pk=data["look"]).first()
-            if data.get("look")
-            else None
-        )
+        look = SavedLook.objects.filter(user=request.user, pk=data["look"]).first() if data.get("look") else None
         qty = data["quantity"]
         unit_price = garment.price
         order = GarmentOrder.objects.create(

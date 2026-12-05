@@ -316,7 +316,9 @@ class AdminCategoryListView(APIView):
     permission_classes = [HasAdminPermission]
     required_permission = "tryon.view"
 
-    @extend_schema(summary="Kiyim kategoriyalari (admin)", tags=["admin-virtual-tryon"], responses=CategoryRefSerializer(many=True))
+    @extend_schema(
+        summary="Kiyim kategoriyalari (admin)", tags=["admin-virtual-tryon"], responses=CategoryRefSerializer(many=True)
+    )
     def get(self, request):
         rows = GarmentCategory.objects.filter(is_active=True).order_by("sort_order", "name")
         return Response(CategoryRefSerializer(rows, many=True).data)
@@ -423,10 +425,7 @@ class AdminGarmentOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     lookup_value_regex = UUID_RE
 
     def get_queryset(self):
-        qs = (
-            GarmentOrder.objects.select_related("user", "garment", "garment__category", "look")
-            .order_by("-created_at")
-        )
+        qs = GarmentOrder.objects.select_related("user", "garment", "garment__category", "look").order_by("-created_at")
         if st := self.request.query_params.get("status", "").strip():
             qs = qs.filter(status=st)
         if q := self.request.query_params.get("q", "").strip()[:100]:

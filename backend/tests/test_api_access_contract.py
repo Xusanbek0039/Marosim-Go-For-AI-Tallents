@@ -646,7 +646,9 @@ ownership_subscription_targets = _badge_tests.test_business_purchase_ownership_a
 
 from . import test_premium_finance as _premium_tests  # noqa: E402
 
-ownership_business_billing_is_own = _premium_tests.test_unpaid_studio_leaves_the_catalog_after_grace_and_returns_when_paid
+ownership_business_billing_is_own = (
+    _premium_tests.test_unpaid_studio_leaves_the_catalog_after_grace_and_returns_when_paid
+)
 from . import test_backup as _backup_tests  # noqa: E402
 
 ownership_backup_admin_rights = _backup_tests.test_admin_sees_states_moves_users_and_views_backed_up_media

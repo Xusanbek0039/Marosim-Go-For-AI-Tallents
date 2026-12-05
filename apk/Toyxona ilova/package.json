@@ -1,8 +1,8 @@
 {
-  "name": "marosimgo-android",
+  "name": "marosimgo-toyxona-android",
   "version": "1.0.0",
   "private": true,
-  "description": "MarosimGo mijoz ilovasi (Android APK) — backend user API ustida",
+  "description": "MarosimGo to'yxona egalari ilovasi (Android APK) — venue-owner API ustida",
   "scripts": {
     "build:css": "tailwindcss -i ./src/styles.css -o ./www/assets/app.css --minify",
     "build:assets": "node scripts/copy-assets.mjs",
