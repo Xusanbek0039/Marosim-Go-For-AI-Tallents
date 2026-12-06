@@ -28,6 +28,7 @@ carry the CSP the Next.js servers used to send.
 """
 
 import mimetypes
+import re
 from pathlib import Path
 
 from django.conf import settings
@@ -76,13 +77,46 @@ mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("application/wasm", ".wasm")  # WebAssembly.instantiateStreaming needs it
 
 
+# One-domain mode (PANEL_SWITCH=true, e.g. a hosting subdomain before marosimgo.uz is connected): a host that
+# names no panel serves the one picked at /go/<site>/, remembered in this cookie. Every panel is a static
+# export with root-relative assets, so the cookie only chooses which build answers; the API checks roles.
+SWITCH_COOKIE = "mg_panel"
+GO_PATH = re.compile(r"^go(?:/(?P<site>[a-z]+))?/?$")
+# Landing links to the panel subdomains, rewritten to /go/<site>/ in one-domain mode.
+SUBDOMAIN_LINK = re.compile(r"https://(?:(?P<sub>[a-z]+)\.)?marosimgo\.uz/(?P<rest>[^\"'\s<>]*)")
+
+
 def site_for(request) -> str | None:
     """The panel this host serves, or None (API-only host)."""
     host = request.get_host().split(":")[0].lower()
     site = settings.PANEL_HOST_SITES.get(host) or host.split(".")[0]
     if site not in settings.PANEL_SITES:
         site = settings.PANEL_DEFAULT_SITE
+        picked = request.COOKIES.get(SWITCH_COOKIE)
+        if settings.PANEL_SWITCH and picked in settings.PANEL_SITES:
+            site = picked
     return site if site in settings.PANEL_SITES else None
+
+
+def _go(request, site: str | None):
+    """/go/<site>/?next=/path: remember the panel for this browser and open it."""
+    site = site or "landing"
+    if site not in settings.PANEL_SITES:
+        raise Http404
+    nxt = request.GET.get("next", "/")
+    if not nxt.startswith("/") or nxt.startswith("//") or "\\" in nxt:
+        nxt = "/"
+    response = HttpResponseRedirect(nxt)
+    response.set_cookie(SWITCH_COOKIE, site, max_age=365 * 24 * 3600, samesite="Lax", secure=request.is_secure())
+    return response
+
+
+def _switch_link(match: re.Match) -> str:
+    sub, rest = match["sub"] or "landing", match["rest"]
+    site = "landing" if sub == "www" else sub
+    if site not in settings.PANEL_SITES:
+        return match[0]
+    return f"/go/{site}/" + (f"?next=/{rest}" if rest else "")
 
 
 def _safe(root: Path, rel: str) -> Path | None:
@@ -150,6 +184,8 @@ def _respond(root: Path, site: str, file: Path, status: int = 200) -> FileRespon
 
 @require_safe
 def serve_panel(request, path: str = ""):
+    if settings.PANEL_SWITCH and (go := GO_PATH.match(path)):
+        return _go(request, go["site"])
     site = site_for(request)
     if site is None:
         # api.marosimgo.uz: no panel here, just say what this host is.
@@ -167,6 +203,11 @@ def serve_panel(request, path: str = ""):
     if path.strip("/") == "" and site in HOME:
         return HttpResponseRedirect(HOME[site])
     file = _find(root, path)
+    if file is not None and settings.PANEL_SWITCH and site == "landing" and file.suffix == ".html":
+        response = HttpResponse(SUBDOMAIN_LINK.sub(_switch_link, file.read_text(encoding="utf-8")))
+        response["Cache-Control"] = REVALIDATE
+        response["Content-Security-Policy"] = csp(site)
+        return response
     if file is not None:
         return _respond(root, site, file)
     not_found = _find(root, "404")

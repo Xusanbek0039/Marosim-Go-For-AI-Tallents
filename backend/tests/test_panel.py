@@ -172,3 +172,31 @@ def test_only_the_user_panel_may_connect_to_decart():
     assert "'wasm-unsafe-eval'" in user  # the AR mode's body tracker still works
     for site in ("superadmin", "admin", "studio", "toyxona", "landing"):
         assert "decart" not in csp(site)
+
+
+def test_one_domain_mode_picks_panel_by_cookie(build, settings, tmp_path):
+    landing = tmp_path.parent / "landing-build"
+    landing.mkdir(exist_ok=True)
+    (landing / "index.html").write_text(
+        '<a href="https://studio.marosimgo.uz/">s</a><a href="https://userlogin.marosimgo.uz/obuna">o</a>'
+        '<a href="https://marosimgo.uz/">h</a><a href="https://shop.marosimgo.uz/">x</a>'
+    )
+    settings.PANEL_SITES = {**settings.PANEL_SITES, "landing": landing, "userlogin": landing}
+    settings.PANEL_DEFAULT_SITE = "landing"
+    settings.PANEL_SWITCH = True
+    settings.ALLOWED_HOSTS = ["app.host.uz"]
+    c = Client(HTTP_HOST="app.host.uz")
+
+    html = c.get("/").content.decode()
+    assert 'href="/go/studio/"' in html and 'href="/go/userlogin/?next=/obuna"' in html
+    assert 'href="/go/landing/"' in html and "https://shop.marosimgo.uz/" in html
+
+    go = c.get("/go/studio/", {"next": "//evil.example"})
+    assert go.status_code == 302 and go.url == "/" and go.cookies["mg_panel"].value == "studio"
+    assert b"studio home" in b"".join(c.get("/").streaming_content)
+    assert c.get("/go/nope/").status_code == 404
+    assert c.get("/go/").cookies["mg_panel"].value == "landing"
+
+    settings.PANEL_SWITCH = False
+    c.cookies["mg_panel"] = "studio"
+    assert c.get("/go/studio/").status_code == 404

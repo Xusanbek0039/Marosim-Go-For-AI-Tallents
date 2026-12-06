@@ -599,6 +599,8 @@ PANEL_HOST_SITES = {
 }
 # Hosts that match no site get this one; empty = API only (api.marosimgo.uz).
 PANEL_DEFAULT_SITE = env.str("PANEL_DEFAULT_SITE", default="")
+# One domain for every panel (no subdomains yet): /go/<site>/ picks the panel for this browser.
+PANEL_SWITCH = env.bool("PANEL_SWITCH", default=False)
 
 # -------------------------------------------------------------------- monitoring
 MONITORING = {
