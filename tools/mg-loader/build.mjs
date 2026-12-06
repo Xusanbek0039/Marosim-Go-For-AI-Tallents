@@ -194,9 +194,7 @@ for (const apk of APKS) {
   const a = html.indexOf(START), b = html.indexOf(END);
   if (a < 0 || b < a) throw new Error(`${index}: markers ${START} … ${END} not found`);
   const block = loaderHtml({ subtitle: "", icon: "", themeKey: "mg-theme", themeDefault: "light", fontUrl: "/fonts/alata-400.woff2", serifUrl: "/fonts/playfair-600i.woff2" });
-  writeFileSync(index, html.slice(0, a + START.length) + "
-" + block + "
-" + html.slice(b));
+  writeFileSync(index, html.slice(0, a + START.length) + "\n" + block + "\n" + html.slice(b));
   console.log(`page  ${index}`);
 }
 
