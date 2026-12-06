@@ -247,6 +247,11 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 USE_X_FORWARDED_HOST = env.bool("USE_X_FORWARDED_HOST", default=False)
 if env.bool("USE_X_FORWARDED_PROTO", default=False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Another proxy's header, "META_NAME=value": behind Cloudflare → an inner proxy that rewrites
+# X-Forwarded-Proto to http, use PROXY_SSL_HEADER=HTTP_CF_VISITOR={"scheme":"https"}.
+if _proxy_ssl := env.str("PROXY_SSL_HEADER", default=""):
+    _name, _, _value = _proxy_ssl.partition("=")
+    SECURE_PROXY_SSL_HEADER = (_name.strip(), _value.strip())
 
 # ------------------------------------------------------------------ uploads/media
 MEDIA_URL = "/media/"
