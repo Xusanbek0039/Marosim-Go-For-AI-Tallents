@@ -12,6 +12,11 @@ if [ -n "$DJANGO_SUPERUSER_PHONE_NUMBER" ]; then
   run python manage.py createsuperuser --noinput >/dev/null 2>&1 && echo "super admin created" || true
 fi
 
+# Catalog (venues, studios, customers with photos), once per empty install: set CATALOG_PASSWORD. Idempotent.
+if [ -n "$CATALOG_PASSWORD" ]; then
+  run python manage.py load_catalog --password "$CATALOG_PASSWORD" || echo "load_catalog failed"
+fi
+
 exec setpriv --reuid=10001 --regid=10001 --clear-groups -- \
   gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-8000}" \
   --workers "${WEB_CONCURRENCY:-2}" --threads 4 --timeout 120 --access-logfile - --forwarded-allow-ips="*"
