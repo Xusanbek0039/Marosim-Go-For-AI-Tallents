@@ -1,5 +1,5 @@
 /**
- * MarosimGo backend user API klienti (mobil rejim).
+ * MarosimGo backend API klienti — to'yxona egalari ilovasi (mobil rejim).
  *
  * - `X-Client: mobile` — login/register/refresh tokenlarni javob tanasida qaytaradi.
  * - Har so'rov `Authorization: Bearer <access>` bilan ketadi (cookie va CSRF kerak emas).
@@ -8,8 +8,8 @@
  * - Tarmoq so'rovlari Capacitor native HTTP orqali ketadi, shuning uchun CORS muammo emas.
  */
 
-// USB orqali: `adb reverse tcp:3002 tcp:3002` telefondagi 127.0.0.1:3002 ni kompyuterdagi serverga ulaydi.
-export const DEFAULT_SERVER = "http://127.0.0.1:3002";
+// USB orqali: `adb reverse tcp:3003 tcp:3003` telefondagi 127.0.0.1:3002 ni kompyuterdagi serverga ulaydi.
+export const DEFAULT_SERVER = "http://127.0.0.1:3003";
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -109,7 +109,9 @@ export async function request(path, { method = "GET", body, params, auth = true,
     const headers = { Accept: "application/json", "X-Client": "mobile" };
     if (auth && tokens.access) headers.Authorization = `Bearer ${tokens.access}`;
     let payload;
-    if (body !== undefined) {
+    if (body instanceof FormData) {
+      payload = body; // multipart: Content-Type'ni (boundary bilan) fetch o'zi qo'yadi
+    } else if (body !== undefined) {
       headers["Content-Type"] = "application/json";
       payload = JSON.stringify(body);
     }
@@ -156,26 +158,18 @@ export const api = {
 export const auth = {
   async login(phone_number, password) {
     const data = await request("/auth/login/", { method: "POST", body: { phone_number, password }, auth: false });
-    if (data.user && data.user.role !== "USER") {
+    if (data.user && data.user.role !== "VENUE_OWNER") {
       await request("/auth/logout/", { method: "POST", body: { refresh: data.refresh }, auth: false }).catch(() => {});
-      throw new ApiError(403, "wrong_app", "Bu hisob mijoz ilovasi uchun emas. O'z kabinetingizdan kiring.");
+      throw new ApiError(403, "wrong_app", "Bu ilova faqat to'yxona hisoblari uchun. Mijozlar MarosimGo ilovasidan kiradi.");
     }
     tokens.save(data);
     cacheMe(data.user);
     return data.user;
   },
-  async register(phone_number, password, password_confirm) {
-    const data = await request("/auth/register/", { method: "POST", body: { phone_number, password, password_confirm }, auth: false });
-    if (data.access) {
-      tokens.save(data);
-      cacheMe(data.user);
-      return data.user;
-    }
-    return auth.login(phone_number, password);
-  },
   async logout() {
     const refresh = tokens.refresh;
     tokens.clear();
+    store.set("mg_venue", null);
     await request("/auth/logout/", { method: "POST", body: { refresh }, auth: false }).catch(() => {});
   },
   async me() {
@@ -189,58 +183,48 @@ export const auth = {
 function cacheMe(me) { if (me) store.set("mg_me", JSON.stringify(me)); }
 
 // --------------------------------------------------------------- resources
-export const venues = {
-  catalog: (params) => api.get("/venues/", params),
-  search: (params) => api.get("/venues/search/", params),
-  detail: (id) => api.get(`/venues/${id}/`),
-  availability: (id, from, to) => api.get(`/venues/${id}/availability/`, { from, to }),
-  myBookings: () => api.get("/me/venue-bookings/"),
-  book: (body) => api.post("/me/venue-bookings/", body),
-  cancel: (id) => api.post(`/me/venue-bookings/${id}/cancel/`),
+export const selectedVenueId = {
+  get: () => store.get("mg_venue"),
+  set: (id) => store.set("mg_venue", id),
 };
 
-export const studios = {
-  catalog: (q) => api.get("/public/studios/", { q }),
-  detail: (id) => api.get(`/public/studios/${id}/`),
-  react: (studioId, itemId, value) =>
-    value
-      ? api.put(`/public/studios/${studioId}/portfolio/${itemId}/reaction/`, { value })
-      : request(`/public/studios/${studioId}/portfolio/${itemId}/reaction/`, { method: "DELETE" }),
-  chats: () => api.get("/me/studio-chats/"),
-  thread: (studioId) => api.get(`/me/studio-chats/${studioId}/`),
-  send: (studioId, body) => api.post(`/me/studio-chats/${studioId}/`, { body }),
-};
+const V = (id) => `/venue-owner/venues/${id}`;
+const form = (key, file) => { const f = new FormData(); f.append(key, file); return f; };
 
-/** Auth talab qiladigan rasmni (masalan marosim thumbnaili) Bearer bilan yuklab, blob URL qaytaradi. */
-export async function authImage(path, params) {
-  const send = () => fetch(buildUrl(path, params), { headers: { Authorization: `Bearer ${tokens.access}`, "X-Client": "mobile" } });
-  let res = await send();
-  if (res.status === 401 && (await refreshSession())) res = await send();
-  if (!res.ok) throw new ApiError(res.status, "image_error", "Rasm yuklanmadi");
-  return URL.createObjectURL(await res.blob());
-}
+export const owner = {
+  venues: () => api.get("/venue-owner/venues/", { page_size: 50 }),
+  venue: (id) => api.get(`${V(id)}/`),
+  create: (body) => api.post("/venue-owner/venues/", body),
+  update: (id, body) => api.patch(`${V(id)}/`, body),
+  uploadCover: (id, file) => api.patch(`${V(id)}/`, form("cover_image", file)),
 
-export const ceremonies = {
-  mine: () => api.get("/me/ceremonies/", { page_size: 50 }),
-  detail: (id) => api.get(`/me/ceremonies/${id}/`),
-  media: (id) => api.get(`/me/ceremonies/${id}/media/`),
-  thumb: (id, mediaId) => authImage(`/me/ceremonies/${id}/media/${mediaId}/thumbnail/`, { size: 480 }),
-  invitations: () => api.get("/me/invitations/"),
-  respond: (id, answer) => api.post(`/me/invitations/${id}/${answer}/`),
-};
+  addHall: (id, body) => api.post(`${V(id)}/halls/`, body),
+  updateHall: (id, hallId, body) => api.patch(`${V(id)}/halls/${hallId}/`, body),
+  addSession: (id, hallId, body) => api.post(`${V(id)}/halls/${hallId}/sessions/`, body),
+  updateSession: (id, hallId, sid, body) => api.patch(`${V(id)}/halls/${hallId}/sessions/${sid}/`, body),
 
-export const planner = {
-  status: () => api.get("/ai-planner/status/"),
-  plans: () => api.get("/ai-planner/plans/", { page_size: 50 }),
-  plan: (id) => api.get(`/ai-planner/plans/${id}/`),
-  summary: (id) => api.get(`/ai-planner/plans/${id}/summary/`),
-  items: (id) => api.get(`/ai-planner/plans/${id}/items/`),
-  create: (body) => api.post("/ai-planner/plans/", body),
+  /** Zallar + smenalar + oraliqdagi ochiq yozuvlar (REQUESTED/CONFIRMED/BLOCKED). Ko'pi bilan 62 kun. */
+  calendar: (id, from, to) => api.get(`${V(id)}/calendar/`, { from, to }),
+  bookings: (id, params) => api.get(`${V(id)}/bookings/`, params),
+  createEntry: (id, body) => api.post(`${V(id)}/bookings/`, body),
+  updateEntry: (id, bid, body) => api.patch(`${V(id)}/bookings/${bid}/`, body),
+  confirm: (id, bid) => api.post(`${V(id)}/bookings/${bid}/confirm/`, {}),
+  reject: (id, bid, venue_note = "") => api.post(`${V(id)}/bookings/${bid}/reject/`, { venue_note }),
+  cancel: (id, bid) => api.post(`${V(id)}/bookings/${bid}/cancel/`, {}),
+
+  members: (id) => api.get(`${V(id)}/members/`),
+  addMember: (id, phone_number, role) => api.post(`${V(id)}/members/`, { phone_number, role }),
+  updateMember: (id, mid, body) => api.patch(`${V(id)}/members/${mid}/`, body),
+
+  uploadImage: (id, file) => api.post(`${V(id)}/images/`, form("image", file)),
+  deleteImage: (id, imageId) => api.del(`${V(id)}/images/${imageId}/`),
 };
 
 export const subscriptions = {
-  status: () => api.get("/me/subscriptions/status/"),
-  request: (plan, user_note) => api.post("/me/subscriptions/", { plan, user_note }),
+  status: (venueId) => api.get("/me/subscriptions/status/", { venue: venueId }),
+  history: () => api.get("/me/subscriptions/"),
+  request: (plan, venueId, user_note) => api.post("/me/subscriptions/", { plan, venue: venueId, user_note }),
+  cancel: (id) => api.post(`/me/subscriptions/${id}/cancel/`),
 };
 
 export const support = {

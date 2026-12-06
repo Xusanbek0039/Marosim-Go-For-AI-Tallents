@@ -1,5 +1,5 @@
 import { auth, DEFAULT_SERVER, getServer, request, setServer } from "../api.js";
-import { busy, field, html, icon, normalizePhone, shake, showFieldErrors, toast } from "../ui.js";
+import { busy, field, html, icon, normalizePhone, shake, sheet, showFieldErrors, toast } from "../ui.js";
 
 function frame(title, subtitle, body) {
   return html`<div class="min-h-screen flex flex-col bg-light-surface safe-top">
@@ -8,7 +8,7 @@ function frame(title, subtitle, body) {
       <span class="material-symbols-outlined fill-icon sparkle" style="top:84px;right:92px;font-size:14px;color:#fff;animation-delay:1s">auto_awesome</span>
       <div class="anim-fade-up flex items-center gap-gutter-sm">
         <div class="w-12 h-12 rounded-lg bg-white/95 flex items-center justify-center anim-float"><img src="assets/logo.png" alt="" class="w-10 h-10 object-contain" /></div>
-        <div class="font-headline text-headline-lg">Marosim<span class="opacity-80">Go</span></div>
+        <div><div class="font-headline text-headline-lg leading-none">Marosim<span class="opacity-80">Go</span></div><div class="font-body text-body-sm opacity-85">To'yxona egalari uchun</div></div>
       </div>
       <h1 class="anim-fade-up font-headline text-display-lg mt-gutter-xl" style="animation-delay:.08s">${title}</h1>
       <p class="anim-fade-up font-body text-body-md opacity-90 mt-gutter-xs" style="animation-delay:.14s">${subtitle}</p>
@@ -25,7 +25,7 @@ function frame(title, subtitle, body) {
 const phoneAttrs = 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67"';
 
 export async function login({ view, nav }) {
-  view.innerHTML = String(frame("Xush kelibsiz", "Marosimlaringiz, to'yxona va studiyalar bir joyda", html`
+  view.innerHTML = String(frame("Xush kelibsiz", "Zallar, bronlar va bandlik jadvali — cho'ntagingizda", html`
     <form id="login-form" class="flex flex-col gap-gutter-md" novalidate>
       ${field("phone_number", "Telefon raqam", phoneAttrs, "+998 ")}
       <label class="flex flex-col gap-gutter-xs">
@@ -41,12 +41,15 @@ export async function login({ view, nav }) {
         <span>Kirish</span>${icon("arrow_forward", "text-title-sm")}
       </button>
     </form>
-    <div class="flex items-center gap-gutter-sm text-light-outline"><div class="flex-1 h-px bg-light-outline-variant"></div><span class="font-label text-label-sm">yoki</span><div class="flex-1 h-px bg-light-outline-variant"></div></div>
-    <button id="to-register" class="pressable w-full py-gutter-md rounded-md bg-light-surface-container-high border border-light-outline-variant text-light-on-surface font-label text-label-lg">Ro'yxatdan o'tish</button>
+    <p class="text-center font-body text-body-sm text-light-outline">To'yxonangiz hali ro'yxatda yo'qmi?</p>
+    <button id="to-register" class="pressable w-full py-gutter-md rounded-md bg-light-surface-container-high border border-light-outline-variant text-light-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-xs">${icon("storefront", "text-title-sm")} To'yxonani ro'yxatdan o'tkazish</button>
   `));
 
   bindCommon(view, nav);
-  view.querySelector("#to-register").onclick = () => nav("register");
+  view.querySelector("#to-register").onclick = () => sheet("Hisob ochish", html`<div class="flex flex-col gap-gutter-md">
+    <p class="font-body text-body-md text-light-on-surface-variant">To'yxona hisoblarini MarosimGo administratori ochadi. Telefon raqamingizni yuboring — hisob ochilgach shu raqam va parol bilan kirasiz, to'yxona va zallaringizni ilovaning o'zida qo'shasiz.</p>
+    <div class="bg-light-surface-container-low rounded-md p-gutter-md flex items-center gap-gutter-sm">${icon("support_agent", "text-brand-pink", true)}<span class="font-body text-body-sm">Hisob ochish uchun MarosimGo administratoriga murojaat qiling.</span></div>
+  </div>`);
   const form = view.querySelector("#login-form");
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -64,49 +67,6 @@ export async function login({ view, nav }) {
     try {
       const user = await auth.login(phone, password);
       toast(`Xush kelibsiz${user.first_name ? `, ${user.first_name}` : ""}!`, "success");
-      nav("home", { replace: true });
-    } catch (err) {
-      done();
-      if (!showFieldErrors(view, err)) {
-        errBox.textContent = err.message;
-        errBox.classList.remove("hidden");
-      }
-      shake(form);
-    }
-  };
-}
-
-export async function register({ view, nav }) {
-  view.innerHTML = String(frame("Ro'yxatdan o'tish", "Bir daqiqada hisob oching va marosimingizni rejalashtiring", html`
-    <form id="reg-form" class="flex flex-col gap-gutter-md" novalidate>
-      ${field("phone_number", "Telefon raqam", phoneAttrs, "+998 ")}
-      ${field("password", "Parol", 'type="password" autocomplete="new-password" placeholder="Kamida 8 belgi"')}
-      ${field("password_confirm", "Parolni tasdiqlang", 'type="password" autocomplete="new-password" placeholder="Parolni qayta kiriting"')}
-      <p id="form-error" class="hidden font-body text-body-sm text-light-error bg-light-surface-container-low rounded-md p-gutter-sm"></p>
-      <button id="submit" class="pressable w-full py-gutter-md rounded-md grad text-light-on-primary font-label text-label-lg">Hisob yaratish</button>
-    </form>
-    <button id="to-login" class="pressable w-full py-gutter-sm rounded-md text-light-outline font-label text-label-lg">Hisobingiz bormi? <span class="text-brand-pink">Kirish</span></button>
-  `));
-
-  bindCommon(view, nav);
-  view.querySelector("#to-login").onclick = () => nav("login", { replace: true });
-  const form = view.querySelector("#reg-form");
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const phone = normalizePhone(view.querySelector("#phone_number").value);
-    const pw = view.querySelector("#password").value;
-    const pw2 = view.querySelector("#password_confirm").value;
-    const errBox = view.querySelector("#form-error");
-    errBox.classList.add("hidden");
-    if (pw !== pw2) {
-      showFieldErrors(view, { fieldErrors: { password_confirm: "Parollar mos kelmadi." } });
-      shake(form);
-      return;
-    }
-    const done = busy(view.querySelector("#submit"));
-    try {
-      await auth.register(phone, pw, pw2);
-      toast("Hisob yaratildi!", "success");
       nav("home", { replace: true });
     } catch (err) {
       done();

@@ -1,41 +1,38 @@
 import { auth, isLoggedIn, setSessionExpiredHandler } from "./api.js";
-import { closeTopSheet, html, icon, installRipple, raw, toast } from "./ui.js";
+import { closeTopSheet, html, icon, installRipple, raw, sheet, toast } from "./ui.js";
 
 import * as authScreens from "./screens/auth.js";
 import * as home from "./screens/home.js";
-import * as catalog from "./screens/catalog.js";
-import * as aiStudio from "./screens/ai.js";
-import * as bookings from "./screens/bookings.js";
-import * as profile from "./screens/profile.js";
+import * as schedule from "./screens/schedule.js";
+import * as requests from "./screens/requests.js";
+import * as halls from "./screens/halls.js";
+import * as entry from "./screens/entry.js";
+import * as business from "./screens/business.js";
+import { currentVenue, loadVenues, selectVenue } from "./venue.js";
 
 /* ------------------------------------------------------------------ routes */
 const TABS = [
-  { path: "home", label: "Marosimlar", icon: "home" },
-  { path: "catalog", label: "To'yxonalar", icon: "castle" },
-  { path: "ai", label: "AI Studio", icon: "auto_awesome" },
-  { path: "bookings", label: "Bronlarim", icon: "event_available" },
-  { path: "profile", label: "Profil", icon: "person" },
+  { path: "home", label: "Asosiy", icon: "space_dashboard" },
+  { path: "schedule", label: "Jadval", icon: "calendar_month" },
+  { path: "requests", label: "So'rovlar", icon: "move_to_inbox" },
+  { path: "halls", label: "Zallar", icon: "meeting_room" },
+  { path: "business", label: "Biznes", icon: "storefront" },
 ];
 
 const ROUTES = [
   { re: /^login$/, screen: authScreens.login, public: true, bare: true },
-  { re: /^register$/, screen: authScreens.register, public: true, bare: true },
   { re: /^server$/, screen: authScreens.server, public: true, bare: true },
+  { re: /^setup$/, screen: business.setup, title: "To'yxona qo'shish", noVenue: true },
   { re: /^home$/, screen: home.render, tab: "home" },
-  { re: /^ceremony\/([\w-]+)$/, screen: home.ceremony, title: "Marosim" },
-  { re: /^catalog(?:\/(studios))?$/, screen: catalog.render, tab: "catalog" },
-  { re: /^venue\/([\w-]+)$/, screen: catalog.venue, title: "To'yxona" },
-  { re: /^studio\/([\w-]+)$/, screen: catalog.studio, title: "Studiya" },
-  { re: /^ai$/, screen: aiStudio.render, tab: "ai" },
-  { re: /^plans$/, screen: aiStudio.plans, title: "AI reja" },
-  { re: /^plan\/([\w-]+)$/, screen: aiStudio.plan, title: "Reja tafsilotlari" },
-  { re: /^bookings$/, screen: bookings.render, tab: "bookings" },
-  { re: /^profile$/, screen: profile.render, tab: "profile" },
-  { re: /^chats$/, screen: profile.chats, title: "Xabarlar" },
-  { re: /^chat\/([\w-]+)$/, screen: profile.chat, title: "Suhbat" },
-  { re: /^support$/, screen: profile.support, title: "Yordam" },
-  { re: /^ticket\/([\w-]+)$/, screen: profile.ticket, title: "Murojaat" },
-  { re: /^subscription$/, screen: profile.subscription, title: "Obuna" },
+  { re: /^schedule$/, screen: schedule.render, tab: "schedule" },
+  { re: /^requests$/, screen: requests.render, tab: "requests" },
+  { re: /^halls$/, screen: halls.render, tab: "halls" },
+  { re: /^business$/, screen: business.render, tab: "business" },
+  { re: /^entry(?:\/(block))?$/, screen: entry.render, title: "Mijoz yozish" },
+  { re: /^team$/, screen: business.team, title: "Jamoa" },
+  { re: /^galichka$/, screen: business.galichka, title: "Galichka va to'lovlar" },
+  { re: /^support$/, screen: business.support, title: "Yordam" },
+  { re: /^ticket\/([\w-]+)$/, screen: business.ticket, title: "Murojaat" },
 ];
 
 const app = document.getElementById("app");
@@ -66,18 +63,20 @@ function shell(route) {
   const header = route.tab
     ? html`<header class="sticky top-0 z-30 safe-top bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant">
         <div class="px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
-          <button data-go="home" class="flex items-center gap-gutter-sm">
+          <button data-go="business" class="flex items-center gap-gutter-sm min-w-0">
             <div class="w-9 h-9 rounded-md bg-light-surface-container-high border border-light-outline-variant flex items-center justify-center shrink-0 overflow-hidden">
               <img src="assets/logo.png" alt="" class="w-7 h-7 object-contain" />
             </div>
-            <div class="flex items-baseline font-headline text-headline-md">
-              <span class="text-light-on-surface">Marosim</span><span class="text-brand-orange">Go</span>
+            <div class="min-w-0 text-left">
+              <div id="venue-name" class="font-headline text-title-md text-light-on-surface truncate">MarosimGo</div>
+              <div id="venue-sub" class="font-body text-[12px] leading-4 text-light-outline truncate">To'yxona kabineti</div>
             </div>
           </button>
-          <div class="flex items-center gap-gutter-sm">
-            <button data-go="chats" aria-label="Xabarlar" class="pressable relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface">
-              ${icon("chat_bubble_outline", "text-title-md")}
-              <span id="chat-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-pink pulse-dot"></span>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button id="switch-venue" aria-label="To'yxonani almashtirish" class="hidden pressable w-10 h-10 rounded-full bg-light-surface-container border border-light-outline-variant items-center justify-center text-light-on-surface">${icon("swap_horiz", "text-title-md")}</button>
+            <button data-go="requests" aria-label="So'rovlar" class="pressable relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface">
+              ${icon("notifications", "text-title-md")}
+              <span id="req-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-pink pulse-dot"></span>
             </button>
           </div>
         </div>
@@ -94,7 +93,7 @@ function shell(route) {
         <ul id="tabbar" class="relative grid grid-cols-5 items-center gap-gutter-xs">
           <li id="nav-pill" class="nav-pill grad" aria-hidden="true"></li>
           ${TABS.map((t) => html`<li><button data-tab="${t.path}" class="nav-btn pressable w-full flex flex-col items-center justify-center gap-[3px] py-gutter-sm rounded-md ${t.path === route.tab ? "text-light-on-primary" : "text-light-outline"}" ${raw(t.path === route.tab ? 'aria-current="page"' : "")}>
-            ${icon(t.icon, "nav-ic text-[24px]", t.path === route.tab)}
+            <span class="relative">${icon(t.icon, "nav-ic text-[24px]", t.path === route.tab)}${t.path === "requests" ? raw('<span id="req-badge" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-brand-pink text-white text-[10px] leading-4 font-label text-center"></span>') : ""}</span>
             <span class="nav-label font-label text-[12.5px] leading-4 tracking-[-0.2px] whitespace-nowrap">${t.label}</span>
           </button></li>`)}
         </ul>
@@ -113,6 +112,7 @@ function shell(route) {
     if (b.dataset.tab === current?.route?.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     nav(b.dataset.tab, { replace: true });
   }));
+  if (route.tab) fillVenueHeader();
   const pillTarget = app.querySelector('[data-tab][aria-current="page"]');
   if (pillTarget) requestAnimationFrame(() => movePill(pillTarget, { animate: lastPillX !== null }));
   return app.querySelector("#view");
@@ -170,6 +170,45 @@ function movePill(btn, { animate = true } = {}) {
   });
 }
 
+/** Header: tanlangan to'yxona nomi va zallar soni; bir nechta to'yxona bo'lsa almashtirish tugmasi. */
+async function fillVenueHeader() {
+  try {
+    const [v, list] = await Promise.all([currentVenue(), loadVenues()]);
+    if (!v) return;
+    const name = document.getElementById("venue-name");
+    const sub = document.getElementById("venue-sub");
+    if (name) name.textContent = v.name;
+    if (sub) sub.textContent = [v.district, `${(v.halls || []).length} zal`].filter(Boolean).join(" · ");
+    const sw = document.getElementById("switch-venue");
+    if (sw && list.length > 1) {
+      sw.classList.remove("hidden");
+      sw.classList.add("inline-flex");
+      sw.onclick = () => pickVenue(list, v.id);
+    }
+  } catch { /* header ixtiyoriy */ }
+}
+
+function pickVenue(list, activeId) {
+  const s = sheet("To'yxonani tanlang", html`<div class="flex flex-col gap-gutter-sm">${list.map((v) => html`
+    <button data-v="${v.id}" class="pressable w-full text-left p-gutter-md rounded-lg border ${v.id === activeId ? "border-brand-pink bg-light-surface-container-low" : "border-light-outline-variant bg-light-surface-container-lowest"} flex items-center justify-between gap-gutter-sm">
+      <span class="min-w-0"><span class="block font-title text-title-sm truncate">${v.name}</span><span class="block font-body text-body-sm text-light-outline truncate">${v.address || v.district || ""}</span></span>
+      ${v.id === activeId ? icon("check_circle", "text-brand-pink", true) : ""}
+    </button>`)}</div>`);
+  s.el.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => {
+    selectVenue(b.dataset.v);
+    s.close();
+    toast("To'yxona almashtirildi", "success");
+    if (current?.route) { history_ = []; app.innerHTML = ""; render(); }
+  }));
+}
+
+/** So'rovlar soni: pastki menyudagi raqam va headerdagi nuqta. */
+export function setRequestCount(n) {
+  const b = document.getElementById("req-badge");
+  if (b) { b.textContent = n > 9 ? "9+" : String(n); b.classList.toggle("hidden", !n); }
+  document.getElementById("req-dot")?.classList.toggle("hidden", !n);
+}
+
 export async function logout() {
   await auth.logout();
   toast("Hisobdan chiqdingiz");
@@ -195,6 +234,13 @@ async function render() {
   if (route.tab && prevTab) {
     const order = (t) => TABS.findIndex((x) => x.path === t);
     direction = order(route.tab) > order(prevTab) ? "tab-right" : order(route.tab) < order(prevTab) ? "tab-left" : "same";
+  }
+
+  // To'yxonasi yo'q hisob avval to'yxona qo'shadi.
+  if (!route.public && !route.noVenue) {
+    try {
+      if (!(await currentVenue())) { nav("setup", { replace: true }); return; }
+    } catch { /* tarmoq xatosi: ekranning o'zi xatoni ko'rsatadi */ }
   }
 
   const token = ++renderToken;
@@ -248,7 +294,7 @@ function setupNative() {
     if (closeTopSheet()) return;
     const { route, path } = resolve(location.hash);
     if (route.tab === "home" || path === "login") { plugins.App.exitApp(); return; }
-    if (path === "register" || path === "server") { nav("login", { replace: true }); return; }
+    if (path === "server") { nav("login", { replace: true }); return; }
     if (route.tab) { nav("home", { replace: true }); return; }
     back();
   });
