@@ -1,0 +1,193 @@
+/* MarosimGo landing — the Android apps' look (wine → amber, warm cream, Alata + Instrument Sans, soft
+   rounded cards), layered over landing.css. Loaded after it; tokens first, then components. */
+@font-face{font-family:Alata;src:url('/fonts/alata-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('/fonts/instrument-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('/fonts/instrument-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('/fonts/instrument-600.woff2') format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'MG Serif';src:url('/fonts/playfair-600i.woff2') format('woff2');font-style:italic;font-weight:600;font-display:swap}
+
+:root,[data-theme=light]{
+  --bg:#fbf9f6;--surface:#ffffff;--surface2:#f5f3f0;--ink:#1b1c1a;--muted:#6e585b;--subtle:#8a7477;
+  --accent:#881337;--accent-ink:#ffffff;--accent2:#9b4500;--line:#debfc266;--line-strong:#debfc2;
+  --field:#fff;--header:#fbf9f6e8;--shadow:#64002318;color-scheme:light;
+  --grad:linear-gradient(110deg,#640023 0%,#8a1538 45%,#9b4500 100%);
+  --hero-grad:radial-gradient(120% 90% at 85% 0%,#9b450022,transparent 60%),radial-gradient(90% 70% at 0% 10%,#88133714,transparent 60%);
+  --chip:#f9e4e8;--chip-ink:#7d1233;--ok:#00603a;
+}
+[data-theme=dark]{
+  --bg:#141513;--surface:#1b1c1a;--surface2:#222321;--ink:#e4e2df;--muted:#c2a8ab;--subtle:#a58a8d;
+  --accent:#ffb2bd;--accent-ink:#3b0716;--accent2:#ffb68e;--line:#57414466;--line-strong:#574144;
+  --field:#141513;--header:#141513e8;--shadow:#0007;color-scheme:dark;
+  --grad:linear-gradient(110deg,#8a1538 0%,#a0284a 45%,#b95a10 100%);
+  --hero-grad:radial-gradient(120% 90% at 85% 0%,#b95a1026,transparent 60%),radial-gradient(90% 70% at 0% 10%,#8a153826,transparent 60%);
+  --chip:#ffb2bd21;--chip-ink:#ffc4cd;--ok:#91d5ac;
+}
+
+body{font:400 16px/1.7 'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg) var(--hero-grad) no-repeat;background-size:100% 900px}
+h1,h2,.brand,.closing h2,dialog h2{font-family:Alata,'Instrument Sans',sans-serif;font-weight:400}
+h3,h4{font-family:'Instrument Sans',sans-serif;font-weight:600}
+h2{letter-spacing:-1.4px}
+h2>span{color:var(--accent)}
+[data-theme=light] h2>span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono,.micro,.eyebrow{font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:1.6px}
+.eyebrow{display:inline-flex;padding:6px 13px;border-radius:999px;background:var(--chip);color:var(--chip-ink)}
+.section-lead,.hero-description{font-size:16px;line-height:1.75}
+.live-dot{box-shadow:0 0 0 4px #88133722}
+
+/* header & brand */
+.header{border-bottom-color:var(--line)}
+.brand{letter-spacing:-.3px;font-size:23px}
+.brand img{width:34px;height:28px}
+.brand-go{color:var(--accent2)}
+.desktop-nav a{font-weight:500;font-size:14px}
+
+/* buttons: the app's gradient pill */
+.button{border-radius:14px;gap:10px;font-size:14.5px;font-weight:600;min-height:52px;padding:13px 22px}
+.button svg{width:18px;height:18px}
+.button.primary{background:var(--grad);color:#fff;box-shadow:0 10px 26px -10px #640023aa}
+.button.primary:hover,[data-theme=light] .button.primary:hover{background:var(--grad);transform:translateY(-1px);box-shadow:0 16px 32px -12px #640023cc;filter:saturate(1.1)}
+.button.secondary{background:var(--surface);border-color:var(--line-strong)}
+.button.small{min-height:42px;padding:9px 16px;font-size:13.5px;border-radius:12px}
+.icon-button{border-color:var(--line-strong);background:var(--surface)}
+.text-button{font-weight:600}
+
+/* hero */
+.hero h1{font-size:clamp(52px,6.2vw,92px);letter-spacing:-2.5px;line-height:1.04}
+.hero h1>span:not(.period){font-family:'MG Serif',Georgia,serif;font-style:italic;font-weight:600;letter-spacing:-1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.hero h1 .period{color:var(--accent2)}
+.hero-bottom{font-size:13px}
+.hero-bottom svg{color:var(--accent)}
+.hero-section-line{font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:11px}
+
+/* hero phones (CSS mock of the two apps) */
+.hero-visual.phones{background:none;overflow:visible;display:grid;place-items:center;min-height:600px}
+.phone{position:absolute;width:262px;aspect-ratio:9/19;border-radius:40px;padding:9px;background:#1b1c1a;box-shadow:0 40px 80px -30px #3b071688,0 0 0 1px #ffffff14 inset}
+.phone:before{content:'';position:absolute;top:16px;left:50%;width:74px;height:20px;border-radius:12px;background:#000;transform:translateX(-50%);z-index:2}
+.phone-screen{height:100%;border-radius:32px;overflow:hidden;background:#fbf9f6;color:#1b1c1a;padding:44px 14px 0;position:relative;font-size:10px;line-height:1.3}
+.phone-back{transform:translate(-36%,-2%) rotate(-7deg);opacity:.96}
+.phone-back .phone-screen{background:#141513;color:#e4e2df}
+.phone-front{transform:translate(30%,5%) rotate(4deg);animation:phone-float 7s ease-in-out infinite}
+@keyframes phone-float{50%{transform:translate(30%,2%) rotate(3deg)}}
+.ps-bar{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #debfc266}
+.phone-back .ps-bar{border-color:#57414466}
+.ps-bar img{width:30px;height:30px;object-fit:contain;padding:4px;border-radius:9px;background:#fff;box-shadow:0 1px 3px #0002}
+.ps-bar b{font:400 15px Alata,sans-serif;flex:1}.ps-bar b span{color:#ffb68e}
+.ps-venue{font-size:12.5px!important;line-height:1.15}.ps-venue small{display:block;font:400 9px 'Instrument Sans',sans-serif;color:#6e585b}
+.ps-bell,.ps-chat{width:26px;height:26px;border-radius:50%;border:1px solid currentColor;opacity:.35}
+.ps-title{font:400 22px/1.1 Alata,sans-serif;margin-top:14px}
+.ps-sub{color:#a58a8d;margin:4px 0 12px}
+.ps-card{border:1px solid #57414488;border-radius:16px;padding:12px}
+.ps-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ps-card strong{font-size:13px}.ps-card em{font-style:normal;color:#91d5ac;font-size:9px}
+.ps-card>small{color:#a58a8d}
+.ps-progress{height:5px;border-radius:5px;background:#3d3e3b;margin:9px 0}
+.ps-progress i{display:block;height:100%;width:62%;border-radius:inherit;background:linear-gradient(90deg,#ffb2bd,#ffb68e)}
+.ps-progress.light{background:#ffffff40}.ps-progress.light i{width:34%;background:#fff}
+.ps-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.ps-stats span{border:1px solid #57414488;border-radius:10px;padding:6px;font:500 11px ui-monospace,monospace}
+.ps-stats small{display:block;font:400 8px 'Instrument Sans',sans-serif;color:#a58a8d}
+.ps-gallery{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:46px 46px;gap:5px;margin-top:10px}
+.ps-gallery i{border-radius:10px;background:linear-gradient(135deg,#8a1538,#b95a10)}
+.ps-gallery i:first-child{grid-row:span 2;background:linear-gradient(160deg,#3d3e3b,#640023)}
+.ps-gallery i:last-child{background:linear-gradient(135deg,#323330,#574144)}
+.ps-hero{margin-top:12px;border-radius:18px;padding:13px;background:linear-gradient(120deg,#8a1538,#640023);color:#fff}
+.ps-hero small{opacity:.85;font-size:9px}
+.ps-hero strong{display:block;font:400 26px/1.15 Alata,sans-serif;margin:4px 0 6px}.ps-hero strong em{font-style:normal;font-size:14px}
+.ps-tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.ps-tiles div{border:1px solid #debfc2;border-radius:14px;padding:9px;background:#fff}
+.ps-tiles small{color:#6e585b;font-size:9px}.ps-tiles strong{display:block;font:400 22px Alata,sans-serif;margin:2px 0}
+.ps-tiles em{font-style:normal;color:#6e585b;font-size:8.5px}.ps-tiles em.ok{color:#00603a;font-weight:600}
+.ps-label{font-size:8.5px;letter-spacing:.8px;color:#6e585b;margin:11px 0 6px;font-weight:600}
+.ps-event{display:flex;align-items:center;gap:8px;border:1px solid #debfc2;border-radius:14px;padding:8px;background:#fff}
+.ps-event>span{font:600 10px ui-monospace,monospace;color:#881337}
+.ps-event div{flex:1}.ps-event strong{display:block;font-size:10.5px}.ps-event small{color:#6e585b;font-size:8.5px}
+.ps-event b{font-size:8.5px;padding:3px 7px;border-radius:9px;background:#f9e4e8;color:#7d1233}
+.ps-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.ps-actions span{border-radius:11px;padding:8px 4px;text-align:center;font-weight:600;font-size:9.5px;background:#eae8e5}
+.ps-actions .grad{background:linear-gradient(110deg,#640023,#9b4500);color:#fff}
+.ps-nav{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:10px 12px 14px;border-top:1px solid #debfc266;background:inherit}
+.phone-back .ps-nav{border-color:#57414466}
+.ps-nav i{width:20px;height:20px;border-radius:7px;background:currentColor;opacity:.18}
+.ps-nav i.on{width:44px;opacity:1;background:linear-gradient(110deg,#8a1538,#b95a10)}
+.phones .float-label{border-radius:16px;background:var(--surface);border-color:var(--line-strong);font-size:13px}
+.phones .float-one{left:-2%;bottom:16%}
+.phones .float-two{right:-2%;top:12%}
+.label-icon{border-radius:12px;background:var(--chip);color:var(--chip-ink);border:0}
+.label-icon svg{width:18px;height:18px}
+
+/* cards & surfaces: soft and rounded like the app */
+.role-grid{border:0;gap:16px;overflow:visible}
+.role-card{border:1px solid var(--line-strong);border-radius:22px;box-shadow:0 18px 40px -30px var(--shadow)}
+.role-card+.role-card{border-left:1px solid var(--line-strong)}
+.role-number{font-family:'Instrument Sans',sans-serif;font-weight:600}
+.card-top svg,.capabilities-grid article>svg{color:var(--accent)}
+.workbench{border-radius:24px}
+.plan-card{border-radius:22px;background:var(--surface)}
+.plan-card.featured{border-color:transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--grad) border-box;border:2px solid transparent}
+.plan-badge{border-radius:999px;background:var(--grad);color:#fff;font-family:'Instrument Sans',sans-serif;font-weight:600}
+.capabilities-grid{border-radius:22px;overflow:hidden;border:1px solid var(--line-strong)}
+.journey-grid li>span{border-radius:12px;background:var(--chip);color:var(--chip-ink);border:0;font-weight:600}
+.share-demo,.partner-form{border-radius:24px}
+.product-tabs button{border-radius:12px}
+.calendar-days button[aria-pressed=true],.duration-options button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+.upload-track i{background:var(--grad)}
+.field input,.field select,.field textarea,.phone-field{border-radius:12px}
+details{border-radius:14px}
+.status-pill{border-radius:999px;background:var(--chip);color:var(--chip-ink)}
+
+/* mobile apps section */
+.apps-section{background:linear-gradient(180deg,transparent,var(--surface2) 30%,transparent)}
+.apps-layout{display:grid;grid-template-columns:1.15fr 1fr;gap:60px;align-items:center}
+.apps-layout .section-lead{max-width:520px;margin-top:20px}
+.apps-grid{display:grid;gap:14px;margin-top:32px;max-width:560px}
+.app-card{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:20px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 14px 34px -26px var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s}
+.app-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 20px 40px -24px var(--shadow)}
+.app-icon{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:16px;background:#fff;box-shadow:0 2px 8px #0001;border:1px solid var(--line)}
+.app-icon img{width:38px;height:31px;object-fit:contain}
+.app-icon.venue{background:var(--grad);color:#fff;border:0}.app-icon svg{width:26px;height:26px}
+.app-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.app-text strong{font-size:17px}
+.app-text small{color:var(--muted);font-size:13.5px}
+.app-text em{font-style:normal;font-size:12px;font-weight:600;color:var(--chip-ink);margin-top:3px}
+.app-dl{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:14px;background:var(--grad);color:#fff}
+.app-dl svg{width:20px;height:20px}
+.apps-note{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13.5px;margin-top:20px;max-width:540px}
+.apps-note svg{width:17px;height:17px;flex:none;margin-top:3px;color:var(--accent)}
+.apps-art{position:relative;aspect-ratio:1;max-width:440px;width:100%;justify-self:center;display:grid;place-items:center;border-radius:40px;background:var(--grad);box-shadow:0 40px 80px -40px #640023aa;overflow:hidden}
+.apps-ring{position:absolute;inset:12%;border-radius:50%;border:1px solid #ffffff30;box-shadow:0 0 0 40px #ffffff08,0 0 0 90px #ffffff06}
+.apps-art img{width:46%;height:auto;padding:7%;border-radius:28%;background:#fff;box-shadow:0 20px 40px #0003;position:relative}
+.apps-word{position:absolute;bottom:11%;color:#fff;font:400 30px Alata,sans-serif;letter-spacing:.5px}
+.apps-word i{font:italic 600 1.05em 'MG Serif',Georgia,serif;letter-spacing:0}
+.apps-word b{font-weight:400;color:#ffd9b8}
+
+/* dialogs */
+dialog{border-radius:26px;background:var(--bg);border-color:var(--line-strong);padding:36px}
+dialog::backdrop{background:#1b1c1a99}
+dialog>a:not(.app-card){border-radius:14px;padding:15px 12px;border-top:1px solid var(--line)}
+dialog>a:not(.app-card)>svg{color:var(--accent)}
+#download-dialog{width:min(470px,calc(100% - 28px))}
+#download-dialog>p:not(.dialog-note){color:var(--muted);margin-bottom:18px}
+#download-dialog .app-card{margin-top:10px}
+#download-dialog .dialog-note{font-size:12.5px;color:var(--muted)}
+
+/* mobile menu download button */
+.mobile-menu .download-trigger{margin-top:12px;width:100%}
+
+@media(max-width:950px){
+  .apps-layout{grid-template-columns:1fr;gap:40px}
+  .apps-art{max-width:320px}
+  .hero-visual.phones{min-height:520px;margin-top:20px}
+  .phone{width:230px}
+}
+@media(max-width:680px){
+  .nav-actions .download-trigger{display:none}
+  .hero h1{font-size:clamp(46px,13vw,64px);letter-spacing:-1.5px}
+  .hero-visual.phones{min-height:470px}
+  .phone{width:200px;border-radius:34px}.phone-screen{border-radius:27px;padding:40px 11px 0;font-size:9px}
+  .phone-back{transform:translate(-28%,-2%) rotate(-7deg)}
+  .phone-front{transform:translate(24%,5%) rotate(4deg);animation:none}
+  .phones .float-label{display:none}
+  .app-card{padding:14px}
+  dialog{padding:30px 20px}
+}
+@media(prefers-reduced-motion:reduce){.phone-front{animation:none}}

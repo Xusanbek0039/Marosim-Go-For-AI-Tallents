@@ -8,13 +8,23 @@
  * - Tarmoq so'rovlari Capacitor native HTTP orqali ketadi, shuning uchun CORS muammo emas.
  */
 
-// USB orqali: `adb reverse tcp:3002 tcp:3002` telefondagi 127.0.0.1:3002 ni kompyuterdagi serverga ulaydi.
-export const DEFAULT_SERVER = "http://127.0.0.1:3002";
+// Production server (ITC-HOST). Kompyuterdagi serverga USB orqali ulanish uchun kirish ekranidagi
+// "Server" tugmasidan http://127.0.0.1:3002 (mijoz) / :3003 (to'yxona) kiriting va `adb reverse` qiling.
+export const DEFAULT_SERVER = "https://marosim-go-for-ai-tallents.itc-host.uz";
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* */ } },
 };
+
+// Eski versiyalar standart sifatida kompyuterdagi serverni (127.0.0.1:3002/3003) saqlagan: bir marta
+// tozalaymiz, shunda yangilangan ilova production serverga ulanadi (eski tokenlar u yerda yaroqsiz).
+if (!store.get("mg_server_v2")) {
+  if (/^http:\/\/127\.0\.0\.1:300[23]$/.test(store.get("mg_server") || "")) {
+    ["mg_server", "mg_access", "mg_refresh", "mg_me"].forEach((k) => store.set(k, null));
+  }
+  store.set("mg_server_v2", "1");
+}
 
 export function getServer() {
   return (store.get("mg_server") || DEFAULT_SERVER).replace(/\/+$/, "");

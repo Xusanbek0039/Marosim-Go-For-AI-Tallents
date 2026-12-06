@@ -9,6 +9,12 @@
   const cabinets = {user:['userlogin',3002],studio:['studio',8002],venue:['toyxona',3003]};
   document.querySelectorAll('[data-cabinet]').forEach(link => {
     const [subdomain,port] = cabinets[link.dataset.cabinet], path = link.dataset.path || '/';
+    // marosimgo.uz → the cabinet's subdomain; any other host (e.g. a hosting subdomain) serves every panel
+    // itself and picks one at /go/<site>/ (backend PANEL_SWITCH).
+    if (!local && !/(^|\.)marosimgo\.uz$/.test(location.hostname)) {
+      link.href = `/go/${subdomain}/` + (path === '/' ? '' : `?next=${encodeURIComponent(path)}`);
+      return;
+    }
     const target = local ? new URL(location.origin) : new URL(`https://${subdomain}.marosimgo.uz`);
     if (local) target.port = String(port);
     target.pathname = path; link.href = target.href;
