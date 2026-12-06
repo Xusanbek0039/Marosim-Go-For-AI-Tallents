@@ -68,3 +68,4 @@ tempCodeRunnerFile.py
 # ------------------------------------------------------------ local tooling
 /.qa/
 .claude/settings.local.json
+itc-host.txt
