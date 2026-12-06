@@ -17,10 +17,10 @@ const store = {
   set(key, value) { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* */ } },
 };
 
-// Eski versiyalar standart sifatida kompyuterdagi serverni (127.0.0.1:3002/3003) saqlagan: bir marta
-// tozalaymiz, shunda yangilangan ilova production serverga ulanadi (eski tokenlar u yerda yaroqsiz).
+// Eski versiyalarning standart serveri kompyuter edi (127.0.0.1:3002/3003): server tanlanmagan yoki o'sha
+// bo'lsa, bir marta tozalaymiz — yangilangan ilova production serverga ulanadi, eski tokenlar u yerda yaroqsiz.
 if (!store.get("mg_server_v2")) {
-  if (/^http:\/\/127\.0\.0\.1:300[23]$/.test(store.get("mg_server") || "")) {
+  if (/^(http:\/\/127\.0\.0\.1:300[23])?$/.test(store.get("mg_server") || "")) {
     ["mg_server", "mg_access", "mg_refresh", "mg_me"].forEach((k) => store.set(k, null));
   }
   store.set("mg_server_v2", "1");
