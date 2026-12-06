@@ -1,3 +1,3 @@
 MarosimGo Admin panel — static build
-Built: 2026-11-30T10:47:29.523Z
+Built: 2026-12-06T17:47:05.043Z
 Do not edit: regenerate with `npm run build:panel:admin` in frontend/.
