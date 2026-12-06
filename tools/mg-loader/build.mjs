@@ -187,6 +187,19 @@ for (const apk of APKS) {
   console.log(`apk   ${index}`);
 }
 
+// The hand-written landing page (backend/landing/index.html): same markers, page calls MGLoader.ready() on load.
+{
+  const index = join(repo, "backend", "landing", "index.html");
+  const html = readFileSync(index, "utf8");
+  const a = html.indexOf(START), b = html.indexOf(END);
+  if (a < 0 || b < a) throw new Error(`${index}: markers ${START} … ${END} not found`);
+  const block = loaderHtml({ subtitle: "", icon: "", themeKey: "mg-theme", themeDefault: "light", fontUrl: "/fonts/alata-400.woff2", serifUrl: "/fonts/playfair-600i.woff2" });
+  writeFileSync(index, html.slice(0, a + START.length) + "
+" + block + "
+" + html.slice(b));
+  console.log(`page  ${index}`);
+}
+
 mkdirSync(join(here, "dist"), { recursive: true });
 writeFileSync(join(here, "dist", "logo.svg"), staticLogo);
 for (const p of PANELS) {
