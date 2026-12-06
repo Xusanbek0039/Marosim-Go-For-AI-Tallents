@@ -1,0 +1,17 @@
+#!/bin/sh
+# Starts as root only to give the app user the /data volume, then runs everything as that user.
+set -e
+mkdir -p /data/media /data/private-media
+chown -R app:app /data
+run() { setpriv --reuid=10001 --regid=10001 --clear-groups -- "$@"; }
+
+run python manage.py migrate --noinput
+run python manage.py collectstatic --noinput >/dev/null || echo "collectstatic skipped"
+# First super admin, once: set DJANGO_SUPERUSER_PHONE_NUMBER + DJANGO_SUPERUSER_PASSWORD (+ FIRST_NAME / LAST_NAME).
+if [ -n "$DJANGO_SUPERUSER_PHONE_NUMBER" ]; then
+  run python manage.py createsuperuser --noinput >/dev/null 2>&1 && echo "super admin created" || true
+fi
+
+exec setpriv --reuid=10001 --regid=10001 --clear-groups -- \
+  gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-8000}" \
+  --workers "${WEB_CONCURRENCY:-2}" --threads 4 --timeout 120 --access-logfile - --forwarded-allow-ips="*"
