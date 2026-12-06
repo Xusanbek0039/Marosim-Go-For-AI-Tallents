@@ -11,17 +11,17 @@ from apps.venues.models import PublicationStatus, Venue
 @pytest.mark.django_db
 def test_load_catalog_creates_everything_with_photos_once(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
-    call_command("load_catalog", password="Kuchli-Parol-2026")
+    call_command("load_catalog", password="demo1234")
     venues = list(Venue.objects.all())
     assert venues and all(v.cover_image and v.images.count() == 3 for v in venues)
     assert all(v.publication_status == PublicationStatus.APPROVED and v.halls.exists() for v in venues)
     assert all(s.profile_picture and s.images.count() == 4 for s in Studio.objects.all())
     users = User.objects.all()
     assert all(u.profile_picture for u in users)
-    assert users.first().check_password("Kuchli-Parol-2026")
+    assert users.first().check_password("demo1234")
 
     counts = (Venue.objects.count(), Studio.objects.count(), users.count())
-    call_command("load_catalog", password="Kuchli-Parol-2026")
+    call_command("load_catalog", password="demo1234")
     assert (Venue.objects.count(), Studio.objects.count(), User.objects.count()) == counts
 
 

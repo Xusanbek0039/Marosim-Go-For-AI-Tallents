@@ -89,8 +89,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, password, **options):
-        if len(password) < 10:
-            raise CommandError("Parol kamida 10 belgidan iborat bo'lsin.")
+        if len(password) < 8:
+            raise CommandError("Parol kamida 8 belgidan iborat bo'lsin.")
         halls_pool, gallery_pool = _photos("halls"), _photos("gallery")
         studio_pool, portfolio_pool = _photos("studios"), _photos("portfolio")
         made = {"venues": 0, "studios": 0, "users": 0, "photos": 0}
