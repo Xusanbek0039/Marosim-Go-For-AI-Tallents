@@ -80,25 +80,25 @@
     document.querySelectorAll('.session').forEach((session,i)=>{const available=(day+i)%3!==0;session.classList.toggle('available',available);session.classList.toggle('booked',!available);session.querySelector('b').textContent=available?'Bo‘sh':'Band';});
   }
   for(let day=1;day<=30;day++){
-    const button=document.createElement('button');button.type='button';button.textContent=day;button.setAttribute('aria-label',`${day}-noyabr, namunaviy jadval`);button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>selectDay(day));calendar.append(button);
+    const button=document.createElement('button');button.type='button';button.textContent=day;button.setAttribute('aria-label',`${day}-noyabr, smenalar jadvali`);button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>selectDay(day));calendar.append(button);
   }selectDay(14);
 
-  // Demonstration only; all real permissions are enforced in the authenticated app.
+  // Illustration only; all real permissions are enforced in the authenticated app.
   const people=['Buvijon','Onajon','Akam','Opam','Do‘stim'];
   const selected=new Set(), names={ '24H':'24 soat','3D':'3 kun','1W':'1 hafta','1M':'30 kun' };
   let duration='24H';
   const peopleBox=document.getElementById('share-people');
   people.forEach((name,i)=>{
-    const button=document.createElement('button');button.type='button';button.className='person';button.innerHTML=`<span>+</span><small>${name}</small>`;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${name}: namunaga qo‘shish`);
+    const button=document.createElement('button');button.type='button';button.className='person';button.innerHTML=`<span>+</span><small>${name}</small>`;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${name}: ro‘yxatga qo‘shish`);
     button.addEventListener('click',()=>{selected.has(i)?selected.delete(i):selected.add(i);renderShare();});peopleBox.append(button);
   });
   function renderShare(){
-    [...peopleBox.children].forEach((button,i)=>{const active=selected.has(i);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',`${people[i]}: ${active?'namunadan olib tashlash':'namunaga qo‘shish'}`);button.querySelector('span').textContent=active?people[i][0]:'+';});
+    [...peopleBox.children].forEach((button,i)=>{const active=selected.has(i);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',`${people[i]}: ${active?'ro‘yxatdan olib tashlash':'ro‘yxatga qo‘shish'}`);button.querySelector('span').textContent=active?people[i][0]:'+';});
     document.getElementById('share-count').textContent=`${selected.size} / 5`;
     const result=document.getElementById('share-result');result.replaceChildren();
-    if(!selected.size){result.textContent='Yuqoridagi + belgilarini bosing. Bu namuna hech kimga haqiqiy taklif yubormaydi.';return;}
+    if(!selected.size){result.textContent='Yuqoridagi + belgilarini bosing. Taklif shu yerdan hech kimga yuborilmaydi.';return;}
     const bold=document.createElement('strong');bold.textContent=[...selected].map(i=>people[i]).join(', ');
-    result.append(bold,` taklifni qabul qilgach ${names[duration]} davomida ko‘ra oladi. Bu faqat namuna; haqiqiy taklif yuborilmadi.`);
+    result.append(bold,` taklifni qabul qilgach ${names[duration]} davomida ko‘ra oladi. Taklif ilovaning o‘zidan yuboriladi.`);
   }
   document.querySelectorAll('[data-duration]').forEach(button=>button.addEventListener('click',()=>{duration=button.dataset.duration;document.querySelectorAll('[data-duration]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));renderShare();}));
   document.getElementById('reset-share').addEventListener('click',()=>{selected.clear();duration='24H';document.querySelectorAll('[data-duration]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.duration===duration)));renderShare();});
