@@ -60,6 +60,7 @@
   function selectTab(tab,focus=false) {
     tabs.forEach(item=>{const active=item===tab;item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;document.getElementById(item.getAttribute('aria-controls')).hidden=!active;});
     document.getElementById('workbench-label').textContent=tabLabels[tab.dataset.product];
+    const shot=document.querySelector(`#${tab.getAttribute('aria-controls')} [data-url]`);if(shot)document.querySelector('#wb-url span').textContent=shot.dataset.url;
     if(focus)tab.focus();
   }
   tabs.forEach((tab,i)=>{
