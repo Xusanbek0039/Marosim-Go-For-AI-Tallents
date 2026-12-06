@@ -23,6 +23,7 @@
   --chip:#ffb2bd21;--chip-ink:#ffc4cd;--ok:#91d5ac;
 }
 
+html,body{overflow-x:clip}
 body{font:400 16px/1.7 'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg) var(--hero-grad) no-repeat;background-size:100% 900px}
 h1,h2,.brand,.closing h2,dialog h2{font-family:Alata,'Instrument Sans',sans-serif;font-weight:400}
 h3,h4{font-family:'Instrument Sans',sans-serif;font-weight:600}
@@ -111,7 +112,7 @@ h2>span{color:var(--accent)}
 .ps-nav i.on{width:44px;opacity:1;background:linear-gradient(110deg,#8a1538,#b95a10)}
 .phones .float-label{border-radius:16px;background:var(--surface);border-color:var(--line-strong);font-size:13px}
 .phones .float-one{left:-2%;bottom:16%}
-.phones .float-two{right:-2%;top:12%}
+.phones .float-two{right:-1%;top:auto;bottom:9%}
 .label-icon{border-radius:12px;background:var(--chip);color:var(--chip-ink);border:0}
 .label-icon svg{width:18px;height:18px}
 
@@ -187,6 +188,8 @@ dialog>a:not(.app-card)>svg{color:var(--accent)}
   .phone-back{transform:translate(-28%,-2%) rotate(-7deg)}
   .phone-front{transform:translate(24%,5%) rotate(4deg);animation:none}
   .phones .float-label{display:none}
+  .hero-visual.phones{overflow:clip;width:100%}
+  .hero .button{font-size:13.5px}
   .app-card{padding:14px}
   dialog{padding:30px 20px}
 }
