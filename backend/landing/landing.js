@@ -25,7 +25,7 @@
     const dark = root.dataset.theme !== 'light';
     root.dataset.theme = dark ? 'dark' : 'light';
     theme.setAttribute('aria-label',dark ? 'Yorug‘ rejimga o‘tish' : 'Qorong‘i rejimga o‘tish');
-    document.getElementById('theme-color').content = dark ? '#101211' : '#f1f3eb';
+    document.getElementById('theme-color').content = dark ? '#141513' : '#fbf9f6';
     document.dispatchEvent(new Event('mg:theme'));
   }
   theme.addEventListener('click', () => {
