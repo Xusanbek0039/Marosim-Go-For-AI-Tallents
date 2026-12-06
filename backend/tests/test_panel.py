@@ -200,3 +200,11 @@ def test_one_domain_mode_picks_panel_by_cookie(build, settings, tmp_path):
     settings.PANEL_SWITCH = False
     c.cookies["mg_panel"] = "studio"
     assert c.get("/go/studio/").status_code == 404
+
+
+def test_apk_downloads_as_attachment(build):
+    (build / "downloads").mkdir()
+    (build / "downloads/App.apk").write_bytes(b"PK\x03\x04")
+    res = panel().get("/downloads/App.apk")
+    assert res.status_code == 200 and res["Content-Type"] == "application/vnd.android.package-archive"
+    assert res["Content-Disposition"] == 'attachment; filename="App.apk"'

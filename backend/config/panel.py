@@ -74,7 +74,8 @@ REVALIDATE = "no-cache"
 mimetypes.add_type("text/plain", ".txt")
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("font/woff2", ".woff2")
-mimetypes.add_type("application/wasm", ".wasm")  # WebAssembly.instantiateStreaming needs it
+mimetypes.add_type("application/wasm", ".wasm")
+mimetypes.add_type("application/vnd.android.package-archive", ".apk")  # landing: /downloads/*.apk  # WebAssembly.instantiateStreaming needs it
 
 
 # One-domain mode (PANEL_SWITCH=true, e.g. a hosting subdomain before marosimgo.uz is connected): a host that
@@ -177,6 +178,9 @@ def _respond(root: Path, site: str, file: Path, status: int = 200) -> FileRespon
     rel = file.relative_to(root).as_posix()
     response["Cache-Control"] = IMMUTABLE if rel.startswith("_next/static/") else REVALIDATE
     response["Content-Security-Policy"] = csp(site)
+    if file.suffix == ".apk":
+        response["Content-Disposition"] = f'attachment; filename="{file.name}"'
+        response["Cache-Control"] = REVALIDATE
     camera = "(self)" if site in CAMERA_SITES else "()"
     response["Permissions-Policy"] = f"camera={camera}, microphone=(), geolocation=()"
     return response
