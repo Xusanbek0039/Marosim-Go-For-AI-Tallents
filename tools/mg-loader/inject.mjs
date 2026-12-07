@@ -16,8 +16,24 @@ function* htmlFiles(dir) {
   }
 }
 
-export function injectLoader(outDir, panel) {
-  const block = readFileSync(join(dist, `${panel}.html`), "utf8");
+// Runs right after the loader: lifts it out of <body> before React hydrates the document. React 19 skips
+// stray tags there only in some cases; a <div> ahead of the app's markup failed hydration (minified
+// error #418) and React re-rendered the whole page on the client. The overlay moves to <html>, its <style>
+// to <head>, and the already-run loader scripts are dropped, so <body> holds exactly what Next rendered.
+const LIFT =
+  '<script data-mgl-script>(function(){var d=document,b=d.body,l=d.getElementById("mgl");if(l)d.documentElement.appendChild(l);' +
+  'for(var n=b.firstChild;n;){var x=n.nextSibling;if(n.nodeName==="STYLE"&&n.textContent.indexOf("#mgl")>=0)d.head.appendChild(n);' +
+  'else if(n.nodeName==="SCRIPT"&&n.hasAttribute("data-mgl-script"))b.removeChild(n);n=x}})()</script>';
+
+// basePath: the build's URL prefix in one-domain path mode ("/studio"), "" on its own subdomain. The loader's
+// fonts and logo live in the panel's public/mg-loader/, so their absolute URLs need the prefix too.
+export function loaderBlock(panel, basePath = "") {
+  const block = readFileSync(join(dist, `${panel}.html`), "utf8").replaceAll("/mg-loader/", `${basePath}/mg-loader/`);
+  return block.replaceAll("<script>", "<script data-mgl-script>") + LIFT;
+}
+
+export function injectLoader(outDir, panel, basePath = "") {
+  const block = loaderBlock(panel, basePath);
   let n = 0;
   for (const file of htmlFiles(outDir)) {
     const html = readFileSync(file, "utf8");

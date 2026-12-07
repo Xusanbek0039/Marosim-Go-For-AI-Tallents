@@ -20,7 +20,14 @@ from PIL import Image, ImageDraw
 
 from apps.accounts.models import Role
 from apps.virtual_tryon import decart
-from apps.virtual_tryon.models import AiTryOnSession, ApprovalStatus, Garment, GarmentCategory, SavedLook
+from apps.virtual_tryon.models import (
+    AiTryOnSession,
+    ApprovalStatus,
+    Garment,
+    GarmentCategory,
+    GarmentOrder,
+    SavedLook,
+)
 from tests.conftest import subscribe
 
 BASE = "/api/v1/virtual-tryon"
@@ -557,6 +564,55 @@ def test_download_watermark_free_vs_premium_and_orders(super_admin, user, client
     upd = sa.patch(f"/api/v1/admin/virtual-tryon/orders/{order_id}/", {"status": "CONFIRMED"}, format="json")
     assert upd.status_code == 200 and upd.data["status"] == "CONFIRMED"
     assert u_client.get("/api/v1/admin/virtual-tryon/orders/").status_code == 403
+
+
+def test_look_files_and_garment_orders_are_own(user, make_user, client_for):
+    """Another account gets 404 on someone's look files and orders, and cannot order with their look."""
+    garment = make_garment(name="Own Suit", price=1000000, sizes=["48"])
+    look = SavedLook.objects.create(user=user, garment=garment, width=600, height=800)
+    look.image.save("own.jpg", ContentFile(reference_png(size=(600, 800))), save=True)
+    owner = client_for(user)
+    order = owner.post(
+        f"{BASE}/orders/",
+        {
+            "garment": str(garment.pk),
+            "look": str(look.pk),
+            "size": "48",
+            "quantity": 1,
+            "customer_name": "Egasi",
+            "customer_phone": "+998901112233",
+            "delivery_type": "PICKUP",
+            "payment_method": "CASH",
+        },
+        format="json",
+    )
+    assert order.status_code == 201, order.data
+    assert owner.get(f"{BASE}/looks/{look.pk}/download/").status_code == 200
+    assert [o["id"] for o in owner.get(f"{BASE}/orders/").data["results"]] == [order.data["id"]]
+
+    stranger = client_for(make_user(Role.USER))
+    assert stranger.get(f"{BASE}/looks/{look.pk}/download/").status_code == 404
+    assert stranger.get(f"{BASE}/looks/{look.pk}/video/").status_code == 404
+    assert stranger.get(f"{BASE}/orders/").data["results"] == []
+    assert stranger.get(f"{BASE}/orders/{order.data['id']}/").status_code == 404
+    theirs = stranger.post(
+        f"{BASE}/orders/",
+        {
+            "garment": str(garment.pk),
+            "look": str(look.pk),
+            "size": "48",
+            "quantity": 1,
+            "customer_name": "Begona",
+            "customer_phone": "+998901112244",
+            "delivery_type": "PICKUP",
+            "payment_method": "CASH",
+        },
+        format="json",
+    )
+    # someone else's look is never attached to the order
+    assert theirs.status_code in (201, 400, 404)
+    if theirs.status_code == 201:
+        assert GarmentOrder.objects.get(pk=theirs.data["id"]).look_id is None
 
 
 def test_video_tryon_preserves_motion_sequence(settings, monkeypatch, user, client_for):

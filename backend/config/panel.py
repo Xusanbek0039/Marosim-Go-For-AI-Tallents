@@ -57,11 +57,11 @@ PUBLIC_PAGES = {
 EXTRA_CONNECT = {
     "studio": " https://www.googleapis.com",
     # AI Fashion Studio: WebRTC signalling to Decart (keep in sync with frontend-user/next.config.ts).
-    "user": " https://api.decart.ai wss://api.decart.ai https://*.decart.ai wss://*.decart.ai",
+    "userlogin": " https://api.decart.ai wss://api.decart.ai https://*.decart.ai wss://*.decart.ai",
 }
 # The user cabinet's live try-on runs a WebAssembly body tracker and opens the camera (same origin only).
-EXTRA_SCRIPT = {"user": " 'wasm-unsafe-eval'"}
-CAMERA_SITES = {"user"}
+EXTRA_SCRIPT = {"userlogin": " 'wasm-unsafe-eval'"}
+CAMERA_SITES = {"userlogin"}
 
 
 def csp(site: str) -> str:
@@ -88,8 +88,8 @@ REVALIDATE = "no-cache"
 mimetypes.add_type("text/plain", ".txt")
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("font/woff2", ".woff2")
-mimetypes.add_type("application/wasm", ".wasm")
-mimetypes.add_type("application/vnd.android.package-archive", ".apk")  # landing: /downloads/*.apk  # WebAssembly.instantiateStreaming needs it
+mimetypes.add_type("application/wasm", ".wasm")  # WebAssembly.instantiateStreaming needs it
+mimetypes.add_type("application/vnd.android.package-archive", ".apk")  # landing: /downloads/*.apk
 
 
 # One-domain mode (PANEL_SWITCH=true, e.g. a hosting subdomain before marosimgo.uz is connected): a host that

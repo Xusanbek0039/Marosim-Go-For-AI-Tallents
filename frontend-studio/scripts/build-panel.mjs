@@ -23,7 +23,7 @@ const build = spawnSync(process.platform === "win32" ? "npx.cmd next build" : "n
 });
 if (build.status !== 0 || !existsSync(join(out, "index.html"))) process.exit(build.status || 1);
 
-injectLoader(out, "frontend-studio");
+injectLoader(out, "frontend-studio", basePath);
 rmSync(target, { recursive: true, force: true });
 cpSync(out, target, { recursive: true });
 writeFileSync(

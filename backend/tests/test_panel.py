@@ -174,12 +174,18 @@ def test_only_the_user_panel_may_connect_to_decart():
     """AI Fashion Studio (frontend-user) needs WebRTC signalling to Decart; no other panel does."""
     from config.panel import csp
 
-    user = csp("user")
+    user = csp("userlogin")
     connect = next(d for d in user.split("; ") if d.startswith("connect-src"))
     assert "wss://api.decart.ai" in connect and "https://*.decart.ai" in connect
     assert "'wasm-unsafe-eval'" in user  # the AR mode's body tracker still works
     for site in ("superadmin", "admin", "studio", "toyxona", "landing"):
         assert "decart" not in csp(site)
+    # the keys must be real site names, or the user cabinet silently loses its camera and Decart
+    from django.conf import settings
+
+    from config.panel import CAMERA_SITES, EXTRA_CONNECT, EXTRA_SCRIPT
+
+    assert set(EXTRA_CONNECT) | set(EXTRA_SCRIPT) | CAMERA_SITES <= set(settings.PANEL_SITES)
 
 
 def test_one_domain_mode_picks_panel_by_cookie(build, settings, tmp_path):

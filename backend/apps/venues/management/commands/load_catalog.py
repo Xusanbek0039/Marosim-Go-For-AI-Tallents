@@ -59,7 +59,7 @@ def avatar(first: str, last: str, n: int) -> ContentFile:
     draw = ImageDraw.Draw(img)
     for y in range(size):
         t = y / (size - 1)
-        draw.line([(0, y), (size, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(top, bottom)))
+        draw.line([(0, y), (size, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(top, bottom, strict=True)))
     initials = (first[:1] + last[:1]).upper()
     font = ImageFont.load_default(size=150)
     box = draw.textbbox((0, 0), initials, font=font)
@@ -100,15 +100,25 @@ class Command(BaseCommand):
             VENUES, start=1
         ):
             n += 1
-            owner, new = self._user(venue_owner_phone(i), password, name.split()[0], "To'yxona",
-                                    Role.VENUE_OWNER, address, n)
+            owner, new = self._user(
+                venue_owner_phone(i), password, name.split()[0], "To'yxona", Role.VENUE_OWNER, address, n
+            )
             made["users"] += new
             venue = Venue.objects.filter(name=name, deleted_at__isnull=True).first()
             if venue is None:
                 venue = Venue.objects.create(
-                    name=name, description=desc, venue_type=vtype, address=address, region=region,
-                    district=district, latitude=Decimal(lat), longitude=Decimal(lng), capacity_min=cmin,
-                    capacity_max=cmax, base_price=Decimal(price), publication_status=PublicationStatus.APPROVED,
+                    name=name,
+                    description=desc,
+                    venue_type=vtype,
+                    address=address,
+                    region=region,
+                    district=district,
+                    latitude=Decimal(lat),
+                    longitude=Decimal(lng),
+                    capacity_min=cmin,
+                    capacity_max=cmax,
+                    base_price=Decimal(price),
+                    publication_status=PublicationStatus.APPROVED,
                 )
                 VenueMembership.objects.create(venue=venue, user=owner, role=MembershipRole.OWNER)
                 for hall_name, capacity, hall_price in halls:
@@ -129,8 +139,9 @@ class Command(BaseCommand):
 
         for i, (name, address, _phone, _c, desc) in enumerate(STUDIOS, start=1):
             n += 1
-            owner, new = self._user(studio_owner_phone(i), password, name.split()[0], "Studiya", Role.STUDIO,
-                                    address, n)
+            owner, new = self._user(
+                studio_owner_phone(i), password, name.split()[0], "Studiya", Role.STUDIO, address, n
+            )
             made["users"] += new
             studio = Studio.objects.filter(name=name, deleted_at__isnull=True).first()
             if studio is None:
@@ -146,8 +157,12 @@ class Command(BaseCommand):
                 for pos in range(PORTFOLIO_PER_STUDIO):
                     photo = portfolio_pool[((i - 1) * PORTFOLIO_PER_STUDIO + pos) % len(portfolio_pool)]
                     item = StudioImage(
-                        studio=studio, kind=PortfolioKind.IMAGE, storage=PortfolioStorage.LOCAL, position=pos,
-                        mime_type="image/webp", size_bytes=photo.stat().st_size,
+                        studio=studio,
+                        kind=PortfolioKind.IMAGE,
+                        storage=PortfolioStorage.LOCAL,
+                        position=pos,
+                        mime_type="image/webp",
+                        size_bytes=photo.stat().st_size,
                         caption=CAPTIONS[(i + pos) % len(CAPTIONS)],
                     )
                     item.image.save(f"portfolio-{i}-{pos}.webp", _file(photo), save=True)
@@ -158,7 +173,9 @@ class Command(BaseCommand):
             _, new = self._user(customer_phone(i), password, first, last, Role.USER, city, n)
             made["users"] += new
 
-        self.stdout.write(self.style.SUCCESS(
-            f"Katalog: +{made['venues']} to'yxona, +{made['studios']} studiya, +{made['users']} hisob, "
-            f"+{made['photos']} rasm."
-        ))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Katalog: +{made['venues']} to'yxona, +{made['studios']} studiya, +{made['users']} hisob, "
+                f"+{made['photos']} rasm."
+            )
+        )

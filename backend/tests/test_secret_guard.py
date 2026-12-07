@@ -62,6 +62,8 @@ def test_problems_never_echo_secret_values():
 def _import_settings(**overrides):
     env = {
         "PATH": os.environ.get("PATH", ""),
+        # Windows: without SYSTEMROOT the child cannot load asyncio's _overlapped (WinError 10106)
+        **{key: os.environ[key] for key in ("SYSTEMROOT",) if key in os.environ},
         "DJANGO_SETTINGS_MODULE": "config.settings",
         "DJANGO_SECRET_KEY": "s" * 50,
         "JWT_SIGNING_KEY": "j" * 50,

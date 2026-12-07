@@ -508,6 +508,16 @@ OWNERSHIP_TESTS = {
         ],
         "ownership_saved_looks_are_private",
     ),
+    **dict.fromkeys(
+        [
+            "virtual_tryon_looks_download_retrieve",
+            "virtual_tryon_looks_video_retrieve",
+            "virtual_tryon_orders_list",
+            "virtual_tryon_orders_create",
+            "virtual_tryon_orders_retrieve",
+        ],
+        "ownership_look_files_and_orders_are_own",
+    ),
     # AI event planner — tests live in tests/test_event_planner.py
     **dict.fromkeys(
         [
@@ -666,6 +676,7 @@ ownership_ai_status_is_own_budget = _ai_tryon_tests.test_one_active_session_per_
 ownership_ai_sessions_are_own = _ai_tryon_tests.test_one_active_session_per_user
 ownership_ai_tokens_only_for_own_active_session = _ai_tryon_tests.test_token_only_for_own_active_unexpired_session
 ownership_saved_looks_are_private = _ai_tryon_tests.test_saved_looks_are_private_files
+ownership_look_files_and_orders_are_own = _ai_tryon_tests.test_look_files_and_garment_orders_are_own
 
 from . import test_event_planner as _planner_tests  # noqa: E402
 

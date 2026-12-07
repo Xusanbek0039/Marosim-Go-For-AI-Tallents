@@ -1,4 +1,28 @@
-# Deploy — cPanel, bitta backend, yettita domen
+# Deploy
+
+## Hozirgi production — ITC-HOST (Docker, avtomatik deploy)
+
+| | |
+|---|---|
+| Servis | `marosim-go-for-ai-tallents` (ITC-HOST, loyiha "marosim-go / Production") |
+| Manzil | https://marosim-go-for-ai-tallents.itc-host.uz |
+| Kod | `main` branch, `backend/` papkasi (`backend/Dockerfile`) |
+| Deploy | `main`ga push → `backend/` o'zgargan bo'lsa avtomatik build va deploy |
+| Tekshiruv | `/api/v1/health/ready/` |
+| Rejim | Bitta domen, yo'l rejimi: `PANEL_PATHS=true`, `PANEL_DEFAULT_SITE=landing` (pastdagi jadval) |
+
+Panellar `npm run build:panel` bilan prefiks (`/studio`, `/toyxona`, ...) bilan build qilinadi va commit qilinadi;
+tekshirish: `node tools/check-static-panels.mjs`. Prefiksli build `/go/<site>/` (`PANEL_SWITCH`) rejimida ishlamaydi —
+panel JS fayllari 404 beradi.
+
+O'zgaruvchilar, loglar, qayta ishga tushirish va rollback — ITC-HOST paneli yoki uning MCP serveri
+(`https://itc-host.uz/mcp`, tokeni `itc-host.txt` da, git'ga kirmaydi). O'zgaruvchi keyingi deploy'dan keyin kuchga kiradi.
+
+---
+
+Quyidagisi — cPanel (Passenger) uchun eski yo'riqnoma, subdomenlar bilan.
+
+## cPanel, bitta backend, yettita domen
 
 Faqat `backend/` papkasi deploy qilinadi. Bitta Django ilovasi (Passenger) barcha domenlarga javob beradi,
 Node.js kerak emas:
