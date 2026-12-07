@@ -1,18 +1,20 @@
 <!doctype html>
-<html lang="uz" data-theme="light">
+<html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MarosimGo — marosimdan oilaviy xotiragacha</title>
 <meta name="description" content="MarosimGo oilalar, video studiyalar va to‘yxonalarni bog‘laydi. Marosim videolari va suratlari, muddatli ulashish, to‘yxona qidiruvi va bronlar — bir platformada.">
-<meta name="theme-color" content="#fbf9f6" id="theme-color">
+<meta name="theme-color" content="#140a0e">
 <meta property="og:type" content="website"><meta property="og:locale" content="uz_UZ"><meta property="og:title" content="MarosimGo — bir kunlik marosim, qadrli xotiralar">
 <meta property="og:description" content="Oilaviy media arxivi, video studiya va to‘yxona xizmatlarini bog‘laydigan platforma."><meta property="og:url" content="https://marosimgo.uz/"><meta property="og:image" content="https://marosimgo.uz/img/social-preview.png">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MarosimGo ? Kun o?tadi. Xotira sizda qoladi. Xrom Simob yadrosi bilan platforma bosh sahifasi."><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MarosimGo — Kun o‘tadi. Xotira sizda qoladi."><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://marosimgo.uz/"><link rel="icon" href="/favicon.png" type="image/png">
-<link rel="preload" href="/fonts/instrument-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/alata-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/landing.css"><link rel="stylesheet" href="/app-theme.css">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('mg-theme')||'light'}catch{}document.documentElement.classList.add('js');</script>
+<link rel="preload" href="/fonts/playfair-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/instrument-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"MarosimGo","url":"https://marosimgo.uz/","logo":"https://marosimgo.uz/img/logo-icon.png","description":"Oilalar, video studiyalar va to‘yxonalarni bog‘laydigan marosim platformasi."}</script>
-<script src="/landing.js" defer></script><script src="/partner-form.js" defer></script><script src="/download.js" defer></script>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<script src="/site.js" defer></script><script src="/download.js" defer></script><script type="module" src="/hero3d.js"></script>
 </head>
 <body>
 <!-- mg-loader:start -->
@@ -34,87 +36,204 @@
 <symbol id="i-castle" viewBox="0 0 24 24"><path d="M10 5V3M14 5V3M15 21v-3a3 3 0 0 0-6 0v3M18 3v8M18 5H6M22 11H2M22 9v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9M6 3v8"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-4-5"/></symbol>
 </defs></svg>
-<div class="scroll-progress" aria-hidden="true"><i id="scroll-progress"></i></div>
-<header class="header" id="top"><div class="wrap nav-row">
-<a href="#top" class="brand" aria-label="MarosimGo bosh sahifa"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<span class="brand-go">Go.</span></span></a>
-<nav class="desktop-nav" aria-label="Asosiy bo‘limlar"><a href="#platforma">Platforma</a><a href="#katalog">Katalog</a><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#ilovalar">Ilovalar</a><a href="#savollar">Savollar</a></nav>
-<div class="nav-actions"><button class="theme-toggle icon-button" id="theme-btn" aria-label="Yorug‘ rejimga o‘tish" title="Rang rejimi"><span aria-hidden="true">◐</span></button><button class="text-button login-trigger" type="button">Kirish <svg><use href="#i-diag"/></svg></button><button class="button small primary download-trigger" type="button"><svg><use href="#i-download"/></svg> Ilovani yuklab olish</button><button class="menu-button icon-button" id="menu-button" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button></div>
-</div><nav class="mobile-menu" id="mobile-menu" aria-label="Mobil menyu" hidden><a href="#platforma">Platforma haqida</a><a href="#katalog">To‘yxonalar katalogi</a><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#qanday">Qanday ishlaydi</a><a href="#obuna">Obuna</a><a href="#savollar">Savollar</a><a href="#ilovalar">Mobil ilovalar</a><a href="#hamkor">Hamkor bo‘lish</a><button class="login-trigger text-button">Kabinetga kirish ↗</button><button class="download-trigger button primary" type="button"><svg><use href="#i-download"/></svg> Ilovani yuklab olish</button></nav></header>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/" aria-label="MarosimGo bosh sahifa"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<b>Go</b></span></a>
+  <nav class="nav-links" aria-label="Asosiy bo‘limlar">
+    <a href="#platforma">Platforma</a><a href="#kabinetlar">Kabinetlar</a><a href="#qanday">Qanday ishlaydi</a><a href="#savollar">Savollar</a><a href="/hamkorlik.html">Hamkorlik</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="text-btn login-trigger" type="button">Kirish</button>
+    <button class="btn btn-rose btn-sm download-trigger" type="button"><svg class="i"><use href="#i-download"/></svg> Ilovani yuklash</button>
+    <button class="menu-btn" id="menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menyuni ochish"><span></span></button>
+  </div>
+</div></header>
+<nav class="mobile-menu" id="mobile-menu" aria-label="Mobil menyu" hidden>
+  <a href="#platforma">Platforma</a><a href="#kabinetlar">Kabinetlar</a><a href="#qanday">Qanday ishlaydi</a><a href="#ilovalar">Mobil ilovalar</a><a href="#savollar">Savollar</a><a href="/hamkorlik.html">Hamkor bo‘lish</a>
+  <button class="btn btn-rose login-trigger" type="button">Kabinetga kirish <span class="arr">→</span></button>
+</nav>
+
 <main id="main">
-<section class="hero wrap" aria-labelledby="hero-title">
-<div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> MAROSIMLAR UCHUN RAQAMLI MAKON</div><h1 id="hero-title">Kun o‘tadi.<br><span>Xotira</span><br>sizda qoladi<span class="period">.</span></h1><p class="hero-description">To‘yxonani tanlashdan oilaviy videolarni yaqinlarga ulashishgacha. MarosimGo oilangiz, studiyangiz va to‘yxonangizni <strong>bitta platformada bog‘laydi.</strong></p><div class="hero-actions"><button class="button primary download-trigger" type="button"><svg><use href="#i-download"/></svg> Ilovani yuklab olish</button><a class="button secondary" data-cabinet="user" href="https://userlogin.marosimgo.uz/">Oilaviy kabinet <svg><use href="#i-diag"/></svg></a></div><div class="hero-bottom"><span><svg><use href="#i-lock"/></svg> Ruxsatga asoslangan kirish</span><span><svg><use href="#i-share"/></svg> Muddatli ulashish</span></div></div>
-<div class="hero-visual phones" aria-label="MarosimGo mobil ilovalari ekranlari" role="img">
-<div class="phone phone-back" aria-hidden="true"><div class="phone-screen"><img class="app-shot" src="/img/panels/app-user.webp" width="540" height="1170" alt=""></div></div>
-<div class="phone phone-front" aria-hidden="true"><div class="phone-screen"><img class="app-shot" src="/img/panels/app-venue.webp" width="540" height="1170" alt=""></div></div>
-<div class="float-label float-one"><span class="label-icon"><svg><use href="#i-castle"/></svg></span><span>To‘yxona ilovasi<small>Zallar, bronlar, jadval.</small></span></div>
-<div class="float-label float-two"><span class="label-icon accent"><svg><use href="#i-film"/></svg></span><span>Oilalar ilovasi<small>Marosim va xotiralar.</small></span></div>
-</div>
-<div class="hero-section-line"><span>REJALASHTIRING. SAQLANG. ULASHING.</span><a href="#platforma">Davomini ko‘rish <span>↓</span></a></div>
+<!-- ============ HERO — sahifadagi yagona 3D joy ============ -->
+<section class="hero dark" aria-labelledby="hero-title">
+  <canvas aria-hidden="true"></canvas>
+  <div class="hero-fallback" aria-hidden="true"><img src="/img/panels/app-user.webp" alt="" width="540" height="1170"></div>
+  <div class="toast" aria-hidden="true"><i><svg class="i"><use href="#i-play"/></svg></i><div><b>Yangi video yuklandi</b><small>Studiya · Nikoh to‘yi</small></div></div>
+  <div class="toast" aria-hidden="true"><i><svg class="i"><use href="#i-check"/></svg></i><div><b>Ruxsat berildi</b><small>Buvijon · 3 kun ko‘rish</small></div></div>
+  <div class="wrap">
+    <div class="copy">
+      <div class="eyebrow" data-anim="up">Marosimlar uchun raqamli makon</div>
+      <h1 class="split" id="hero-title" style="--d:.1s">Kun o‘tadi.<br><em>Xotira</em> sizda qoladi.</h1>
+      <p class="lead" data-anim="up" style="--d:.55s">To‘yxonani tanlashdan oilaviy videolarni yaqinlarga ulashishgacha. MarosimGo oilangiz, studiyangiz va to‘yxonangizni bitta platformada bog‘laydi.</p>
+      <div class="actions" data-anim="up" style="--d:.7s">
+        <button class="btn btn-rose download-trigger" type="button">Ilovani yuklab olish <span class="arr">↓</span></button>
+        <button class="btn btn-line login-trigger" type="button">Kabinetga kirish <span class="arr">→</span></button>
+      </div>
+      <div class="proof" data-stagger=".1" style="--d:.85s">
+        <div><b>3</b>kabinet</div><div><b>5</b>ko‘ruvchi obunasiz</div><div><b>0</b>ochiq havola</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"><span></span>PASTGA</div>
+  <div class="fade-bottom"></div>
 </section>
 
-<section class="ecosystem section" id="platforma"><div class="wrap"><div class="section-top" data-reveal><div><div class="eyebrow">01 / BITTA EKOTIZIM</div><h2>Uch tomon.<br><span>Bitta qadrli voqea.</span></h2></div><p class="section-lead">Har kim o‘z ishini o‘z kabinetida qiladi. Oila xotirasini ko‘radi, studiya uni yetkazadi, to‘yxona esa marosimga joy tayyorlaydi.</p></div>
-<div class="role-grid">
-<article class="role-card" data-reveal><div class="card-top"><span class="role-number">01</span><svg><use href="#i-users"/></svg></div><h3>Oilalar uchun</h3><p>To‘y, fotiha, beshik to‘yi yoki yubiley. Turli marosimlaringizning video va suratlarini o‘z kabinetingizda toping.</p><ul class="feature-list"><li>Marosim va media galereyasi</li><li>Takliflar va ko‘ruvchilar boshqaruvi</li><li>To‘yxona qidirish va bron so‘rovi</li></ul><a class="inline-link" href="https://userlogin.marosimgo.uz/" data-cabinet="user">Oilaviy kabinetga kirish <svg><use href="#i-diag"/></svg></a></article>
-<article class="role-card" data-reveal><div class="card-top"><span class="role-number">02</span><svg><use href="#i-film"/></svg></div><h3>Studiyalar uchun</h3><p>Tayyor ishni messenjer havolalari orasida yo‘qotmang. Marosim oching, egalarini taklif qiling va media fayllarni yuklang.</p><ul class="feature-list"><li>Marosimlar va mijozlar bilan ishlash</li><li>Uzilsa davom etadigan katta yuklamalar</li><li>Jamoa a’zolari uchun alohida rollar</li></ul><a class="inline-link" href="#hamkor" data-partner-kind="STUDIO">Studiyani qo‘shish <svg><use href="#i-diag"/></svg></a></article>
-<article class="role-card" data-reveal><div class="card-top"><span class="role-number">03</span><svg><use href="#i-calendar"/></svg></div><h3>To‘yxonalar uchun</h3><p>Zallar, kunlar va smenalar bir jadvalda. Mijozning band qilish so‘rovini tekshiring va mosini tasdiqlang.</p><ul class="feature-list"><li>Zallar, galereya va sig‘im ma’lumotlari</li><li>Bandlik jadvali va smenalar</li><li>Bronni tasdiqlash yoki rad etish</li></ul><a class="inline-link" href="#hamkor" data-partner-kind="VENUE">To‘yxonani qo‘shish <svg><use href="#i-diag"/></svg></a></article>
-</div><div class="ecosystem-note"><span class="live-dot"></span> Bir platforma. Har bir ishtirokchi uchun o‘z vazifasiga mos imkoniyatlar.</div></div></section>
+<div class="marquee" aria-hidden="true"><div class="track">
+  <span>Nikoh to‘yi</span><span>Beshik to‘yi</span><span>Sunnat to‘yi</span><span>Fotiha</span><span>Qiz bazmi</span><span>Kelin salom</span><span>Muchal to‘yi</span><span>Yubiley</span>
+  <span>Nikoh to‘yi</span><span>Beshik to‘yi</span><span>Sunnat to‘yi</span><span>Fotiha</span><span>Qiz bazmi</span><span>Kelin salom</span><span>Muchal to‘yi</span><span>Yubiley</span>
+</div></div>
 
-<section class="gallery-section section" id="katalog"><div class="wrap"><div class="section-top" data-reveal><div><div class="eyebrow">KATALOGDAN · TO‘YXONALAR</div><h2>Eng go‘zal zallar.<br><span>Bitta katalogda.</span></h2></div><p class="section-lead">O‘zbekiston bo‘ylab tasdiqlangan to‘yxonalar: sig‘im, narx va bo‘sh smenalar — barchasi ilovada bir joyda.</p></div><div class="venue-mosaic" data-reveal><article class="venue-card big v-teal"><div class="vc-top"><span class="vc-city">Samarqand</span><svg class="vc-icon" aria-hidden="true"><use href="#i-castle"/></svg></div><div class="vc-body"><h3>Registon Palace</h3><p>200–800 kishi</p><div class="vc-week" aria-label="Haftalik bo‘sh smenalar"><i class="free"></i><i class="free"></i><i class="busy"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="busy"></i></div></div><div class="vc-foot"><span>Bo‘sh kunlar ilovada</span><b>38 mln so‘mdan</b></div></article><article class="venue-card v-wine"><div class="vc-top"><span class="vc-city">Toshkent · Yunusobod</span><svg class="vc-icon" aria-hidden="true"><use href="#i-castle"/></svg></div><div class="vc-body"><h3>Oqsaroy To‘yxonasi</h3><p>150–600 kishi</p><div class="vc-week" aria-label="Haftalik bo‘sh smenalar"><i class="free"></i><i class="busy"></i><i class="free"></i><i class="free"></i><i class="busy"></i><i class="free"></i><i class="free"></i></div></div><div class="vc-foot"><span>Bo‘sh kunlar ilovada</span><b>45 mln so‘mdan</b></div></article><article class="venue-card v-plum"><div class="vc-top"><span class="vc-city">Toshkent · Chilonzor</span><svg class="vc-icon" aria-hidden="true"><use href="#i-castle"/></svg></div><div class="vc-body"><h3>Navro‘z Saroyi</h3><p>100–450 kishi</p><div class="vc-week" aria-label="Haftalik bo‘sh smenalar"><i class="busy"></i><i class="free"></i><i class="free"></i><i class="busy"></i><i class="free"></i><i class="free"></i><i class="free"></i></div></div><div class="vc-foot"><span>Bo‘sh kunlar ilovada</span><b>32 mln so‘mdan</b></div></article><article class="venue-card v-amber"><div class="vc-top"><span class="vc-city">Andijon</span><svg class="vc-icon" aria-hidden="true"><use href="#i-castle"/></svg></div><div class="vc-body"><h3>Andijon Shodlik</h3><p>120–500 kishi</p><div class="vc-week" aria-label="Haftalik bo‘sh smenalar"><i class="free"></i><i class="free"></i><i class="free"></i><i class="busy"></i><i class="busy"></i><i class="free"></i><i class="free"></i></div></div><div class="vc-foot"><span>Bo‘sh kunlar ilovada</span><b>26 mln so‘mdan</b></div></article><article class="venue-card v-cherry"><div class="vc-top"><span class="vc-city">Buxoro</span><svg class="vc-icon" aria-hidden="true"><use href="#i-castle"/></svg></div><div class="vc-body"><h3>Buxoro Gulshan</h3><p>50–250 kishi</p><div class="vc-week" aria-label="Haftalik bo‘sh smenalar"><i class="free"></i><i class="busy"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="busy"></i><i class="free"></i></div></div><div class="vc-foot"><span>Bo‘sh kunlar ilovada</span><b>18 mln so‘mdan</b></div></article></div><div class="mosaic-foot" data-reveal><p>Toshkentdan Xivagacha — zallar, galereyalar va bo‘sh sanalar.</p><button class="button primary download-trigger" type="button"><svg><use href="#i-download"/></svg> Ilovada ko‘rish</button></div></div></section>
-<section class="product-section section" id="imkoniyatlar"><div class="wrap"><div class="section-top" data-reveal><div><div class="eyebrow">02 / ICHKARIGA NAZAR</div><h2>Murakkab ishlar.<br><span>Tartibli kabinet.</span></h2></div><p class="section-lead">Rolni tanlang va ish qanday tashkil etilganini ko‘ring. Quyida — panellarning o‘zi: oila, studiya va to‘yxona kabinetlari qanday ko‘rinsa, shunday.</p></div>
-<div class="product-tabs" role="tablist" aria-label="Kabinet imkoniyatlari"><button role="tab" id="tab-family" aria-selected="true" aria-controls="panel-family" data-product="family">01 <span>Oila</span></button><button role="tab" id="tab-studio" aria-selected="false" aria-controls="panel-studio" tabindex="-1" data-product="studio">02 <span>Studiya</span></button><button role="tab" id="tab-venue" aria-selected="false" aria-controls="panel-venue" tabindex="-1" data-product="venue">03 <span>To‘yxona</span></button></div>
-<div class="workbench" data-reveal>
-<div class="workbench-top"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="workbench-label">OILAVIY KABINET</span><span class="wb-url" id="wb-url"><svg><use href="#i-lock"/></svg><span>userlogin.marosimgo.uz/toyxonalar</span></span><span class="sample-tag">HAQIQIY PANEL</span></div>
-<div class="product-panel" id="panel-family" role="tabpanel" aria-labelledby="tab-family"><img class="panel-shot" src="/img/panels/family.webp" width="1800" height="1200" alt="Foydalanuvchi kabineti: to‘yxonalar qidiruvi va bo‘sh smenalar" data-url="userlogin.marosimgo.uz/toyxonalar"></div>
-<div class="product-panel" id="panel-studio" role="tabpanel" aria-labelledby="tab-studio" hidden><img class="panel-shot" src="/img/panels/studio.webp" width="1800" height="1200" alt="Studiya kabineti: ish grafigi va bo‘sh kunlar" loading="lazy" data-url="studio.marosimgo.uz/grafik"></div>
-<div class="product-panel" id="panel-venue" role="tabpanel" aria-labelledby="tab-venue" hidden><img class="panel-shot" src="/img/panels/venue.webp" width="1800" height="1200" alt="To‘yxona kabineti: zal sahifasi va smenalar jadvali" loading="lazy" data-url="toyxona.marosimgo.uz/venues"></div>
-</div><div class="product-foot"><span>Ekranlar haqiqiy panellardan olingan. Kabinetdagi ma’lumotlar sizning rolingiz va ruxsatingizga bog‘liq.</span><a class="inline-link login-trigger" data-cabinet="user" href="https://userlogin.marosimgo.uz/">Kabinetni ochish ↗</a></div></div></section>
+<!-- ============ UCH TOMON ============ -->
+<section id="platforma"><div class="wrap">
+  <div class="head-row">
+    <div><div class="eyebrow" data-anim="up">01 / Bitta ekotizim</div><h2 class="split">Uch tomon.<br><em>Bitta qadrli voqea.</em></h2></div>
+    <p class="lead" data-anim="up">Har kim o‘z ishini o‘z kabinetida qiladi. Oila xotirasini ko‘radi, studiya uni yetkazadi, to‘yxona esa marosimga joy tayyorlaydi.</p>
+  </div>
+  <div class="trio" data-stagger=".14">
+    <article class="role">
+      <div class="ico"><svg class="i"><use href="#i-users"/></svg></div><h3>Oila</h3>
+      <p>Marosim videolari va suratlari bitta oilaviy kabinetda. Kim, qancha muddat ko‘rishini o‘zingiz hal qilasiz.</p>
+      <ul><li>Marosimga taklifni qabul qilish</li><li>Yaqinlarga muddatli ruxsat</li><li>To‘yxona qidirish va bron so‘rovi</li></ul>
+    </article>
+    <article class="role">
+      <div class="ico"><svg class="i"><use href="#i-film"/></svg></div><h3>Studiya</h3>
+      <p>Marosimni oching, egalarini taklif qiling va tayyor video hamda suratlarni yuklang.</p>
+      <ul><li>Marosim yaratish</li><li>Video va surat yuklash</li><li>Egalarni taklif qilish</li></ul>
+    </article>
+    <article class="role">
+      <div class="ico"><svg class="i"><use href="#i-castle"/></svg></div><h3>To‘yxona</h3>
+      <p>Zallar, smenalar va bron so‘rovlari bir joyda. Bandlik jadvali telefoningizda.</p>
+      <ul><li>Zallar va sig‘im</li><li>Bron so‘rovlarini tasdiqlash</li><li>Bandlik jadvali</li></ul>
+    </article>
+  </div>
+</div></section>
 
-<section class="journey-section section" id="qanday"><div class="wrap"><div class="section-top" data-reveal><div><div class="eyebrow">03 / MAROSIMDAN XOTIRAGACHA</div><h2>Hamma narsa<br><span>o‘z o‘rniga tushadi.</span></h2></div><p class="section-lead">To‘yxona broni va media arxivi — alohida, bir-birini to‘ldiruvchi jarayonlar. Bron tasdiqlanishi o‘z-o‘zidan media arxiv yaratmaydi.</p></div><ol class="journey-grid"><li data-reveal><span>01</span><h3>Joyni rejalashtiring.</h3><p>Sana, hudud va mehmonlar soni bo‘yicha to‘yxona qidiring. Bo‘sh smenaga bron so‘rovi yuboring.</p><small>To‘yxona tasdiqlagach bron band hisoblanadi.</small></li><li data-reveal><span>02</span><h3>Marosimga qo‘shiling.</h3><p>Studiya marosimni ochadi va egalarini taklif qiladi. Taklifni o‘z kabinetingizda qabul qilasiz.</p><small>Egalik uchun tasdiqlangan telefon talab qilinadi.</small></li><li data-reveal><span>03</span><h3>Lahzalarni qabul qiling.</h3><p>Studiya tayyor video va suratlarni yuklaydi. Mavjud media marosimingiz galereyasida ko‘rinadi.</p><small>Ko‘rish va yuklab olish huquqi obunaga bog‘liq.</small></li><li data-reveal><span>04</span><h3>Yaqinlarga ulashing.</h3><p>Kimni, qancha muddatga taklif qilishni tanlang. Kerak bo‘lsa, o‘zingiz bergan ruxsatni oldinroq bekor qiling.</p><small>Ko‘ruvchi taklifni qabul qilganda muddat boshlanadi.</small></li></ol></div></section>
+<!-- ============ KABINETLAR ============ -->
+<section class="dark" id="kabinetlar"><div class="wrap" data-tabs>
+  <div class="head-row">
+    <div><div class="eyebrow" data-anim="up">02 / Ichkariga nazar</div><h2 class="split">Murakkab ishlar.<br><em>Tartibli kabinet.</em></h2></div>
+    <p class="lead" data-anim="up">Quyida panellarning o‘zi: oila, studiya va to‘yxona kabinetlari aynan shunday ko‘rinadi.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Kabinetlar" data-anim="up">
+    <button role="tab" id="tab-family" aria-controls="shots" aria-selected="true" data-url="userlogin.marosimgo.uz/toyxonalar">01 Oila</button>
+    <button role="tab" id="tab-studio" aria-controls="shots" aria-selected="false" tabindex="-1" data-url="studio.marosimgo.uz/grafik">02 Studiya</button>
+    <button role="tab" id="tab-venue" aria-controls="shots" aria-selected="false" tabindex="-1" data-url="toyxona.marosimgo.uz">03 To‘yxona</button>
+  </div>
+  <div class="browser" data-anim="tilt">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span data-url>userlogin.marosimgo.uz/toyxonalar</span></div>
+    <div class="shots" id="shots" role="tabpanel" aria-label="Kabinet ko‘rinishi">
+      <img class="on" src="/img/panels/family.webp" alt="Oilaviy kabinet: to‘yxonalar katalogi" width="1800" height="1200">
+      <img src="/img/panels/studio.webp" alt="Studiya kabineti: ish grafigi" width="1800" height="1200" loading="lazy">
+      <img src="/img/panels/venue.webp" alt="To‘yxona kabineti: bronlar" width="1800" height="1200" loading="lazy">
+    </div>
+  </div>
+  <p class="shot-note" data-anim="up">Ekranlar haqiqiy panellardan olingan. Kabinetdagi ma’lumotlar rolingiz va ruxsatingizga bog‘liq.</p>
+</div></section>
 
-<section class="sharing-section section" id="ulashish"><div class="wrap split"><div class="split-copy" data-reveal><div class="eyebrow">04 / SIZNING XOTIRANGIZ. SIZNING QOIDANGIZ.</div><h2>Yaqin bo‘lish uchun<br><span>yonma-yon turish shart emas.</span></h2><p class="section-lead">Uzoqdagi buvingiz, boshqa shahardagi aka-ukangiz. Ularni telefon raqami orqali taklif qiling — videoni shaxsiy kabinetida ko‘rishadi.</p><ul class="check-list"><li><svg><use href="#i-check"/></svg><span><strong>24 soat, 3 kun, 1 hafta yoki 1 oy.</strong> Muddat taklif qabul qilingandan boshlab hisoblanadi.</span></li><li><svg><use href="#i-check"/></svg><span><strong>Har bir ega alohida ulashadi.</strong> Obunasiz standart limit 5 kishi; faol obunada tarif limiti qo‘llanadi.</span></li><li><svg><use href="#i-check"/></svg><span><strong>Ko‘ruvchi faqat tomosha qiladi.</strong> Unda faylni yuklab olish yoki boshqalarga taklif yuborish huquqi yo‘q.</span></li></ul></div><div class="share-demo" data-reveal><div class="demo-overline"><span class="live-dot"></span> SINAB KO‘RING <span>INTERAKTIV KO‘RINISH</span></div><div class="share-heading"><span class="share-art"><svg><use href="#i-film"/></svg></span><div><h3>Oilaviy marosim</h3><p>Yaqinlarga ko‘rish huquqi</p></div><svg><use href="#i-lock"/></svg></div><div class="demo-label" id="duration-label">01 / KO‘RISH MUDDATI</div><div class="duration-options" role="group" aria-labelledby="duration-label"><button type="button" data-duration="24H" aria-pressed="true">24 soat</button><button type="button" data-duration="3D" aria-pressed="false">3 kun</button><button type="button" data-duration="1W" aria-pressed="false">1 hafta</button><button type="button" data-duration="1M" aria-pressed="false">1 oy</button></div><div class="demo-label">02 / YAQINLARINGIZNI TANLANG <span id="share-count">0 / 5</span></div><div class="share-people" id="share-people" role="group" aria-label="Yaqinlaringiz"></div><div class="share-result" id="share-result" aria-live="polite">Yuqoridagi + belgilarini bosing. Taklif shu yerdan hech kimga yuborilmaydi.</div><button class="reset-demo text-button" id="reset-share" type="button">↺ Tozalash</button></div></div></section>
+<!-- ============ QANDAY ISHLAYDI ============ -->
+<section id="qanday"><div class="wrap steps">
+  <div class="sticky">
+    <div class="eyebrow" data-anim="up">03 / Marosimdan xotiragacha</div>
+    <h2 class="split">Hamma narsa<br><em>o‘z o‘rniga</em> tushadi.</h2>
+    <p class="lead" data-anim="up" style="margin-top:24px">To‘yxona broni va media arxivi — alohida, bir-birini to‘ldiruvchi jarayonlar. Bron tasdiqlanishi o‘z-o‘zidan media arxiv yaratmaydi.</p>
+  </div>
+  <div class="timeline">
+    <div class="rail"><b></b></div>
+    <div class="tl-item" data-anim="up"><div class="n">01</div><h3>Joyni rejalashtiring</h3><p>Sana, hudud va mehmonlar soni bo‘yicha to‘yxona qidiring. Bo‘sh smenaga bron so‘rovi yuboring.</p><small>To‘yxona tasdiqlagach bron band hisoblanadi.</small></div>
+    <div class="tl-item" data-anim="up"><div class="n">02</div><h3>Marosimga qo‘shiling</h3><p>Studiya marosimni ochadi va egalarini taklif qiladi. Taklifni o‘z kabinetingizda qabul qilasiz.</p><small>Egalik uchun tasdiqlangan telefon talab qilinadi.</small></div>
+    <div class="tl-item" data-anim="up"><div class="n">03</div><h3>Lahzalarni qabul qiling</h3><p>Studiya tayyor video va suratlarni yuklaydi. Mavjud media marosimingiz galereyasida ko‘rinadi.</p><small>Ko‘rish va yuklab olish huquqi obunaga bog‘liq.</small></div>
+    <div class="tl-item" data-anim="up"><div class="n">04</div><h3>Yaqinlarga ulashing</h3><p>Kimni, qancha muddatga taklif qilishni tanlang: 24 soat, 3 kun, 1 hafta yoki 1 oy. Ruxsatni oldinroq bekor qilishingiz mumkin.</p><small>Ko‘ruvchi taklifni qabul qilganda muddat boshlanadi.</small></div>
+  </div>
+</div></section>
 
-<section class="details-section section"><div class="wrap"><div class="section-top" data-reveal><div><div class="eyebrow">05 / KATTA ISHLARNING KICHIK TAFSILOTLARI</div><h2>Faqat video saqlash<br><span>bilan cheklanmaydi.</span></h2></div></div><div class="capabilities-grid"><article data-reveal><svg><use href="#i-calendar"/></svg><h3>Sana va smena bo‘yicha qidiruv</h3><p>Tasdiqlangan, faol to‘yxonalar orasidan hudud va mehmonlar soniga mos variantlarni ko‘ring.</p></article><article data-reveal><svg><use href="#i-upload"/></svg><h3>Katta fayllar bilan ishlash</h3><p>Studiya tayyor ishlarni bo‘laklab yuklaydi. Aloqa uzilishi ishni boshidan boshlash degani emas.</p></article><article data-reveal><svg><use href="#i-users"/></svg><h3>Egalik aniq belgilangan</h3><p>Yangi ega qo‘shilayotganda mavjud egalar tasdig‘i talab qilinadi. Mehmon va ega huquqlari farqlanadi.</p></article><article data-reveal><svg><use href="#i-film"/></svg><h3>Turli marosimlar uchun</h3><p>To‘y, fotiha, sunnat va beshik to‘yi, tug‘ilgan kun yoki yubiley — oilangizning har bir bosqichi uchun.</p></article><article data-reveal><svg><use href="#i-lock"/></svg><h3>O‘chirish ham nazoratda</h3><p>Tayyor media faylni o‘chirish so‘rovi vakolatli admin ko‘rib chiqqandan keyin bajariladi.</p></article><article data-reveal><svg><use href="#i-share"/></svg><h3>Kabinet ichida yordam</h3><p>Savol va muammolarni yordam bo‘limiga yozing. Javoblar va murojaat holati o‘sha yerda saqlanadi.</p></article></div></div></section>
+<!-- ============ RUXSAT VA XAVFSIZLIK ============ -->
+<section class="dark" id="xavfsizlik" style="padding:110px 0"><div class="wrap">
+  <div class="eyebrow" data-anim="up">04 / Ruxsat. Muddat. Nazorat.</div>
+  <h2 class="split" style="margin-bottom:56px">Ochiq havola emas.<br><em>Ruxsatli kirish.</em></h2>
+  <div class="stats" data-stagger=".1">
+    <div class="stat"><b data-count="3">3</b><span>alohida kabinet: oila, studiya, to‘yxona</span></div>
+    <div class="stat"><b data-count="4">4</b><span>ko‘rish muddati: 24 soatdan 1 oygacha</span></div>
+    <div class="stat"><b data-count="5">5</b><span>ko‘ruvchi har bir ega uchun obunasiz</span></div>
+    <div class="stat"><b data-count="0">0</b><span>ochiq havola — har safar huquq tekshiriladi</span></div>
+  </div>
+  <div class="trust" data-stagger=".12">
+    <div><h3>Har safar huquq tekshiriladi</h3><p>Media akkaunt va marosimdagi ruxsatga bog‘langan. Muddat tugashi yoki ruxsat bekor qilinishi ko‘rishga ta’sir qiladi.</p></div>
+    <div><h3>Shaxsiy ma’lumot himoyada</h3><p>JSHSHIR bazada shifrlanadi. Taklif ma’lumotlari maskalanadi; har bir kabinet o‘z roli doirasida ishlaydi.</p></div>
+    <div><h3>Ega va ko‘ruvchi bir xil emas</h3><p>Faol obunali ega asl faylni yuklab oladi. Ko‘ruvchiga yuklab olish huquqi berilmaydi.</p></div>
+  </div>
+  <p class="trust-note" data-anim="up">Muhim: ekranni yozib olishni to‘liq to‘sish imkoni yo‘q. Shuning uchun faqat ishonchli yaqinlaringizni taklif qiling.</p>
+</div></section>
 
-<section class="security-section section" id="xavfsizlik"><div class="wrap security-layout"><div class="security-art" data-reveal aria-hidden="true"><div class="security-ring ring-a"></div><div class="security-ring ring-b"></div><div class="security-ring ring-c"></div><div class="lock-core"><svg><use href="#i-lock"/></svg></div><span class="security-art-label mono">RUXSAT. MUDDAT. NAZORAT.</span></div><div data-reveal><div class="eyebrow">06 / SHAXSIY XOTIRA — SHAXSIY MAKON</div><h2>Ochiq havola emas.<br><span>Ruxsatli kirish.</span></h2><div class="security-points"><article><span>01</span><div><h3>Har safar huquq tekshiriladi.</h3><p>Media kirishi akkaunt va marosimdagi ruxsatga bog‘langan. Muddat tugashi yoki ruxsat bekor qilinishi ko‘rish huquqiga ta’sir qiladi.</p></div></article><article><span>02</span><div><h3>Shaxsiy ma’lumot ehtiyot qilinadi.</h3><p>JSHSHIR bazada shifrlanadi. Taklif ma’lumotlari maskalanadi; har bir kabinet o‘z roli doirasida ishlaydi.</p></div></article><article><span>03</span><div><h3>Ega va ko‘ruvchi bir xil emas.</h3><p>Faol obunali ega asl faylni yuklab olishi mumkin. Ko‘ruvchiga yuklab olish huquqi berilmaydi.</p></div></article></div><p class="honest-note">Muhim: ekranni yozib olishni to‘liq to‘sish imkoni yo‘q. Shuning uchun faqat ishonchli yaqinlaringizni taklif qiling.</p></div></div></section>
+<!-- ============ ILOVALAR ============ -->
+<section id="ilovalar" style="background:var(--cream-2)"><div class="wrap apps">
+  <div>
+    <div class="eyebrow" data-anim="up">Mobil ilovalar · Android</div>
+    <h2 class="split">Hammasi<br><em>cho‘ntagingizda.</em></h2>
+    <p class="lead" data-anim="up" style="margin:24px 0 34px">Oilalar marosim va xotiralarni, to‘yxona egalari esa zallar, bronlar va bandlik jadvalini telefondan boshqaradi.</p>
+    <div data-anim="up" style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn btn-wine" href="/downloads/MarosimGo.apk" download="MarosimGo.apk">MarosimGo — oilalar uchun <span class="arr">↓</span></a>
+      <a class="btn btn-line" href="/downloads/MarosimGoToyxona.apk" download="MarosimGoToyxona.apk">To‘yxona ilovasi <span class="arr">↓</span></a>
+    </div>
+    <p class="apk-note" data-anim="up">O‘rnatishda telefon “Noma’lum manbalardan o‘rnatish”ga ruxsat so‘rashi mumkin — brauzeringizga ruxsat bering.</p>
+  </div>
+  <div class="phones">
+    <div class="phone a" data-anim="left"><img src="/img/panels/app-user.webp" alt="MarosimGo ilovasi: katalog" width="540" height="1170" loading="lazy"></div>
+    <div class="phone b" data-anim="right" style="--d:.15s"><img src="/img/panels/app-venue.webp" alt="MarosimGo To‘yxona ilovasi" width="540" height="1170" loading="lazy"></div>
+  </div>
+</div></section>
 
-<section class="plans-section section" id="obuna"><div class="wrap"><div class="section-top" data-reveal><div><div class="eyebrow">07 / OBUNA VA IMKONIYATLAR</div><h2>Kerakli imkoniyat.<br><span>Tushunarli shartlar.</span></h2></div><p class="section-lead">Joriy tariflar va narxlar kabinetda ko‘rsatiladi. Obuna so‘rovi yuboriladi; to‘lovni admin tasdiqlagach, imkoniyatlar faollashadi.</p></div><div class="plans-grid"><article class="plan-card" data-reveal><span class="mono">OBUNASIZ FOYDALANISH</span><h3>Lahzalarni ko‘ring.</h3><p>Marosimga kirish huquqi berilgan foydalanuvchi uchun.</p><ul class="feature-list"><li>Marosim video va suratlarini ko‘rish</li><li>MarosimGo belgisi tushirilgan media</li><li>Har bir ega uchun standart 5 ko‘ruvchi</li><li>Asl faylni yuklab olish imkoniyatisiz</li></ul><a class="button secondary" data-cabinet="user" href="https://userlogin.marosimgo.uz/">Kabinetga kirish <svg><use href="#i-diag"/></svg></a></article><article class="plan-card featured" data-reveal><span class="plan-badge">KO‘PROQ IMKONIYAT</span><span class="mono">FAOL OBUNALI MAROSIM EGASI</span><h3>Asl fayllar siz bilan.</h3><p>O‘z arxivingizni yuklab olish va ko‘proq yaqinlar bilan ulashish uchun.</p><ul class="feature-list"><li>Logotipsiz asl media fayllarni ko‘rish</li><li>Asl fayllarni yuklab olish</li><li>Tarifga mos kengaytirilgan ko‘ruvchilar limiti</li><li>Kabinetda obuna holati va amal qilish muddati</li></ul><a class="button primary" data-cabinet="user" data-path="/obuna" href="https://userlogin.marosimgo.uz/obuna">Tariflarni kabinetda ko‘rish <svg><use href="#i-diag"/></svg></a></article></div><p class="plan-note">Obuna fayllarni cheksiz yoki umrbod saqlash kafolati emas. Amaldagi shartlar, narxlar va limitlarni xariddan oldin kabinetda tekshiring. Ko‘ruvchilar obunadan qat’i nazar fayl yuklab ololmaydi.</p></div></section>
+<!-- ============ SAVOLLAR ============ -->
+<section id="savollar"><div class="wrap faq">
+  <div>
+    <div class="eyebrow" data-anim="up">05 / Savollarga javoblar</div>
+    <h2 class="split">Qiziqtirishi<br><em>mumkin.</em></h2>
+    <p class="lead" data-anim="up" style="margin-top:24px">Boshlashdan oldin bilish kerak bo‘lgan asosiy ma’lumotlar.</p>
+  </div>
+  <div data-stagger=".06">
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-1">MarosimGo aslida nima?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-1"><div><p>Bu oilalar, video studiyalar va to‘yxonalarni bog‘laydigan web platforma. Unda to‘yxona qidirish va bron so‘rovi yuborish, studiya yaratgan marosimga qo‘shilish, media ko‘rish va yaqinlarga muddatli ruxsat berish mumkin.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-2">Oilaviy kabinetda marosimim qanday paydo bo‘ladi?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-2"><div><p>Studiya marosimni yaratib, sizga ega sifatida taklif yuboradi. Mos akkauntda taklifni qabul qilasiz. Egalik uchun telefoningiz tasdiqlangan bo‘lishi kerak; marosimda boshqa egalar bo‘lsa, ularning tasdig‘i ham talab qilinadi.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-3">Bron so‘rovi yuborsam, sana darhol band bo‘ladimi?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-3"><div><p>Yo‘q. So‘rov to‘yxona ko‘rib chiqishi uchun yuboriladi. Faqat to‘yxona tasdiqlagandan keyin tegishli zal va smena band hisoblanadi. Bron holatini “Bronlarim” bo‘limida kuzatasiz.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-4">Kim faylni yuklab olishi mumkin?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-4"><div><p>Faol obunali marosim egasi asl faylni yuklab olishi mumkin. Obunasiz media MarosimGo belgisi bilan ko‘rsatiladi. Taklif qilingan ko‘ruvchi esa faqat ko‘rish huquqiga ega.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-5">Yaqinim videoni qancha vaqt ko‘radi?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-5"><div><p>Taklifda 24 soat, 3 kun, 1 hafta yoki 1 oy tanlanadi. Bir oy bu yerda 30 kunni anglatadi. Hisob taklif qabul qilingandan boshlanadi. Siz o‘zingiz bergan ko‘ruvchi ruxsatini oldinroq ham bekor qila olasiz.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-6">Nechta odamni taklif qilish mumkin?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-6"><div><p>Obunasiz har bir marosim egasi uchun standart chegara 5 kishi. Faol obuna bo‘lsa, tarifdagi ko‘ruvchilar limiti qo‘llanadi. Faol ruxsatlar va javob kutilayotgan takliflar shu limitga kiradi.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-7">Obuna to‘lovi avtomatik yechiladimi?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-7"><div><p>Hozir to‘lov tasdig‘i admin orqali bajariladi. Kabinetda tarifni tanlaysiz, ko‘rsatilgan yo‘riqnoma bo‘yicha so‘rov qoldirasiz. Admin to‘lovni tasdiqlagach obuna faollashadi. Landing sahifada to‘lov qabul qilinmaydi.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-8">Studiya yoki to‘yxonamni qanday qo‘shaman?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-8"><div><p>Hamkorlik sahifasidagi formada faoliyat turini tanlab, bog‘lanish ma’lumotlarini qoldiring. Jamoa arizani ko‘rib chiqadi va siz bilan bog‘lanadi. Ariza yuborish hisob avtomatik ochilishi yoki to‘yxona ommaga darhol chiqishini anglatmaydi.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-9">Faylni adashib o‘chirib yuborishdan himoya bormi?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-9"><div><p>Tayyor faylni o‘chirish uchun studiya so‘rov yuboradi, vakolatli admin esa uni ko‘rib chiqadi. Tugallanmagan yuklamalar alohida boshqariladi. Muhim asl nusxalaringizning qo‘shimcha zaxirasini o‘zingizda ham saqlang.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-10">Yordam kerak bo‘lsa, qayerga yozaman?<i aria-hidden="true">+</i></button></h3><div class="ans" id="qa-10"><div><p>Oila, studiya va to‘yxona kabinetlaridagi “Yordam” bo‘limidan murojaat yuboring. Javob va murojaat holatini o‘sha bo‘limda ko‘rasiz. Hali hamkor bo‘lmasangiz, hamkorlik sahifasidagi forma orqali bog‘lanish uchun ariza qoldirishingiz mumkin.</p></div></div></div>
+  </div>
+</div></section>
 
-<section class="apps-section section" id="ilovalar"><div class="wrap apps-layout"><div data-reveal><div class="eyebrow">MOBIL ILOVALAR · ANDROID</div><h2>Hammasi<br><span>cho‘ntagingizda.</span></h2><p class="section-lead">Oilalar marosim va xotiralarni, to‘yxona egalari esa zallar, bronlar va bandlik jadvalini telefondan boshqaradi. APK faylni yuklab oling va o‘rnating.</p>
-<div class="apps-grid">
-<a class="app-card" href="/downloads/MarosimGo.apk" download="MarosimGo.apk"><span class="app-icon"><img src="/img/logo-icon.png" alt=""></span><span class="app-text"><strong>MarosimGo</strong><small>Oilalar va mehmonlar uchun · Android</small><em data-size="MarosimGo.apk">APK</em></span><span class="app-dl"><svg><use href="#i-download"/></svg></span></a>
-<a class="app-card" href="/downloads/MarosimGoToyxona.apk" download="MarosimGoToyxona.apk"><span class="app-icon venue"><svg><use href="#i-castle"/></svg></span><span class="app-text"><strong>MarosimGo To‘yxona</strong><small>To‘yxona egalari uchun · Android</small><em data-size="MarosimGoToyxona.apk">APK</em></span><span class="app-dl"><svg><use href="#i-download"/></svg></span></a>
-</div><p class="apps-note"><svg><use href="#i-lock"/></svg> O‘rnatishda telefon “Noma’lum manbalardan o‘rnatish”ga ruxsat so‘rashi mumkin — brauzeringizga ruxsat bering.</p></div>
-<div class="apps-art" data-reveal aria-hidden="true"><div class="apps-ring"></div><img src="/img/logo-icon.png" alt=""><span class="apps-word"><i>Marosim</i> <b>GO</b></span></div></div></section>
-
-<section class="faq-section section" id="savollar"><div class="wrap faq-layout"><div data-reveal><div class="eyebrow">08 / SAVOLLARGA JAVOBLAR</div><h2>Qiziqtirishi<br><span>mumkin.</span></h2><p class="section-lead">Boshlashdan oldin bilish kerak bo‘lgan asosiy ma’lumotlar.</p><a class="inline-link" href="#hamkor">Hamkorlik haqida yozish <svg><use href="#i-arrow"/></svg></a></div><div class="faq-list" data-reveal>
-<details open><summary>MarosimGo aslida nima?<span>+</span></summary><p>Bu oilalar, video studiyalar va to‘yxonalarni bog‘laydigan web platforma. Unda to‘yxona qidirish va bron so‘rovi yuborish, studiya yaratgan marosimga qo‘shilish, media ko‘rish va yaqinlarga muddatli ruxsat berish mumkin.</p></details>
-<details><summary>Oilaviy kabinetda marosimim qanday paydo bo‘ladi?<span>+</span></summary><p>Studiya marosimni yaratib, sizga ega sifatida taklif yuboradi. Mos akkauntda taklifni qabul qilasiz. Egalik uchun telefoningiz tasdiqlangan bo‘lishi kerak; marosimda boshqa egalar bo‘lsa, ularning tasdig‘i ham talab qilinadi.</p></details>
-<details><summary>Bron so‘rovi yuborsam, sana darhol band bo‘ladimi?<span>+</span></summary><p>Yo‘q. So‘rov to‘yxona ko‘rib chiqishi uchun yuboriladi. Faqat to‘yxona tasdiqlagandan keyin tegishli zal va smena band hisoblanadi. Bron holatini “Bronlarim” bo‘limida kuzatasiz.</p></details>
-<details><summary>Kim faylni yuklab olishi mumkin?<span>+</span></summary><p>Faol obunali marosim egasi asl faylni yuklab olishi mumkin. Obunasiz media MarosimGo belgisi bilan ko‘rsatiladi. Taklif qilingan ko‘ruvchi esa faqat ko‘rish huquqiga ega.</p></details>
-<details><summary>Yaqinim videoni qancha vaqt ko‘radi?<span>+</span></summary><p>Taklifda 24 soat, 3 kun, 1 hafta yoki 1 oy tanlanadi. Bir oy bu yerda 30 kunni anglatadi. Hisob taklif qabul qilingandan boshlanadi. Siz o‘zingiz bergan ko‘ruvchi ruxsatini oldinroq ham bekor qila olasiz.</p></details>
-<details><summary>Nechta odamni taklif qilish mumkin?<span>+</span></summary><p>Obunasiz har bir marosim egasi uchun standart chegara 5 kishi. Faol obuna bo‘lsa, tarifdagi ko‘ruvchilar limiti qo‘llanadi. Faol ruxsatlar va javob kutilayotgan takliflar shu limitga kiradi.</p></details>
-<details><summary>Obuna to‘lovi avtomatik yechiladimi?<span>+</span></summary><p>Hozir to‘lov tasdig‘i admin orqali bajariladi. Kabinetda tarifni tanlaysiz, ko‘rsatilgan yo‘riqnoma bo‘yicha so‘rov qoldirasiz. Admin to‘lovni tasdiqlagach obuna faollashadi. Landing sahifada to‘lov qabul qilinmaydi.</p></details>
-<details><summary>Studiya yoki to‘yxonamni qanday qo‘shaman?<span>+</span></summary><p>Quyidagi hamkorlik formasida faoliyat turini tanlab, bog‘lanish ma’lumotlarini qoldiring. Jamoa arizani ko‘rib chiqadi va siz bilan bog‘lanadi. Ariza yuborish hisob avtomatik ochilishi yoki to‘yxona ommaga darhol chiqishini anglatmaydi.</p></details>
-<details><summary>Faylni adashib o‘chirib yuborishdan himoya bormi?<span>+</span></summary><p>Tayyor faylni o‘chirish uchun studiya so‘rov yuboradi, vakolatli admin esa uni ko‘rib chiqadi. Tugallanmagan yuklamalar alohida boshqariladi. Muhim asl nusxalaringizning qo‘shimcha zaxirasini o‘zingizda ham saqlang.</p></details>
-<details><summary>Yordam kerak bo‘lsa, qayerga yozaman?<span>+</span></summary><p>Oila, studiya va to‘yxona kabinetlaridagi “Yordam” bo‘limidan murojaat yuboring. Javob va murojaat holatini o‘sha bo‘limda ko‘rasiz. Hali hamkor bo‘lmasangiz, quyidagi forma orqali bog‘lanish uchun ariza qoldirishingiz mumkin.</p></details>
-</div></div></section>
-
-<section class="partner-section section" id="hamkor"><div class="wrap partner-layout"><div class="partner-copy" data-reveal><div class="eyebrow">09 / BIRGA ISHLAYMIZ</div><h2>Yaxshi ishlar.<br><span>Kuchli hamkorlikdan.</span></h2><p class="section-lead">Video studiyangiz yoki to‘yxonangiz bormi? Mijozlar, marosimlar va kundalik ishlaringizni MarosimGo bilan bog‘lang.</p><div class="partner-steps"><div><span>01</span><p><strong>Ariza qoldiring.</strong> Faoliyat turi va bog‘lanish ma’lumotlaringizni kiriting.</p></div><div><span>02</span><p><strong>Birga tanishamiz.</strong> Jamoamiz arizani ko‘rib chiqib, siz bilan bog‘lanadi.</p></div><div><span>03</span><p><strong>Ishni yo‘lga qo‘yamiz.</strong> Kabinet va imkoniyatlar bo‘yicha yo‘naltiramiz.</p></div></div><div class="partner-footnote"><svg><use href="#i-lock"/></svg><p>Ma’lumotlaringiz arizangizni ko‘rib chiqish va siz bilan bog‘lanish uchun ishlatiladi. Ariza yuborish bepul.</p></div></div>
-<form id="apply-form" class="partner-form" novalidate data-reveal>
-<div class="form-content"><div class="form-title"><h3>Tanishing, bu — biz.</h3><span class="mono">ENDI NAVBAT SIZDA ↗</span></div><fieldset><legend>Faoliyat turi</legend><div class="kind-options" role="group" aria-label="Hamkorlik turi"><button type="button" data-kind="STUDIO" aria-pressed="true">Video studiya</button><button type="button" data-kind="VENUE" aria-pressed="false">To‘yxona</button></div></fieldset>
-<div class="form-row"><div class="field"><label for="a-name">Ism va familiya <span>*</span></label><input id="a-name" name="full_name" autocomplete="name" maxlength="150" placeholder="Sizga qanday murojaat qilamiz?" aria-describedby="error-name" required><p class="err" id="error-name" data-for="full_name"></p></div><div class="field"><label for="a-phone">Telefon raqami <span>*</span></label><div class="phone-field"><span>+998</span><input id="a-phone" name="phone_number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" maxlength="13" aria-describedby="error-phone" required></div><p class="err" id="error-phone" data-for="phone_number"></p></div></div>
-<div class="form-row"><div class="field"><label id="a-business-label" for="a-business">Studiya nomi <span>*</span></label><input id="a-business" name="business_name" maxlength="200" placeholder="Faoliyatingiz nomi" aria-describedby="error-business" required><p class="err" id="error-business" data-for="business_name"></p></div><div class="field"><label for="a-region">Hudud <span class="optional">ixtiyoriy</span></label><select id="a-region" name="region" aria-describedby="error-region"><option value="">Hududni tanlang</option><option value="TASHKENT_CITY">Toshkent shahri</option><option value="TASHKENT">Toshkent viloyati</option><option value="ANDIJAN">Andijon viloyati</option><option value="BUKHARA">Buxoro viloyati</option><option value="FERGANA">Farg‘ona viloyati</option><option value="JIZZAKH">Jizzax viloyati</option><option value="KHOREZM">Xorazm viloyati</option><option value="NAMANGAN">Namangan viloyati</option><option value="NAVOI">Navoiy viloyati</option><option value="KASHKADARYA">Qashqadaryo viloyati</option><option value="KARAKALPAKSTAN">Qoraqalpog‘iston Respublikasi</option><option value="SAMARKAND">Samarqand viloyati</option><option value="SIRDARYO">Sirdaryo viloyati</option><option value="SURKHANDARYA">Surxondaryo viloyati</option></select><p class="err" id="error-region" data-for="region"></p></div></div>
-<div class="field"><label for="a-message">Qisqacha faoliyatingiz haqida <span class="optional">ixtiyoriy</span></label><textarea id="a-message" name="message" maxlength="2000" rows="3" aria-describedby="error-message" placeholder="Masalan, zallar soni, studiya yo‘nalishi yoki bog‘lanish uchun qulay vaqt."></textarea><p class="err" id="error-message" data-for="message"></p></div>
-<div class="honeypot" aria-hidden="true"><label for="a-website">Sayt</label><input id="a-website" name="website" tabindex="-1" autocomplete="off"></div><p id="bot-check" class="bot-check" data-state="idle"><i aria-hidden="true"></i><span>Yuborishda xavfsiz ulanish tekshiriladi</span></p><p class="err form-error" data-for="_form" role="alert"></p><button type="submit" class="button primary submit-button"><span class="spin" aria-hidden="true"></span><span class="label">Ariza yuborish</span><svg><use href="#i-arrow"/></svg></button><p class="form-note">* Majburiy maydonlar. Arizangiz ko‘rib chiqilgach siz bilan bog‘lanamiz.</p><noscript><p class="err">Ariza yuborish uchun brauzerda JavaScript yoqilgan bo‘lishi kerak.</p></noscript></div>
-<div class="done" role="status" tabindex="-1" hidden><span class="success-icon"><svg><use href="#i-check"/></svg></span><span class="eyebrow">BIRINCHI QADAM QO‘YILDI</span><h3>Arizangiz<br>qabul qilindi.</h3><p>Rahmat! Jamoamiz ma’lumotlarni ko‘rib chiqib, ko‘rsatgan raqamingiz orqali bog‘lanadi.</p><a href="#top" class="inline-link">Boshiga qaytish ↑</a></div>
-</form></div></section>
-
-<section class="closing wrap" data-reveal><span class="eyebrow">BIR KUNLIK MAROSIM. QADRLI XOTIRALAR.</span><h2>Hayot davom etadi.<br><span>Lahzalar qoladi.</span></h2><div><a class="button primary" data-cabinet="user" href="https://userlogin.marosimgo.uz/">Oilaviy kabinetga kirish <svg><use href="#i-diag"/></svg></a><button class="button secondary download-trigger" type="button"><svg><use href="#i-download"/></svg> Ilovani yuklab olish</button><a class="inline-link" href="#hamkor">MarosimGo bilan hamkor bo‘lish ↗</a></div></section>
+<!-- ============ CTA ============ -->
+<section class="cta dark">
+  <div class="orn" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="eyebrow" data-anim="up">Endi navbat sizda</div>
+    <h2 class="split">Birinchi xotirangizni<br><em>bugun saqlang.</em></h2>
+    <p class="lead" data-anim="up">Oila sifatida boshlang yoki studiya va to‘yxona sifatida hamkor bo‘ling.</p>
+    <div class="actions" data-anim="up">
+      <button class="btn btn-rose login-trigger" type="button">Kabinetga kirish <span class="arr">→</span></button>
+      <a class="btn btn-line" href="/hamkorlik.html">Hamkor bo‘lish <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
 </main>
-<footer class="footer"><div class="wrap"><div class="footer-top"><div><a class="brand" href="#top"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<span class="brand-go">Go.</span></span></a><p>Marosimdan oilaviy xotiragacha.<br>Oilalar, studiyalar va to‘yxonalar bir makonda.</p></div><div><h3>Platforma</h3><a href="#platforma">Kimlar uchun</a><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#qanday">Qanday ishlaydi</a></div><div><h3>Bilish muhim</h3><a href="#xavfsizlik">Xavfsizlik</a><a href="#obuna">Obuna shartlari</a><a href="#savollar">Savol-javob</a></div><div><h3>Boshlash</h3><a href="https://userlogin.marosimgo.uz/" data-cabinet="user">Oilaviy kabinet ↗</a><a href="https://studio.marosimgo.uz/" data-cabinet="studio">Studiya kabineti ↗</a><a href="https://toyxona.marosimgo.uz/" data-cabinet="venue">To‘yxona kabineti ↗</a><a href="#hamkor">Hamkorlik arizasi ↗</a></div></div><div class="footer-bottom"><span>© <span id="year">2026</span> MarosimGo</span><span>O‘ZBEKISTON UCHUN YARATILGAN</span><a href="#top" aria-label="Sahifa boshiga qaytish">Yuqoriga ↑</a></div></div></footer>
-<dialog id="login-dialog" aria-labelledby="login-title"><button id="close-login" class="dialog-close icon-button" aria-label="Oynani yopish">×</button><span class="eyebrow">O‘Z MAKONINGIZGA KIRING</span><h2 id="login-title">Qaysi kabinet<br><span>siz uchun?</span></h2><p>Hisobingiz turiga mos kabinetni tanlang.</p><a data-cabinet="user" href="https://userlogin.marosimgo.uz/"><svg><use href="#i-users"/></svg><span><strong>Oilaviy kabinet</strong><small>Marosim egalari va taklif qilingan yaqinlar</small></span><b>↗</b></a><a data-cabinet="studio" href="https://studio.marosimgo.uz/"><svg><use href="#i-film"/></svg><span><strong>Studiya kabineti</strong><small>Video studiya jamoasi</small></span><b>↗</b></a><a data-cabinet="venue" href="https://toyxona.marosimgo.uz/"><svg><use href="#i-calendar"/></svg><span><strong>To‘yxona kabineti</strong><small>Zallar, jadval va bronlar</small></span><b>↗</b></a><p class="dialog-note">Hali hamkor emasmisiz? <a href="#hamkor" id="dialog-partner">Ariza qoldiring.</a></p></dialog>
-<dialog id="download-dialog" aria-labelledby="download-title"><button class="dialog-close icon-button" data-close aria-label="Oynani yopish">×</button><span class="eyebrow">ANDROID ILOVALAR</span><h2 id="download-title">Qaysi ilova<br><span>kerak?</span></h2><p>Tugmani bosing — APK fayl telefoningizga yuklanadi.</p>
-<a class="app-card" href="/downloads/MarosimGo.apk" download="MarosimGo.apk"><span class="app-icon"><img src="/img/logo-icon.png" alt=""></span><span class="app-text"><strong>MarosimGo</strong><small>Oilalar va mehmonlar uchun</small><em data-size="MarosimGo.apk">APK</em></span><span class="app-dl"><svg><use href="#i-download"/></svg></span></a>
-<a class="app-card" href="/downloads/MarosimGoToyxona.apk" download="MarosimGoToyxona.apk"><span class="app-icon venue"><svg><use href="#i-castle"/></svg></span><span class="app-text"><strong>MarosimGo To‘yxona</strong><small>To‘yxona egalari uchun</small><em data-size="MarosimGoToyxona.apk">APK</em></span><span class="app-dl"><svg><use href="#i-download"/></svg></span></a>
+
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="brand" href="/"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<b>Go</b></span></a><p>Marosimdan oilaviy xotiragacha.<br>Oilalar, studiyalar va to‘yxonalar bir makonda.</p></div>
+    <div><h3>Platforma</h3><nav aria-label="Platforma"><a href="/#platforma">Kimlar uchun</a><a href="/#qanday">Qanday ishlaydi</a><a href="/#xavfsizlik">Xavfsizlik</a><a href="/#savollar">Savol-javob</a></nav></div>
+    <div><h3>Boshlash</h3><nav aria-label="Kabinetlar"><a href="https://userlogin.marosimgo.uz/" data-cabinet="user">Oilaviy kabinet ↗</a><a href="https://studio.marosimgo.uz/" data-cabinet="studio">Studiya kabineti ↗</a><a href="https://toyxona.marosimgo.uz/" data-cabinet="venue">To‘yxona kabineti ↗</a><a href="/hamkorlik.html">Hamkorlik arizasi</a></nav></div>
+  </div>
+  <div class="foot-bottom"><span>© <span id="year">2026</span> MarosimGo</span><span>O‘ZBEKISTON UCHUN YARATILGAN</span></div>
+</div></footer>
+<dialog id="login-dialog" aria-labelledby="login-title"><button id="close-login" class="dialog-close" type="button" aria-label="Oynani yopish">×</button><div class="eyebrow">O‘z makoningizga kiring</div><h2 id="login-title">Qaysi kabinet<br><span>siz uchun?</span></h2><p>Hisobingiz turiga mos kabinetni tanlang.</p>
+<a class="choice" data-cabinet="user" href="https://userlogin.marosimgo.uz/"><span class="ic"><svg class="i"><use href="#i-users"/></svg></span><span><strong>Oilaviy kabinet</strong><small>Marosim egalari va taklif qilingan yaqinlar</small></span><b>↗</b></a>
+<a class="choice" data-cabinet="studio" href="https://studio.marosimgo.uz/"><span class="ic"><svg class="i"><use href="#i-film"/></svg></span><span><strong>Studiya kabineti</strong><small>Video studiya jamoasi</small></span><b>↗</b></a>
+<a class="choice" data-cabinet="venue" href="https://toyxona.marosimgo.uz/"><span class="ic"><svg class="i"><use href="#i-calendar"/></svg></span><span><strong>To‘yxona kabineti</strong><small>Zallar, jadval va bronlar</small></span><b>↗</b></a>
+<p class="dialog-note">Hali hamkor emasmisiz? <a href="/hamkorlik.html" id="dialog-partner">Ariza qoldiring.</a></p></dialog>
+<dialog id="download-dialog" aria-labelledby="download-title"><button class="dialog-close" type="button" data-close aria-label="Oynani yopish">×</button><div class="eyebrow">Android ilovalar</div><h2 id="download-title">Qaysi ilova<br><span>kerak?</span></h2><p>Tugmani bosing — APK fayl telefoningizga yuklanadi.</p>
+<a class="choice" href="/downloads/MarosimGo.apk" download="MarosimGo.apk"><span class="ic"><img src="/img/logo-icon.png" alt=""></span><span><strong>MarosimGo</strong><small>Oilalar va mehmonlar uchun</small><em data-size="MarosimGo.apk">APK</em></span><b><svg class="i"><use href="#i-download"/></svg></b></a>
+<a class="choice" href="/downloads/MarosimGoToyxona.apk" download="MarosimGoToyxona.apk"><span class="ic"><svg class="i"><use href="#i-castle"/></svg></span><span><strong>MarosimGo To‘yxona</strong><small>To‘yxona egalari uchun</small><em data-size="MarosimGoToyxona.apk">APK</em></span><b><svg class="i"><use href="#i-download"/></svg></b></a>
 <p class="dialog-note">O‘rnatishda “Noma’lum manbalardan o‘rnatish”ga ruxsat bering.</p></dialog>
-</body></html>
+</body>
+</html>
