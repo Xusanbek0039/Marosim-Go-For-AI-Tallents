@@ -350,3 +350,27 @@ html:not(.js) .curtain{display:none}
   .marquee .track,.cta .orn,.scroll-cue span::after{animation:none}
   .curtain{display:none}
 }
+
+/* ---------- tun rejimi ---------- */
+/* html[data-theme] ni <head> dagi skript qo'yadi; tugma site.js da. Och bo'limlar o'zgaruvchilar orqali qorayadi,
+   qora bo'limlar (hero, footer, CTA) o'zgarmaydi. */
+.theme-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;opacity:.85;transition:opacity .2s,background .2s,transform .4s var(--ease)}
+.theme-btn:hover{opacity:1;background:#ffffff10}
+.nav.on-light:not(.solid) .theme-btn:hover{background:var(--line-l)}
+.theme-btn:active{transform:rotate(-30deg)}
+.theme-btn .sun,[data-theme=dark] .theme-btn .moon{display:none}
+[data-theme=dark] .theme-btn .sun{display:block}
+[data-theme=dark]{
+  --cream:#1a0f12; --cream-2:#21131a; --paper:#26171d;
+  --ink:#f3e8e4; --ink-soft:#bba6a3; --rose-deep:#f49aab;
+  --line-l:#ffffff17;
+  color-scheme:dark;
+}
+[data-theme=dark] .btn-wine{background:var(--on-dark);color:var(--wine)}
+[data-theme=dark] .kind-options button[aria-pressed=true]{background:var(--rose);color:#2a0a14;border-color:var(--rose)}
+[data-theme=dark] .role:nth-child(2){border-color:var(--line-d);background:var(--wine-2)}
+[data-theme=dark] .tl-item::before{border-color:#ffffff33}
+[data-theme=dark] .role:hover{box-shadow:0 30px 60px #0007}
+[data-theme=dark] .shot,[data-theme=dark] .partner-form{box-shadow:0 40px 100px #0008}
+[data-theme=dark] .field select option{background:var(--paper)}
+html.theme-switching,html.theme-switching *{transition:background-color .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease)!important}

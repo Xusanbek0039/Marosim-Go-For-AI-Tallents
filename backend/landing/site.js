@@ -12,6 +12,35 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const year = document.getElementById('year'); if (year) year.textContent = new Date().getFullYear();
 
+  // ---------- tun rejimi ----------
+  // Boshlang'ich qiymatni <head> dagi skript qo'yadi (sahifa oq yonib o'chmasligi uchun). Tanlov "theme"
+  // kalitida saqlanadi — kabinetlar ham shu kalitni o'qiydi. Tanlanmagan bo'lsa, tizim sozlamasiga ergashadi.
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const lightMeta = themeMeta?.content;
+  const applyTheme = (theme) => {
+    root.dataset.theme = theme;
+    const dark = theme === 'dark';
+    document.querySelectorAll('.theme-btn').forEach((b) => {
+      b.setAttribute('aria-pressed', String(dark));
+      b.setAttribute('aria-label', dark ? 'Kunduzgi rejimni yoqish' : 'Tun rejimini yoqish');
+      b.title = dark ? 'Kunduzgi rejim' : 'Tun rejimi';
+    });
+    if (themeMeta) themeMeta.content = dark ? '#140a0e' : lightMeta;
+  };
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  document.querySelectorAll('.theme-btn').forEach((b) => b.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.classList.add('theme-switching');
+    applyTheme(next);
+    try { localStorage.setItem('theme', next); } catch { /* saqlab bo'lmasa — faqat shu sahifa uchun */ }
+    setTimeout(() => root.classList.remove('theme-switching'), 450);
+  }));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch { /* yo'q */ }
+    if (saved !== 'light' && saved !== 'dark') applyTheme(e.matches ? 'dark' : 'light');
+  });
+
   // ---------- MG loader: yopilganini bilish ----------
   // Loader (tools/mg-loader) yopilganda #mgl ga "mgl-out" qo'shiladi; hero animatsiyasi shundan keyin boshlanadi.
   window.MGLoaderGone = new Promise((resolve) => {
