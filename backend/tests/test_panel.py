@@ -1,7 +1,15 @@
 """The panels' static exports are served by Django, one build per subdomain."""
 
 import pytest
-from django.test import Client
+from django.test import Client as AnonymousClient
+
+
+class Client(AnonymousClient):
+    """A browser that is signed in (the session hint cookie); test_panel_pages_need_a_session covers one that is not."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.cookies["mg_session"] = "1"
 
 
 @pytest.fixture
@@ -237,3 +245,26 @@ def test_path_mode_serves_each_panel_under_its_prefix(build, settings, tmp_path)
     assert c.get("/superadmin/_next/static/chunks/app.js").status_code == 200
     assert c.get("/studio/../secret.txt").status_code == 404
     assert c.get("/api/v1/health/live/").status_code == 200
+
+
+def test_panel_pages_need_a_session(build, settings, tmp_path):
+    """No session: a panel page redirects to its login at once instead of opening and bouncing on a 401."""
+    (build / "login.html").write_text("<html>login</html>")
+    c = AnonymousClient(HTTP_HOST="superadmin.marosimgo.uz")
+    assert c.get("/dashboard", {"tab": "a b"}).url == "/login?next=%2Fdashboard%3Ftab%3Da%2Bb"
+    assert c.get("/login").status_code == 200
+    assert c.get("/_next/static/chunks/app.js").status_code == 200  # assets and RSC payloads are not guarded
+    assert c.get("/dashboard.txt").status_code == 200
+    assert c.get("/nope").status_code == 404
+
+    landing = tmp_path.parent / "landing-guard"
+    landing.mkdir(exist_ok=True)
+    (landing / "index.html").write_text("<html>landing</html>")
+    settings.PANEL_SITES = {**settings.PANEL_SITES, "landing": landing}
+    settings.PANEL_DEFAULT_SITE = "landing"
+    settings.PANEL_PATHS = True
+    settings.ALLOWED_HOSTS = ["marosim-itc-host.uz"]
+    c = AnonymousClient(HTTP_HOST="marosim-itc-host.uz")
+    assert c.get("/studio/").url == "/studio/login"
+    assert c.get("/studio/ceremonies/abc").url == "/studio/login?next=%2Fceremonies%2Fabc"
+    assert c.get("/").status_code == 200  # the landing page is public

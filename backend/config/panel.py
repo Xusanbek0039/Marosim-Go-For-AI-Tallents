@@ -35,6 +35,7 @@ carry the CSP the Next.js servers used to send.
 import mimetypes
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect
@@ -44,6 +45,14 @@ from django.views.decorators.http import require_safe
 PLACEHOLDER = "_"
 # Pages a bare "/" opens, per site (the Super Admin / Admin panels have no root page).
 HOME = {"superadmin": "/dashboard", "admin": "/dashboard"}
+# Pages a panel opens without a session (the rest of the panel's proxy.ts, which a static export drops).
+PUBLIC_PAGES = {
+    "superadmin": ("/login",),
+    "admin": ("/login",),
+    "studio": ("/login",),
+    "toyxona": ("/login",),
+    "userlogin": ("/login", "/register"),
+}
 # Extra browser connections a site needs: the studio uploads videos straight to Google Drive.
 EXTRA_CONNECT = {
     "studio": " https://www.googleapis.com",
@@ -185,6 +194,26 @@ def _find(root: Path, path: str) -> Path | None:
     return None
 
 
+def _login_redirect(request, site: str, path: str, prefix: str) -> HttpResponseRedirect | None:
+    """A panel page without a session goes straight to the login page.
+
+    The Next.js servers did this in proxy.ts; the static exports cannot, so without it the page opened,
+    its API calls failed with 401 and only then did the client bounce to the login page. Optimistic only:
+    the hint cookie is not a credential, Django checks the session on every API call.
+    """
+    public = PUBLIC_PAGES.get(site)
+    if public is None or request.COOKIES.get(settings.AUTH_COOKIES["SESSION_HINT"]) == "1":
+        return None
+    page = "/" + path.strip("/")
+    if any(page == p or page.startswith(f"{p}/") for p in public):
+        return None
+    target = f"{prefix}/login"
+    if page != "/":
+        query = request.META.get("QUERY_STRING", "")
+        target += "?next=" + quote(page + (f"?{query}" if query else ""), safe="")
+    return HttpResponseRedirect(target)
+
+
 def _respond(root: Path, site: str, file: Path, status: int = 200) -> FileResponse:
     content_type, encoding = mimetypes.guess_type(file.name)
     response = FileResponse(file.open("rb"), status=status, content_type=content_type or "application/octet-stream")
@@ -229,6 +258,8 @@ def _serve(request, site: str, path: str, prefix: str = ""):
     if path.strip("/") == "" and site in HOME:
         return HttpResponseRedirect(prefix + HOME[site])
     file = _find(root, path)
+    if file is not None and file.suffix == ".html" and (login := _login_redirect(request, site, path, prefix)):
+        return login
     one_domain = settings.PANEL_SWITCH or settings.PANEL_PATHS
     if file is not None and one_domain and site == "landing" and file.suffix == ".html":
         response = HttpResponse(SUBDOMAIN_LINK.sub(_switch_link, file.read_text(encoding="utf-8")))
