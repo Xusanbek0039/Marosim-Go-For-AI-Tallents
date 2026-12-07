@@ -366,6 +366,8 @@ html:not(.js) .curtain{display:none}
   --line-l:#ffffff17;
   color-scheme:dark;
 }
+/* hero bildirishnomalari har doim oq kartochka — ularda kunduzgi ranglar qoladi */
+[data-theme=dark] .toast{--ink:#24161a;--ink-soft:#6d5a5e;--rose-deep:#b8475e}
 [data-theme=dark] .btn-wine{background:var(--on-dark);color:var(--wine)}
 [data-theme=dark] .kind-options button[aria-pressed=true]{background:var(--rose);color:#2a0a14;border-color:var(--rose)}
 [data-theme=dark] .role:nth-child(2){border-color:var(--line-d);background:var(--wine-2)}
