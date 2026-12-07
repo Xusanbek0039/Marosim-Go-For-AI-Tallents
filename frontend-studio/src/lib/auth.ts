@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, setSessionExpiredHandler } from "./api";
 import { APP } from "./app-config";
 import type { Me } from "./types";
+import { currentAppPath, withBase } from "./base-path";
 
 /** The account is valid but belongs to another MarosimGo app (e.g. an admin on the studio app). */
 export class WrongAppError extends Error {
@@ -16,10 +17,10 @@ export class WrongAppError extends Error {
 
 if (typeof window !== "undefined") {
   setSessionExpiredHandler(() => {
-    if (!window.location.pathname.startsWith("/login")) {
+    if (!currentAppPath().startsWith("/login")) {
       // Hard navigation on purpose: drops every cached query of the dead session.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+       
+      window.location.assign(withBase(`/login?next=${encodeURIComponent(currentAppPath())}`));
     }
   });
 }

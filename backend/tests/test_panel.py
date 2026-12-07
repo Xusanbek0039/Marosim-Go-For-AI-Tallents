@@ -208,3 +208,32 @@ def test_apk_downloads_as_attachment(build):
     res = panel().get("/downloads/App.apk")
     assert res.status_code == 200 and res["Content-Type"] == "application/vnd.android.package-archive"
     assert res["Content-Disposition"] == 'attachment; filename="App.apk"'
+
+
+def test_path_mode_serves_each_panel_under_its_prefix(build, settings, tmp_path):
+    """One domain (marosim-itc-host.uz): /studio/..., /superadmin/... pick the panel; the rest is the landing."""
+    landing = tmp_path.parent / "landing-paths"
+    landing.mkdir(exist_ok=True)
+    (landing / "index.html").write_text(
+        '<a href="https://studio.marosimgo.uz/">s</a><a href="https://userlogin.marosimgo.uz/obuna">o</a>'
+        '<a href="https://marosimgo.uz/">h</a>'
+    )
+    settings.PANEL_SITES = {**settings.PANEL_SITES, "landing": landing, "userlogin": landing}
+    settings.PANEL_DEFAULT_SITE = "landing"
+    settings.PANEL_PATHS = True
+    settings.ALLOWED_HOSTS = ["marosim-itc-host.uz"]
+    c = Client(HTTP_HOST="marosim-itc-host.uz")
+
+    html = c.get("/").content.decode()
+    assert 'href="/studio/"' in html and 'href="/userlogin/obuna"' in html and 'href="/"' in html
+
+    for url in ("/studio", "/studio/"):
+        assert b"studio home" in b"".join(c.get(url).streaming_content)
+    assert b"ceremony detail" in b"".join(c.get("/studio/ceremonies/abc").streaming_content)
+    missing = c.get("/studio/nope")
+    assert missing.status_code == 404 and b"studio 404" in b"".join(missing.streaming_content)
+    assert c.get("/superadmin").url == "/superadmin/dashboard"
+    assert b"dashboard" in b"".join(c.get("/superadmin/dashboard").streaming_content)
+    assert c.get("/superadmin/_next/static/chunks/app.js").status_code == 200
+    assert c.get("/studio/../secret.txt").status_code == 404
+    assert c.get("/api/v1/health/live/").status_code == 200

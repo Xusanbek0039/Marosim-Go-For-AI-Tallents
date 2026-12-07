@@ -606,6 +606,9 @@ PANEL_HOST_SITES = {
 PANEL_DEFAULT_SITE = env.str("PANEL_DEFAULT_SITE", default="")
 # One domain for every panel (no subdomains yet): /go/<site>/ picks the panel for this browser.
 PANEL_SWITCH = env.bool("PANEL_SWITCH", default=False)
+# One domain, one path prefix per panel (marosim-itc-host.uz/studio, /toyxona, /userlogin, /superadmin, /admin);
+# every other path is the landing page. Build the panels with their prefix (npm run build:panel does it).
+PANEL_PATHS = env.bool("PANEL_PATHS", default=False)
 
 # -------------------------------------------------------------------- monitoring
 MONITORING = {

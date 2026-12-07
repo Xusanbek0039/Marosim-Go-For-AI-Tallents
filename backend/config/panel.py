@@ -10,6 +10,11 @@ the panel by the host's first DNS label (``settings.PANEL_SITES``):
 * ``userlogin.marosimgo.uz``  — User cabinet       (``backend/panel-user/``)
 * ``toyxona.marosimgo.uz``    — Venue cabinet      (``backend/panel-toyxona/``)
 
+One-domain path mode (``PANEL_PATHS=true``, e.g. ``marosim-itc-host.uz``): the first path segment picks
+the panel instead — ``/studio/...``, ``/toyxona/...``, ``/userlogin/...``, ``/superadmin/...``,
+``/admin/...``; every other path is the landing page. Those builds are made with
+``PANEL_BASE_PATH=/<site>`` (the build scripts do it) so their links and assets carry the prefix.
+
 Every panel host also serves ``/api/v1/`` on its own origin, so the httpOnly auth cookies stay
 first-party and no CORS is involved.
 
@@ -117,7 +122,17 @@ def _switch_link(match: re.Match) -> str:
     site = "landing" if sub == "www" else sub
     if site not in settings.PANEL_SITES:
         return match[0]
+    if settings.PANEL_PATHS:
+        return f"/{rest}" if site == "landing" else f"/{site}/{rest}"
     return f"/go/{site}/" + (f"?next=/{rest}" if rest else "")
+
+
+def _path_site(path: str) -> tuple[str, str] | None:
+    """PANEL_PATHS: ``studio/grafik`` → (``studio``, ``grafik``); None when no panel prefix."""
+    first, _, rest = path.lstrip("/").partition("/")
+    if first in settings.PANEL_SITES and first != "landing":
+        return first, rest
+    return None
 
 
 def _safe(root: Path, rel: str) -> Path | None:
@@ -188,6 +203,8 @@ def _respond(root: Path, site: str, file: Path, status: int = 200) -> FileRespon
 
 @require_safe
 def serve_panel(request, path: str = ""):
+    if settings.PANEL_PATHS and (picked := _path_site(path)):
+        return _serve(request, picked[0], picked[1], prefix=f"/{picked[0]}")
     if settings.PANEL_SWITCH and (go := GO_PATH.match(path)):
         return _go(request, go["site"])
     site = site_for(request)
@@ -196,6 +213,11 @@ def serve_panel(request, path: str = ""):
         if path.strip("/") == "":
             return HttpResponse("MarosimGo API — /api/v1/", content_type="text/plain; charset=utf-8")
         raise Http404
+    return _serve(request, site, path)
+
+
+def _serve(request, site: str, path: str, prefix: str = ""):
+    """``path`` inside ``site``'s build; ``prefix`` is the URL prefix of that build (path mode)."""
     root = Path(settings.PANEL_SITES[site])
     if not (root / "index.html").is_file():
         return HttpResponse(
@@ -205,9 +227,10 @@ def serve_panel(request, path: str = ""):
             status=404,
         )
     if path.strip("/") == "" and site in HOME:
-        return HttpResponseRedirect(HOME[site])
+        return HttpResponseRedirect(prefix + HOME[site])
     file = _find(root, path)
-    if file is not None and settings.PANEL_SWITCH and site == "landing" and file.suffix == ".html":
+    one_domain = settings.PANEL_SWITCH or settings.PANEL_PATHS
+    if file is not None and one_domain and site == "landing" and file.suffix == ".html":
         response = HttpResponse(SUBDOMAIN_LINK.sub(_switch_link, file.read_text(encoding="utf-8")))
         response["Cache-Control"] = REVALIDATE
         response["Content-Security-Policy"] = csp(site)

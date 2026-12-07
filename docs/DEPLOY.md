@@ -77,6 +77,33 @@ Super Admin → Monitoring sahifasida "Healthy" yashil bo'lishi kerak. Holat sar
 - Cache "ok" bo'lsa, oxirgi 15 daqiqada so'rovlarning 5% dan ko'pi 5xx xato bergan yoki p95 > 2 s.
   Monitoring → Errors bo'limida qaysi endpoint xato berayotganini ko'ring.
 
+## Bitta domen, yo'l rejimi (subdomenlarsiz)
+
+Hostingda subdomen ochib bo'lmasa (masalan `marosim-itc-host.uz`), har bir panel o'z yo'lida ochiladi:
+
+| Yo'l | Panel |
+|---|---|
+| `/` va boshqa hamma yo'l | Landing |
+| `/superadmin/` | Super Admin |
+| `/admin/` | Admin |
+| `/studio/` | Studiya kabineti |
+| `/userlogin/` | Foydalanuvchi kabineti |
+| `/toyxona/` | To'yxona kabineti |
+| `/api/v1/` | API |
+
+`npm run build:panel` panellarni shu prefiks bilan build qiladi (standart holat). Subdomenlar uchun
+prefikssiz build kerak bo'lsa: `PANEL_BASE_PATH= npm run build:panel`.
+
+```dotenv
+DJANGO_ALLOWED_HOSTS=marosim-itc-host.uz,www.marosim-itc-host.uz
+CSRF_TRUSTED_ORIGINS=https://marosim-itc-host.uz,https://www.marosim-itc-host.uz
+CORS_ALLOWED_ORIGINS=https://marosim-itc-host.uz
+MEDIA_UPLOAD_BROWSER_ORIGINS=https://marosim-itc-host.uz
+PANEL_URL=https://marosim-itc-host.uz/superadmin
+PANEL_PATHS=true
+PANEL_DEFAULT_SITE=landing
+```
+
 ## Ko'p foydalanuvchi uchun
 
 - **Cache:** login bloklash va so'rovlar cheklovi (rate limit) barcha worker jarayonlar uchun umumiy

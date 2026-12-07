@@ -27,6 +27,7 @@ import { APP } from "@/lib/app-config";
 import { useLogout, useMe } from "@/lib/auth";
 
 import { Avatar, cn } from "./ui";
+import { withBase } from "@/lib/base-path";
 
 const useMounted = () =>
   useSyncExternalStore(
@@ -51,7 +52,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
-      <img src="/brand/logo-icon.png" alt="" className="h-8 w-auto" />
+      <img src={withBase("/brand/logo-icon.png")} alt="" className="h-8 w-auto" />
       <span className="text-lg font-extrabold tracking-tight">
         Marosim<span className="bg-gradient-to-r from-violet-600 to-amber-500 bg-clip-text text-transparent">Studio</span>
       </span>

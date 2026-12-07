@@ -1,11 +1,12 @@
 import Image from "next/image";
 
 import { cn } from "@/lib/utils";
+import { withBase } from "@/lib/base-path";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
     <Image
-      src="/brand/logo-icon.png"
+      src={withBase("/brand/logo-icon.png")}
       alt=""
       width={580}
       height={464}
@@ -19,9 +20,9 @@ export function LogoMark({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("relative inline-flex", className)} role="img" aria-label="MarosimGo">
-      <Image src="/brand/wordmark.png" alt="" width={1076} height={157} priority className="h-full w-auto dark:hidden" />
+      <Image src={withBase("/brand/wordmark.png")} alt="" width={1076} height={157} priority className="h-full w-auto dark:hidden" />
       <Image
-        src="/brand/wordmark-light.png"
+        src={withBase("/brand/wordmark-light.png")}
         alt=""
         width={1076}
         height={157}

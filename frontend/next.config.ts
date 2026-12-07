@@ -8,6 +8,8 @@ const isDev = process.env.NODE_ENV !== "production";
  * Otherwise (dev / a Node host) /api/v1 and /media are proxied to BACKEND_URL by rewrites.
  */
 const isExport = process.env.PANEL_EXPORT === "1";
+// One-domain path mode (backend PANEL_PATHS): the export lives under a prefix, e.g. marosim-itc-host.uz/studio/.
+const basePath = isExport ? (process.env.PANEL_BASE_PATH ?? "") : "";
 const BACKEND_URL = (process.env.BACKEND_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
 // The panel only talks to its own origin, so the browser never needs to reach another host.
@@ -26,6 +28,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  ...(basePath ? { basePath, env: { NEXT_PUBLIC_BASE_PATH: basePath } } : {}),
   allowedDevOrigins: ["127.0.0.1"],
   ...(isExport ? { output: "export" as const, images: { unoptimized: true } } : {}),
   // Partial prerendering cannot run in a static export.

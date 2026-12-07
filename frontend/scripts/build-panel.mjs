@@ -14,12 +14,15 @@ const audience = process.argv[2] === "admin" ? "admin" : "super_admin";
 const label = audience === "admin" ? "Admin" : "Super Admin";
 const target = join(root, "..", "backend", audience === "admin" ? "panel-admin" : "panel");
 
+// One domain, one prefix per panel (backend PANEL_PATHS). PANEL_BASE_PATH= (empty) builds for its own subdomain.
+const basePath = process.env.PANEL_BASE_PATH ?? (audience === "admin" ? "/admin" : "/superadmin");
+
 rmSync(out, { recursive: true, force: true });
 const build = spawnSync(process.platform === "win32" ? "npx.cmd next build" : "npx next build", {
   cwd: root,
   stdio: "inherit",
   shell: true,
-  env: { ...process.env, PANEL_EXPORT: "1", NEXT_PUBLIC_PANEL_AUDIENCE: audience },
+  env: { ...process.env, PANEL_EXPORT: "1", PANEL_BASE_PATH: basePath, NEXT_PUBLIC_PANEL_AUDIENCE: audience },
 });
 if (build.status !== 0 || !existsSync(join(out, "index.html"))) process.exit(build.status || 1);
 

@@ -25,6 +25,7 @@ import { ease, overlayVariants } from "@/motion/tokens";
 
 import { DesktopSidebar, MobileNav } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
+import { currentAppPath } from "@/lib/base-path";
 
 // ------------------------------------------------------- collapsed preference
 const COLLAPSE_KEY = "mg:sidebar-collapsed";
@@ -130,7 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const goToLogin = useCallback(() => {
-    const next = encodeURIComponent(window.location.pathname + window.location.search);
+    const next = encodeURIComponent(currentAppPath());
     router.replace(`/login?next=${next}`);
   }, [router]);
 

@@ -22,6 +22,7 @@ import { createPortal } from "react-dom";
 import { Button, cn } from "@/components/ui";
 
 import { MarosimVideoPlayer } from "./video-player";
+import { withBase } from "@/lib/base-path";
 
 interface GuideStep {
   badge: string;
@@ -288,8 +289,8 @@ export function StudioHelpButton() {
                     <>
                       <div className="flex-1 overflow-y-auto p-4 sm:p-5">
                         <MarosimVideoPlayer
-                          src="/videos/ai-studio-guide.mp4"
-                          poster="/videos/ai-studio-guide-poster.jpg"
+                          src={withBase("/videos/ai-studio-guide.mp4")}
+                          poster={withBase("/videos/ai-studio-guide-poster.jpg")}
                           title="Qanday ishlaydi?"
                           autoPlay
                           loop

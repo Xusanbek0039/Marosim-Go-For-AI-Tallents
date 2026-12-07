@@ -10,6 +10,8 @@ const isDev = process.env.NODE_ENV !== "production";
  * Otherwise (dev / a Node host) the route handlers proxy /api/v1 and /media to BACKEND_URL.
  */
 const isExport = process.env.PANEL_EXPORT === "1";
+// One-domain path mode (backend PANEL_PATHS): the export lives under a prefix, e.g. marosim-itc-host.uz/studio/.
+const basePath = isExport ? (process.env.PANEL_BASE_PATH ?? "") : "";
 
 // Same-origin only: /api/v1 and /media are proxied to Django server-side.
 const csp = [
@@ -28,6 +30,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  ...(basePath ? { basePath, env: { NEXT_PUBLIC_BASE_PATH: basePath } } : {}),
   allowedDevOrigins: ["127.0.0.1"],
   ...(isExport ? { output: "export" as const, images: { unoptimized: true }, pageExtensions: ["tsx"] } : {}),
   // Django URLs end with "/": never let Next strip it before proxying.

@@ -1,3 +1,3 @@
 MarosimGo Toyxona cabinet — static build
-Built: 2026-12-06T17:48:45.694Z
+Built: 2026-12-07T07:53:21.450Z
 Do not edit: regenerate with `npm run build:panel` in frontend-toyxona/.

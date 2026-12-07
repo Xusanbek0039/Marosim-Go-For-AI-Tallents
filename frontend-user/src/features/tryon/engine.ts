@@ -28,6 +28,7 @@ import {
   yawOpacity,
 } from "./geometry";
 import { type DrawLayer, GLRenderer } from "./gl-renderer";
+import { withBase } from "@/lib/base-path";
 
 export type Facing = "user" | "environment";
 export type Tracking = "searching" | "tracking" | "lost";
@@ -72,8 +73,8 @@ export const ERROR_MESSAGES: Record<EngineErrorCode, string> = {
   unknown: "Kamerani ishga tushirib bo'lmadi.",
 };
 
-const WASM_PATH = "/mediapipe/wasm";
-const MODEL_PATH = "/mediapipe/pose_landmarker_lite.task";
+const WASM_PATH = withBase("/mediapipe/wasm");
+const MODEL_PATH = withBase("/mediapipe/pose_landmarker_lite.task");
 const LOST_AFTER = 0.35; // s without a body before the garment fades out
 const RESET_AFTER = 0.8; // s lost → restart smoothing (no sweep from the old position)
 const BODY_GRID = makeGrid(10, 22);

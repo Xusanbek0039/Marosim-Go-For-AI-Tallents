@@ -11,12 +11,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
 const target = join(root, "..", "backend", "panel-toyxona");
 
+// One domain, one prefix per panel (backend PANEL_PATHS). PANEL_BASE_PATH= (empty) builds for its own subdomain.
+const basePath = process.env.PANEL_BASE_PATH ?? "/toyxona";
+
 rmSync(out, { recursive: true, force: true });
 const build = spawnSync(process.platform === "win32" ? "npx.cmd next build" : "npx next build", {
   cwd: root,
   stdio: "inherit",
   shell: true,
-  env: { ...process.env, PANEL_EXPORT: "1" },
+  env: { ...process.env, PANEL_EXPORT: "1", PANEL_BASE_PATH: basePath },
 });
 if (build.status !== 0 || !existsSync(join(out, "index.html"))) process.exit(build.status || 1);
 
