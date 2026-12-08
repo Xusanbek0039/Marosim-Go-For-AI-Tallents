@@ -375,14 +375,15 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /**
  * Telefon (< 768px): to'liq enli suzuvchi panel — 4 ta asosiy bo'lim + "Bo'limlar", belgi ustida, yozuv ostida.
- * Planshet (768–1023px): markazdagi ixcham panel — 6 tagacha bo'lim, belgi va yozuv yonma-yon.
+ * Planshet (768–1023px): markazdagi ixcham panel — 5 tagacha bo'lim (qisqa nomlar), belgi va yozuv yonma-yon;
+ * ekrandan kengaymaydi.
  * Kompyuterda ko'rinmaydi (u yerda yon panel). Qolgan bo'limlar shisha varaqda ochiladi.
  */
 export function LiquidDock({
   items,
   isActive,
   phone = 4,
-  tablet = 6,
+  tablet = 5,
   moreLabel = "Bo'limlar",
   moreIcon: MoreIcon,
   onMore,
@@ -414,7 +415,7 @@ export function LiquidDock({
     const itemCls = cx(
       "lg-item relative z-[1] flex items-center justify-center rounded-full font-semibold outline-none select-none",
       "focus-visible:ring-2 focus-visible:ring-[var(--lg-accent)]/50",
-      phoneUi ? "min-w-0 flex-1 flex-col gap-[2px] py-[7px] text-[10.5px]" : "gap-2 px-4 py-2.5 text-[13px]",
+      phoneUi ? "min-w-0 flex-1 flex-col gap-[2px] py-[7px] text-[10.5px]" : "min-w-0 shrink gap-2 px-3.5 py-2.5 text-[13px]",
     );
     return (
       <nav
@@ -426,7 +427,7 @@ export function LiquidDock({
             : "inset-x-0 bottom-0 hidden justify-center px-6 pb-[calc(16px+env(safe-area-inset-bottom))] md:flex",
         )}
       >
-        <div className={cx("lg-panel lg-bar relative flex items-center rounded-full p-[5px]", phoneUi ? "w-full" : "w-auto gap-0.5")}>
+        <div className={cx("lg-panel lg-bar relative flex items-center rounded-full p-[5px]", phoneUi ? "w-full" : "w-auto max-w-full gap-0.5")}>
           <LiquidLens axis="x" />
           {shown.map((item) => {
             const Icon = item.icon;
@@ -442,7 +443,7 @@ export function LiquidDock({
               >
                 <Icon className={cx("lg-ic shrink-0", phoneUi ? "size-[21px]" : "size-[18px]")} />
                 <span className={cx("lg-label truncate", phoneUi && "max-w-full px-0.5")}>
-                  {phoneUi ? (item.short ?? item.label) : item.label}
+                  {item.short ?? item.label}
                 </span>
               </Link>
             );
