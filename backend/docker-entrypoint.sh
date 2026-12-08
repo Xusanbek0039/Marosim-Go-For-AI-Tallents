@@ -11,6 +11,11 @@ run python manage.py collectstatic --noinput >/dev/null || echo "collectstatic s
 if [ -n "$DJANGO_SUPERUSER_PHONE_NUMBER" ]; then
   run python manage.py createsuperuser --noinput >/dev/null 2>&1 && echo "super admin created" || true
 fi
+# Forgotten super admin password: set DJANGO_SUPERUSER_RESET_PASSWORD (+ the phone above), deploy, sign in,
+# then remove the variable.
+if [ -n "$DJANGO_SUPERUSER_RESET_PASSWORD" ]; then
+  run python manage.py reset_superuser_password || echo "super admin password reset failed"
+fi
 
 # Catalog (venues, studios, customers with photos), once per empty install: set CATALOG_PASSWORD. Idempotent.
 if [ -n "$CATALOG_PASSWORD" ]; then
