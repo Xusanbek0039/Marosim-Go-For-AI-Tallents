@@ -3,6 +3,7 @@
 import {
   BadgeCheckIcon,
   CastleIcon,
+  LayoutGridIcon,
   LifeBuoyIcon,
   LogOutIcon,
   MoonIcon,
@@ -18,6 +19,7 @@ import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { BillingBanner } from "./billing-banner";
+import { LiquidDock, LiquidLens, type LiquidNavItem } from "./liquid-glass";
 import { PaidBadge } from "./paid-badge";
 
 import { APP } from "@/lib/app-config";
@@ -32,8 +34,6 @@ const useMounted = () =>
     () => true,
     () => false,
   );
-
-const SPRING = { type: "spring" as const, stiffness: 420, damping: 34 };
 
 const NAV_ICON: Record<string, LucideIcon> = {
   "/": CastleIcon,
@@ -64,7 +64,7 @@ export function ThemeToggle() {
       whileTap={{ scale: 0.92 }}
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={dark ? "Yorug' rejim" : "Qorong'i rejim"}
-      className="glass inline-flex size-10 items-center justify-center rounded-2xl text-muted-foreground transition-colors hover:text-foreground"
+      className="lg-chip inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
     >
       {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-emerald-700" />)}
     </motion.button>
@@ -82,6 +82,13 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
   const { data: me } = useMe();
   const logout = useLogout();
 
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const dockItems: LiquidNavItem[] = nav.map((item) => ({
+    href: item.href,
+    label: item.label,
+    icon: NAV_ICON[item.href] ?? CastleIcon,
+  }));
+
   const doLogout = () =>
     logout.mutate(undefined, {
       onSettled: () => {
@@ -94,7 +101,7 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
     <MotionConfig reducedMotion="user">
       <div className="mx-auto flex min-h-dvh w-full max-w-[1320px] gap-6 px-3 pt-3 pb-24 sm:px-6 lg:py-5">
         {/* Desktop Toyxona Sidebar */}
-        <aside className="glass sticky top-5 hidden h-[calc(100dvh-2.5rem)] w-64 shrink-0 flex-col gap-5 rounded-[28px] p-4 lg:flex">
+        <aside className="lg-panel lg-rail sticky top-5 hidden h-[calc(100dvh-2.5rem)] w-64 shrink-0 flex-col gap-5 rounded-[28px] p-4 lg:flex">
           <div className="flex items-center justify-between px-1.5 pt-1">
             <Link href={APP.home} aria-label={`${APP.name} — bosh sahifa`}>
               <Logo />
@@ -102,40 +109,32 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
             <ThemeToggle />
           </div>
 
-          <nav aria-label="To'yxona menyusi" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
+          <nav aria-label="To'yxona menyusi" className="relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
+            <LiquidLens axis="y" />
             <p className="px-3 pb-1 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
               To&apos;yxona kabineti
             </p>
             {nav.map((item) => {
-              const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              const active = isActive(item.href);
               const Icon = NAV_ICON[item.href] ?? CastleIcon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-lg-item=""
+                  draggable={false}
                   aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "relative flex h-11 items-center gap-3 rounded-2xl px-3.5 text-sm font-semibold transition-colors",
-                    active ? "text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
+                  className="lg-item relative z-[1] flex h-11 shrink-0 items-center gap-3 rounded-[18px] px-3.5 text-sm font-semibold outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-[var(--lg-accent)]/50 dark:hover:bg-white/[0.04]"
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="toyxona-rail-pill"
-                      className="brand-gradient absolute inset-0 rounded-2xl shadow-[0_12px_26px_-12px_rgb(4_120_87/0.8)]"
-                      transition={SPRING}
-                      aria-hidden
-                    />
-                  )}
-                  <Icon className="relative z-10 size-[18px] shrink-0" aria-hidden />
+                  <Icon className="lg-ic relative z-10 size-[18px] shrink-0" aria-hidden />
                   <span className="relative z-10 truncate">{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2 rounded-2xl border border-glass-border bg-muted/50 p-2">
-            <Link href="/profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1 hover:bg-muted">
+          <div className="lg-chip flex items-center gap-2 rounded-[22px] p-2">
+            <Link href="/profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1">
               {me ? <Avatar first={me.first_name} last={me.last_name} src={me.profile_picture} className="size-9 text-xs" /> : <UserIcon className="size-5" />}
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold">
@@ -157,20 +156,20 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
 
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <header className="glass sticky top-3 z-40 flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 lg:hidden">
+          <header className="lg-panel sticky top-3 z-40 flex items-center justify-between gap-2 rounded-[24px] px-3.5 py-2.5 md:px-5 md:py-3 lg:hidden">
             <Link href={APP.home} aria-label={`${APP.name} — bosh sahifa`}>
               <Logo />
             </Link>
             <div className="flex items-center gap-1.5">
               <ThemeToggle />
-              <Link href="/profile" className="flex items-center gap-2 rounded-2xl p-1 hover:bg-muted" aria-label="Profil">
+              <Link href="/profile" className="flex items-center gap-2 rounded-full p-1" aria-label="Profil">
                 {me ? <Avatar first={me.first_name} last={me.last_name} src={me.profile_picture} className="size-8 text-xs" /> : <UserIcon className="size-5" />}
               </Link>
               <button
                 type="button"
                 aria-label="Chiqish"
                 onClick={doLogout}
-                className="inline-flex size-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted"
+                className="lg-chip inline-flex size-10 items-center justify-center rounded-full text-muted-foreground hover:text-danger"
               >
                 <LogOutIcon className="size-4" />
               </button>
@@ -189,32 +188,13 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
           </motion.main>
         </div>
 
-        {/* Mobile Floating Bottom Dock */}
-        <nav
-          aria-label="Mobil menyu"
-          className="glass-strong fixed inset-x-3 bottom-3 z-40 flex items-center justify-around gap-1 rounded-3xl px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-2xl lg:hidden"
-        >
-          {nav.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            const Icon = NAV_ICON[item.href] ?? CastleIcon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-semibold transition-colors",
-                  active ? "text-white" : "text-muted-foreground",
-                )}
-              >
-                {active && (
-                  <motion.span layoutId="toyxona-dock-pill" className="brand-gradient absolute inset-0 rounded-2xl" transition={SPRING} aria-hidden />
-                )}
-                <Icon className="relative z-10 size-5" aria-hidden />
-                <span className="relative z-10 truncate max-w-20">{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Telefon va planshet: Liquid Glass pastki menyu */}
+        <LiquidDock
+          items={dockItems}
+          isActive={isActive}
+          moreIcon={LayoutGridIcon}
+          ariaLabel="Mobil menyu"
+        />
       </div>
     </MotionConfig>
   );

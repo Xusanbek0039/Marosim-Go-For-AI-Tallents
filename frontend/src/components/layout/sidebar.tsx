@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { LogoMark, Wordmark } from "@/components/brand/logo";
+import { LiquidLens } from "@/components/liquid-glass";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCan, useMe } from "@/features/auth/hooks";
 import { useRequestsSummary } from "@/features/requests/api";
@@ -63,14 +64,12 @@ function NavLink({
   collapsed,
   active,
   onNavigate,
-  layoutGroup,
   compact,
 }: {
   item: NavItem;
   collapsed: boolean;
   active: boolean;
   onNavigate?: () => void;
-  layoutGroup: string;
   compact?: boolean;
 }) {
   const Icon = item.icon;
@@ -78,24 +77,17 @@ function NavLink({
     <Link
       href={item.href}
       onClick={onNavigate}
+      data-lg-item=""
+      draggable={false}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-4 focus-visible:ring-brand/30",
+        "lg-item group relative z-[1] flex shrink-0 items-center gap-3 rounded-[18px] px-3.5 text-sm font-semibold outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-[var(--lg-accent)]/50 dark:hover:bg-white/[0.04]",
         compact ? "h-10" : "h-12",
         collapsed && "justify-center px-0",
-        active ? "text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
-      {active && (
-        <motion.span
-          layoutId={`nav-active-${layoutGroup}`}
-          className="absolute inset-0 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 shadow-[0_10px_28px_-12px_rgb(16_185_129/0.75)]"
-          transition={spring.sidebar}
-          aria-hidden
-        />
-      )}
       <motion.span className="relative z-10 inline-flex" whileHover={{ scale: 1.12, rotate: -4 }} transition={spring.pop}>
-        <Icon className={compact ? "size-[18px]" : "size-5"} aria-hidden />
+        <Icon className={cn("lg-ic", compact ? "size-[18px]" : "size-5")} aria-hidden />
       </motion.span>
       <AnimatePresence initial={false}>
         {!collapsed && (
@@ -123,7 +115,7 @@ function NavLink({
   );
 }
 
-function NavLinks({ collapsed, onNavigate, layoutGroup }: { collapsed: boolean; onNavigate?: () => void; layoutGroup: string }) {
+function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { data: me } = useMe();
   const [closed, setClosed] = useState<Set<string>>(new Set());
@@ -132,7 +124,9 @@ function NavLinks({ collapsed, onNavigate, layoutGroup }: { collapsed: boolean; 
   );
 
   return (
-    <nav aria-label="Asosiy menyu" className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+    <nav aria-label="Asosiy menyu" className="relative -mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+      {/* Liquid Glass: tanlangan bo'lim ostida suzuvchi shisha linza */}
+      <LiquidLens axis="y" />
       {sections.map((section) => {
         const hasActive = section.items.some((item) => isActive(pathname, item));
         // A collapsible group stays open while one of its pages is shown.
@@ -183,7 +177,6 @@ function NavLinks({ collapsed, onNavigate, layoutGroup }: { collapsed: boolean; 
                       collapsed={collapsed}
                       active={isActive(pathname, item)}
                       onNavigate={onNavigate}
-                      layoutGroup={layoutGroup}
                       compact={section.collapsible}
                     />
                   ))}
@@ -204,7 +197,7 @@ function ProfileChip({ collapsed }: { collapsed: boolean }) {
     <Link
       href="/settings"
       className={cn(
-        "flex items-center gap-3 rounded-2xl border border-glass-border bg-muted/60 p-2.5 transition hover:border-cyan-400/35",
+        "lg-chip flex items-center gap-3 rounded-[22px] p-2.5",
         collapsed && "justify-center p-2",
       )}
     >
@@ -227,7 +220,7 @@ export function DesktopSidebar({ collapsed, onToggle }: { collapsed: boolean; on
       initial={false}
       animate={{ width: collapsed ? SIDEBAR_WIDTH.collapsed : SIDEBAR_WIDTH.expanded }}
       transition={spring.sidebar}
-      className="glass sticky top-4 hidden h-[calc(100dvh-2rem)] shrink-0 flex-col gap-6 overflow-hidden rounded-[28px] px-3 py-5 lg:flex"
+      className="lg-panel lg-rail sticky top-4 hidden h-[calc(100dvh-2rem)] shrink-0 flex-col gap-6 overflow-hidden rounded-[28px] px-3 py-5 lg:flex"
     >
       <div className={cn("flex items-center gap-2.5 px-1.5", collapsed ? "flex-col" : "justify-between")}>
         <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5" aria-label="MarosimGo — Dashboard">
@@ -247,7 +240,7 @@ export function DesktopSidebar({ collapsed, onToggle }: { collapsed: boolean; on
               onClick={onToggle}
               aria-label={collapsed ? "Menyuni ochish" : "Menyuni yig'ish"}
               aria-expanded={!collapsed}
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-glass-border text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-95"
+              className="lg-chip inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground active:scale-95"
             >
               <motion.span animate={{ rotate: collapsed ? 180 : 0 }} transition={spring.sidebar} className="inline-flex">
                 <ChevronsLeftIcon className="size-4" />
@@ -257,7 +250,7 @@ export function DesktopSidebar({ collapsed, onToggle }: { collapsed: boolean; on
           <TooltipContent side="right">{collapsed ? "Ochish" : "Yig'ish"}</TooltipContent>
         </Tooltip>
       </div>
-      <NavLinks collapsed={collapsed} layoutGroup="desktop" />
+      <NavLinks collapsed={collapsed} />
       <div className="mt-auto">
         <ProfileChip collapsed={collapsed} />
       </div>
@@ -272,7 +265,7 @@ export function MobileNav({ onNavigate }: { onNavigate: () => void }) {
         <LogoMark className="h-9" />
         <Wordmark className="h-[22px]" />
       </div>
-      <NavLinks collapsed={false} onNavigate={onNavigate} layoutGroup="mobile" />
+      <NavLinks collapsed={false} onNavigate={onNavigate} />
       <div className="mt-auto">
         <ProfileChip collapsed={false} />
       </div>

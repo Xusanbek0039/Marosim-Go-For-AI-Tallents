@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOutIcon, MenuIcon, Settings2Icon, ShieldAlertIcon, XIcon } from "lucide-react";
+import { LayoutGridIcon, LogOutIcon, MenuIcon, Settings2Icon, ShieldAlertIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { LogoMark } from "@/components/brand/logo";
+import { LiquidDock, type LiquidNavItem } from "@/components/liquid-glass";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,6 +24,7 @@ import { ApiError, setSessionExpiredHandler } from "@/lib/api/client";
 import { ROLE_LABELS } from "@/lib/format";
 import { ease, overlayVariants } from "@/motion/tokens";
 
+import { NAV_ITEMS, canSee, isActive } from "./nav";
 import { DesktopSidebar, MobileNav } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
 import { currentAppPath } from "@/lib/base-path";
@@ -121,6 +123,15 @@ function UserMenu({ onLogout }: { onLogout: () => void }) {
   );
 }
 
+/** Telefon/planshet pastki menyusida birinchi turadigan bo'limlar (ruxsat bo'lsa); qolgani yon menyuda. */
+const DOCK_FIRST = ["/dashboard", "/users", "/studios", "/venues", "/requests", "/support"];
+const DOCK_SHORT: Record<string, string> = {
+  "/dashboard": "Asosiy",
+  "/users": "Mijozlar",
+  "/venues": "To'yxona",
+  "/platform": "Platforma",
+};
+
 // ------------------------------------------------------------------- shell
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -167,6 +178,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
   if (!isPanelRole(me.role)) return <Forbidden onLogout={handleLogout} />;
 
+  const allowed = NAV_ITEMS.filter((item) => canSee(me, item));
+  const dockItems: LiquidNavItem[] = [
+    ...DOCK_FIRST.map((h) => allowed.find((i) => i.href === h)).filter((i) => !!i),
+    ...allowed.filter((i) => !DOCK_FIRST.includes(i.href)),
+  ].map((i) => ({ href: i.href, label: i.label, short: DOCK_SHORT[i.href], icon: i.icon }));
+  const dockActive = (href: string) => {
+    const item = allowed.find((i) => i.href === href);
+    return !!item && isActive(pathname, item);
+  };
+
   return (
     <div className="flex min-h-dvh gap-5 p-3 sm:p-4">
       <DesktopSidebar collapsed={collapsed} onToggle={toggleCollapsed} />
@@ -189,7 +210,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   initial={{ x: "-100%" }}
                   animate={{ x: 0, transition: { duration: 0.36, ease: ease.emphasized } }}
                   exit={{ x: "-100%", transition: { duration: 0.22, ease: ease.exit } }}
-                  className="glass-strong fixed inset-y-3 left-3 z-50 w-[min(300px,calc(100vw-1.5rem))] rounded-[28px] p-4 outline-none lg:hidden"
+                  className="lg-panel lg-sheet fixed inset-y-3 left-3 z-50 w-[min(300px,calc(100vw-1.5rem))] rounded-[28px] p-4 outline-none lg:hidden"
                 >
                   <DialogPrimitive.Title className="sr-only">Menyu</DialogPrimitive.Title>
                   <DialogPrimitive.Description className="sr-only">Asosiy navigatsiya</DialogPrimitive.Description>
@@ -228,10 +249,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <UserMenu onLogout={handleLogout} />
           </div>
         </header>
-        <main key={pathname} className="min-w-0 pb-8">
+        <main key={pathname} className="min-w-0 pb-28 lg:pb-8">
           {children}
         </main>
       </div>
+
+      {/* Telefon va planshet: Liquid Glass pastki menyu; "Bo'limlar" to'liq yon menyuni ochadi */}
+      <LiquidDock
+        items={dockItems}
+        isActive={dockActive}
+        moreIcon={LayoutGridIcon}
+        onMore={() => setMobileOpen(true)}
+        ariaLabel="Mobil menyu"
+      />
     </div>
   );
 }
