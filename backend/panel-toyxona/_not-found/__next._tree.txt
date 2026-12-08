@@ -1,4 +1,4 @@
-:HL["/toyxona/_next/static/chunks/2bw_zyf1pe5cp.css","style"]
+:HL["/toyxona/_next/static/chunks/2wwdokpgw9ps7.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"ZcgpLR1n0wQSAG7dBWqEa","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"O4zAPBEiUhXWan6vcOooA","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
