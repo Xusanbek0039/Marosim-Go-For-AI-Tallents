@@ -26,6 +26,10 @@ fi
 # edits and deletions stay.
 run python manage.py import_ai_garments catalog_assets/garments --approve --only-new || echo "garment import failed"
 
+# Demo activity on the demo catalog (bookings, budget plans, galleries). Fills only demo venues / customers
+# that have none yet, so it runs once and never touches real data.
+run python manage.py seed_showcase || echo "showcase seed failed"
+
 exec setpriv --reuid=10001 --regid=10001 --clear-groups -- \
   gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-8000}" \
   --workers "${WEB_CONCURRENCY:-2}" --threads 4 --timeout 120 --access-logfile - --forwarded-allow-ips="*"
