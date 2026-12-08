@@ -1247,3 +1247,45 @@ def test_motion_caption_puts_the_users_real_movement_into_the_video_prompt(setti
 
     monkeypatch.setattr(requests, "post", lambda *a, **k: (_ for _ in ()).throw(requests.ConnectionError()))
     assert motion_caption.describe(clip, tmp_path) == motion_caption.DEFAULT_MOTION  # never blocks the try-on
+
+
+def test_sample_garments_can_be_tried_on_but_not_ordered(user, client_for):
+    garment = make_garment(name="AI namuna", price=7200000, sizes=["M"], description="Namuna (AI). Taxminiy narx.")
+    res = client_for(user).post(
+        f"{BASE}/orders/",
+        {
+            "garment": str(garment.pk),
+            "size": "M",
+            "quantity": 1,
+            "customer_name": "Mijoz",
+            "customer_phone": "+998901112233",
+            "delivery_type": "PICKUP",
+            "payment_method": "CASH",
+        },
+        format="json",
+    )
+    assert res.status_code == 400 and "garment" in res.data["error"]["details"]
+    assert not GarmentOrder.objects.exists()
+
+
+def test_import_ai_garments_only_new_keeps_existing_rows(db, tmp_path):
+    import json
+
+    from django.core.management import call_command
+
+    (tmp_path / "a.png").write_bytes(reference_png())
+    (tmp_path / "b.png").write_bytes(reference_png())
+    rows = [
+        {"file": "a.png", "name": "Mavjud", "category": "kelinlik-liboslari", "price": 100},
+        {"file": "b.png", "name": "Yangi", "category": "kelinlik-liboslari", "price": 200},
+    ]
+    (tmp_path / "manifest.json").write_text(json.dumps(rows), encoding="utf-8")
+    kept = make_garment(name="Mavjud", price=999)
+    kept.soft_delete()  # staff removed it: a deploy must not bring it back
+
+    call_command("import_ai_garments", str(tmp_path), "--approve", "--only-new", stdout=io.StringIO())
+
+    kept.refresh_from_db()
+    assert kept.price == 999 and kept.deleted_at is not None
+    new = Garment.objects.get(name="Yangi")
+    assert new.price == 200 and new.approval_status == ApprovalStatus.APPROVED and new.ai_reference_image

@@ -1,0 +1,47 @@
+[
+  {
+    "file": "kelinlik-01-oq-malika.jpg",
+    "name": "Oq malika",
+    "category": "kelinlik-liboslari",
+    "description": "Namuna (AI). Yurak shaklidagi ochiq yoqali, to'r bezakli korsetli va ko'p qavatli tyul etakli malika libosi. Rasm sun'iy intellekt bilan yaratilgan; narx Toshkentdagi o'xshash salon liboslari bo'yicha taxminiy.",
+    "prompt": "an ivory strapless ball gown wedding dress with a sweetheart neckline, lace bodice and a full layered tulle skirt",
+    "price": 9500000,
+    "currency": "UZS",
+    "sizes": ["XS", "S", "M", "L", "XL"],
+    "colors": [{"name": "Fil suyagi", "hex": "#F8F4EC"}],
+    "material": "To'r, tyul",
+    "delivery_days": 7,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 1
+  },
+  {
+    "file": "kelinlik-02-pari.jpg",
+    "name": "Pari (uzun to'r yengli)",
+    "category": "kelinlik-liboslari",
+    "description": "Namuna (AI). Tanaga yopishib turadigan, tizzadan pastda kengayadigan 'suv parisi' libosi: yopiq yoqa, uzun shaffof to'r yenglar va to'r shleyf. Rasm sun'iy intellekt bilan yaratilgan; narx taxminiy.",
+    "prompt": "a white mermaid wedding dress with long sheer lace sleeves, a high illusion neckline and a lace train",
+    "price": 11800000,
+    "currency": "UZS",
+    "sizes": ["XS", "S", "M", "L"],
+    "colors": [{"name": "Oq", "hex": "#FFFFFF"}],
+    "material": "To'r",
+    "delivery_days": 7,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 2
+  },
+  {
+    "file": "kelinlik-03-nafis-atlas.jpg",
+    "name": "Nafis atlas (yelkasi ochiq)",
+    "category": "kelinlik-liboslari",
+    "description": "Namuna (AI). Yelkasi ochiq, silliq atlas korsetli va oqimli uzun etakli A-siluet libos, shampan rangida. Rasm sun'iy intellekt bilan yaratilgan; narx taxminiy.",
+    "prompt": "a champagne ivory satin A-line wedding dress with an off-the-shoulder neckline and a smooth floor-length skirt",
+    "price": 7200000,
+    "currency": "UZS",
+    "sizes": ["S", "M", "L", "XL"],
+    "colors": [{"name": "Shampan", "hex": "#F3E9D7"}],
+    "material": "Atlas",
+    "delivery_days": 7,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 3
+  }
+]

@@ -12,9 +12,9 @@ from django.db import transaction
 
 from apps.core.uploads import process_image
 from apps.virtual_tryon import assets, demo_art
-from apps.virtual_tryon.models import ApprovalStatus, AssetKind, Garment, GarmentAsset, GarmentCategory
+from apps.virtual_tryon.models import SAMPLE_PREFIX, ApprovalStatus, AssetKind, Garment, GarmentAsset, GarmentCategory
 
-DEMO_PREFIX = "Namuna (demo). "
+DEMO_PREFIX = SAMPLE_PREFIX + "demo). "
 
 
 def _upload(image, name):

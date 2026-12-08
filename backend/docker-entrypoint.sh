@@ -17,6 +17,10 @@ if [ -n "$CATALOG_PASSWORD" ]; then
   run python manage.py load_catalog --password "$CATALOG_PASSWORD" || echo "load_catalog failed"
 fi
 
+# AI try-on sample garments (AI-generated photos, marked "Namuna (AI)"). Only adds missing ones, so staff
+# edits and deletions stay.
+run python manage.py import_ai_garments catalog_assets/garments --approve --only-new || echo "garment import failed"
+
 exec setpriv --reuid=10001 --regid=10001 --clear-groups -- \
   gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-8000}" \
   --workers "${WEB_CONCURRENCY:-2}" --threads 4 --timeout 120 --access-logfile - --forwarded-allow-ips="*"

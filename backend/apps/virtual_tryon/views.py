@@ -39,6 +39,7 @@ from apps.ceremonies.permissions import IsClientUser
 
 from . import ai, decart, drive_sync, fal_tryon, openai_tryon, quota, video_jobs, video_tryon, watermark
 from .models import (
+    SAMPLE_PREFIX,
     AiTryOnSession,
     ApprovalStatus,
     AssetKind,
@@ -785,6 +786,10 @@ class GarmentOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         body.is_valid(raise_exception=True)
         data = body.validated_data
         garment = get_object_or_404(visible_garments(), pk=data["garment"])
+        if garment.description.startswith(SAMPLE_PREFIX):
+            raise ValidationError(
+                {"garment": ["Bu namuna kiyim: uni kiyib ko'rish mumkin, lekin buyurtma qilib bo'lmaydi."]}
+            )
         look = SavedLook.objects.filter(user=request.user, pk=data["look"]).first() if data.get("look") else None
         qty = data["quantity"]
         unit_price = garment.price

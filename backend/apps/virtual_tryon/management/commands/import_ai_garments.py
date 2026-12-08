@@ -3,6 +3,7 @@
     python manage.py import_ai_garments path/to/folder             # validate + import (PENDING)
     python manage.py import_ai_garments path/to/folder --dry-run   # only validate, write nothing
     python manage.py import_ai_garments path/to/folder --approve   # import as APPROVED (staff checked them)
+    python manage.py import_ai_garments path/to/folder --only-new  # skip garments already in the DB
 
 The folder holds the photos and a ``manifest.json``::
 
@@ -17,7 +18,8 @@ The folder holds the photos and a ``manifest.json``::
 same validation as an admin upload (``reference.process_reference``: format, ≥512 px, aspect ratio,
 plain background); rejected photos are reported and skipped. Nothing is generated: without real,
 licensed product photos there is nothing to import. A garment is matched by (category, name), so
-re-running the command updates instead of duplicating.
+re-running the command updates instead of duplicating. With ``--only-new`` an existing garment (even a
+soft-deleted one) is left exactly as staff left it, so the command is safe to run on every deploy.
 """
 
 import json
@@ -43,6 +45,10 @@ def _message(exc: ValidationError) -> str:
     return str(detail)
 
 
+def _clean_name(row: dict) -> str:
+    return " ".join(str(row.get("name", "")).split())[:150]
+
+
 class Command(BaseCommand):
     help = "Haqiqiy kiyim rasmlarini (manifest.json bo'yicha) AI kiyib ko'rish katalogiga yuklaydi."
 
@@ -51,8 +57,11 @@ class Command(BaseCommand):
         parser.add_argument("--manifest", default="manifest.json", help="Manifest fayl nomi (papka ichida)")
         parser.add_argument("--dry-run", action="store_true", help="Faqat tekshirish, bazaga yozmaslik")
         parser.add_argument("--approve", action="store_true", help="Darhol APPROVED qilish (aks holda PENDING)")
+        parser.add_argument(
+            "--only-new", action="store_true", help="Bazada bor kiyimlarni (o'chirilganlarini ham) o'tkazib yuborish"
+        )
 
-    def handle(self, *args, folder, manifest, dry_run=False, approve=False, **options):
+    def handle(self, *args, folder, manifest, dry_run=False, approve=False, only_new=False, **options):
         root = Path(folder).expanduser().resolve()
         path = root / manifest
         if not path.is_file():
@@ -65,9 +74,13 @@ class Command(BaseCommand):
             raise CommandError("Manifest JSON ro'yxat (list) bo'lishi kerak.")
 
         categories = {c.slug: c for c in GarmentCategory.objects.all()}
-        ok = failed = 0
+        existing = set(Garment.objects.values_list("category__slug", "name")) if only_new else set()
+        ok = failed = skipped = 0
         for index, row in enumerate(rows, start=1):
             label = f"#{index}"
+            if isinstance(row, dict) and (str(row.get("category", "")), _clean_name(row)) in existing:
+                skipped += 1
+                continue
             try:
                 label, garment_data, upload = self._prepare(root, row, categories, label)
                 content, width, height = reference.process_reference(upload)
@@ -86,14 +99,16 @@ class Command(BaseCommand):
             self.stdout.write(f"  ✓ {label} ({width}×{height})")
 
         verb = "tekshirildi" if dry_run else "yuklandi"
-        self.stdout.write(self.style.SUCCESS(f"{ok} ta kiyim {verb}, {failed} ta rad etildi."))
+        self.stdout.write(
+            self.style.SUCCESS(f"{ok} ta kiyim {verb}, {failed} ta rad etildi, {skipped} ta bazada bor edi.")
+        )
         if failed and not ok:
             raise CommandError("Birorta ham rasm qabul qilinmadi.")
 
     def _prepare(self, root: Path, row, categories, label):
         if not isinstance(row, dict):
             raise ValueError("har bir yozuv obyekt bo'lishi kerak")
-        name = " ".join(str(row.get("name", "")).split())[:150]
+        name = _clean_name(row)
         label = name or label
         if not name:
             raise ValueError("'name' bo'sh")

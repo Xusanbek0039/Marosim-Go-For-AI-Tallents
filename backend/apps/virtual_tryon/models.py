@@ -25,6 +25,10 @@ from django.db.models import Q
 from apps.core.models import BaseModel, SoftDeleteModel
 from apps.venues.models import Currency
 
+#: Description prefix of catalogue samples (procedural demo or AI-generated). They can be tried on but
+#: not ordered: nobody sells them.
+SAMPLE_PREFIX = "Namuna ("
+
 
 class Audience(models.TextChoices):
     MEN = "MEN", "Erkaklar"
