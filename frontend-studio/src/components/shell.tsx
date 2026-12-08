@@ -50,7 +50,7 @@ const NAV_ICON: Record<string, LucideIcon> = {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("flex items-center gap-2.5", className)}>
+    <span className={cn("flex min-w-0 items-center gap-2", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
       <img src={withBase("/brand/logo-icon.png")} alt="" className="h-7 w-auto" />
       <span className="text-base font-extrabold tracking-tight whitespace-nowrap">
@@ -70,7 +70,7 @@ export function ThemeToggle() {
       whileTap={{ scale: 0.92 }}
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={dark ? "Yorug' rejim" : "Qorong'i rejim"}
-      className="lg-chip inline-flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+      className="lg-chip inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
     >
       {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-violet-600" />)}
     </motion.button>
@@ -108,7 +108,7 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
       <div className="mx-auto flex min-h-dvh w-full max-w-[1320px] gap-6 px-3 pt-3 pb-24 sm:px-6 lg:py-5">
         {/* Desktop Studio Sidebar */}
         <aside className="lg-panel lg-rail sticky top-5 hidden h-[calc(100dvh-2.5rem)] w-64 shrink-0 flex-col gap-5 rounded-[28px] p-4 lg:flex">
-          <div className="flex items-center justify-between px-1.5 pt-1">
+          <div className="flex items-center justify-between gap-2 pl-1 pt-1">
             <Link href={APP.home} aria-label={`${APP.name} — bosh sahifa`}>
               <Logo />
             </Link>
