@@ -344,8 +344,14 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const storeRef = useRef<HTMLDivElement | null>(null);
+  useWarmFlight(storeRef);
   /** Bosilgan kiyim kartochkadan kiyinish xonasiga uchib boradi (videodagidek). */
-  const [flight, setFlight] = useState<{ src: string; from: DOMRect; key: number } | null>(null);
+  const [flight, setFlight] = useState<{
+    src: TexImageSource & { width: number; height: number };
+    from: DOMRect;
+    key: number;
+  } | null>(null);
   /** Kiyim xonaga qo'ngach: "Kiydirilmoqda…" skaneri, kiyim yarim shaffofdan to'liq ko'rinishga o'tadi. */
   const [landing, setLanding] = useState(false);
   const flightSeq = useRef(0);
@@ -406,7 +412,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
     const img = from?.querySelector("img") ?? null;
     if (img && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setFlight({
-        src: cutoutOf(img) ?? img.currentSrc ?? img.src,
+        src: cutoutOf(img) ?? img,
         from: img.getBoundingClientRect(),
         key: ++flightSeq.current,
       });
@@ -945,7 +951,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
             )}
           </AnimatePresence>
         )}
-        <div className="min-w-0 flex-1">
+        <div ref={storeRef} className="min-w-0 flex-1">
           <GarmentStore
             selected={selected}
             onTryOn={pick}
@@ -1917,14 +1923,15 @@ function StageOverlay({
 
 // ------------------------------------------------------------------ fitting room
 /** Oq fonli kiyim rasmidan fonni qirqib olish natijalari (rasm manzili bo'yicha). */
-const cutouts = new Map<string, string>();
+const cutouts = new Map<string, HTMLCanvasElement>();
 
 /**
  * Kiyimning oq fonini shaffof qiladi: rasm chetlaridan boshlab faqat chetga tutashgan oq piksellar
  * olib tashlanadi (oq ko'ylak yoki yoqa ichkarida bo'lgani uchun saqlanib qoladi). Rasm bir xil
  * manzildan (/media) keladi, shuning uchun canvas "ifloslanmaydi"; xato bo'lsa null qaytadi.
+ * Natija canvas'ning o'zi (PNG'ga kodlanmaydi) — u to'g'ridan-to'g'ri WebGL teksturasiga yuklanadi.
  */
-function cutoutOf(img: HTMLImageElement): string | null {
+function cutoutOf(img: HTMLImageElement): HTMLCanvasElement | null {
   if (!img.complete || !img.naturalWidth) return null;
   const key = img.currentSrc || img.src;
   const hit = cutouts.get(key);
@@ -1993,12 +2000,49 @@ function cutoutOf(img: HTMLImageElement): string | null {
       else if (touches(i, edge)) p[i * 4 + 3] = 140;
     }
     ctx.putImageData(data, 0, 0);
-    const url = canvas.toDataURL("image/png");
-    cutouts.set(key, url);
-    return url;
+    cutouts.set(key, canvas);
+    return canvas;
   } catch {
     return null;
   }
+}
+
+const onIdle = (fn: () => void): (() => void) => {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(fn, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(fn, 200);
+  return () => window.clearTimeout(id);
+};
+
+/**
+ * Do'kondagi rasmlarning fonini brauzer bo'sh turgan paytda, bittadan, oldindan qirqib qo'yadi va
+ * WebGL'ni tayyorlab qo'yadi — ilgich bosilganda og'ir ish qolmaydi, animatsiya qotmaydi.
+ */
+function useWarmFlight(rootRef: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let stop = onIdle(() => clothGL());
+    let rest = 0;
+    const step = () => {
+      const imgs = rootRef.current?.querySelectorAll("img") ?? [];
+      const next = Array.from(imgs).find(
+        (im) => im.complete && im.naturalWidth && !cutouts.has(im.currentSrc || im.src),
+      );
+      if (next) {
+        cutoutOf(next);
+        stop = onIdle(step);
+      } else {
+        rest = window.setTimeout(() => (stop = onIdle(step)), 1500); // yangi rasmlar yuklanishini kutadi
+      }
+    };
+    const first = window.setTimeout(() => (stop = onIdle(step)), 300);
+    return () => {
+      stop();
+      window.clearTimeout(first);
+      window.clearTimeout(rest);
+    };
+  }, [rootRef]);
 }
 
 type Box = { left: number; top: number; width: number; height: number };
@@ -2021,6 +2065,72 @@ const CLOTH_FS =
   "precision mediump float;uniform sampler2D t;varying vec2 v;varying float l;" +
   "void main(){vec4 c=texture2D(t,v);gl_FragColor=vec4(c.rgb*l,c.a);}";
 
+const NX = 20;
+const NY = 30;
+
+type ClothGL = {
+  canvas: HTMLCanvasElement;
+  gl: WebGLRenderingContext;
+  count: number;
+  res: WebGLUniformLocation | null;
+  tex: WebGLTexture | null;
+};
+let cloth: ClothGL | null | undefined;
+
+/**
+ * Bitta WebGL canvas butun sahifa uchun: shaderlar bir marta kompilyatsiya qilinadi, to'r indekslari
+ * bir marta yuklanadi. Kontekst hech qachon ataylab yo'qotilmaydi (StrictMode'da ham xavfsiz).
+ */
+function clothGL(): ClothGL | null {
+  if (cloth !== undefined && !cloth?.gl.isContextLost()) return cloth;
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.className = "pointer-events-none fixed inset-0 z-[80] h-full w-full";
+  canvas.style.display = "none";
+  const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
+  if (!gl) return (cloth = null);
+  const shader = (type: number, code: string) => {
+    const sh = gl.createShader(type) as WebGLShader;
+    gl.shaderSource(sh, code);
+    gl.compileShader(sh);
+    return sh;
+  };
+  const prog = gl.createProgram() as WebGLProgram;
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, CLOTH_VS));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, CLOTH_FS));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const ids: number[] = [];
+  for (let y = 0; y < NY; y++)
+    for (let x = 0; x < NX; x++) {
+      const a = y * (NX + 1) + x;
+      const b = a + NX + 1;
+      ids.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ids), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, (NX + 1) * (NY + 1) * 5 * 4, gl.DYNAMIC_DRAW);
+  for (const [name, size, offset] of [
+    ["p", 2, 0],
+    ["u", 2, 8],
+    ["s", 1, 16],
+  ] as const) {
+    const at = gl.getAttribLocation(prog, name);
+    gl.enableVertexAttribArray(at);
+    gl.vertexAttribPointer(at, size, gl.FLOAT, false, 20, offset);
+  }
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  return (cloth = { canvas, gl, count: ids.length, res: gl.getUniformLocation(prog, "r"), tex });
+}
+
 /**
  * Kiyim matodek uchadi (WebGL to'r, 20×30): avval ko'tariladi, keyin yoy bo'ylab buralib, to'lqinlanib
  * kiyinish xonasidagi joyiga tushadi; pastki qismi yuqorisidan biroz kechikadi. Nishon har kadrda qayta
@@ -2032,7 +2142,7 @@ function GarmentFlight({
   targetRef,
   onDone,
 }: {
-  src: string;
+  src: TexImageSource & { width: number; height: number };
   from: DOMRect;
   targetRef: React.RefObject<HTMLDivElement | null>;
   onDone: () => void;
@@ -2042,134 +2152,84 @@ function GarmentFlight({
     done.current = onDone;
   });
   useEffect(() => {
-    // Canvas har safar yangidan: StrictMode effektni ikki marta ishga tushiradi, yo'qotilgan WebGL
-    // konteksti esa o'sha canvas'da qayta tiklanmaydi.
-    const fx = document.createElement("canvas");
-    fx.setAttribute("aria-hidden", "true");
-    fx.className = "pointer-events-none fixed inset-0 z-[80] h-full w-full";
-    document.body.appendChild(fx);
-    const gl = fx.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
-    if (!gl) {
-      fx.remove();
+    const c = clothGL();
+    if (!c) {
       done.current();
       return;
     }
-    const NX = 20;
-    const NY = 30;
+    const { canvas: fx, gl } = c;
     const DUR = 1600;
     const clamp = (v: number) => Math.max(0, Math.min(1, v));
     const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2);
     const mix = (a: number, b: number, t: number) => a + (b - a) * t;
     let raf = 0;
-    let cancelled = false;
 
-    const shader = (type: number, code: string) => {
-      const sh = gl.createShader(type) as WebGLShader;
-      gl.shaderSource(sh, code);
-      gl.compileShader(sh);
-      return sh;
-    };
-    const prog = gl.createProgram() as WebGLProgram;
-    gl.attachShader(prog, shader(gl.VERTEX_SHADER, CLOTH_VS));
-    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, CLOTH_FS));
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-    const ids: number[] = [];
-    for (let y = 0; y < NY; y++)
-      for (let x = 0; x < NX; x++) {
-        const a = y * (NX + 1) + x;
-        const b = a + NX + 1;
-        ids.push(a, a + 1, b, a + 1, b + 1, b);
-      }
-    const ib = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ids), gl.STATIC_DRAW);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    for (const [name, size, offset] of [
-      ["p", 2, 0],
-      ["u", 2, 8],
-      ["s", 1, 16],
-    ] as const) {
-      const at = gl.getAttribLocation(prog, name);
-      gl.enableVertexAttribArray(at);
-      gl.vertexAttribPointer(at, size, gl.FLOAT, false, 20, offset);
+    if (!fx.isConnected) document.body.appendChild(fx);
+    fx.style.display = "block";
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    if (fx.width !== Math.round(W * dpr) || fx.height !== Math.round(H * dpr)) {
+      fx.width = Math.round(W * dpr);
+      fx.height = Math.round(H * dpr);
     }
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.viewport(0, 0, fx.width, fx.height);
+    gl.uniform2f(c.res, W, H);
+    gl.bindTexture(gl.TEXTURE_2D, c.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    const aspect = src.width / src.height;
+    const start = fitBox(from, aspect);
+    const V = new Float32Array((NX + 1) * (NY + 1) * 5);
+    let T0 = 0;
+    let to: Box = { ...start, top: start.top - 160 };
 
-    const img = new Image();
-    img.onerror = () => done.current();
-    img.onload = () => {
-      if (cancelled) return;
-      const dpr = window.devicePixelRatio || 1;
-      const W = fx.clientWidth;
-      const H = fx.clientHeight;
-      fx.width = W * dpr;
-      fx.height = H * dpr;
-      gl.viewport(0, 0, fx.width, fx.height);
-      gl.uniform2f(gl.getUniformLocation(prog, "r"), W, H);
-      const tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      const aspect = img.naturalWidth / img.naturalHeight;
-      const start = fitBox(from, aspect);
-      const V = new Float32Array((NX + 1) * (NY + 1) * 5);
-      const T0 = performance.now();
-
-      const frame = (now: number) => {
-        const T = clamp((now - T0) / DUR);
+    const frame = (now: number) => {
+      if (!T0) T0 = now;
+      const T = clamp((now - T0) / DUR);
+      // Nishon: xona ochilib bo'lgach o'zgarmaydi, shuning uchun oxirgi chorakda o'lchash to'xtatiladi.
+      if (T < 0.75) {
         const r = targetRef.current?.getBoundingClientRect();
-        const to =
-          r && r.width > 40
-            ? fitBox({ left: r.left + r.width * 0.1, top: r.top + r.height * 0.1, width: r.width * 0.8, height: r.height * 0.8 }, aspect)
-            : { ...start, top: start.top - 160 };
-        const lift = ease(clamp(T / 0.22));
-        const move = clamp((T - 0.2) / 0.8);
-        let i = 0;
-        for (let y = 0; y <= NY; y++) {
-          const v = y / NY;
-          const pr = ease(clamp((move - v * 0.28) / 0.72));
-          const arc = Math.sin(Math.PI * pr);
-          const sc = 1 + 0.16 * lift;
-          const w = mix(start.width * sc, to.width, pr) * (1 - 0.45 * arc);
-          const h = mix(start.height * sc, to.height, pr) * (1 - 0.3 * arc);
-          const cx = mix(start.left + start.width / 2, to.left + to.width / 2, pr) + Math.sin(v * 5 + pr * 6) * 38 * arc;
-          const cy = mix(start.top + start.height / 2 - 14 * lift, to.top + to.height / 2, pr) - 90 * arc;
-          const twist = arc * (1.2 + v * 3.2);
-          for (let x = 0; x <= NX; x++) {
-            const u = x / NX;
-            const dx = (u - 0.5) * w;
-            V[i++] = cx + dx * Math.cos(twist);
-            V[i++] = cy + (v - 0.5) * h + dx * Math.sin(twist) * 0.35 + Math.sin(u * 9 + T * 18) * 7 * arc;
-            V[i++] = u;
-            V[i++] = v;
-            V[i++] = 1 - 0.4 * Math.abs(Math.sin(twist)) + Math.sin(u * 14 + v * 8) * 0.18 * arc;
-          }
+        if (r && r.width > 40)
+          to = fitBox({ left: r.left + r.width * 0.1, top: r.top + r.height * 0.1, width: r.width * 0.8, height: r.height * 0.8 }, aspect);
+      }
+      const lift = ease(clamp(T / 0.22));
+      const move = clamp((T - 0.2) / 0.8);
+      const sc = 1 + 0.16 * lift;
+      let i = 0;
+      for (let y = 0; y <= NY; y++) {
+        const v = y / NY;
+        const pr = ease(clamp((move - v * 0.28) / 0.72));
+        const arc = Math.sin(Math.PI * pr);
+        const w = mix(start.width * sc, to.width, pr) * (1 - 0.45 * arc);
+        const h = mix(start.height * sc, to.height, pr) * (1 - 0.3 * arc);
+        const cx = mix(start.left + start.width / 2, to.left + to.width / 2, pr) + Math.sin(v * 5 + pr * 6) * 38 * arc;
+        const cy = mix(start.top + start.height / 2 - 14 * lift, to.top + to.height / 2, pr) - 90 * arc;
+        const twist = arc * (1.2 + v * 3.2);
+        const cos = Math.cos(twist);
+        const sin = Math.sin(twist) * 0.35;
+        const shade = 1 - 0.4 * Math.abs(Math.sin(twist));
+        for (let x = 0; x <= NX; x++) {
+          const u = x / NX;
+          const dx = (u - 0.5) * w;
+          V[i++] = cx + dx * cos;
+          V[i++] = cy + (v - 0.5) * h + dx * sin + Math.sin(u * 9 + T * 18) * 7 * arc;
+          V[i++] = u;
+          V[i++] = v;
+          V[i++] = shade + Math.sin(u * 14 + v * 8) * 0.18 * arc;
         }
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW);
-        gl.drawElements(gl.TRIANGLES, ids.length, gl.UNSIGNED_SHORT, 0);
-        if (T < 1) raf = requestAnimationFrame(frame);
-        else {
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.deleteTexture(tex);
-          done.current();
-        }
-      };
-      raf = requestAnimationFrame(frame);
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, V);
+      gl.drawElements(gl.TRIANGLES, c.count, gl.UNSIGNED_SHORT, 0);
+      if (T < 1) raf = requestAnimationFrame(frame);
+      else done.current();
     };
-    img.src = src;
+    raf = requestAnimationFrame(frame);
 
     return () => {
-      cancelled = true;
       cancelAnimationFrame(raf);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      fx.remove();
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      fx.style.display = "none";
     };
   }, [src, from, targetRef]);
 
