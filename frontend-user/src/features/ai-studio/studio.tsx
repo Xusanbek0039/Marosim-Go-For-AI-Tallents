@@ -612,8 +612,12 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                   }
                   alt={selected.name}
                   className={cn(
-                    "absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply transition-opacity duration-[350ms]",
-                    flight ? "opacity-0" : landing ? "opacity-45" : "opacity-100",
+                    "absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply",
+                    flight
+                      ? "opacity-0 transition-none"
+                      : landing
+                        ? "opacity-45 transition-none"
+                        : "opacity-100 transition-opacity duration-[350ms]",
                   )}
                 />
               </div>
@@ -2033,15 +2037,20 @@ function GarmentFlight({
   targetRef: React.RefObject<HTMLDivElement | null>;
   onDone: () => void;
 }) {
-  const ref = useRef<HTMLCanvasElement | null>(null);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
   });
   useEffect(() => {
-    const fx = ref.current;
-    const gl = fx?.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
-    if (!fx || !gl) {
+    // Canvas har safar yangidan: StrictMode effektni ikki marta ishga tushiradi, yo'qotilgan WebGL
+    // konteksti esa o'sha canvas'da qayta tiklanmaydi.
+    const fx = document.createElement("canvas");
+    fx.setAttribute("aria-hidden", "true");
+    fx.className = "pointer-events-none fixed inset-0 z-[80] h-full w-full";
+    document.body.appendChild(fx);
+    const gl = fx.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
+    if (!gl) {
+      fx.remove();
       done.current();
       return;
     }
@@ -2160,13 +2169,11 @@ function GarmentFlight({
       cancelled = true;
       cancelAnimationFrame(raf);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
+      fx.remove();
     };
   }, [src, from, targetRef]);
 
-  return createPortal(
-    <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[80] h-full w-full" />,
-    document.body,
-  );
+  return null;
 }
 
 function FittingRoomHeader({

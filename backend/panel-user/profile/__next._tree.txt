@@ -1,6 +1,6 @@
-:HL["/userlogin/_next/static/chunks/40k8tqtrucake.css","style"]
+:HL["/userlogin/_next/static/chunks/34p3hfc44ua_o.css","style"]
 :HL["/userlogin/_next/static/media/jakarta_latin-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"profile","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(app)","h":96,"c":"$Q2"}]]
-0:{"b":"gk7T9QDQtrcFqKm2dNuGv","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Omn8aM5ljGnHr4MJ4cld0","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
