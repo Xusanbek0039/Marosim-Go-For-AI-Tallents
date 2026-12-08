@@ -44,9 +44,10 @@ import {
   useSaveLook,
 } from "@/lib/ai-tryon";
 import { useMe } from "@/lib/auth";
-import { type Garment, useGarmentCategories } from "@/lib/tryon";
+import { type Garment } from "@/lib/tryon";
 
 import { type GarmentInput, type Phase, type StudioDeps, StudioSession, type StudioState } from "./session";
+import { GarmentStore, HangerIcon, isSample } from "./store";
 import { MarosimVideoPlayer } from "./video-player";
 
 // ------------------------------------------------------------------ real dependencies
@@ -194,10 +195,19 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
     garment: Garment;
     latencyMs: number;
   } | null>(null);
-  const [buyOpen, setBuyOpen] = useState(false);
+  /** "Sotib olish" oynasi: kartochkadagi savatdan yoki natijadan ochiladi. */
+  const [buy, setBuy] = useState<{ garment: Garment; lookId: string | null } | null>(null);
+  /** Shu seansda kiyib ko'rilgan kiyimlar (kiyinish xonasidagi lenta). */
+  const [tried, setTried] = useState<{ garment: Garment; url: string; videoUrl?: string; lookId?: string }[]>([]);
   /** fast pipeline: the dressed photo is on screen while the video is still being made. */
   const [videoPending, setVideoPending] = useState(false);
   const runRef = useRef(0);
+  const showResult = (r: NonNullable<typeof result>) => {
+    setResult(r);
+    setTried((prev) =>
+      [{ garment: r.garment, url: r.url, videoUrl: r.videoUrl, lookId: r.lookId }, ...prev.filter((t) => t.garment.id !== r.garment.id)].slice(0, 8),
+    );
+  };
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const stageRef = useRef<HTMLElement | null>(null);
   const queryClient = useQueryClient();
@@ -259,7 +269,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.94));
       if (!blob) throw new Error("Kadrni olib bo'lmadi.");
       const out = await aiApi.render(blob, garment.id);
-      setResult({ url: out.image, lookId: out.look_id, garment, latencyMs: out.latency_ms });
+      showResult({ url: out.image, lookId: out.look_id, garment, latencyMs: out.latency_ms });
       void queryClient.invalidateQueries({ queryKey: ["tryon", "looks"] });
     } catch (err) {
       setRenderError(err);
@@ -308,12 +318,12 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
       const out = await aiApi.renderVideo(videoBlob, garment.id, (job) => {
         if (run !== runRef.current || !job.preview_url || job.status === "DONE") return;
         // the photo is ready (~20 s): show it now, the video follows in about a minute
-        setResult({ url: job.preview_url, lookId: job.look_id, garment, latencyMs: 0 });
+        showResult({ url: job.preview_url, lookId: job.look_id, garment, latencyMs: 0 });
         setVideoPending(true);
         setRendering(false);
       });
       if (run !== runRef.current) return; // the user started over meanwhile
-      setResult({
+      showResult({
         url: out.poster_url,
         videoUrl: out.video_url,
         lookId: out.look_id,
@@ -330,6 +340,14 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
       setVideoPending(false);
       void queryClient.invalidateQueries({ queryKey: ["tryon", "ai", "status"] });
     }
+  };
+
+
+  const pickGarment = (g: Garment) => {
+    setSelected(g);
+    setResult(null);
+    setRenderError(null);
+    if (window.matchMedia("(max-width: 1023px)").matches) stageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const downloadResult = () => {
@@ -350,26 +368,30 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* -------------------------------------------------- 1-qadam: Avval kiyim tanlash */}
-      <GarmentPicker
-        selected={selected}
-        onPick={(g) => {
-          setSelected(g);
-          setResult(null);
-          setRenderError(null);
-          stageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }}
-        disabled={rendering}
-      />
-
-      {/* -------------------------------------------------- 2-qadam: Kamera va rasm tushib kiyib ko'rish */}
+    <div className="flex flex-col gap-6">
+     <div className="grid gap-6 lg:grid-cols-[minmax(340px,420px)_minmax(0,1fr)] lg:items-start">
+      {/* -------------------------------------------------- chap: kiyinish xonasi */}
+      <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
+        <FittingRoomHeader
+          selected={selected}
+          onClose={
+            selected
+              ? () => {
+                  runRef.current += 1;
+                  setVideoPending(false);
+                  setResult(null);
+                  setSelected(null);
+                  stopCamera();
+                }
+              : undefined
+          }
+        />
       <section
         ref={stageRef}
         aria-label="AI kiyib ko'rish"
-        className="relative overflow-hidden rounded-3xl bg-neutral-950 shadow-[0_30px_80px_-40px_rgb(15_23_42/0.8)] ring-1 ring-white/10"
+        className="relative scroll-mt-4 overflow-hidden rounded-[28px] bg-neutral-950 shadow-[0_30px_80px_-40px_rgb(15_23_42/0.8)] ring-1 ring-white/10"
       >
-        <div className="relative aspect-[3/4] w-full sm:aspect-video">
+        <div className="relative aspect-[3/4] w-full">
           {result?.videoUrl ? (
             <video
               src={result.videoUrl}
@@ -410,7 +432,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                     ? `2-qadam: Rasmga tushing · ${selected.name}`
                     : selected
                       ? `Tanlangan kiyim: ${selected.name}`
-                      : "1-qadam: Tepadan kiyim tanlang"}
+                      : "1-qadam: Kolleksiyadan kiyim tanlang"}
             </span>
             <span className="rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white/80 backdrop-blur-md">
               {status.model}
@@ -473,8 +495,8 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                 </>
               ) : (
                 <p>
-                  Tepadagi ro&apos;yxatdan kiyib ko&apos;rmoqchi bo&apos;lgan kiyimingizni tanlang — shundan keyin
-                  kamera ochiladi.
+                  Kolleksiyadagi kiyimning ilgich belgisini bosing — kiyim shu xonaga o&apos;tadi, so&apos;ng
+                  kamerani yoqasiz.
                 </p>
               )}
             </Panel>
@@ -539,9 +561,11 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                       <BookmarkIcon /> Saqlash
                     </Button>
                   ) : null}
-                  <Button size="lg" onClick={() => setBuyOpen(true)}>
-                    <ShoppingBagIcon /> Sotib olish
-                  </Button>
+                  {!isSample(result.garment) && (
+                    <Button size="lg" onClick={() => setBuy({ garment: result.garment, lookId: result.lookId ?? null })}>
+                      <ShoppingBagIcon /> Sotib olish
+                    </Button>
+                  )}
                 </>
               ) : (
                 <>
@@ -579,6 +603,18 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
         </div>
       </section>
 
+      <TriedStrip
+        items={tried}
+        activeId={result?.garment.id ?? null}
+        disabled={rendering || recordingSec !== null}
+        onShow={(t) => {
+          runRef.current += 1;
+          setVideoPending(false);
+          setSelected(t.garment);
+          setResult({ url: t.url, videoUrl: t.videoUrl, lookId: t.lookId, garment: t.garment, latencyMs: 0 });
+        }}
+      />
+
       {status.quota && (
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted-foreground">
           <span>
@@ -601,14 +637,18 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
       )}
 
       {!!renderError && <ErrorState error={renderError} />}
+      </aside>
 
-      {buyOpen && result && (
-        <BuyGarmentModal
-          garment={result.garment}
-          lookId={result.lookId ?? null}
-          onClose={() => setBuyOpen(false)}
-        />
-      )}
+      {/* -------------------------------------------------- o'ng: kolleksiya */}
+      <GarmentStore
+        selected={selected}
+        onTryOn={pickGarment}
+        onBuy={(g) => setBuy({ garment: g, lookId: result?.garment.id === g.id ? (result.lookId ?? null) : null })}
+        disabled={rendering || recordingSec !== null}
+      />
+     </div>
+
+      {buy && <BuyGarmentModal garment={buy.garment} lookId={buy.lookId} onClose={() => setBuy(null)} />}
 
       <SavedLooks isPremium={!!status.is_premium} />
     </div>
@@ -862,6 +902,7 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
   const remoteRef = useRef<HTMLVideoElement | null>(null);
   const [selected, setSelected] = useState<Garment | null>(null);
   const [capture, setCapture] = useState<{ blob: Blob; url: string } | null>(null);
+  const [buyGarment, setBuyGarment] = useState<Garment | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const saveLook = useSaveLook();
 
@@ -1006,7 +1047,7 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
               {state.phase === "camera-ready" ? (
                 <Button size="lg" onClick={() => startAi(selected)} disabled={!selected}>
                   <SparklesIcon />
-                  {selected ? "AI bilan kiyib ko'rish" : "Pastdan kiyim tanlang"}
+                  {selected ? "AI bilan kiyib ko'rish" : "Kolleksiyadan kiyim tanlang"}
                 </Button>
               ) : (
                 <>
@@ -1040,8 +1081,14 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
         </p>
       )}
 
-      {/* -------------------------------------------------- garment picker */}
-      <GarmentPicker selected={selected} onPick={pick} disabled={state.phase === "starting" || state.phase === "connecting"} />
+      {/* -------------------------------------------------- kolleksiya */}
+      <GarmentStore
+        selected={selected}
+        onTryOn={pick}
+        onBuy={setBuyGarment}
+        disabled={state.phase === "starting" || state.phase === "connecting"}
+      />
+      {buyGarment && <BuyGarmentModal garment={buyGarment} lookId={null} onClose={() => setBuyGarment(null)} />}
 
       {/* -------------------------------------------------- saved looks */}
       <SavedLooks />
@@ -1306,134 +1353,88 @@ function StageOverlay({
   }
 }
 
-// ------------------------------------------------------------------ garment picker
-const AUDIENCES = [
-  { key: "ALL", label: "Hammasi" },
-  { key: "WOMEN", label: "Ayollar" },
-  { key: "MEN", label: "Erkaklar" },
-  { key: "UNISEX", label: "Umumiy" },
-] as const;
-
-function GarmentPicker({ selected, onPick, disabled }: { selected: Garment | null; onPick: (g: Garment) => void; disabled: boolean }) {
-  const categories = useGarmentCategories();
-  const [audience, setAudience] = useState<(typeof AUDIENCES)[number]["key"]>("ALL");
-  const [category, setCategory] = useState<string | null>(null);
-  const garments = useAiGarments(category);
-
-  const visibleCategories = useMemo(
-    () => (categories.data ?? []).filter((c) => audience === "ALL" || c.audience === audience),
-    [categories.data, audience],
-  );
-  const list = (garments.data?.results ?? []).filter(
-    (g) => audience === "ALL" || g.category.audience === audience,
-  );
-
+// ------------------------------------------------------------------ fitting room
+function FittingRoomHeader({ selected, onClose }: { selected: Garment | null; onClose?: () => void }) {
   return (
-    <Card className="flex flex-col gap-3 p-3 sm:p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-sm font-bold">
-          <ShirtIcon className="size-4" /> AI uchun kiyimlar
-        </h2>
-        <div role="tablist" aria-label="Kimlar uchun" className="glass flex gap-1 rounded-xl p-1">
-          {AUDIENCES.map((a) => (
-            <button
-              key={a.key}
-              type="button"
-              role="tab"
-              aria-selected={audience === a.key}
-              onClick={() => {
-                setAudience(a.key);
-                setCategory(null);
-              }}
-              className={cn(
-                "rounded-lg px-2.5 py-1 text-xs font-semibold transition",
-                audience === a.key ? "brand-gradient text-white" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {a.label}
-            </button>
-          ))}
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="brand-gradient grid size-9 shrink-0 place-items-center rounded-full text-white shadow-[0_8px_20px_-8px_rgb(190_18_60/0.8)]">
+          <HangerIcon className="size-[18px]" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-lg leading-tight font-extrabold tracking-tight">Kiyinish xonasi</h2>
+          <p className="truncate text-xs text-muted-foreground">{selected ? selected.name : "Kiyim tanlanmagan"}</p>
         </div>
       </div>
-
-      <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-        <Chip active={category === null} onClick={() => setCategory(null)}>
-          Barchasi
-        </Chip>
-        {visibleCategories.map((c) => (
-          <Chip key={c.slug} active={category === c.slug} onClick={() => setCategory(c.slug)}>
-            {c.name}
-          </Chip>
-        ))}
-      </div>
-
-      {garments.error ? (
-        <ErrorState error={garments.error} onRetry={() => garments.refetch()} />
-      ) : garments.isPending ? (
-        <div className="flex gap-3 overflow-hidden">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-40 w-28 shrink-0 rounded-2xl" />
-          ))}
-        </div>
-      ) : list.length === 0 ? (
-        <EmptyState
-          title="Bu bo'limda AI kiyimlari hali yo'q"
-          description="Kiyimlar AI uchun tayyorlangan rasm (odamsiz, oddiy fonda) yuklangach shu yerda paydo bo'ladi."
-        />
-      ) : (
-        <ul className="flex snap-x gap-3 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Kiyimlar">
-          {list.map((g) => {
-            const isSelected = selected?.id === g.id;
-            return (
-              <li key={g.id} className="snap-start">
-                <button
-                  type="button"
-                  onClick={() => onPick(g)}
-                  disabled={disabled}
-                  aria-pressed={isSelected}
-                  className={cn(
-                    "group flex w-28 flex-col gap-1.5 rounded-2xl p-1.5 text-left transition disabled:opacity-50 sm:w-32",
-                    isSelected ? "bg-brand/10 ring-2 ring-brand" : "hover:bg-muted",
-                  )}
-                >
-                  <span className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-white">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- same-origin media, static export */}
-                    <img
-                      src={g.cover_image ?? g.ai_reference_image ?? ""}
-                      alt={g.name}
-                      loading="lazy"
-                      className="h-full w-full object-contain transition group-hover:scale-105"
-                    />
-                    {isSelected && (
-                      <span className="brand-gradient absolute top-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white">
-                        Tanlandi
-                      </span>
-                    )}
-                  </span>
-                  <span className="line-clamp-2 text-xs font-semibold">{g.name}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Kiyinish xonasini tozalash"
+          title="Tozalash"
+          className="glass grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:text-foreground active:scale-90"
+        >
+          <XIcon className="size-4" />
+        </button>
       )}
-    </Card>
+    </div>
   );
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function TriedStrip<T extends { garment: Garment; url: string; videoUrl?: string }>({
+  items,
+  activeId,
+  disabled,
+  onShow,
+}: {
+  items: T[];
+  activeId: string | null;
+  disabled: boolean;
+  onShow: (item: T) => void;
+}) {
+  if (items.length === 0) return null;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition",
-        active ? "brand-gradient text-white" : "glass text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </button>
+    <div className="flex flex-col gap-2">
+      <p className="text-xs font-semibold text-muted-foreground">Kiyib ko&apos;rilganlar</p>
+      <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+        <AnimatePresence initial={false}>
+          {items.map((t) => {
+            const active = t.garment.id === activeId;
+            return (
+              <motion.li
+                key={t.garment.id}
+                layout
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              >
+                <button
+                  type="button"
+                  onClick={() => onShow(t)}
+                  disabled={disabled}
+                  aria-pressed={active}
+                  aria-label={`${t.garment.name} natijasini ko'rsatish`}
+                  title={t.garment.name}
+                  className={cn(
+                    "relative block size-16 overflow-hidden rounded-2xl bg-white ring-2 transition active:scale-95 disabled:opacity-50 dark:bg-[#161214]",
+                    active ? "ring-brand" : "ring-transparent hover:ring-border",
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- media from the API */}
+                  <img src={t.garment.cover_image ?? t.url} alt="" className="size-full object-contain p-1.5" />
+                  {t.videoUrl && (
+                    <span className="brand-gradient absolute right-1 bottom-1 grid size-4 place-items-center rounded-full text-white">
+                      <PlayIcon className="size-2.5 fill-current" />
+                    </span>
+                  )}
+                </button>
+              </motion.li>
+            );
+          })}
+        </AnimatePresence>
+      </ul>
+    </div>
   );
 }
 
