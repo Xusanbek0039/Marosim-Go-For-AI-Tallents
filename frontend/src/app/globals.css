@@ -384,12 +384,12 @@
 .lg-item[aria-current="page"] .lg-ic,
 .lg-item.lg-under .lg-ic,
 .lg-item.lg-has-active .lg-ic {
-  color: var(--lg-accent);
+  color: inherit; /* menyu rangsiz: belgi matn bilan bir xil (pushti/brend rang yo'q) */
 }
 .dark .lg-item[aria-current="page"] .lg-ic,
 .dark .lg-item.lg-under .lg-ic,
 .dark .lg-item.lg-has-active .lg-ic {
-  color: var(--lg-accent-dark, var(--lg-accent));
+  color: inherit;
 }
 /* linza yo'lda: faqat uning ostidagi band yorishadi */
 .lg-tracking .lg-item,
@@ -443,7 +443,7 @@
   transition-duration: 160ms;
 }
 .lg-chip--on .lg-ic {
-  color: var(--lg-accent);
+  color: inherit;
 }
 .lg-chip--on {
   font-weight: 700;
@@ -462,7 +462,7 @@
   background: rgb(255 255 255 / 0.13);
 }
 .dark .lg-chip--on .lg-ic {
-  color: var(--lg-accent-dark, var(--lg-accent));
+  color: inherit;
 }
 @media (prefers-reduced-motion: reduce) {
   .lg-item .lg-ic,

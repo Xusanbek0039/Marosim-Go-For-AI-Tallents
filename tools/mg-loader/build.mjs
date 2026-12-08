@@ -7,7 +7,9 @@
 //     www/index.html between <!-- mg-loader:start --> and <!-- mg-loader:end -->, and saved as
 //     tools/mg-loader/dist/<panel>.html, which each panel's scripts/build-panel.mjs injects after <body> in
 //     every exported HTML file (so it paints with the first bytes, before any JavaScript runs);
-//   * public/mg-loader/logo.svg + alata.woff2 + playfair-600i.woff2 for each panel (the small in-page loader uses the SVG).
+//   * public/mg-loader/logo.svg + great-vibes.woff2 (+ alata/playfair, kept for older pages) for each panel
+//     (the small in-page loader uses the SVG).
+// The wordmark "Marosim Go" is Great Vibes (fonts/great-vibes-400.woff2, OFL), written left to right after the logo.
 //
 // The page tells the loader when it is ready: window.MGLoader.ready(). It then stays until its intro has
 // played (INTRO_MS) and fades out. It also hides itself after 15 s, so a broken page never stays covered.
@@ -20,7 +22,8 @@ const repo = join(here, "..", "..");
 const logo = JSON.parse(readFileSync(join(here, "logo.json"), "utf8"));
 const ALATA = join(repo, "apk", "Android ilova", "node_modules", "@fontsource", "alata", "files", "alata-latin-400-normal.woff2");
 const PLAYFAIR = join(repo, "apk", "Toyxona ilova", "node_modules", "@fontsource", "playfair-display", "files", "playfair-display-latin-600-italic.woff2");
-const INTRO_MS = 3400;
+const GREAT_VIBES = join(here, "fonts", "great-vibes-400.woff2");
+const INTRO_MS = 3900;
 
 // Lucide icons (ISC), 24x24 stroke icons for the subtitle chip.
 const ICONS = {
@@ -49,9 +52,8 @@ function logoSvg(id = "mg") {
   );
 }
 
-const CSS = (fontUrl, serifUrl) => `
-@font-face{font-family:"MGL Alata";font-weight:400;font-display:block;src:url(${fontUrl}) format("woff2")}
-@font-face{font-family:"MGL Playfair";font-style:italic;font-weight:600;font-display:block;src:url(${serifUrl}) format("woff2")}
+const CSS = (scriptUrl) => `
+@font-face{font-family:"MGL Great Vibes";font-weight:400;font-display:block;src:url(${scriptUrl}) format("woff2")}
 #mgl{--bg:#fbf9f6;--ink:#1b1c1a;--shine:#ffd9b8;--sub:#6e585b;--go:#9b4500;--chip:#f9e4e8;--chip-ink:#7d1233;--d1:#640023;--d2:#8e2a3a;--d3:#9b4500;
  position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;
  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;transition:opacity .45s ease,visibility .45s;
@@ -61,18 +63,14 @@ html[data-mgl=dark] #mgl{--bg:#141513;--ink:#ecebe8;--shine:#fff4ec;--sub:#a58a8
 #mgl.mgl-out .mgl-mid{transform:scale(1.03)}
 #mgl .mgl-mid{display:flex;flex-direction:column;align-items:center;transition:transform .45s ease;margin-top:-6vh}
 #mgl .mgl-logo{width:min(54vw,236px);aspect-ratio:580/464;height:auto;display:block}
-#mgl .mgl-word{margin-top:22px;display:flex;align-items:baseline;gap:.2em;white-space:nowrap;line-height:1.15;font-size:clamp(34px,10vw,46px)}
-#mgl .mgl-m{font:italic 600 1em/1.15 "MGL Playfair","Playfair Display",Georgia,"Times New Roman",serif;letter-spacing:.005em;color:var(--ink)}
-#mgl .mgl-m span{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);filter:blur(6px);animation:mgl-letter .62s cubic-bezier(.2,.75,.2,1) calc(2.2s + var(--i)*60ms) forwards}
-#mgl .mgl-go{position:relative;font:400 .86em/1 "MGL Alata","Alata",system-ui,sans-serif;letter-spacing:.06em;padding:0 .04em;-webkit-text-stroke:.022em transparent;paint-order:stroke fill;
- background:linear-gradient(105deg,var(--d1) 0%,var(--d2) 38%,var(--shine) 50%,var(--d3) 62%,var(--d3) 100%);background-size:280% 100%;background-position:100% 0;
- -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--go);
- opacity:0;transform:scale(.55);filter:blur(8px);animation:mgl-go .7s cubic-bezier(.3,1.5,.4,1) 2.68s forwards,mgl-shine 1.5s ease-in-out 3.15s forwards}
-#mgl .mgl-orn{margin-top:12px;display:flex;align-items:center;gap:9px;opacity:0;animation:mgl-fade .5s ease 2.85s forwards}
-#mgl .mgl-orn i{display:block;width:48px;height:1.5px;border-radius:2px;transform:scaleX(0);animation:mgl-line .7s cubic-bezier(.2,.7,.2,1) 2.85s forwards}
-#mgl .mgl-orn i:first-child{background:linear-gradient(90deg,transparent,var(--d2));transform-origin:right}
-#mgl .mgl-orn i:last-child{background:linear-gradient(90deg,var(--d2),transparent);transform-origin:left}
-#mgl .mgl-orn b{width:7px;height:7px;background:linear-gradient(135deg,var(--d1),var(--d3));transform:rotate(45deg) scale(0);animation:mgl-dia .5s cubic-bezier(.3,1.6,.4,1) 2.9s forwards}
+#mgl .mgl-word{display:block;margin-top:6px;width:min(80vw,330px);height:auto;overflow:visible}
+#mgl .mgl-word text{font-family:"MGL Great Vibes","Great Vibes",cursive;font-size:92px}
+#mgl .mgl-word *{transform-box:view-box}
+#mgl .mglw-wipe{transform:translateX(-760px);animation:mgl-wipe 1.25s cubic-bezier(.45,.05,.55,.95) 2s forwards}
+#mgl .mglw-s{stroke-dasharray:420;stroke-dashoffset:420;animation:mgl-dash 1.2s ease-in-out 2s forwards}
+#mgl .mglw-f{opacity:0;animation:mgl-fade .8s ease 2.5s forwards}
+#mgl .mglw-sw{stroke-dasharray:100;stroke-dashoffset:100;animation:mgl-dash .55s cubic-bezier(.6,0,.3,1) 3.15s forwards}
+#mgl .mglw-sp{transform-origin:482px 52px;transform:scale(0);animation:mgl-spark .5s cubic-bezier(.3,1.6,.4,1) 3.5s forwards}
 #mgl .mgl-chip{margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 13px;border-radius:999px;background:var(--chip);color:var(--chip-ink);font-size:15px;font-weight:600;line-height:1}
 #mgl .mgl-chip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #mgl .mgl-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);display:flex;justify-content:center}
@@ -83,18 +81,16 @@ html[data-mgl=dark] #mgl{--bg:#141513;--ink:#ecebe8;--shine:#fff4ec;--sub:#a58a8
 #mgl .mgl-dots i:nth-child(3){background:var(--d3);animation-delay:.32s}
 #mgl .mgl-txt{font-size:12px;font-weight:500;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:var(--sub)}
 /* the logo is written by the script below; the wordmark and subtitle rise as it finishes */
-#mgl .mgl-chip{opacity:0;transform:translateY(10px);animation:mgl-rise .6s cubic-bezier(.2,.7,.2,1) 3.05s forwards}
+#mgl .mgl-chip{opacity:0;transform:translateY(10px);animation:mgl-rise .6s cubic-bezier(.2,.7,.2,1) 3.35s forwards}
 #mgl .mgl-foot{opacity:0;animation:mgl-fade .5s ease .85s forwards}
 @keyframes mgl-rise{to{opacity:1;transform:none}}
 @keyframes mgl-fade{to{opacity:1}}
-@keyframes mgl-letter{to{opacity:1;transform:none;filter:none}}
-@keyframes mgl-go{to{opacity:1;transform:none;filter:none}}
-@keyframes mgl-shine{from{background-position:100% 0}to{background-position:0 0}}
-@keyframes mgl-line{to{transform:scaleX(1)}}
-@keyframes mgl-dia{to{transform:rotate(45deg) scale(1)}}
+@keyframes mgl-wipe{to{transform:none}}
+@keyframes mgl-dash{to{stroke-dashoffset:0}}
+@keyframes mgl-spark{to{transform:rotate(90deg) scale(1)}}
 @keyframes mgl-dot{from{transform:scale(.7);opacity:.4}to{transform:scale(1.15);opacity:1}}
 @keyframes mgl-dots-down{to{top:var(--end)}}
-@media (prefers-reduced-motion:reduce){#mgl *{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}#mgl .mgl-orn b{transform:rotate(45deg)!important}#mgl .mgl-dots{top:var(--end)!important;transform:translate(-50%,-50%)!important}}`
+@media (prefers-reduced-motion:reduce){#mgl *{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}#mgl .mglw-s,#mgl .mglw-sw{stroke-dashoffset:0!important}#mgl .mgl-dots{top:var(--end)!important;transform:translate(-50%,-50%)!important}}`
   .replace(/\n/g, "");
 
 /** Runs before the loader is parsed, so it paints in the right theme from the first frame. */
@@ -137,20 +133,28 @@ if(u>=1){full();URL.revokeObjectURL(url);return}
 if(u>0)frame(ease(u)*(1+SOFT));requestAnimationFrame(loop)})(performance.now())
 }).catch(function(){var img=new Image();img.className="mgl-logo";img.alt="";img.src=url;cv.parentNode.replaceChild(img,cv)})})()</script>`.replace(/\n/g, "");
 
-/** "Marosim" in Playfair Display italic, written letter by letter; "GO" pops in with a gradient that a light
- *  sweeps across once; a thin ornament (two lines and a diamond) opens under it. */
+/** "Marosim Go" in Great Vibes, written by hand once the logo is drawn: a soft-edged mask moves left to right
+ *  (the pen), the letters' outline draws in it, the ink fills behind; then a swash is pulled under the word
+ *  and a small star lights up over "Go". With reduced motion every part is simply shown. */
 const word =
-  `<div class="mgl-word" aria-label="Marosim GO"><span class="mgl-m" aria-hidden="true">` +
-  [..."Marosim"].map((c, i) => `<span style="--i:${i}">${c}</span>`).join("") +
-  `</span><span class="mgl-go" aria-hidden="true">GO</span></div><div class="mgl-orn" aria-hidden="true"><i></i><b></b><i></i></div>`;
+  `<svg class="mgl-word" viewBox="0 0 520 150" role="img" aria-label="Marosim Go"><defs>` +
+  `<linearGradient id="mglw-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--d1)"/><stop offset=".55" style="stop-color:var(--d2)"/><stop offset="1" style="stop-color:var(--d3)"/></linearGradient>` +
+  `<linearGradient id="mglw-e" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+  `<mask id="mglw-m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="580" height="200"><rect class="mglw-wipe" x="-60" y="-20" width="700" height="200" fill="url(#mglw-e)"/></mask></defs>` +
+  `<g mask="url(#mglw-m)" aria-hidden="true">` +
+  `<text class="mglw-f" x="260" y="98" text-anchor="middle" fill="var(--ink)">Marosim <tspan fill="url(#mglw-g)">Go</tspan></text>` +
+  `<text class="mglw-s" x="260" y="98" text-anchor="middle" fill="none" stroke="var(--ink)" stroke-width="1.2">Marosim <tspan stroke="url(#mglw-g)">Go</tspan></text></g>` +
+  `<path class="mglw-sw" pathLength="100" d="M92 124C170 113 262 109 336 113c14 1 24-1 32-6" fill="none" stroke="url(#mglw-g)" stroke-width="3.2" stroke-linecap="round"/>` +
+  `<path class="mglw-sp" d="M482 42Q482 52 492 52Q482 52 482 62Q482 52 472 52Q482 52 482 42Z" fill="var(--d3)"/></svg>`;
 
-function loaderHtml({ subtitle, icon, themeKey, themeDefault, fontUrl, serifUrl }) {
+function loaderHtml({ subtitle, icon, themeKey, themeDefault, scriptUrl }) {
   const chip = subtitle
     ? `<div class="mgl-chip">${icon ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>` : ""}${subtitle}</div>`
     : "";
   return (
     themeScript(themeKey, themeDefault) +
-    `<style>${CSS(fontUrl, serifUrl)}</style>` +
+    `<link rel="preload" href="${scriptUrl}" as="font" type="font/woff2" crossorigin>` +
+    `<style>${CSS(scriptUrl)}</style>` +
     `<div id="mgl" role="status" aria-live="polite" aria-label="Yuklanmoqda">` +
     `<div class="mgl-mid"><canvas class="mgl-logo" role="img" aria-label="MarosimGo"></canvas>${word}${chip}</div>` +
     `<div class="mgl-dots"><i></i><i></i><i></i></div><div class="mgl-foot"><div class="mgl-txt">Yuklanmoqda</div></div>` +
@@ -181,8 +185,8 @@ for (const apk of APKS) {
   const html = readFileSync(index, "utf8");
   const a = html.indexOf(START), b = html.indexOf(END);
   if (a < 0 || b < a) throw new Error(`${index}: markers ${START} … ${END} not found`);
-  const block = loaderHtml({ subtitle: apk.subtitle, icon: apk.icon, themeKey: "mg_theme", themeDefault: "light", fontUrl: "assets/fonts/alata-400.woff2", serifUrl: "assets/fonts/playfair-600i.woff2" });
-  copyFileSync(PLAYFAIR, join(apk.dir, "www", "assets", "fonts", "playfair-600i.woff2"));
+  const block = loaderHtml({ subtitle: apk.subtitle, icon: apk.icon, themeKey: "mg_theme", themeDefault: "light", scriptUrl: "assets/fonts/great-vibes-400.woff2" });
+  copyFileSync(GREAT_VIBES, join(apk.dir, "www", "assets", "fonts", "great-vibes-400.woff2"));
   writeFileSync(index, html.slice(0, a + START.length) + "\n" + block + "\n" + html.slice(b));
   console.log(`apk   ${index}`);
 }
@@ -193,7 +197,8 @@ for (const apk of APKS) {
   const html = readFileSync(index, "utf8");
   const a = html.indexOf(START), b = html.indexOf(END);
   if (a < 0 || b < a) throw new Error(`${index}: markers ${START} … ${END} not found`);
-  const block = loaderHtml({ subtitle: "", icon: "", themeKey: "mg-theme", themeDefault: "light", fontUrl: "/fonts/alata-400.woff2", serifUrl: "/fonts/playfair-600i.woff2" });
+  const block = loaderHtml({ subtitle: "", icon: "", themeKey: "mg-theme", themeDefault: "light", scriptUrl: "/fonts/great-vibes-400.woff2" });
+  copyFileSync(GREAT_VIBES, join(repo, "backend", "landing", "fonts", "great-vibes-400.woff2"));
   writeFileSync(index, html.slice(0, a + START.length) + "\n" + block + "\n" + html.slice(b));
   console.log(`page  ${index}`);
 }
@@ -201,12 +206,13 @@ for (const apk of APKS) {
 mkdirSync(join(here, "dist"), { recursive: true });
 writeFileSync(join(here, "dist", "logo.svg"), staticLogo);
 for (const p of PANELS) {
-  const block = loaderHtml({ subtitle: p.subtitle, icon: p.icon, themeKey: "theme", themeDefault: p.themeDefault, fontUrl: "/mg-loader/alata.woff2", serifUrl: "/mg-loader/playfair-600i.woff2" });
+  const block = loaderHtml({ subtitle: p.subtitle, icon: p.icon, themeKey: "theme", themeDefault: p.themeDefault, scriptUrl: "/mg-loader/great-vibes.woff2" });
   writeFileSync(join(here, "dist", `${p.name}.html`), block);
   const pub = join(repo, p.name, "public", "mg-loader");
   mkdirSync(pub, { recursive: true });
   writeFileSync(join(pub, "logo.svg"), staticLogo);
   copyFileSync(ALATA, join(pub, "alata.woff2"));
   copyFileSync(PLAYFAIR, join(pub, "playfair-600i.woff2"));
+  copyFileSync(GREAT_VIBES, join(pub, "great-vibes.woff2"));
   console.log(`panel ${p.name}`);
 }

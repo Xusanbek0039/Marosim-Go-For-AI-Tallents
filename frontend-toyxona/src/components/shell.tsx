@@ -19,7 +19,7 @@ import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { BillingBanner } from "./billing-banner";
-import { LiquidDock, LiquidLens, type LiquidNavItem } from "./liquid-glass";
+import { LiquidDock, LiquidLens, usePendingHref, usePrefetchAll, type LiquidNavItem } from "./liquid-glass";
 import { PaidBadge } from "./paid-badge";
 
 import { APP } from "@/lib/app-config";
@@ -66,7 +66,7 @@ export function ThemeToggle() {
       aria-label={dark ? "Yorug' rejim" : "Qorong'i rejim"}
       className="lg-chip inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
     >
-      {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-emerald-700" />)}
+      {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-zinc-700" />)}
     </motion.button>
   );
 }
@@ -82,7 +82,10 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
   const { data: me } = useMe();
   const logout = useLogout();
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const [pendingHref, onPick] = usePendingHref();
+  usePrefetchAll(nav.map((n) => n.href));
+  const isActive = (href: string) =>
+    pendingHref ? pendingHref === href : href === "/" ? pathname === "/" : pathname.startsWith(href);
   const dockItems: LiquidNavItem[] = nav.map((item) => ({
     href: item.href,
     label: item.label,
@@ -121,6 +124,7 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={onPick(item.href)}
                   data-lg-item=""
                   draggable={false}
                   aria-current={active ? "page" : undefined}
@@ -178,9 +182,9 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
 
           <motion.main
             key={pathname}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-1 flex-col gap-5"
           >
             <BillingBanner />
@@ -192,6 +196,7 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
         <LiquidDock
           items={dockItems}
           isActive={isActive}
+          onNavigate={onPick}
           moreIcon={LayoutGridIcon}
           ariaLabel="Mobil menyu"
         />

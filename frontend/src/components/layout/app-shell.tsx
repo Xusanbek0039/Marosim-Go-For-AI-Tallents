@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { LogoMark } from "@/components/brand/logo";
-import { LiquidDock, type LiquidNavItem } from "@/components/liquid-glass";
+import { LiquidDock, usePendingHref, usePrefetchAll, type LiquidNavItem } from "@/components/liquid-glass";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -140,6 +140,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const logout = useLogout();
   const [collapsed, toggleCollapsed] = useCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [pendingHref, onPick] = usePendingHref();
+  const allowed = NAV_ITEMS.filter((item) => canSee(me, item));
+  usePrefetchAll(allowed.map((i) => i.href));
 
   const goToLogin = useCallback(() => {
     const next = encodeURIComponent(currentAppPath());
@@ -178,12 +181,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
   if (!isPanelRole(me.role)) return <Forbidden onLogout={handleLogout} />;
 
-  const allowed = NAV_ITEMS.filter((item) => canSee(me, item));
   const dockItems: LiquidNavItem[] = [
     ...DOCK_FIRST.map((h) => allowed.find((i) => i.href === h)).filter((i) => !!i),
     ...allowed.filter((i) => !DOCK_FIRST.includes(i.href)),
   ].map((i) => ({ href: i.href, label: i.label, short: DOCK_SHORT[i.href], icon: i.icon }));
   const dockActive = (href: string) => {
+    if (pendingHref) return pendingHref === href;
     const item = allowed.find((i) => i.href === href);
     return !!item && isActive(pathname, item);
   };
@@ -260,6 +263,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         isActive={dockActive}
         moreIcon={LayoutGridIcon}
         onMore={() => setMobileOpen(true)}
+        onNavigate={onPick}
         ariaLabel="Mobil menyu"
       />
     </div>

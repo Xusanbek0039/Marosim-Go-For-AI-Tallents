@@ -10,6 +10,7 @@ npm and PyPI.
 |---|---|---|---|
 | `backend/landing/vendor/three.core.js`, `three.module.js`, `RoomEnvironment.js` | [three.js](https://threejs.org) © 2010-2025 three.js authors | MIT | [`backend/landing/vendor/THREE-LICENSE.txt`](backend/landing/vendor/THREE-LICENSE.txt) |
 | `*/fonts/jakarta-latin*.woff2` (frontends, landing, and copies inside the `backend/panel*/` builds) | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) © 2020 The Plus Jakarta Sans Project Authors | SIL Open Font License 1.1 | [`licenses/PlusJakartaSans-OFL.txt`](licenses/PlusJakartaSans-OFL.txt) (verbatim from the font project) |
+| `tools/mg-loader/fonts/great-vibes-400.woff2` and its copies (`*/mg-loader/great-vibes.woff2`, `apk/*/www/assets/fonts/`, `backend/landing/fonts/`, `backend/panel*/`) | [Great Vibes](https://github.com/googlefonts/great-vibes) © 2010 The Great Vibes Pro Project Authors | SIL Open Font License 1.1 | [`licenses/GreatVibes-OFL.txt`](licenses/GreatVibes-OFL.txt) (verbatim from the font project) |
 | `frontend-user/public/mediapipe/pose_landmarker_lite.task` | [MediaPipe](https://github.com/google-ai-edge/mediapipe) Pose Landmarker model, Google | Apache-2.0 | <https://www.apache.org/licenses/LICENSE-2.0> |
 | `frontend/src/components/ui/*.tsx` | generated from the [shadcn/ui](https://ui.shadcn.com) registry and adapted | MIT | <https://github.com/shadcn-ui/ui/blob/main/LICENSE.md> |
 

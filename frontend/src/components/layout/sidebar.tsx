@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { LogoMark, Wordmark } from "@/components/brand/logo";
-import { LiquidLens } from "@/components/liquid-glass";
+import { LiquidLens, usePendingHref } from "@/components/liquid-glass";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCan, useMe } from "@/features/auth/hooks";
 import { useRequestsSummary } from "@/features/requests/api";
@@ -64,19 +64,24 @@ function NavLink({
   collapsed,
   active,
   onNavigate,
+  onPick,
   compact,
 }: {
   item: NavItem;
   collapsed: boolean;
   active: boolean;
   onNavigate?: () => void;
+  onPick: (href: string) => (e: React.MouseEvent) => void;
   compact?: boolean;
 }) {
   const Icon = item.icon;
   const link = (
     <Link
       href={item.href}
-      onClick={onNavigate}
+      onClick={(e) => {
+        onPick(item.href)(e);
+        onNavigate?.();
+      }}
       data-lg-item=""
       draggable={false}
       aria-current={active ? "page" : undefined}
@@ -119,6 +124,9 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
   const pathname = usePathname();
   const { data: me } = useMe();
   const [closed, setClosed] = useState<Set<string>>(new Set());
+  // bosilgan bo'lim sahifa yuklanishini kutmasdan tanlanadi (linza darhol suzadi)
+  const [pendingHref, onPick] = usePendingHref();
+  const activeOf = (item: NavItem) => (pendingHref ? pendingHref === item.href : isActive(pathname, item));
   const sections = NAV_SECTIONS.map((s) => ({ ...s, items: s.items.filter((item) => canSee(me, item)) })).filter(
     (s) => s.items.length > 0,
   );
@@ -128,7 +136,7 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
       {/* Liquid Glass: tanlangan bo'lim ostida suzuvchi shisha linza */}
       <LiquidLens axis="y" />
       {sections.map((section) => {
-        const hasActive = section.items.some((item) => isActive(pathname, item));
+        const hasActive = section.items.some(activeOf);
         // A collapsible group stays open while one of its pages is shown.
         const open = !section.collapsible || collapsed || hasActive || !closed.has(section.key);
         const toggle = () =>
@@ -175,8 +183,9 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
                       key={item.href}
                       item={item}
                       collapsed={collapsed}
-                      active={isActive(pathname, item)}
+                      active={activeOf(item)}
                       onNavigate={onNavigate}
+                      onPick={onPick}
                       compact={section.collapsible}
                     />
                   ))}

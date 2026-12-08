@@ -16,7 +16,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ComponentType, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 
 const LIFT = 1.16;
 const ITEM = "[data-lg-item]";
@@ -361,6 +362,40 @@ export function LiquidLens({ axis = "x", drag = true }: { axis?: "x" | "y"; drag
   return <span ref={ref} className="lg-lens lg-lens--off" aria-hidden />;
 }
 
+// ------------------------------------------------------------------ tezkor menyu
+
+/**
+ * Menyu bosilgan zahoti javob bersin: bosilgan bo'lim sahifa yuklanishini kutmasdan tanlangan bo'ladi
+ * (linza ham darhol suzadi). Sahifa manzili o'zgarishi bilan haqiqiy holatga qaytadi.
+ * Qaytaradi: [kutilayotgan href | null, Link onClick uchun funksiya yasovchi].
+ */
+export function usePendingHref() {
+  const pathname = usePathname();
+  const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
+  const href = pending && pending.from === pathname ? pending.href : null;
+  const onPick = (to: string) => (e: ReactMouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    setPending({ href: to, from: pathname });
+  };
+  return [href, onPick] as const;
+}
+
+/** Menyudagi barcha sahifalarni bo'sh vaqtda oldindan yuklab qo'yadi (yashirin pastki/varaq bandlari ham). */
+export function usePrefetchAll(hrefs: string[]) {
+  const router = useRouter();
+  const key = hrefs.join("|");
+  useEffect(() => {
+    const run = () => key.split("|").forEach((h) => h && router.prefetch(h));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(run);
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(run, 800);
+    return () => window.clearTimeout(t);
+  }, [key, router]);
+}
+
 // ------------------------------------------------------------------ pastki menyu (telefon + planshet)
 
 export interface LiquidNavItem {
@@ -390,6 +425,7 @@ export function LiquidDock({
   sheetTitle = "Barcha bo'limlar",
   sheetFooter,
   ariaLabel = "Pastki menyu",
+  onNavigate,
 }: {
   items: LiquidNavItem[];
   isActive: (href: string) => boolean;
@@ -402,6 +438,8 @@ export function LiquidDock({
   sheetTitle?: string;
   sheetFooter?: (close: () => void) => ReactNode;
   ariaLabel?: string;
+  /** Link bosilganda (masalan usePendingHref'ning onPick'i) — menyu darhol javob berishi uchun. */
+  onNavigate?: (href: string) => (e: ReactMouseEvent) => void;
 }) {
   const [open, setOpen] = useState<null | "phone" | "tablet">(null);
   const close = () => setOpen(null);
@@ -436,6 +474,7 @@ export function LiquidDock({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={onNavigate?.(item.href)}
                 data-lg-item=""
                 draggable={false}
                 aria-current={on ? "page" : undefined}
@@ -512,7 +551,10 @@ export function LiquidDock({
                       <Link
                         key={item.href}
                         href={item.href}
-                        onClick={close}
+                        onClick={(e) => {
+                          onNavigate?.(item.href)(e);
+                          close();
+                        }}
                         aria-current={on ? "page" : undefined}
                         className={cx("lg-chip flex items-center gap-2.5 rounded-2xl p-3 text-sm font-semibold", on && "lg-chip--on")}
                       >

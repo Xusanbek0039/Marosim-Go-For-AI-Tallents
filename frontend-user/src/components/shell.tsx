@@ -25,7 +25,7 @@ import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
-import { LiquidDock, LiquidLens, type LiquidNavItem } from "./liquid-glass";
+import { LiquidDock, LiquidLens, usePendingHref, usePrefetchAll, type LiquidNavItem } from "./liquid-glass";
 import { BackupBanner, NotificationBell } from "./notifications";
 import { PaidBadge } from "./paid-badge";
 
@@ -90,7 +90,7 @@ export function ThemeToggle() {
       aria-label={dark ? "Yorug' rejim" : "Qorong'i rejim"}
       className="lg-chip inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
     >
-      {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-rose-600" />)}
+      {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-zinc-700" />)}
     </motion.button>
   );
 }
@@ -115,6 +115,9 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
   const router = useRouter();
   const { data: me } = useMe();
   const logout = useLogout();
+  const [pendingHref, onPick] = usePendingHref();
+  usePrefetchAll(nav.map((n) => n.href));
+  const isActive = (href: string) => (pendingHref ? pendingHref === href : isRouteActive(pathname, href));
 
   const byHref = new Map(nav.map((n) => [n.href, n]));
   const ordered = [
@@ -159,12 +162,13 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
                     {group.title}
                   </p>
                   {items.map((item) => {
-                    const active = isRouteActive(pathname, item.href);
+                    const active = isActive(item.href);
                     const Icon = NAV_ICON[item.href] ?? HomeIcon;
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
+                        onClick={onPick(item.href)}
                         data-lg-item=""
                         draggable={false}
                         aria-current={active ? "page" : undefined}
@@ -173,7 +177,7 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
                         <Icon className="lg-ic relative z-10 size-[18px] shrink-0" aria-hidden />
                         <span className="relative z-10 truncate">{item.label}</span>
                         {item.href === "/ai-studio" && !active && (
-                          <span className="relative z-10 ml-auto rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-300">
+                          <span className="relative z-10 ml-auto rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] font-bold text-foreground/70">
                             AI
                           </span>
                         )}
@@ -238,9 +242,9 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
 
           <motion.main
             key={pathname}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-1 flex-col gap-6"
           >
             <div className="-mb-3 hidden justify-end lg:flex">
@@ -254,7 +258,8 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
         {/* ------------------------------------------------ Telefon va planshet: Liquid Glass pastki menyu */}
         <LiquidDock
           items={dockItems}
-          isActive={(href) => isRouteActive(pathname, href)}
+          isActive={isActive}
+          onNavigate={onPick}
           moreIcon={LayoutGridIcon}
           ariaLabel="Mobil navigatsiya"
           sheetFooter={(close) => (
