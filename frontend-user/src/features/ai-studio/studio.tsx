@@ -346,6 +346,9 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   /** Bosilgan kiyim kartochkadan kiyinish xonasiga uchib boradi (videodagidek). */
   const [flight, setFlight] = useState<{ src: string; from: DOMRect; key: number } | null>(null);
+  /** Kiyim xonaga qo'ngach: "Kiydirilmoqda…" skaneri, kiyim yarim shaffofdan to'liq ko'rinishga o'tadi. */
+  const [landing, setLanding] = useState(false);
+  const flightSeq = useRef(0);
 
   // /kiyib-korish?garment=<id> dan kelinsa, o'sha kiyim xonada ochiladi.
   useEffect(() => {
@@ -395,12 +398,17 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   };
 
   const pick = (g: Garment, from?: HTMLElement | null) => {
+    if (flight || landing) return; // animatsiya tugaguncha
+    if (selected?.id === g.id) {
+      closeRoom(); // o'sha ilgich qayta bosildi: kiyim yechiladi
+      return;
+    }
     const img = from?.querySelector("img") ?? null;
     if (img && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setFlight({
         src: cutoutOf(img) ?? img.currentSrc ?? img.src,
         from: img.getBoundingClientRect(),
-        key: Date.now(),
+        key: ++flightSeq.current,
       });
     }
     setSelected(g);
@@ -604,14 +612,20 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                   }
                   alt={selected.name}
                   className={cn(
-                    "absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply transition-opacity duration-200",
-                    flight && "opacity-0",
+                    "absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply transition-opacity duration-[350ms]",
+                    flight ? "opacity-0" : landing ? "opacity-45" : "opacity-100",
                   )}
                 />
               </div>
             )}
           </motion.div>
         </AnimatePresence>
+
+        {landing && (
+          <div className="mg-scan pointer-events-none absolute inset-0 grid content-end justify-center pb-6 text-sm font-semibold text-stone-800">
+            Kiydirilmoqda…
+          </div>
+        )}
 
         {/* holat */}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">
@@ -1007,7 +1021,11 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
           src={flight.src}
           from={flight.from}
           targetRef={stageRef}
-          onDone={() => setFlight(null)}
+          onDone={() => {
+            setFlight(null);
+            setLanding(true);
+            window.setTimeout(() => setLanding(false), 800);
+          }}
         />
       )}
 
@@ -1979,10 +1997,30 @@ function cutoutOf(img: HTMLImageElement): string | null {
   }
 }
 
+type Box = { left: number; top: number; width: number; height: number };
+
+/** object-contain: rasm qutida qayerga chizilsa, o'sha to'rtburchak. */
+function fitBox(box: Box, aspect: number): Box {
+  if (!aspect || !Number.isFinite(aspect)) return box;
+  if (aspect > box.width / box.height) {
+    const height = box.width / aspect;
+    return { left: box.left, top: box.top + (box.height - height) / 2, width: box.width, height };
+  }
+  const width = box.height * aspect;
+  return { left: box.left + (box.width - width) / 2, top: box.top, width, height: box.height };
+}
+
+const CLOTH_VS =
+  "attribute vec2 p,u;attribute float s;uniform vec2 r;varying vec2 v;varying float l;" +
+  "void main(){v=u;l=s;gl_Position=vec4(p/r*vec2(2,-2)+vec2(-1,1),0,1);}";
+const CLOTH_FS =
+  "precision mediump float;uniform sampler2D t;varying vec2 v;varying float l;" +
+  "void main(){vec4 c=texture2D(t,v);gl_FragColor=vec4(c.rgb*l,c.a);}";
+
 /**
- * Kiyimning o'zi (fonsiz) kartochkadan kiyinish xonasiga egri yo'l bo'ylab uchadi va ilgichdagidek
- * tebranadi. Nishon har kadrda qayta o'lchanadi: xona hali ochilayotgan bo'lsa ham (chapdan suzib
- * yoki pastdan chiqib) kiyim aynan undagi kiyim joyiga tushadi.
+ * Kiyim matodek uchadi (WebGL to'r, 20×30): avval ko'tariladi, keyin yoy bo'ylab buralib, to'lqinlanib
+ * kiyinish xonasidagi joyiga tushadi; pastki qismi yuqorisidan biroz kechikadi. Nishon har kadrda qayta
+ * o'lchanadi, xona hali ochilayotgan bo'lsa ham kiyim aynan joyiga tushadi. WebGL bo'lmasa darhol tugaydi.
  */
 function GarmentFlight({
   src,
@@ -1995,55 +2033,138 @@ function GarmentFlight({
   targetRef: React.RefObject<HTMLDivElement | null>;
   onDone: () => void;
 }) {
-  const ref = useRef<HTMLImageElement | null>(null);
+  const ref = useRef<HTMLCanvasElement | null>(null);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
   });
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const D = 950;
-    const t0 = performance.now();
-    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const fx = ref.current;
+    const gl = fx?.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
+    if (!fx || !gl) {
+      done.current();
+      return;
+    }
+    const NX = 20;
+    const NY = 30;
+    const DUR = 1600;
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2);
+    const mix = (a: number, b: number, t: number) => a + (b - a) * t;
     let raf = 0;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / D);
-      const e = ease(t);
-      const r = targetRef.current?.getBoundingClientRect();
-      // sahnadagi kiyim rasmi: markazda, 80% × 80%
-      const to =
-        r && r.width > 40
-          ? { left: r.left + r.width * 0.1, top: r.top + r.height * 0.1, width: r.width * 0.8, height: r.height * 0.8 }
-          : { left: from.left, top: from.top - 160, width: from.width, height: from.height };
-      const lift = Math.sin(Math.PI * t);
-      const fade = 1 - t;
-      // ilgichdagi kiyim kabi: yuqori nuqta atrofida chayqaladi, so'nib boradi
-      const swing = 11 * Math.sin(t * Math.PI * 4.5) * fade - 6 * lift;
-      const squash = 1 + 0.06 * Math.sin(t * Math.PI * 6) * fade;
-      const x = from.left + (to.left - from.left) * e;
-      const y = from.top + (to.top - from.top) * e - lift * 110;
-      el.style.width = `${from.width + (to.width - from.width) * e}px`;
-      el.style.height = `${from.height + (to.height - from.height) * e}px`;
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${swing.toFixed(2)}deg) scale(${(1 + 0.08 * lift).toFixed(3)}, ${(squash * (1 + 0.08 * lift)).toFixed(3)})`;
-      el.style.opacity = t > 0.92 ? String(1 - (t - 0.92) / 0.08) : "1";
-      if (t < 1) raf = requestAnimationFrame(step);
-      else done.current();
+    let cancelled = false;
+
+    const shader = (type: number, code: string) => {
+      const sh = gl.createShader(type) as WebGLShader;
+      gl.shaderSource(sh, code);
+      gl.compileShader(sh);
+      return sh;
     };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [from, targetRef]);
+    const prog = gl.createProgram() as WebGLProgram;
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER, CLOTH_VS));
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, CLOTH_FS));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const ids: number[] = [];
+    for (let y = 0; y < NY; y++)
+      for (let x = 0; x < NX; x++) {
+        const a = y * (NX + 1) + x;
+        const b = a + NX + 1;
+        ids.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ids), gl.STATIC_DRAW);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    for (const [name, size, offset] of [
+      ["p", 2, 0],
+      ["u", 2, 8],
+      ["s", 1, 16],
+    ] as const) {
+      const at = gl.getAttribLocation(prog, name);
+      gl.enableVertexAttribArray(at);
+      gl.vertexAttribPointer(at, size, gl.FLOAT, false, 20, offset);
+    }
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    const img = new Image();
+    img.onerror = () => done.current();
+    img.onload = () => {
+      if (cancelled) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = fx.clientWidth;
+      const H = fx.clientHeight;
+      fx.width = W * dpr;
+      fx.height = H * dpr;
+      gl.viewport(0, 0, fx.width, fx.height);
+      gl.uniform2f(gl.getUniformLocation(prog, "r"), W, H);
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      const aspect = img.naturalWidth / img.naturalHeight;
+      const start = fitBox(from, aspect);
+      const V = new Float32Array((NX + 1) * (NY + 1) * 5);
+      const T0 = performance.now();
+
+      const frame = (now: number) => {
+        const T = clamp((now - T0) / DUR);
+        const r = targetRef.current?.getBoundingClientRect();
+        const to =
+          r && r.width > 40
+            ? fitBox({ left: r.left + r.width * 0.1, top: r.top + r.height * 0.1, width: r.width * 0.8, height: r.height * 0.8 }, aspect)
+            : { ...start, top: start.top - 160 };
+        const lift = ease(clamp(T / 0.22));
+        const move = clamp((T - 0.2) / 0.8);
+        let i = 0;
+        for (let y = 0; y <= NY; y++) {
+          const v = y / NY;
+          const pr = ease(clamp((move - v * 0.28) / 0.72));
+          const arc = Math.sin(Math.PI * pr);
+          const sc = 1 + 0.16 * lift;
+          const w = mix(start.width * sc, to.width, pr) * (1 - 0.45 * arc);
+          const h = mix(start.height * sc, to.height, pr) * (1 - 0.3 * arc);
+          const cx = mix(start.left + start.width / 2, to.left + to.width / 2, pr) + Math.sin(v * 5 + pr * 6) * 38 * arc;
+          const cy = mix(start.top + start.height / 2 - 14 * lift, to.top + to.height / 2, pr) - 90 * arc;
+          const twist = arc * (1.2 + v * 3.2);
+          for (let x = 0; x <= NX; x++) {
+            const u = x / NX;
+            const dx = (u - 0.5) * w;
+            V[i++] = cx + dx * Math.cos(twist);
+            V[i++] = cy + (v - 0.5) * h + dx * Math.sin(twist) * 0.35 + Math.sin(u * 9 + T * 18) * 7 * arc;
+            V[i++] = u;
+            V[i++] = v;
+            V[i++] = 1 - 0.4 * Math.abs(Math.sin(twist)) + Math.sin(u * 14 + v * 8) * 0.18 * arc;
+          }
+        }
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW);
+        gl.drawElements(gl.TRIANGLES, ids.length, gl.UNSIGNED_SHORT, 0);
+        if (T < 1) raf = requestAnimationFrame(frame);
+        else {
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.deleteTexture(tex);
+          done.current();
+        }
+      };
+      raf = requestAnimationFrame(frame);
+    };
+    img.src = src;
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    };
+  }, [src, from, targetRef]);
 
   return createPortal(
-    // eslint-disable-next-line @next/next/no-img-element -- fonsiz kiyim (data URL)
-    <img
-      ref={ref}
-      src={src}
-      alt=""
-      aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-[80] origin-top object-contain drop-shadow-[0_28px_24px_rgb(0_0_0/0.45)] will-change-transform"
-      style={{ width: from.width, height: from.height, transform: `translate3d(${from.left}px, ${from.top}px, 0)` }}
-    />,
+    <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[80] h-full w-full" />,
     document.body,
   );
 }

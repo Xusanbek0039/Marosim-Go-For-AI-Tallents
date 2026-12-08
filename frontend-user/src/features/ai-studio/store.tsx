@@ -245,7 +245,7 @@ function StoreCard({
   return (
     <article
       className={cn(
-        "group relative isolate flex h-full flex-col overflow-hidden rounded-[28px] border transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1",
+        "mg-card group relative isolate flex h-full flex-col overflow-hidden rounded-[28px] border transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1",
         "border-black/[0.06] bg-white shadow-[0_18px_40px_-30px_rgb(28_25_23/0.45)] dark:border-white/[0.06] dark:bg-[#161214] dark:shadow-[0_24px_50px_-30px_rgb(0_0_0/0.9)]",
         selected && "border-brand/60 shadow-[0_26px_60px_-30px_rgb(190_18_60/0.75)] ring-2 ring-brand/40 dark:border-brand/60",
       )}
@@ -313,7 +313,7 @@ function StoreCard({
           type="button"
           onClick={onBuy}
           aria-label={`${garment.name} — sotib olish`}
-          className="brand-gradient absolute right-0 bottom-0 z-10 flex size-14 items-end justify-end rounded-tl-full p-3 text-white transition-[width,height,padding] duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:size-[88px] group-hover:p-4 focus-visible:size-[88px]"
+          className="mg-bag brand-gradient absolute right-0 bottom-0 z-10 flex size-[60px] items-end justify-end rounded-tl-full p-3.5 text-white active:scale-90"
         >
           <ShoppingBagIcon className="size-5" />
         </button>

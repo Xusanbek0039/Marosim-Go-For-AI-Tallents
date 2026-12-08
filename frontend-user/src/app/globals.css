@@ -146,3 +146,34 @@
       background-color 0.2s ease;
   }
 }
+
+/* AI Fashion Studio — kiyinish xonasi ("Kiydirilmoqda…" skaneri va kartochkadagi savat) */
+@keyframes mg-scan {
+  from {
+    background-position: 0 -60%;
+  }
+  to {
+    background-position: 0 160%;
+  }
+}
+.mg-scan {
+  background: linear-gradient(transparent, rgb(225 29 72 / 0.32), rgb(217 119 6 / 0.2), transparent) 0 0 / 100% 40% no-repeat;
+  animation: mg-scan 0.8s linear infinite;
+}
+.mg-bag {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .mg-card .mg-bag {
+    transform: translate(100%, 100%);
+  }
+  .mg-card:hover .mg-bag,
+  .mg-card .mg-bag:focus-visible {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-scan {
+    animation: none;
+  }
+}
