@@ -2087,7 +2087,7 @@ function clothGL(): ClothGL | null {
   if (cloth !== undefined && !cloth?.gl.isContextLost()) return cloth;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  canvas.className = "pointer-events-none fixed inset-0 z-[80] h-full w-full";
+  canvas.className = "pointer-events-none fixed top-0 left-0 z-[80]";
   canvas.style.display = "none";
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
   if (!gl) return (cloth = null);
@@ -2166,21 +2166,32 @@ function GarmentFlight({
     const mix = (a: number, b: number, t: number) => a + (b - a) * t;
     let raf = 0;
 
-    if (!fx.isConnected) document.body.appendChild(fx);
-    fx.style.display = "block";
+    const aspect = src.width / src.height;
+    const start = fitBox(from, aspect);
+    // Canvas butun ekran emas, faqat uchish yo'li (boshlanish + xona + yoy uchun zaxira): har kadrda
+    // birlashtiriladigan maydon kichik bo'ladi, sahifa qanchalik murakkab bo'lmasin, animatsiya silliq.
+    const room = targetRef.current?.getBoundingClientRect();
+    const pad = 150;
+    const bx0 = Math.max(0, Math.min(start.left, room && room.width > 40 ? room.left - 60 : start.left) - pad);
+    const by0 = Math.max(0, Math.min(start.top, room && room.width > 40 ? room.top : start.top - 160) - pad);
+    const bx1 = Math.min(window.innerWidth, Math.max(start.left + start.width, room && room.width > 40 ? room.right : 0) + pad);
+    const by1 = Math.min(window.innerHeight, Math.max(start.top + start.height, room && room.width > 40 ? room.bottom : 0) + pad);
+    const W = Math.max(1, bx1 - bx0);
+    const H = Math.max(1, by1 - by0);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = window.innerWidth;
-    const H = window.innerHeight;
     if (fx.width !== Math.round(W * dpr) || fx.height !== Math.round(H * dpr)) {
       fx.width = Math.round(W * dpr);
       fx.height = Math.round(H * dpr);
     }
+    fx.style.width = `${W}px`;
+    fx.style.height = `${H}px`;
+    fx.style.transform = `translate(${bx0}px, ${by0}px)`;
+    if (!fx.isConnected) document.body.appendChild(fx);
+    fx.style.display = "block";
     gl.viewport(0, 0, fx.width, fx.height);
     gl.uniform2f(c.res, W, H);
     gl.bindTexture(gl.TEXTURE_2D, c.tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    const aspect = src.width / src.height;
-    const start = fitBox(from, aspect);
     const V = new Float32Array((NX + 1) * (NY + 1) * 5);
     let T0 = 0;
     let to: Box = { ...start, top: start.top - 160 };
@@ -2213,8 +2224,8 @@ function GarmentFlight({
         for (let x = 0; x <= NX; x++) {
           const u = x / NX;
           const dx = (u - 0.5) * w;
-          V[i++] = cx + dx * cos;
-          V[i++] = cy + (v - 0.5) * h + dx * sin + Math.sin(u * 9 + T * 18) * 7 * arc;
+          V[i++] = cx + dx * cos - bx0;
+          V[i++] = cy + (v - 0.5) * h + dx * sin + Math.sin(u * 9 + T * 18) * 7 * arc - by0;
           V[i++] = u;
           V[i++] = v;
           V[i++] = shade + Math.sin(u * 14 + v * 8) * 0.18 * arc;
