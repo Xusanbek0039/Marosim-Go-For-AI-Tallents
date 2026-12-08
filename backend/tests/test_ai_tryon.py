@@ -1289,3 +1289,24 @@ def test_import_ai_garments_only_new_keeps_existing_rows(db, tmp_path):
     assert kept.price == 999 and kept.deleted_at is not None
     new = Garment.objects.get(name="Yangi")
     assert new.price == 200 and new.approval_status == ApprovalStatus.APPROVED and new.ai_reference_image
+
+
+def test_import_ai_garments_retires_rows_marked_retired(db, tmp_path):
+    import json
+
+    from django.core.management import call_command
+
+    rows = [{"name": "Eski", "category": "kelinlik-liboslari", "retired": True}]
+    (tmp_path / "manifest.json").write_text(json.dumps(rows), encoding="utf-8")
+    old = make_garment(name="Eski")
+    other = make_garment(name="Boshqa")
+
+    out = io.StringIO()
+    call_command("import_ai_garments", str(tmp_path), "--approve", "--only-new", stdout=out)
+    call_command("import_ai_garments", str(tmp_path), "--approve", "--only-new", stdout=io.StringIO())  # idempotent
+
+    old.refresh_from_db()
+    other.refresh_from_db()
+    assert old.deleted_at is not None and not old.is_active
+    assert other.deleted_at is None
+    assert "1 ta kiyim katalogdan olindi" in out.getvalue()

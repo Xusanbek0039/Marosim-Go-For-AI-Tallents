@@ -20,6 +20,9 @@ plain background); rejected photos are reported and skipped. Nothing is generate
 licensed product photos there is nothing to import. A garment is matched by (category, name), so
 re-running the command updates instead of duplicating. With ``--only-new`` an existing garment (even a
 soft-deleted one) is left exactly as staff left it, so the command is safe to run on every deploy.
+
+A row ``{"category": "...", "name": "...", "retired": true}`` takes a garment that was imported earlier
+out of the catalogue: it is soft-deleted (its orders and saved looks stay). No photo is needed.
 """
 
 import json
@@ -75,9 +78,12 @@ class Command(BaseCommand):
 
         categories = {c.slug: c for c in GarmentCategory.objects.all()}
         existing = set(Garment.objects.values_list("category__slug", "name")) if only_new else set()
-        ok = failed = skipped = 0
+        ok = failed = skipped = retired = 0
         for index, row in enumerate(rows, start=1):
             label = f"#{index}"
+            if isinstance(row, dict) and row.get("retired"):
+                retired += self._retire(row, dry_run)
+                continue
             if isinstance(row, dict) and (str(row.get("category", "")), _clean_name(row)) in existing:
                 skipped += 1
                 continue
@@ -99,11 +105,24 @@ class Command(BaseCommand):
             self.stdout.write(f"  ✓ {label} ({width}×{height})")
 
         verb = "tekshirildi" if dry_run else "yuklandi"
-        self.stdout.write(
-            self.style.SUCCESS(f"{ok} ta kiyim {verb}, {failed} ta rad etildi, {skipped} ta bazada bor edi.")
-        )
+        summary = f"{ok} ta kiyim {verb}, {failed} ta rad etildi, {skipped} ta bazada bor edi."
+        if retired:
+            summary += f" {retired} ta kiyim katalogdan olindi."
+        self.stdout.write(self.style.SUCCESS(summary))
         if failed and not ok:
             raise CommandError("Birorta ham rasm qabul qilinmadi.")
+
+    def _retire(self, row, dry_run: bool) -> int:
+        """Soft-delete the alive garment this row names; returns how many were taken out."""
+        garment = Garment.objects.filter(
+            category__slug=str(row.get("category", "")), name=_clean_name(row), deleted_at__isnull=True
+        ).first()
+        if garment is None:
+            return 0
+        if not dry_run:
+            garment.soft_delete()
+        self.stdout.write(f"  − {garment.name} (katalogdan olindi)")
+        return 1
 
     def _prepare(self, root: Path, row, categories, label):
         if not isinstance(row, dict):

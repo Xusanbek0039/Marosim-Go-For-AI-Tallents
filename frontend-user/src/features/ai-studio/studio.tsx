@@ -345,7 +345,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   /** Bosilgan kiyim kartochkadan kiyinish xonasiga uchib boradi (videodagidek). */
-  const [flight, setFlight] = useState<{ garment: Garment; from: DOMRect; key: number } | null>(null);
+  const [flight, setFlight] = useState<{ src: string; from: DOMRect; key: number } | null>(null);
 
   // /kiyib-korish?garment=<id> dan kelinsa, o'sha kiyim xonada ochiladi.
   useEffect(() => {
@@ -395,8 +395,13 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   };
 
   const pick = (g: Garment, from?: HTMLElement | null) => {
-    if (from && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setFlight({ garment: g, from: from.getBoundingClientRect(), key: Date.now() });
+    const img = from?.querySelector("img") ?? null;
+    if (img && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFlight({
+        src: cutoutOf(img) ?? img.currentSrc ?? img.src,
+        from: img.getBoundingClientRect(),
+        key: Date.now(),
+      });
     }
     setSelected(g);
     setRenderError(null);
@@ -999,7 +1004,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
       {flight && (
         <GarmentFlight
           key={flight.key}
-          garment={flight.garment}
+          src={flight.src}
           from={flight.from}
           targetRef={stageRef}
           onDone={() => setFlight(null)}
@@ -1889,22 +1894,108 @@ function StageOverlay({
 }
 
 // ------------------------------------------------------------------ fitting room
+/** Oq fonli kiyim rasmidan fonni qirqib olish natijalari (rasm manzili bo'yicha). */
+const cutouts = new Map<string, string>();
+
 /**
- * Kartochkadagi kiyim paneli egri yo'l bo'ylab kiyinish xonasi sahnasiga uchadi. Nishon har kadrda qayta
- * o'lchanadi: xona hali ochilayotgan bo'lsa ham (chapdan suzib yoki pastdan chiqib) kiyim aynan unga tushadi.
+ * Kiyimning oq fonini shaffof qiladi: rasm chetlaridan boshlab faqat chetga tutashgan oq piksellar
+ * olib tashlanadi (oq ko'ylak yoki yoqa ichkarida bo'lgani uchun saqlanib qoladi). Rasm bir xil
+ * manzildan (/media) keladi, shuning uchun canvas "ifloslanmaydi"; xato bo'lsa null qaytadi.
+ */
+function cutoutOf(img: HTMLImageElement): string | null {
+  if (!img.complete || !img.naturalWidth) return null;
+  const key = img.currentSrc || img.src;
+  const hit = cutouts.get(key);
+  if (hit) return hit;
+  try {
+    const k = Math.min(1, 560 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * k));
+    const h = Math.max(1, Math.round(img.naturalHeight * k));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h);
+    const p = data.data;
+    const n = w * h;
+    const lo = new Uint8Array(n); // eng kichik kanal
+    const near = new Uint8Array(n); // oqqa yaqin (fon bo'lishi mumkin)
+    for (let i = 0; i < n; i++) {
+      const r = p[i * 4], g = p[i * 4 + 1], b = p[i * 4 + 2];
+      lo[i] = Math.min(r, g, b);
+      near[i] = lo[i] > 244 && Math.max(r, g, b) - lo[i] < 16 ? 1 : 0;
+    }
+    const bg = new Uint8Array(n);
+    const flood = (seeds: number[], ok: (i: number) => boolean, mark: Uint8Array, value: number) => {
+      const stack = seeds;
+      const got: number[] = [];
+      while (stack.length) {
+        const i = stack.pop() as number;
+        if (mark[i] || !ok(i)) continue;
+        mark[i] = value;
+        got.push(i);
+        const x = i % w;
+        if (x > 0) stack.push(i - 1);
+        if (x < w - 1) stack.push(i + 1);
+        if (i >= w) stack.push(i - w);
+        if (i < n - w) stack.push(i + w);
+      }
+      return got;
+    };
+    // 1) chetga tutashgan oq — fon
+    const seeds: number[] = [];
+    for (let x = 0; x < w; x++) seeds.push(x, n - w + x);
+    for (let y = 0; y < h; y++) seeds.push(y * w, y * w + w - 1);
+    flood(seeds, (i) => near[i] === 1, bg, 1);
+    // 2) yopiq, toza oq dog'lar (oyoqlar yoki qo'l orasida qolgan fon); kiyimdagi yaltiroq joylar bunchalik tekis oq emas
+    const seen = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (seen[i] || bg[i] || lo[i] < 251) continue;
+      const blob = flood([i], (j) => !bg[j] && lo[j] >= 251, seen, 1);
+      if (blob.length < 300) continue;
+      let sum = 0;
+      for (const j of blob) sum += p[j * 4] + p[j * 4 + 1] + p[j * 4 + 2];
+      if (sum / (blob.length * 3) >= 253.5) for (const j of blob) bg[j] = 1;
+    }
+    // 3) chekka: fonga tegib turgan 1 px olib tashlanadi, keyingisi yarim shaffof (oq hoshiya qolmaydi)
+    const touches = (i: number, m: Uint8Array) => {
+      const x = i % w;
+      return (x > 0 && m[i - 1] === 1) || (x < w - 1 && m[i + 1] === 1) || (i >= w && m[i - w] === 1) || (i < n - w && m[i + w] === 1);
+    };
+    const edge = new Uint8Array(n);
+    for (let i = 0; i < n; i++) if (!bg[i] && touches(i, bg)) edge[i] = 1;
+    for (let i = 0; i < n; i++) {
+      if (bg[i] || edge[i]) p[i * 4 + 3] = 0;
+      else if (touches(i, edge)) p[i * 4 + 3] = 140;
+    }
+    ctx.putImageData(data, 0, 0);
+    const url = canvas.toDataURL("image/png");
+    cutouts.set(key, url);
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Kiyimning o'zi (fonsiz) kartochkadan kiyinish xonasiga egri yo'l bo'ylab uchadi va ilgichdagidek
+ * tebranadi. Nishon har kadrda qayta o'lchanadi: xona hali ochilayotgan bo'lsa ham (chapdan suzib
+ * yoki pastdan chiqib) kiyim aynan undagi kiyim joyiga tushadi.
  */
 function GarmentFlight({
-  garment,
+  src,
   from,
   targetRef,
   onDone,
 }: {
-  garment: Garment;
+  src: string;
   from: DOMRect;
   targetRef: React.RefObject<HTMLDivElement | null>;
   onDone: () => void;
 }) {
-  const ref = useRef<HTMLDivElement | null>(null);
+  const ref = useRef<HTMLImageElement | null>(null);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
@@ -1912,7 +2003,7 @@ function GarmentFlight({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const D = 820;
+    const D = 950;
     const t0 = performance.now();
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let raf = 0;
@@ -1920,16 +2011,22 @@ function GarmentFlight({
       const t = Math.min(1, (now - t0) / D);
       const e = ease(t);
       const r = targetRef.current?.getBoundingClientRect();
+      // sahnadagi kiyim rasmi: markazda, 80% × 80%
       const to =
-        r && r.width > 40 ? r : { left: from.left, top: from.top - 160, width: from.width, height: from.height };
+        r && r.width > 40
+          ? { left: r.left + r.width * 0.1, top: r.top + r.height * 0.1, width: r.width * 0.8, height: r.height * 0.8 }
+          : { left: from.left, top: from.top - 160, width: from.width, height: from.height };
       const lift = Math.sin(Math.PI * t);
+      const fade = 1 - t;
+      // ilgichdagi kiyim kabi: yuqori nuqta atrofida chayqaladi, so'nib boradi
+      const swing = 11 * Math.sin(t * Math.PI * 4.5) * fade - 6 * lift;
+      const squash = 1 + 0.06 * Math.sin(t * Math.PI * 6) * fade;
       const x = from.left + (to.left - from.left) * e;
-      const y = from.top + (to.top - from.top) * e - lift * 90;
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${(-7 * lift).toFixed(2)}deg) scale(${(1 + 0.06 * lift).toFixed(3)})`;
+      const y = from.top + (to.top - from.top) * e - lift * 110;
       el.style.width = `${from.width + (to.width - from.width) * e}px`;
       el.style.height = `${from.height + (to.height - from.height) * e}px`;
-      el.style.borderRadius = `${22 + 4 * e}px`;
-      el.style.opacity = t > 0.9 ? String(1 - (t - 0.9) / 0.1) : "1";
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${swing.toFixed(2)}deg) scale(${(1 + 0.08 * lift).toFixed(3)}, ${(squash * (1 + 0.08 * lift)).toFixed(3)})`;
+      el.style.opacity = t > 0.92 ? String(1 - (t - 0.92) / 0.08) : "1";
       if (t < 1) raf = requestAnimationFrame(step);
       else done.current();
     };
@@ -1938,24 +2035,15 @@ function GarmentFlight({
   }, [from, targetRef]);
 
   return createPortal(
-    <div
+    // eslint-disable-next-line @next/next/no-img-element -- fonsiz kiyim (data URL)
+    <img
       ref={ref}
+      src={src}
+      alt=""
       aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-[80] overflow-hidden bg-[radial-gradient(90%_70%_at_50%_30%,#ffffff,#f3eee7_70%,#e9e1d6)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] will-change-transform"
-      style={{
-        width: from.width,
-        height: from.height,
-        transform: `translate3d(${from.left}px, ${from.top}px, 0)`,
-        borderRadius: 22,
-      }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element -- media from the API */}
-      <img
-        src={garment.cover_image ?? garment.ai_reference_image ?? ""}
-        alt=""
-        className="absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply"
-      />
-    </div>,
+      className="pointer-events-none fixed top-0 left-0 z-[80] origin-top object-contain drop-shadow-[0_28px_24px_rgb(0_0_0/0.45)] will-change-transform"
+      style={{ width: from.width, height: from.height, transform: `translate3d(${from.left}px, ${from.top}px, 0)` }}
+    />,
     document.body,
   );
 }

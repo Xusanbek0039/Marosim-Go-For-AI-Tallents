@@ -37,8 +37,8 @@ portfolio/08.webp  https://pd.w.org/2023/07/6064a19bf19214a2.44480961-2048x1366.
 
 garments/*.jpg  AI-generated (ElevenLabs, Seedream 5 Pro), 2026-12-08; background cleaned to white. Not real products:
   each garment is marked "Namuna (AI)", its price is an estimate, and it cannot be ordered.
-garments/kuyov-*.jpg  Wikimedia Commons, photographer BNTailor, CC BY-SA 4.0. Background replaced with white and cropped
-  (these adaptations are shared under CC BY-SA 4.0 too). Not real products: marked "Namuna", estimated price, not orderable.
-  kuyov-01-kulrang-katak.jpg   https://commons.wikimedia.org/wiki/File:Double_Breasted_Checked_%E2%80%93_Medium_Light_Grey_Glen_Check_Suit.jpg
-  kuyov-02-yozgi-chiziqli.jpg  https://commons.wikimedia.org/wiki/File:Single_Breasted_Seersucker_Stripe_%E2%80%93_Light_Grey_Seersucker_Peak-Lapeled_Suit.jpg
-  kuyov-03-bej-klassik.jpg     https://commons.wikimedia.org/wiki/File:Single_Breasted_Plain_%E2%80%93_Khaki-Red_Solaro_Suit.jpg
+garments/kuyov-*.jpg  The Metropolitan Museum of Art, Open Access (CC0), via Wikimedia Commons. Background replaced with
+  white and cropped. Not real products: marked "Namuna", estimated price, not orderable.
+  kuyov-04-qora-frak.jpg        https://commons.wikimedia.org/wiki/File:Evening_suit_MET_40.450a-c_CP2.jpg
+  kuyov-05-qora-frak-atlas.jpg  https://commons.wikimedia.org/wiki/File:Evening_suit_MET_53.108.3a-c_CP2.jpg
+  (kuyov-01..03, BNTailor CC BY-SA 4.0 photos showing only part of the suit, were retired on 2026-12-08.)

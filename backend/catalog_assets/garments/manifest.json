@@ -76,64 +76,27 @@
     "sort_order": 3
   },
   {
-    "file": "kuyov-01-kulrang-katak.jpg",
+    "category": "kuyovlik-kostyumlari",
     "name": "Kulrang katak (ikki qatorli)",
-    "category": "kuyovlik-kostyumlari",
-    "description": "Namuna (rasm: BNTailor, Wikimedia Commons, CC BY-SA 4.0). Ikki qatorli tugmali, keng yoqali kulrang 'glen check' katak kastyum. Narx taxminiy.",
-    "prompt": "a grey glen check double-breasted men's suit with peak lapels",
-    "price": 3900000,
-    "currency": "UZS",
-    "sizes": [
-      "46",
-      "48",
-      "50",
-      "52",
-      "54"
-    ],
-    "colors": [
-      {
-        "name": "Kulrang",
-        "hex": "#8A8A85"
-      }
-    ],
-    "material": "Jun",
-    "delivery_days": 5,
-    "care_instructions": "Faqat kimyoviy tozalash",
-    "sort_order": 11
+    "retired": true
   },
   {
-    "file": "kuyov-02-yozgi-chiziqli.jpg",
+    "category": "kuyovlik-kostyumlari",
     "name": "Yozgi chiziqli kastyum",
-    "category": "kuyovlik-kostyumlari",
-    "description": "Namuna (rasm: BNTailor, Wikimedia Commons, CC BY-SA 4.0). Yengil, och kulrang ingichka chiziqli (seersucker) bir qatorli kastyum — yozgi to'y uchun. Narx taxminiy.",
-    "prompt": "a light grey seersucker stripe single-breasted men's suit with peak lapels",
-    "price": 3200000,
-    "currency": "UZS",
-    "sizes": [
-      "46",
-      "48",
-      "50",
-      "52",
-      "54"
-    ],
-    "colors": [
-      {
-        "name": "Och kulrang",
-        "hex": "#C9CCD1"
-      }
-    ],
-    "material": "Paxta",
-    "delivery_days": 5,
-    "care_instructions": "Faqat kimyoviy tozalash",
-    "sort_order": 12
+    "retired": true
   },
   {
-    "file": "kuyov-03-bej-klassik.jpg",
-    "name": "Bej klassik kastyum",
     "category": "kuyovlik-kostyumlari",
-    "description": "Namuna (rasm: BNTailor, Wikimedia Commons, CC BY-SA 4.0). Bir qatorli, ikki tugmali bej (xaki) klassik kastyum. Narx taxminiy.",
-    "prompt": "a beige khaki single-breasted two-button men's suit",
-    "price": 3600000,
+    "name": "Bej klassik kastyum",
+    "retired": true
+  },
+  {
+    "file": "kuyov-04-qora-frak.jpg",
+    "name": "Qora frak kostyum",
+    "category": "kuyovlik-kostyumlari",
+    "description": "Namuna (rasm: The Metropolitan Museum of Art, CC0). To'liq qora frak: uzun orqa etakli pidjak, ikki qatorli jilet va klassik shim. Tantanali to'y kechasi uchun. Narx taxminiy.",
+    "prompt": "a black formal tailcoat suit with a double-breasted waistcoat and matching trousers",
+    "price": 4800000,
     "currency": "UZS",
     "sizes": [
       "46",
@@ -144,13 +107,39 @@
     ],
     "colors": [
       {
-        "name": "Bej",
-        "hex": "#C4A77D"
+        "name": "Qora",
+        "hex": "#151515"
       }
     ],
     "material": "Jun",
     "delivery_days": 5,
     "care_instructions": "Faqat kimyoviy tozalash",
-    "sort_order": 13
+    "sort_order": 14
+  },
+  {
+    "file": "kuyov-05-qora-frak-atlas.jpg",
+    "name": "Qora frak (atlas jiletli)",
+    "category": "kuyovlik-kostyumlari",
+    "description": "Namuna (rasm: The Metropolitan Museum of Art, CC0). Qora frak kostyum, och rangli atlas jilet va to'g'ri bichimli shim bilan. Narx taxminiy.",
+    "prompt": "a black tailcoat evening suit with an ivory satin waistcoat and straight black trousers",
+    "price": 5200000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54"
+    ],
+    "colors": [
+      {
+        "name": "Qora",
+        "hex": "#151515"
+      }
+    ],
+    "material": "Jun",
+    "delivery_days": 5,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 15
   }
 ]
