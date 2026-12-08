@@ -172,6 +172,13 @@
     transform: none;
   }
 }
+/* Kiyim uchayotganda xiralashtirish (backdrop-filter) vaqtincha o'chadi: u har kadrda qayta hisoblanib,
+   animatsiyani qotirardi. Fon tekis bo'lgani uchun farq deyarli sezilmaydi. */
+.mg-flying,
+.mg-flying * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .mg-scan {
     animation: none;

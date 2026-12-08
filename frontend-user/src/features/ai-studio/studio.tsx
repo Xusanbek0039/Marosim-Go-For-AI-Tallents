@@ -932,7 +932,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={cn("mg-studio flex flex-col gap-6", (flight || landing) && "mg-flying")}>
       <div className="flex items-start gap-6">
         {wide && (
           <AnimatePresence initial={false}>
@@ -978,7 +978,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onClick={busy ? undefined : closeRoom}
-                  className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px]"
+                  className="fixed inset-0 z-[60] bg-black/65"
                 />
                 <motion.aside
                   key="room-sheet"
@@ -987,7 +987,10 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                   animate={{ y: 0 }}
                   exit={{ y: "100%" }}
                   transition={{ type: "spring", stiffness: 300, damping: 34 }}
-                  className="fixed inset-x-0 bottom-0 z-[61] max-h-[94dvh] overflow-y-auto rounded-t-[30px] bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.5)]"
+                  className={cn(
+                    "fixed inset-x-0 bottom-0 z-[61] max-h-[94dvh] overflow-y-auto rounded-t-[30px] bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.5)]",
+                    (flight || landing) && "mg-flying",
+                  )}
                 >
                   <div
                     className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border"

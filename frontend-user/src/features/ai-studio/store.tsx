@@ -212,10 +212,10 @@ function RoundAction({
       aria-pressed={active}
       title={label}
       className={cn(
-        "grid size-9 place-items-center rounded-full backdrop-blur-md transition-colors disabled:opacity-50",
+        "grid size-9 place-items-center rounded-full transition-colors disabled:opacity-50",
         active
           ? "brand-gradient text-white shadow-[0_8px_20px_-8px_rgb(190_18_60/0.8)]"
-          : "bg-white/85 text-stone-700 shadow-[0_4px_12px_-6px_rgb(28_25_23/0.35)] hover:bg-white hover:text-stone-950",
+          : "bg-white/90 text-stone-700 shadow-[0_4px_12px_-6px_rgb(28_25_23/0.35)] hover:bg-white hover:text-stone-950",
       )}
     >
       {children}
