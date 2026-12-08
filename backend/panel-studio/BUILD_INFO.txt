@@ -1,3 +1,3 @@
 MarosimGo Studio cabinet — static build
-Built: 2026-12-08T13:22:03.810Z
+Built: 2026-12-08T13:33:24.526Z
 Do not edit: regenerate with `npm run build:panel` in frontend-studio/.
