@@ -141,5 +141,141 @@
     "delivery_days": 5,
     "care_instructions": "Faqat kimyoviy tozalash",
     "sort_order": 15
+  },
+  {
+    "file": "kuyov-06-toq-kok-kostyum.jpg",
+    "name": "To'q ko'k klassik kostyum-shim",
+    "category": "kuyovlik-kostyumlari",
+    "description": "Namuna (AI). Zamonaviy bichimdagi to'q ko'k rangli klassik kostyum-shim: ikki tugmali pidjak, oq ko'ylak, to'q ko'k galstuk va to'g'ri bichimli shim. Nikoh va to'y marosimlari uchun. Rasm sun'iy intellekt bilan yaratilgan; narx Toshkentdagi o'xshash salonlar bo'yicha taxminiy.",
+    "prompt": "a tailored slim-fit dark navy blue two-button groom suit with notch lapels, white dress shirt, dark navy silk tie, white pocket square, and matching dark navy tailored trousers",
+    "price": 4200000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54",
+      "56"
+    ],
+    "colors": [
+      {
+        "name": "To'q ko'k",
+        "hex": "#1B2A4A"
+      }
+    ],
+    "material": "Jun, ipak astar",
+    "delivery_days": 5,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 16
+  },
+  {
+    "file": "kuyov-07-qora-smoking.jpg",
+    "name": "Qora klassik smoking",
+    "category": "smokinglar",
+    "description": "Namuna (AI). Atlas yoqali qora klassik smoking: bir tugmali pidjak, oq burmali ko'ylak, qora kapalak galstuk, atlas belbog' va klassik qora shim. Tantanali to'y kechasi uchun. Rasm sun'iy intellekt bilan yaratilgan; narx taxminiy.",
+    "prompt": "a classic jet-black formal groom tuxedo with glossy satin peak lapels, white pleated tuxedo shirt, black silk bow tie, black satin cummerbund, white pocket square, and matching tailored black tuxedo trousers",
+    "price": 5400000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54"
+    ],
+    "colors": [
+      {
+        "name": "Qora",
+        "hex": "#141414"
+      }
+    ],
+    "material": "Jun, atlas yoqa",
+    "delivery_days": 5,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 17
+  },
+  {
+    "file": "kuyov-08-zardozi-chopon.jpg",
+    "name": "Zardo'zi kuyov choponi to'plami",
+    "category": "chopon",
+    "description": "Namuna (AI). Buxoro uslubida tilla zardo'zi naqshli to'q ko'k baxmal kuyov choponi to'plami: oq tik yoqali ko'ylak, zardo'zi belbog' va mos rangli klassik shim bilan. Kuyov salom va nikoh marosimlari uchun. Rasm sun'iy intellekt bilan yaratilgan; narx taxminiy.",
+    "prompt": "a traditional Uzbek royal midnight-navy velvet groom chapan robe with intricate gold zardozi floral embroidery, worn over a crisp white mandarin-collar shirt, gold-embroidered belbog waist sash, and matching tailored dark navy trousers",
+    "price": 6500000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54",
+      "56"
+    ],
+    "colors": [
+      {
+        "name": "To'q ko'k",
+        "hex": "#14213D"
+      },
+      {
+        "name": "Tilla",
+        "hex": "#C9A227"
+      }
+    ],
+    "material": "Baxmal, zardo'zi ip",
+    "delivery_days": 7,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 18
+  },
+  {
+    "file": "kuyov-09-zumrad-pidjak.jpg",
+    "name": "To'q zumrad klassik pidjak",
+    "category": "erkaklar-kiyimlari",
+    "description": "Namuna (rasm: Wikimedia Commons, CC BY-SA 3.0). To'q zumrad rangli klassik jun pidjak, oq ko'ylak bilan uyg'unlashgan zamonaviy bichim. Nikoh va tantanali tadbirlar uchun. Narx taxminiy.",
+    "prompt": "a tailored dark emerald green wool peak-lapel groom blazer jacket worn over a crisp white dress shirt",
+    "price": 3400000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54"
+    ],
+    "colors": [
+      {
+        "name": "To'q zumrad",
+        "hex": "#1D3B38"
+      }
+    ],
+    "material": "Jun, paxta",
+    "delivery_days": 5,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 19
+  },
+  {
+    "file": "kuyov-10-ikki-qatorli-pidjak.jpg",
+    "name": "Ikki qatorli qora pidjak",
+    "category": "kuyovlik-kostyumlari",
+    "description": "Namuna (rasm: Menswear Market / Flickr, CC BY 2.0). Keng yoqali ikki qatorli qora klassik pidjak, oq ko'ylak va to'q galstuk bilan. Rasmiy to'y va kechki marosimlar uchun. Narx taxminiy.",
+    "prompt": "a tailored black double-breasted formal suit jacket with wide peak lapels, worn over a crisp white dress shirt and textured dark charcoal silk tie",
+    "price": 3900000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54"
+    ],
+    "colors": [
+      {
+        "name": "Qora",
+        "hex": "#17171B"
+      }
+    ],
+    "material": "Jun, ipak",
+    "delivery_days": 5,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 20
   }
 ]
