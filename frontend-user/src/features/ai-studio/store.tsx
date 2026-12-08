@@ -44,12 +44,15 @@ export function GarmentStore({
   onTryOn,
   onBuy,
   disabled,
+  still = false,
 }: {
   selected: Garment | null;
   /** from: kartochkadagi rasm paneli, kiyim shu yerdan kiyinish xonasiga uchib boradi. */
   onTryOn: (g: Garment, from?: HTMLElement | null) => void;
   onBuy: (g: Garment) => void;
   disabled: boolean;
+  /** Kiyim uchayotganda kartochkalar siljib animatsiya qilmaydi (xona ochilganda darhol joylashadi). */
+  still?: boolean;
 }) {
   const categories = useGarmentCategories();
   const [audience, setAudience] = useState<(typeof AUDIENCES)[number]["key"]>("ALL");
@@ -150,7 +153,7 @@ export function GarmentStore({
             {list.map((g, i) => (
               <motion.li
                 key={g.id}
-                layout
+                layout={still ? false : "position"}
                 initial={{ opacity: 0, y: 18, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}

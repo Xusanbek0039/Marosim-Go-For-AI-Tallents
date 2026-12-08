@@ -349,7 +349,8 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   /** Bosilgan kiyim kartochkadan kiyinish xonasiga uchib boradi (videodagidek). */
   const [flight, setFlight] = useState<{
     src: TexImageSource & { width: number; height: number };
-    from: DOMRect;
+    /** kartochkadagi rasm: joyi uchish boshlanganda o'lchanadi (xona ochilib, kartochkalar surilgandan keyin) */
+    from: HTMLElement;
     key: number;
   } | null>(null);
   /** Kiyim xonaga qo'ngach: "Kiydirilmoqda…" skaneri, kiyim yarim shaffofdan to'liq ko'rinishga o'tadi. */
@@ -413,7 +414,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
     if (img && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setFlight({
         src: cutoutOf(img) ?? img,
-        from: img.getBoundingClientRect(),
+        from: img,
         key: ++flightSeq.current,
       });
     }
@@ -956,6 +957,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
         <div ref={storeRef} className="min-w-0 flex-1">
           <GarmentStore
             selected={selected}
+            still={!!flight || landing}
             onTryOn={pick}
             onBuy={(g) =>
               setBuy({ garment: g, lookId: looks[g.id]?.lookId ?? null })
@@ -2148,7 +2150,7 @@ function GarmentFlight({
   onDone,
 }: {
   src: TexImageSource & { width: number; height: number };
-  from: DOMRect;
+  from: HTMLElement;
   targetRef: React.RefObject<HTMLDivElement | null>;
   onDone: () => void;
 }) {
@@ -2170,7 +2172,7 @@ function GarmentFlight({
     let raf = 0;
 
     const aspect = src.width / src.height;
-    const start = fitBox(from, aspect);
+    const start = fitBox(from.getBoundingClientRect(), aspect);
     // Canvas butun ekran emas, faqat uchish yo'li (boshlanish + xona + yoy uchun zaxira): har kadrda
     // birlashtiriladigan maydon kichik bo'ladi, sahifa qanchalik murakkab bo'lmasin, animatsiya silliq.
     const room = targetRef.current?.getBoundingClientRect();
@@ -2196,12 +2198,16 @@ function GarmentFlight({
     gl.bindTexture(gl.TEXTURE_2D, c.tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     const V = new Float32Array((NX + 1) * (NY + 1) * 5);
-    let T0 = 0;
+    // Vaqt kadrlar bo'yicha yig'iladi, bir kadrda ko'pi bilan 34 ms: brauzer bir lahza band bo'lsa,
+    // kiyim sakrab ketmaydi — harakat uzilmasdan davom etadi.
+    let prev = 0;
+    let elapsed = 0;
     let to: Box = { ...start, top: start.top - 160 };
 
     const frame = (now: number) => {
-      if (!T0) T0 = now;
-      const T = clamp((now - T0) / DUR);
+      elapsed += prev ? Math.min(now - prev, 34) : 0;
+      prev = now;
+      const T = clamp(elapsed / DUR);
       // Nishon: xona ochilib bo'lgach o'zgarmaydi, shuning uchun oxirgi chorakda o'lchash to'xtatiladi.
       if (T < 0.75) {
         const r = targetRef.current?.getBoundingClientRect();
