@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 
 import androidx.core.splashscreen.SplashScreen;
@@ -35,6 +36,8 @@ public class MainActivity extends BridgeActivity {
 
         bridge.getWebView().setBackgroundColor(Color.parseColor(dark ? "#141513" : "#FBF9F6"));
         bridge.getWebView().addJavascriptInterface(new NativeBridge(), "MGNative");
+        // Android 12+ "stretch" overscroll butun WebView'ni (pastki menyu bilan birga) cho'zadi.
+        bridge.getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
         new Handler(Looper.getMainLooper()).postDelayed(() -> loaderShown = true, MAX_HOLD_MS);
     }
 

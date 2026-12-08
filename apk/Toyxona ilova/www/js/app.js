@@ -1,5 +1,6 @@
 import { auth, isLoggedIn, setSessionExpiredHandler } from "./api.js";
 import { closeTopSheet, html, icon, installRipple, raw, sheet, toast } from "./ui.js";
+import { bindLensDrag, consumeDragClick, moveLens } from "./glassnav.js";
 
 import * as authScreens from "./screens/auth.js";
 import * as home from "./screens/home.js";
@@ -73,8 +74,8 @@ function shell(route) {
             </div>
           </button>
           <div class="flex items-center gap-gutter-sm shrink-0">
-            <button id="switch-venue" aria-label="To'yxonani almashtirish" class="hidden pressable w-10 h-10 rounded-full bg-light-surface-container border border-light-outline-variant items-center justify-center text-light-on-surface">${icon("swap_horiz", "text-title-md")}</button>
-            <button data-go="requests" aria-label="So'rovlar" class="pressable relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface">
+            <button id="switch-venue" aria-label="To'yxonani almashtirish" class="hidden glass-btn w-10 h-10 rounded-full items-center justify-center text-light-on-surface">${icon("swap_horiz", "text-title-md")}</button>
+            <button data-go="requests" aria-label="So'rovlar" class="glass-btn inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface">
               ${icon("notifications", "text-title-md")}
               <span id="req-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-pink pulse-dot"></span>
             </button>
@@ -83,18 +84,18 @@ function shell(route) {
       </header>`
     : html`<header class="sticky top-0 z-30 safe-top bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant">
         <div class="px-page-margin py-gutter-md flex items-center gap-gutter-md">
-          <button id="back-btn" aria-label="Orqaga" class="pressable w-10 h-10 rounded-full bg-light-surface-container border border-light-outline-variant flex items-center justify-center text-light-on-surface">${icon("arrow_back", "text-title-md")}</button>
+          <button id="back-btn" aria-label="Orqaga" class="glass-btn w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface">${icon("arrow_back", "text-title-md")}</button>
           <h1 id="page-title" class="font-headline text-headline-md text-light-on-surface truncate">${route.title || ""}</h1>
         </div>
       </header>`;
 
   const tabs = route.tab
-    ? html`<nav aria-label="Asosiy panel" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-light-surface-container-lowest/95 backdrop-blur border-t border-light-outline-variant px-gutter-sm pt-gutter-sm safe-bottom">
-        <ul id="tabbar" class="relative grid grid-cols-5 items-center gap-gutter-xs">
-          <li id="nav-pill" class="nav-pill grad" aria-hidden="true"></li>
-          ${TABS.map((t) => html`<li><button data-tab="${t.path}" class="nav-btn pressable w-full flex flex-col items-center justify-center gap-[3px] py-gutter-sm rounded-md ${t.path === route.tab ? "text-light-on-primary" : "text-light-outline"}" ${raw(t.path === route.tab ? 'aria-current="page"' : "")}>
-            <span class="relative">${icon(t.icon, "nav-ic text-[24px]", t.path === route.tab)}${t.path === "requests" ? raw('<span id="req-badge" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-brand-pink text-white text-[10px] leading-4 font-label text-center"></span>') : ""}</span>
-            <span class="nav-label font-label text-[12.5px] leading-4 tracking-[-0.2px] whitespace-nowrap">${t.label}</span>
+    ? html`<nav aria-label="Asosiy panel" class="glass-dock">
+        <ul id="tabbar" class="glass-bar grid grid-cols-5 items-center">
+          <li id="nav-pill" class="glass-lens" aria-hidden="true"></li>
+          ${TABS.map((t) => html`<li><button data-tab="${t.path}" class="nav-btn w-full flex flex-col items-center justify-center gap-[2px] py-[7px] rounded-full ${t.path === route.tab ? "is-active" : ""}" ${raw(t.path === route.tab ? 'aria-current="page"' : "")}>
+            <span class="relative">${icon(t.icon, "nav-ic text-[24px]", t.path === route.tab)}${t.path === "requests" ? raw('<span id="req-badge" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#ff3b30] text-white text-[10px] leading-4 font-label text-center"></span>') : ""}</span>
+            <span class="nav-label font-label text-[11.5px] leading-4 tracking-[-0.2px] whitespace-nowrap">${t.label}</span>
           </button></li>`)}
         </ul>
       </nav>`
@@ -109,12 +110,14 @@ function shell(route) {
   app.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => nav(b.dataset.go)));
   app.querySelector("#back-btn")?.addEventListener("click", back);
   app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => {
+    if (consumeDragClick()) return;
     if (b.dataset.tab === current?.route?.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     nav(b.dataset.tab, { replace: true });
   }));
   if (route.tab) fillVenueHeader();
   const pillTarget = app.querySelector('[data-tab][aria-current="page"]');
-  if (pillTarget) requestAnimationFrame(() => movePill(pillTarget, { animate: lastPillX !== null }));
+  bindLensDrag((tab) => nav(tab, { replace: true }));
+  if (pillTarget) requestAnimationFrame(() => moveLens(pillTarget, { animate: true }));
   return app.querySelector("#view");
 }
 
@@ -132,42 +135,8 @@ function switchTab(route) {
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     b.querySelector(".nav-ic")?.classList.toggle("fill-icon", on);
   });
-  movePill(btn, { animate: true });
+  moveLens(btn, { animate: true });
   return view;
-}
-
-let lastPillX = null;
-/** Indikator "suyuqlik" kabi cho'ziladi: avval oldingi chet yangi tabgacha yetadi, keyin orqa chet tortiladi. */
-function movePill(btn, { animate = true } = {}) {
-  const pill = document.getElementById("nav-pill");
-  if (!pill || !btn) return;
-  const bar = document.getElementById("tabbar").getBoundingClientRect();
-  const r = btn.getBoundingClientRect();
-  const x = r.left - bar.left;
-  const w = r.width;
-  const from = lastPillX;
-  pill.getAnimations?.().forEach((a) => a.cancel());
-  pill.style.width = `${w}px`;
-  pill.style.transform = `translateX(${x}px)`;
-  lastPillX = x;
-  if (animate && from !== null && Math.abs(from - x) > 1 && pill.animate) {
-    const left = Math.min(from, x);
-    const span = Math.abs(x - from) + w;
-    pill.animate(
-      [
-        { transform: `translateX(${from}px) scaleY(1)`, width: `${w}px` },
-        { transform: `translateX(${left}px) scaleY(.86)`, width: `${span}px`, offset: 0.45 },
-        { transform: `translateX(${x}px) scaleY(1)`, width: `${w}px` },
-      ],
-      { duration: 460, easing: "cubic-bezier(.3, 0, .2, 1)" },
-    );
-  }
-  document.querySelectorAll("[data-tab]").forEach((b) => {
-    const on = b === btn;
-    b.classList.toggle("text-light-on-primary", on);
-    b.classList.toggle("text-light-outline", !on);
-    if (on && animate) { b.classList.remove("nav-pop"); void b.offsetWidth; b.classList.add("nav-pop"); }
-  });
 }
 
 /** Header: tanlangan to'yxona nomi va zallar soni; bir nechta to'yxona bo'lsa almashtirish tugmasi. */

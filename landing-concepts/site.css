@@ -1,0 +1,207 @@
+/* MarosimGo — yangi landing. Bosh sahifada 3D hero, qolgan joylarda faqat CSS/JS chiqish animatsiyalari. */
+:root{
+  --wine:#2a0d17; --wine-2:#3d1322; --night:#140a0e;
+  --cream:#f7f1ec; --cream-2:#efe5de; --paper:#fffaf6;
+  --ink:#24161a; --ink-soft:#6d5a5e; --on-dark:#f7eee9; --on-dark-soft:#c4adaa;
+  --rose:#f192a2; --rose-deep:#b8475e; --gold:#e3bd72;
+  --line-d:#ffffff1c; --line-l:#2a0d1719;
+  --serif:"Playfair Display",Georgia,serif; --sans:"Instrument Sans",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 5vw}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--rose-deep);margin-bottom:18px}
+.dark .eyebrow{color:var(--rose)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em}
+h1{font-size:clamp(46px,6.6vw,96px);line-height:.98}
+h2{font-size:clamp(36px,4.4vw,62px);line-height:1.03}
+h3{font-size:26px;line-height:1.15}
+h1 em,h2 em,h3 em{font-style:italic;color:var(--rose-deep)}
+.dark h1 em,.dark h2 em,.dark h3 em{color:var(--rose)}
+.lead{font-size:18px;line-height:1.65;color:var(--ink-soft);max-width:540px}
+.dark{background:var(--night);color:var(--on-dark)}
+.dark .lead{color:var(--on-dark-soft)}
+section{padding:130px 0;position:relative}
+
+/* ---------- tugmalar ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .35s var(--ease),box-shadow .35s,background .3s;position:relative;overflow:hidden}
+.btn-rose{background:var(--rose);color:#2a0a14;box-shadow:0 10px 36px #f192a250}
+.btn-rose:hover{transform:translateY(-3px);box-shadow:0 16px 44px #f192a27a}
+.btn-line{border:1px solid currentColor;opacity:.9}
+.btn-line:hover{background:#ffffff12}
+.btn-wine{background:var(--wine);color:var(--on-dark)}
+.btn-wine:hover{transform:translateY(-3px)}
+.btn .arr{transition:transform .35s var(--ease)}
+.btn:hover .arr{transform:translateX(4px)}
+
+/* ---------- navigatsiya ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,backdrop-filter .4s,padding .4s;padding:22px 0}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between}
+.nav.solid{background:#140a0ee0;backdrop-filter:blur(14px);padding:14px 0}
+.nav.light-page:not(.solid){color:var(--ink)}
+.logo{font-family:var(--serif);font-style:italic;font-weight:600;font-size:25px}
+.logo b{color:var(--rose);font-weight:600}
+.nav ul{display:flex;gap:32px;list-style:none;font-size:14.5px}
+.nav ul a{opacity:.75;transition:opacity .2s;position:relative}
+.nav ul a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+.nav ul a:hover{opacity:1}
+.nav ul a:hover::after,.nav ul a.active::after{transform:scaleX(1);transform-origin:left}
+.nav ul a.active{opacity:1}
+.nav{color:var(--on-dark)}
+.nav .btn{padding:11px 20px;font-size:14px}
+
+/* ---------- HERO (3D) ---------- */
+.hero{position:relative;min-height:min(100vh,1000px);padding:0;background:radial-gradient(120% 90% at 75% 40%,#4a1729 0%,#2a0d17 45%,#140a0e 100%);color:var(--on-dark);overflow:hidden;display:flex;align-items:center}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;z-index:2;width:100%;pointer-events:none}
+.hero .copy{max-width:560px;pointer-events:auto}
+.hero .lead{margin:26px 0 38px;color:var(--on-dark-soft)}
+.hero .actions{display:flex;gap:14px;flex-wrap:wrap}
+.hero .proof{display:flex;gap:34px;margin-top:54px;font-size:13px;color:var(--on-dark-soft)}
+.hero .proof b{display:block;font-family:var(--serif);font-size:30px;color:var(--on-dark);font-weight:600}
+.hero .fade-bottom{position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(transparent,var(--night));z-index:1;pointer-events:none}
+.toast{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;border-radius:16px;background:#ffffffe8;color:var(--ink);font-size:13px;box-shadow:0 20px 50px #0006;pointer-events:none;opacity:0;transform:translateY(16px) scale(.96);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.toast.show{opacity:1;transform:none}
+.toast i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:16px;background:var(--rose);color:#2a0a14}
+.toast small{display:block;color:var(--ink-soft);font-size:11.5px;margin-top:2px}
+.hero-loader{position:absolute;right:22%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid #ffffff22;border-top-color:var(--rose);animation:spin 1s linear infinite;z-index:1;transition:opacity .5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scroll-cue{position:absolute;left:5vw;bottom:34px;z-index:3;font-size:11px;letter-spacing:.24em;color:var(--on-dark-soft);display:flex;align-items:center;gap:12px}
+.scroll-cue span{width:46px;height:1px;background:#ffffff33;position:relative;overflow:hidden}
+.scroll-cue span::after{content:"";position:absolute;inset:0;background:var(--rose);animation:cue 2s var(--ease) infinite}
+@keyframes cue{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* ---------- yugurik qator ---------- */
+.marquee{padding:30px 0;border-block:1px solid var(--line-d);overflow:hidden;background:var(--night);color:var(--on-dark-soft)}
+.marquee .track{display:flex;gap:64px;width:max-content;animation:marq 38s linear infinite;font-family:var(--serif);font-style:italic;font-size:26px}
+.marquee .track span{display:flex;align-items:center;gap:64px;white-space:nowrap}
+.marquee .track span::after{content:"✦";font-style:normal;font-size:14px;color:var(--gold)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- uch tomon kartalari ---------- */
+.head-row{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:64px;flex-wrap:wrap}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.role{background:var(--paper);border:1px solid var(--line-l);border-radius:28px;padding:34px;display:flex;flex-direction:column;gap:16px;min-height:380px;transition:transform .5s var(--ease),box-shadow .5s}
+.role:hover{transform:translateY(-8px);box-shadow:0 30px 60px #2a0d1714}
+.role .ico{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:26px;background:var(--cream-2)}
+.role:nth-child(2){background:var(--wine);color:var(--on-dark);border-color:transparent}
+.role:nth-child(2) p{color:var(--on-dark-soft)}
+.role:nth-child(2) .ico{background:#ffffff14}
+.role p{color:var(--ink-soft);line-height:1.6}
+.role ul{list-style:none;margin-top:auto;display:grid;gap:8px;font-size:14px}
+.role li::before{content:"—  ";color:var(--rose-deep)}
+.role:nth-child(2) li::before{color:var(--rose)}
+
+/* ---------- kabinetlar (tab + skrinshot) ---------- */
+.tabs{display:inline-flex;gap:6px;padding:6px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line-d);margin-bottom:40px}
+.tabs button{border:0;background:none;color:var(--on-dark-soft);font:600 14px var(--sans);padding:11px 22px;border-radius:999px;cursor:pointer;transition:background .35s,color .35s}
+.tabs button[aria-selected=true]{background:var(--rose);color:#2a0a14}
+.browser{border-radius:22px;overflow:hidden;background:#1d1115;border:1px solid var(--line-d);box-shadow:0 50px 120px #0009}
+.browser .bar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line-d)}
+.browser .bar i{width:11px;height:11px;border-radius:50%;background:#ffffff22}
+.browser .bar span{margin-left:14px;font-size:12.5px;color:var(--on-dark-soft);font-family:ui-monospace,monospace;background:#ffffff0c;padding:6px 14px;border-radius:8px}
+.browser .shots{position:relative;aspect-ratio:3/2}
+.browser .shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.035);transition:opacity .7s var(--ease),transform 1.2s var(--ease)}
+.browser .shots img.on{opacity:1;transform:none}
+
+/* ---------- qadamlar (timeline) ---------- */
+.steps{display:grid;grid-template-columns:1fr 1.25fr;gap:80px;align-items:start}
+.steps .sticky{position:sticky;top:130px}
+.timeline{position:relative;padding-left:46px}
+.timeline .rail{position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:var(--line-l)}
+.timeline .rail b{position:absolute;inset:0;background:linear-gradient(var(--rose),var(--rose-deep));transform-origin:top;transform:scaleY(0)}
+.tl-item{position:relative;padding-bottom:64px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-41px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--cream);border:2px solid #2a0d1733;transition:all .5s var(--ease)}
+.tl-item.lit::before{background:var(--rose);border-color:var(--rose);box-shadow:0 0 0 6px #f192a233}
+.tl-item .n{font-size:12px;letter-spacing:.18em;color:var(--rose-deep);font-weight:600}
+.tl-item h3{margin:10px 0 12px}
+.tl-item p{color:var(--ink-soft);line-height:1.65;max-width:480px}
+
+/* ---------- raqamlar ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line-d)}
+.stat{padding:44px 26px 10px 0}
+.stat b{font-family:var(--serif);font-size:clamp(44px,5vw,72px);font-weight:600;display:block;line-height:1}
+.stat b sup{font-size:.45em;color:var(--rose);vertical-align:super}
+.stat span{color:var(--on-dark-soft);font-size:14.5px;margin-top:12px;display:block;line-height:1.5}
+
+/* ---------- ilovalar ---------- */
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.phones{position:relative;height:620px}
+.phone{position:absolute;width:250px;border-radius:38px;padding:9px;background:#1a1013;box-shadow:0 40px 90px #2a0d1740,inset 0 0 0 1.5px #ffffff22}
+.phone img{border-radius:30px;width:100%}
+.phone.a{left:6%;top:0;transform:rotate(-6deg)}
+.phone.b{right:6%;top:70px;transform:rotate(5deg)}
+
+/* ---------- FAQ ---------- */
+.faq{display:grid;grid-template-columns:1fr 1.4fr;gap:80px}
+.qa{border-bottom:1px solid var(--line-l)}
+.qa button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;padding:26px 0;font-size:18.5px;font-weight:600}
+.qa button i{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-l);display:grid;place-items:center;font-style:normal;transition:transform .45s var(--ease),background .3s}
+.qa.open button i{transform:rotate(45deg);background:var(--rose);border-color:var(--rose)}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.qa.open .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{padding:0 50px 26px 0;color:var(--ink-soft);line-height:1.7}
+
+/* ---------- CTA ---------- */
+.cta{text-align:center;overflow:hidden}
+.cta .orn{position:absolute;width:760px;height:760px;left:50%;top:50%;margin:-380px;opacity:.07;background:url(img/girih.svg) center/120px repeat;border-radius:50%;animation:spin 140s linear infinite;mask:radial-gradient(closest-side,#000 40%,transparent)}
+.cta .wrap{position:relative}
+.cta h2{font-size:clamp(44px,6vw,88px)}
+.cta .lead{margin:24px auto 40px}
+.cta .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+footer{background:var(--night);color:var(--on-dark-soft);padding:60px 0 40px;font-size:14px;border-top:1px solid var(--line-d)}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .logo{color:var(--on-dark)}
+
+/* =========================================================
+   CHIQISH ANIMATSIYALARI (3D emas) — motion.js boshqaradi
+   ========================================================= */
+.js [data-anim]{opacity:0;transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease);transition-delay:var(--d,0s)}
+.js [data-anim="up"]{transform:translateY(46px)}
+.js [data-anim="left"]{transform:translateX(-60px)}
+.js [data-anim="right"]{transform:translateX(60px)}
+.js [data-anim="zoom"]{transform:scale(.92);filter:blur(8px)}
+.js [data-anim="blur"]{filter:blur(14px);transform:translateY(20px)}
+/* wipe: qirqim ichki elementga beriladi, aks holda IntersectionObserver uni ko'rinmas deb hisoblaydi */
+.js [data-anim="wipe"]{opacity:1}
+.js [data-anim="wipe"]>*{clip-path:inset(0 0 100% 0);transition:clip-path 1.4s var(--ease),transform 1.8s var(--ease)}
+.js [data-anim="wipe"].in>*{clip-path:inset(0)}
+.js [data-anim="tilt"]{transform:perspective(1400px) rotateX(18deg) translateY(80px) scale(.94);transform-origin:50% 100%}
+.js [data-anim].in{opacity:1;transform:none;filter:none}
+/* sarlavhalar: har bir so'z niqob ichidan ko'tariladi */
+.js .split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.js .split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease);transition-delay:calc(var(--i)*55ms + var(--d,0s))}
+.js .split.in .w>span{transform:none}
+/* sahifalar orasida o'tish pardasi */
+.curtain{position:fixed;inset:0;z-index:100;background:var(--wine);transform:translateY(0);transition:transform .8s var(--ease);display:grid;place-items:center;pointer-events:none}
+.curtain .logo{color:var(--on-dark);font-size:34px;opacity:0;transition:opacity .4s}
+.curtain.cover .logo{opacity:1}
+.curtain.gone{transform:translateY(-100%)}
+.curtain.enter{transform:translateY(100%);transition:none}
+.no-js .curtain{display:none}
+
+@media (max-width:960px){
+  .trio,.steps,.apps,.faq{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .steps .sticky{position:static}
+  .nav ul{display:none}
+  .hero{align-items:flex-end;padding-bottom:90px}
+  .hero h1{font-size:44px}
+  .hero .lead{font-size:16px;margin:18px 0 26px}
+  .hero .proof{display:none}
+  .toast{display:none}
+  .phones{height:520px}
+  .phone{width:200px}
+}
+@media (prefers-reduced-motion:reduce){
+  .js [data-anim],.js [data-anim="wipe"]>*,.js .split .w>span{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;transition:none!important}
+  .marquee .track,.cta .orn,.scroll-cue span::after{animation:none}
+  .curtain{display:none}
+}

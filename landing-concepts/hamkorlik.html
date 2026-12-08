@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uz" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hamkorlik — MarosimGo</title>
+<script>document.documentElement.className='js'</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  /* Ichki sahifa: 3D yo'q, faqat chiqish animatsiyalari */
+  .page-hero{padding:190px 0 90px}
+  .page-hero h1{font-size:clamp(46px,6vw,88px);max-width:900px}
+  .page-hero .lead{margin-top:28px}
+  .crumbs{font-size:13px;color:var(--ink-soft);margin-bottom:30px}
+  .crumbs a{color:var(--rose-deep)}
+  .shot{border-radius:26px;overflow:hidden;box-shadow:0 50px 100px #2a0d1726;margin-top:70px}
+  .shot img{width:100%;transform:scale(1.12);transition:transform 1.8s var(--ease)}
+  .shot.in img{transform:none}
+  .perks{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .perk{padding:30px;border-radius:22px;background:#ffffff0a;border:1px solid var(--line-d)}
+  .perk b{font-size:28px;display:block;margin-bottom:22px}
+  .perk h3{font-size:22px;margin-bottom:10px}
+  .perk p{color:var(--on-dark-soft);line-height:1.6;font-size:15px}
+  .form-wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:70px;align-items:start}
+  form{background:var(--paper);border:1px solid var(--line-l);border-radius:28px;padding:38px;display:grid;gap:18px}
+  .kind{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kind label{cursor:pointer}
+  .kind input{position:absolute;opacity:0}
+  .kind span{display:block;text-align:center;padding:16px;border-radius:14px;border:1px solid var(--line-l);font-weight:600;transition:all .3s var(--ease)}
+  .kind input:checked+span{background:var(--wine);color:var(--on-dark);border-color:var(--wine)}
+  .field{position:relative}
+  .field input{width:100%;font:16px var(--sans);padding:24px 16px 10px;border-radius:14px;border:1px solid var(--line-l);background:var(--cream);outline:none;transition:border-color .3s,box-shadow .3s}
+  .field input:focus{border-color:var(--rose-deep);box-shadow:0 0 0 4px #f192a233}
+  .field label{position:absolute;left:16px;top:17px;color:var(--ink-soft);pointer-events:none;transition:all .25s var(--ease)}
+  .field input:focus+label,.field input:not(:placeholder-shown)+label{top:8px;font-size:12px;color:var(--rose-deep)}
+  form .btn{justify-content:center;border:0;cursor:pointer;font-family:var(--sans)}
+  .done{display:none;text-align:center;padding:40px 10px}
+  .done .tick{width:74px;height:74px;margin:0 auto 22px;border-radius:50%;background:var(--rose);display:grid;place-items:center;font-size:32px;animation:pop .7s var(--ease)}
+  form.sent>*:not(.done){display:none}
+  form.sent .done{display:block}
+  @keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.12)}100%{transform:none}}
+  @media (max-width:960px){.perks{grid-template-columns:1fr 1fr}.form-wrap{grid-template-columns:1fr}}
+  @media (max-width:560px){.perks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="curtain cover"><span class="logo">Marosim<b>Go</b></span></div>
+
+<nav class="nav light-page"><div class="wrap">
+  <a class="logo" href="index.html">Marosim<b>Go</b></a>
+  <ul>
+    <li><a href="index.html#platforma">Platforma</a></li>
+    <li><a href="index.html#kabinetlar">Kabinetlar</a></li>
+    <li><a href="index.html#savollar">Savollar</a></li>
+    <li><a href="hamkorlik.html" class="active">Hamkorlik</a></li>
+  </ul>
+  <a class="btn btn-rose" href="#ariza">Ariza qoldirish</a>
+</div></nav>
+
+<header class="page-hero"><div class="wrap">
+  <div class="crumbs" data-anim="up"><a href="index.html">Bosh sahifa</a> / Hamkorlik</div>
+  <div class="eyebrow" data-anim="up" style="--d:.1s">Studiyalar va to‘yxonalar uchun</div>
+  <h1 class="split" style="--d:.15s">Siz marosimni yaratasiz.<br><em>Biz uni saqlaymiz.</em></h1>
+  <p class="lead" data-anim="up" style="--d:.5s">MarosimGo’ga hamkor sifatida qo‘shiling: mijozlaringizga videoni chiroyli va xavfsiz yetkazing, zal bronlarini bitta jadvalda boshqaring.</p>
+  <div class="shot" data-anim="wipe"><img src="img/studio.webp" alt="Studiya kabineti"></div>
+</div></header>
+
+<section class="dark"><div class="wrap">
+  <div class="head-row">
+    <div><div class="eyebrow" data-anim="up">Nima beradi</div><h2 class="split">Kamroq chalkashlik.<br><em>Ko‘proq ishonch.</em></h2></div>
+  </div>
+  <div class="perks" data-stagger=".1" data-child-anim="zoom">
+    <div class="perk"><b>⚡</b><h3>Tez yetkazish</h3><p>Video yuklanishi bilan oila xabar oladi. Flesh-karta kerak emas.</p></div>
+    <div class="perk"><b>🔒</b><h3>Ruxsat bilan</h3><p>Ochiq havola yo‘q: faqat taklif qilinganlar ko‘radi.</p></div>
+    <div class="perk"><b>📅</b><h3>Bron jadvali</h3><p>Zallar, smenalar va so‘rovlar bitta kalendarda.</p></div>
+    <div class="perk"><b>📱</b><h3>Telefonda</h3><p>Android ilova orqali istalgan joydan boshqaring.</p></div>
+  </div>
+</div></section>
+
+<section id="ariza"><div class="wrap form-wrap">
+  <div>
+    <div class="eyebrow" data-anim="up">Ariza</div>
+    <h2 class="split">Tanishing,<br><em>bu — biz.</em></h2>
+    <p class="lead" data-anim="up" style="margin-top:24px">Ma’lumotlarni qoldiring — jamoamiz ko‘rib chiqib, ko‘rsatgan raqamingiz orqali bog‘lanadi.</p>
+  </div>
+  <form data-anim="right" onsubmit="event.preventDefault();this.classList.add('sent')">
+    <div class="kind">
+      <label><input type="radio" name="k" checked><span>🎬 Video studiya</span></label>
+      <label><input type="radio" name="k"><span>🏛️ To‘yxona</span></label>
+    </div>
+    <div class="field"><input id="f1" placeholder=" " required><label for="f1">Nomi</label></div>
+    <div class="field"><input id="f2" placeholder=" " required><label for="f2">Shahar</label></div>
+    <div class="field"><input id="f3" type="tel" placeholder=" " required><label for="f3">Telefon raqam</label></div>
+    <button class="btn btn-rose" type="submit">Ariza yuborish <span class="arr">→</span></button>
+    <div class="done" role="status"><div class="tick">✓</div><h3>Arizangiz <em>qabul qilindi.</em></h3><p class="lead" style="margin:12px auto 0">Rahmat! Tez orada bog‘lanamiz.</p></div>
+  </form>
+</div></section>
+
+<footer><div class="wrap">
+  <a class="logo" href="index.html">Marosim<b>Go</b></a>
+  <span><a href="index.html">← Bosh sahifaga qaytish</a></span>
+</div></footer>
+
+<script src="motion.js"></script>
+</body>
+</html>

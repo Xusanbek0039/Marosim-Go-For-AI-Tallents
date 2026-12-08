@@ -127,18 +127,148 @@ input, textarea, select { user-select: text; }
 img.lazy { opacity: 0; transition: opacity .4s ease-out; }
 img.lazy.loaded { opacity: 1; }
 
-/* bottom nav: suyuq indikator (WAAPI, app.js movePill) + ikonka "sakrashi" */
-.nav-pill { position: absolute; top: 6px; bottom: 6px; left: 0; border-radius: 14px; z-index: 0; transform-origin: center; box-shadow: 0 6px 16px -6px rgba(136, 19, 55, .55); }
-.nav-btn { position: relative; z-index: 1; transition: color 220ms ease; }
-.nav-btn .nav-ic { transition: transform 320ms cubic-bezier(.3, 1.4, .5, 1); }
-.nav-btn .nav-label { transition: opacity 220ms ease, transform 280ms cubic-bezier(.2, 0, 0, 1); opacity: .85; }
-.nav-btn[aria-current="page"] .nav-ic { transform: translateY(-1px) scale(1.1); }
-.nav-btn[aria-current="page"] .nav-label { opacity: 1; font-weight: 600; }
-.nav-btn.nav-pop .nav-ic { animation: navIconPop 520ms cubic-bezier(.3, 1.5, .5, 1) both; }
-.nav-btn.nav-pop .nav-label { animation: navLabelIn 360ms cubic-bezier(.2, 0, 0, 1) 60ms both; }
-.nav-btn:active .nav-ic { transform: scale(.88); }
-@keyframes navIconPop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-5px) scale(1.22) rotate(-6deg); } 65% { transform: translateY(0) scale(.96) rotate(3deg); } 100% { transform: translateY(-1px) scale(1.1); } }
-@keyframes navLabelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* bottom nav: iOS 26 "Liquid Glass" — suzuvchi tiniq shisha panel + prujinali linza (www/js/glassnav.js).
+   Rang yo'q: shisha orqasidagi kontentni ko'rsatadi, faqat yorug'lik qirralari va yengil xiralik. */
+.glass-dock {
+  position: fixed; left: 50%; bottom: 0; z-index: 30; width: 100%; max-width: 28rem;
+  transform: translateX(-50%);
+  padding: 0 14px calc(12px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.glass-bar {
+  --nav-ink: rgba(27, 28, 26, .62);
+  --nav-ink-on: #111210;
+  --glass-tint: rgba(255, 255, 255, .16);
+  --rim-hi: rgba(255, 255, 255, .95);
+  --rim-lo: rgba(255, 255, 255, .35);
+  position: relative; isolation: isolate; pointer-events: auto; touch-action: none;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  padding: 5px; border-radius: 9999px;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(5px) saturate(190%) brightness(1.06);
+  backdrop-filter: blur(5px) saturate(190%) brightness(1.06);
+  box-shadow:
+    0 14px 36px -14px rgba(0, 0, 0, .35),
+    0 2px 8px -3px rgba(0, 0, 0, .16),
+    inset 0 0 0 .5px rgba(255, 255, 255, .35),
+    inset 1.5px 1.5px 1px -1px var(--rim-hi),
+    inset -1.5px -1.5px 1px -1px var(--rim-lo),
+    inset 0 0 18px rgba(255, 255, 255, .08);
+}
+/* shishaning qirrasidagi sinish (refraction): yuqori-chap va pastki-o'ng qirralar yorishadi */
+.glass-bar::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .08) 35%, rgba(255, 255, 255, .04) 65%, rgba(255, 255, 255, .55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* yuqoridan tushadigan yengil yaltirash */
+.glass-bar::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .08) 100%);
+}
+.dark .glass-bar {
+  --nav-ink: rgba(255, 255, 255, .66);
+  --nav-ink-on: #ffffff;
+  --glass-tint: rgba(18, 18, 18, .16);
+  --rim-hi: rgba(255, 255, 255, .55);
+  --rim-lo: rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(5px) saturate(180%) brightness(.92);
+  backdrop-filter: blur(5px) saturate(180%) brightness(.92);
+  box-shadow:
+    0 16px 38px -14px rgba(0, 0, 0, .75),
+    0 2px 8px -3px rgba(0, 0, 0, .45),
+    inset 0 0 0 .5px rgba(255, 255, 255, .14),
+    inset 1.5px 1.5px 1px -1px var(--rim-hi),
+    inset -1.5px -1.5px 1px -1px var(--rim-lo),
+    inset 0 0 18px rgba(255, 255, 255, .05);
+}
+.dark .glass-bar::before { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .05) 35%, rgba(255, 255, 255, .03) 65%, rgba(255, 255, 255, .3)); }
+.dark .glass-bar::after { background: linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 45%); }
+
+/* linza: tanlangan tab ostidagi tiniq shisha tomchi (rangsiz) */
+.glass-lens {
+  position: absolute; top: 5px; bottom: 5px; left: 0; z-index: 0; border-radius: 9999px;
+  transform-origin: center; will-change: transform;
+  background: rgba(118, 118, 128, .14);
+  -webkit-backdrop-filter: blur(2px) saturate(160%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(160%) brightness(1.1);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .55),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .95),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .45),
+    inset 0 0 10px rgba(255, 255, 255, .18),
+    0 4px 14px -6px rgba(0, 0, 0, .28);
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+.dark .glass-lens {
+  background: rgba(255, 255, 255, .13);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .22),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .6),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .22),
+    inset 0 0 10px rgba(255, 255, 255, .08),
+    0 4px 16px -6px rgba(0, 0, 0, .6);
+}
+/* bosib turilganda / harakatda: linza ko'tarilib, deyarli shaffof lupa bo'ladi */
+.glass-lens.lifted, .glass-lens.moving {
+  background: rgba(118, 118, 128, .08);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .6),
+    inset 2px 2px 1px -1px rgba(255, 255, 255, 1),
+    inset -2px -2px 1px -1px rgba(255, 255, 255, .55),
+    inset 0 0 14px rgba(255, 255, 255, .22),
+    0 10px 26px -8px rgba(0, 0, 0, .35);
+}
+.dark .glass-lens.lifted, .dark .glass-lens.moving {
+  background: rgba(255, 255, 255, .07);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .3),
+    inset 2px 2px 1px -1px rgba(255, 255, 255, .75),
+    inset -2px -2px 1px -1px rgba(255, 255, 255, .3),
+    inset 0 0 14px rgba(255, 255, 255, .12),
+    0 10px 28px -8px rgba(0, 0, 0, .7);
+}
+
+.nav-btn { position: relative; z-index: 1; color: var(--nav-ink); transition: color 200ms ease; text-shadow: 0 0 8px rgba(0, 0, 0, .0); }
+.dark .nav-btn { text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.nav-btn .nav-ic { transition: transform 380ms cubic-bezier(.34, 1.56, .64, 1); }
+.nav-btn .nav-label { transition: opacity 200ms ease; }
+.nav-btn.is-active, .nav-btn.under-lens { color: var(--nav-ink-on); }
+.nav-btn.is-active .nav-label, .nav-btn.under-lens .nav-label { font-weight: 600; }
+/* linza yo'lda: faqat uning ostidagi tab yorishadi */
+.glass-bar.tracking .nav-btn, .glass-bar.tracking .nav-label { transition: none; }
+.glass-bar.tracking .nav-btn.is-active:not(.under-lens) { color: var(--nav-ink); }
+.glass-bar.tracking .nav-btn.is-active:not(.under-lens) .nav-label { font-weight: inherit; }
+.glass-bar.pressing .nav-btn.under-lens .nav-ic { transform: scale(1.14); }
+.nav-btn.nav-pop .nav-ic { animation: navIconPop 520ms cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes navIconPop { 0% { transform: scale(.94); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* header'dagi dumaloq tugmalar: kichik shisha tugmalar, bosilganda iOS 26 kabi kattalashib "ko'tariladi" */
+.glass-btn {
+  position: relative; isolation: isolate;
+  background: rgba(255, 255, 255, .28);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .5),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .95),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .4),
+    0 4px 12px -6px rgba(0, 0, 0, .25);
+  transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1), background 200ms ease, box-shadow 200ms ease;
+}
+.dark .glass-btn {
+  background: rgba(255, 255, 255, .08);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .16),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .5),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .18),
+    0 4px 14px -6px rgba(0, 0, 0, .6);
+}
+.glass-btn:active { transform: scale(1.14); transition-duration: 180ms; background: rgba(255, 255, 255, .16); }
+.dark .glass-btn:active { background: rgba(255, 255, 255, .14); }
 
 /* segmented tabs sliding indicator */
 .seg { position: relative; }
