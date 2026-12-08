@@ -46,8 +46,8 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
-      <img src={withBase("/brand/logo-icon.png")} alt="" className="h-8 w-auto" />
-      <span className="text-lg font-extrabold tracking-tight">
+      <img src={withBase("/brand/logo-icon.png")} alt="" className="h-7 w-auto" />
+      <span className="text-base font-extrabold tracking-tight whitespace-nowrap">
         Marosim<span className="bg-gradient-to-r from-emerald-600 to-amber-500 bg-clip-text text-transparent">To&apos;yxona</span>
       </span>
     </span>
@@ -64,7 +64,7 @@ export function ThemeToggle() {
       whileTap={{ scale: 0.92 }}
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={dark ? "Yorug' rejim" : "Qorong'i rejim"}
-      className="lg-chip inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+      className="lg-chip inline-flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
     >
       {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-emerald-700" />)}
     </motion.button>
