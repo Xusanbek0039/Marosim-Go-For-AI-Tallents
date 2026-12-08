@@ -343,6 +343,9 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   } | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  /** Bosilgan kiyim kartochkadan kiyinish xonasiga uchib boradi (videodagidek). */
+  const [flight, setFlight] = useState<{ garment: Garment; from: DOMRect; key: number } | null>(null);
 
   // /kiyib-korish?garment=<id> dan kelinsa, o'sha kiyim xonada ochiladi.
   useEffect(() => {
@@ -391,7 +394,10 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
     }
   };
 
-  const pick = (g: Garment) => {
+  const pick = (g: Garment, from?: HTMLElement | null) => {
+    if (from && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFlight({ garment: g, from: from.getBoundingClientRect(), key: Date.now() });
+    }
     setSelected(g);
     setRenderError(null);
     if (!looks[g.id] && model && !camera) void renderPhoto(g, model);
@@ -533,7 +539,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
     <div className="flex flex-col gap-3">
       <FittingRoomHeader selected={selected} onClose={closeRoom} />
 
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[26px] bg-neutral-950 shadow-[0_30px_70px_-40px_rgb(15_23_42/0.9)] ring-1 ring-white/10">
+      <div ref={stageRef} className="relative aspect-[3/4] w-full overflow-hidden rounded-[26px] bg-neutral-950 shadow-[0_30px_70px_-40px_rgb(15_23_42/0.9)] ring-1 ring-white/10">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={
@@ -592,7 +598,10 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                     selected.cover_image ?? selected.ai_reference_image ?? ""
                   }
                   alt={selected.name}
-                  className="absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply"
+                  className={cn(
+                    "absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply transition-opacity duration-200",
+                    flight && "opacity-0",
+                  )}
                 />
               </div>
             )}
@@ -906,18 +915,14 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                 animate={{ opacity: 1, x: 0, width: 400 }}
                 exit={{ opacity: 0, x: -56, width: 0 }}
                 transition={{ type: "spring", stiffness: 240, damping: 32 }}
-                className="sticky top-4 shrink-0"
+                className="sticky top-4 shrink-0 overflow-hidden"
               >
                 <div className="w-[400px]">{roomBody}</div>
               </motion.aside>
             )}
           </AnimatePresence>
         )}
-        <motion.div
-          layout
-          transition={{ type: "spring", stiffness: 240, damping: 32 }}
-          className="min-w-0 flex-1"
-        >
+        <div className="min-w-0 flex-1">
           <GarmentStore
             selected={selected}
             onTryOn={pick}
@@ -926,7 +931,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
             }
             disabled={busy}
           />
-        </motion.div>
+        </div>
       </div>
 
       {/* telefonda xona pastdan chiqadigan varaq */}
@@ -988,6 +993,16 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
           garment={buy.garment}
           lookId={buy.lookId}
           onClose={() => setBuy(null)}
+        />
+      )}
+
+      {flight && (
+        <GarmentFlight
+          key={flight.key}
+          garment={flight.garment}
+          from={flight.from}
+          targetRef={stageRef}
+          onDone={() => setFlight(null)}
         />
       )}
 
@@ -1874,6 +1889,77 @@ function StageOverlay({
 }
 
 // ------------------------------------------------------------------ fitting room
+/**
+ * Kartochkadagi kiyim paneli egri yo'l bo'ylab kiyinish xonasi sahnasiga uchadi. Nishon har kadrda qayta
+ * o'lchanadi: xona hali ochilayotgan bo'lsa ham (chapdan suzib yoki pastdan chiqib) kiyim aynan unga tushadi.
+ */
+function GarmentFlight({
+  garment,
+  from,
+  targetRef,
+  onDone,
+}: {
+  garment: Garment;
+  from: DOMRect;
+  targetRef: React.RefObject<HTMLDivElement | null>;
+  onDone: () => void;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const D = 820;
+    const t0 = performance.now();
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let raf = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / D);
+      const e = ease(t);
+      const r = targetRef.current?.getBoundingClientRect();
+      const to =
+        r && r.width > 40 ? r : { left: from.left, top: from.top - 160, width: from.width, height: from.height };
+      const lift = Math.sin(Math.PI * t);
+      const x = from.left + (to.left - from.left) * e;
+      const y = from.top + (to.top - from.top) * e - lift * 90;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${(-7 * lift).toFixed(2)}deg) scale(${(1 + 0.06 * lift).toFixed(3)})`;
+      el.style.width = `${from.width + (to.width - from.width) * e}px`;
+      el.style.height = `${from.height + (to.height - from.height) * e}px`;
+      el.style.borderRadius = `${22 + 4 * e}px`;
+      el.style.opacity = t > 0.9 ? String(1 - (t - 0.9) / 0.1) : "1";
+      if (t < 1) raf = requestAnimationFrame(step);
+      else done.current();
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [from, targetRef]);
+
+  return createPortal(
+    <div
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none fixed top-0 left-0 z-[80] overflow-hidden bg-[radial-gradient(90%_70%_at_50%_30%,#ffffff,#f3eee7_70%,#e9e1d6)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] will-change-transform"
+      style={{
+        width: from.width,
+        height: from.height,
+        transform: `translate3d(${from.left}px, ${from.top}px, 0)`,
+        borderRadius: 22,
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- media from the API */}
+      <img
+        src={garment.cover_image ?? garment.ai_reference_image ?? ""}
+        alt=""
+        className="absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply"
+      />
+    </div>,
+    document.body,
+  );
+}
+
 function FittingRoomHeader({
   selected,
   onClose,

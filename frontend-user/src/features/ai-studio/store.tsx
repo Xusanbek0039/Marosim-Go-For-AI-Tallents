@@ -5,7 +5,7 @@
 
 import { HeartIcon, ShirtIcon, ShoppingBagIcon, SparklesIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { cn, EmptyState, ErrorState, Skeleton } from "@/components/ui";
 import { useAiGarments } from "@/lib/ai-tryon";
@@ -46,7 +46,8 @@ export function GarmentStore({
   disabled,
 }: {
   selected: Garment | null;
-  onTryOn: (g: Garment) => void;
+  /** from: kartochkadagi rasm paneli, kiyim shu yerdan kiyinish xonasiga uchib boradi. */
+  onTryOn: (g: Garment, from?: HTMLElement | null) => void;
   onBuy: (g: Garment) => void;
   disabled: boolean;
 }) {
@@ -144,7 +145,7 @@ export function GarmentStore({
           description="Kiyimlar AI uchun tayyorlangan rasm (odamsiz, oddiy fonda) yuklangach shu yerda paydo bo'ladi."
         />
       ) : (
-        <motion.ul layout className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3" aria-label="Kiyimlar">
+        <motion.ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3" aria-label="Kiyimlar">
           <AnimatePresence mode="popLayout">
             {list.map((g, i) => (
               <motion.li
@@ -159,7 +160,7 @@ export function GarmentStore({
                   garment={g}
                   selected={selected?.id === g.id}
                   disabled={disabled}
-                  onTryOn={() => onTryOn(g)}
+                  onTryOn={(from) => onTryOn(g, from)}
                   onBuy={() => onBuy(g)}
                   onFavorite={() => favorite.mutate({ garment: g.id, favorite: !g.is_favorite })}
                 />
@@ -233,12 +234,14 @@ function StoreCard({
   garment: Garment;
   selected: boolean;
   disabled: boolean;
-  onTryOn: () => void;
+  onTryOn: (from: HTMLElement | null) => void;
   onBuy: () => void;
   onFavorite: () => void;
 }) {
   const sample = isSample(garment);
   const price = Number(garment.price || 0);
+  const tileRef = useRef<HTMLDivElement | null>(null);
+  const tryOn = () => onTryOn(tileRef.current);
   return (
     <article
       className={cn(
@@ -248,7 +251,7 @@ function StoreCard({
       )}
     >
       {/* vitrina: rasmlar oq fonda, shuning uchun ikkala mavzuda ham yorug' panelda turadi (oq fon panelga singib ketadi) */}
-      <div className="relative m-2 mb-0 aspect-[4/5] overflow-hidden rounded-[22px] bg-[radial-gradient(90%_70%_at_50%_30%,#ffffff,#f3eee7_70%,#e9e1d6)] dark:brightness-[0.93]">
+      <div ref={tileRef} className="relative m-2 mb-0 aspect-[4/5] overflow-hidden rounded-[22px] bg-[radial-gradient(90%_70%_at_50%_30%,#ffffff,#f3eee7_70%,#e9e1d6)] dark:brightness-[0.93]">
         <span
           aria-hidden
           className={cn(
@@ -261,7 +264,7 @@ function StoreCard({
           <RoundAction label={garment.is_favorite ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish"} onClick={onFavorite}>
             <HeartIcon className={cn("size-4 transition", garment.is_favorite && "fill-rose-500 text-rose-500")} />
           </RoundAction>
-          <RoundAction label={selected ? "Kiyinish xonasida" : "Kiyib ko'rish"} active={selected} onClick={onTryOn} disabled={disabled}>
+          <RoundAction label={selected ? "Kiyinish xonasida" : "Kiyib ko'rish"} active={selected} onClick={tryOn} disabled={disabled}>
             <HangerIcon className="size-[18px]" />
           </RoundAction>
         </div>
@@ -278,7 +281,7 @@ function StoreCard({
 
         <button
           type="button"
-          onClick={onTryOn}
+          onClick={tryOn}
           disabled={disabled}
           aria-label={`${garment.name} — kiyib ko'rish`}
           className="absolute inset-0 block disabled:cursor-wait"

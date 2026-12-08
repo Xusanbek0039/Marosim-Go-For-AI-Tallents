@@ -7,8 +7,19 @@
     "prompt": "an ivory strapless ball gown wedding dress with a sweetheart neckline, lace bodice and a full layered tulle skirt",
     "price": 9500000,
     "currency": "UZS",
-    "sizes": ["XS", "S", "M", "L", "XL"],
-    "colors": [{"name": "Fil suyagi", "hex": "#F8F4EC"}],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Fil suyagi",
+        "hex": "#F8F4EC"
+      }
+    ],
     "material": "To'r, tyul",
     "delivery_days": 7,
     "care_instructions": "Faqat kimyoviy tozalash",
@@ -22,8 +33,18 @@
     "prompt": "a white mermaid wedding dress with long sheer lace sleeves, a high illusion neckline and a lace train",
     "price": 11800000,
     "currency": "UZS",
-    "sizes": ["XS", "S", "M", "L"],
-    "colors": [{"name": "Oq", "hex": "#FFFFFF"}],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "colors": [
+      {
+        "name": "Oq",
+        "hex": "#FFFFFF"
+      }
+    ],
     "material": "To'r",
     "delivery_days": 7,
     "care_instructions": "Faqat kimyoviy tozalash",
@@ -37,11 +58,99 @@
     "prompt": "a champagne ivory satin A-line wedding dress with an off-the-shoulder neckline and a smooth floor-length skirt",
     "price": 7200000,
     "currency": "UZS",
-    "sizes": ["S", "M", "L", "XL"],
-    "colors": [{"name": "Shampan", "hex": "#F3E9D7"}],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Shampan",
+        "hex": "#F3E9D7"
+      }
+    ],
     "material": "Atlas",
     "delivery_days": 7,
     "care_instructions": "Faqat kimyoviy tozalash",
     "sort_order": 3
+  },
+  {
+    "file": "kuyov-01-kulrang-katak.jpg",
+    "name": "Kulrang katak (ikki qatorli)",
+    "category": "kuyovlik-kostyumlari",
+    "description": "Namuna (rasm: BNTailor, Wikimedia Commons, CC BY-SA 4.0). Ikki qatorli tugmali, keng yoqali kulrang 'glen check' katak kastyum. Narx taxminiy.",
+    "prompt": "a grey glen check double-breasted men's suit with peak lapels",
+    "price": 3900000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54"
+    ],
+    "colors": [
+      {
+        "name": "Kulrang",
+        "hex": "#8A8A85"
+      }
+    ],
+    "material": "Jun",
+    "delivery_days": 5,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 11
+  },
+  {
+    "file": "kuyov-02-yozgi-chiziqli.jpg",
+    "name": "Yozgi chiziqli kastyum",
+    "category": "kuyovlik-kostyumlari",
+    "description": "Namuna (rasm: BNTailor, Wikimedia Commons, CC BY-SA 4.0). Yengil, och kulrang ingichka chiziqli (seersucker) bir qatorli kastyum — yozgi to'y uchun. Narx taxminiy.",
+    "prompt": "a light grey seersucker stripe single-breasted men's suit with peak lapels",
+    "price": 3200000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54"
+    ],
+    "colors": [
+      {
+        "name": "Och kulrang",
+        "hex": "#C9CCD1"
+      }
+    ],
+    "material": "Paxta",
+    "delivery_days": 5,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 12
+  },
+  {
+    "file": "kuyov-03-bej-klassik.jpg",
+    "name": "Bej klassik kastyum",
+    "category": "kuyovlik-kostyumlari",
+    "description": "Namuna (rasm: BNTailor, Wikimedia Commons, CC BY-SA 4.0). Bir qatorli, ikki tugmali bej (xaki) klassik kastyum. Narx taxminiy.",
+    "prompt": "a beige khaki single-breasted two-button men's suit",
+    "price": 3600000,
+    "currency": "UZS",
+    "sizes": [
+      "46",
+      "48",
+      "50",
+      "52",
+      "54"
+    ],
+    "colors": [
+      {
+        "name": "Bej",
+        "hex": "#C4A77D"
+      }
+    ],
+    "material": "Jun",
+    "delivery_days": 5,
+    "care_instructions": "Faqat kimyoviy tozalash",
+    "sort_order": 13
   }
 ]
