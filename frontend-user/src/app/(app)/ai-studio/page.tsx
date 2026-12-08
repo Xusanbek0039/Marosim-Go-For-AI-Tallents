@@ -1,17 +1,10 @@
 "use client";
 
-import { ShirtIcon, SparklesIcon } from "lucide-react";
+import { SparklesIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 
 import { PageTitle } from "@/components/shell";
-import {
-  Button,
-  Card,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-} from "@/components/ui";
+import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { StudioHelpButton } from "@/features/ai-studio/guide-modal";
 import { useAiStatus } from "@/lib/ai-tryon";
 
@@ -47,7 +40,7 @@ export default function AiStudioPage() {
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               <SparklesIcon className="size-3.5" />{" "}
               {status.data.mode === "snapshot"
-                ? "Kamera kadri va haqiqiy kiyim rasmi MarosimGo AI yordamida birlashtirilib fotorealistik ko'rsatiladi."
+                ? "Rasmingiz va haqiqiy kiyim rasmi MarosimGo AI yordamida birlashtirilib fotorealistik ko'rsatiladi."
                 : "Natija AI tomonidan jonli yaratiladi; sifat internet tezligiga bog'liq."}
             </p>
           )}
