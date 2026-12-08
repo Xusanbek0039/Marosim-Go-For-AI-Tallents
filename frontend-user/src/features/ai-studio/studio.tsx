@@ -940,13 +940,15 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
               <motion.aside
                 key="room"
                 aria-label="Kiyinish xonasi"
-                initial={{ opacity: 0, x: -56, width: 0 }}
-                animate={{ opacity: 1, x: 0, width: 400 }}
-                exit={{ opacity: 0, x: -56, width: 0 }}
+                // Faqat transform va shaffoflik: eni animatsiya qilinsa, har kadrda butun kolleksiya qayta
+                // joylashib, rasmlar qayta chizilardi va uchayotgan kiyim qotardi.
+                initial={{ opacity: 0, x: -56 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -56 }}
                 transition={{ type: "spring", stiffness: 240, damping: 32 }}
-                className="sticky top-4 shrink-0 overflow-hidden"
+                className="sticky top-4 w-[400px] shrink-0 will-change-transform"
               >
-                <div className="w-[400px]">{roomBody}</div>
+                {roomBody}
               </motion.aside>
             )}
           </AnimatePresence>
