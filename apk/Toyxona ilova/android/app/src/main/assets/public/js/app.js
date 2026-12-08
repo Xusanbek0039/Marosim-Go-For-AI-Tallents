@@ -40,14 +40,28 @@ const app = document.getElementById("app");
 let history_ = [];
 let current = null;
 
+/* Navigatsiya tarixi: history_ — yagona manba. Brauzer tarixi o'smaydi (har bir o'tish
+ * location.replace), shuning uchun "Orqaga" (ekrandagi tugma ham, telefon tugmasi ham)
+ * har doim aynan kelgan sahifaga qaytaradi — pastki menyu bo'limlari orasida ham. */
+let replaceTop = false;
+let goingBack = false;
+function go(path) {
+  const target = `#/${path}`;
+  if (location.hash === target) render();
+  else location.replace(target);
+}
 export function nav(path, { replace = false } = {}) {
-  const target = `#/${path.replace(/^#?\/?/, "")}`;
-  if (replace) location.replace(target);
-  else location.hash = target;
+  replaceTop = replace;
+  goingBack = false;
+  go(path.replace(/^#?\/?/, ""));
 }
 export function back() {
-  if (history_.length > 1) history.back();
-  else nav("home", { replace: true });
+  if (history_.length > 1) {
+    history_.pop();
+    replaceTop = false;
+    goingBack = true;
+    go(history_[history_.length - 1]);
+  } else nav("home", { replace: true });
 }
 
 function resolve(hash) {
@@ -112,11 +126,11 @@ function shell(route) {
   app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => {
     if (consumeDragClick()) return;
     if (b.dataset.tab === current?.route?.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    nav(b.dataset.tab, { replace: true });
+    nav(b.dataset.tab);
   }));
   if (route.tab) fillVenueHeader();
   const pillTarget = app.querySelector('[data-tab][aria-current="page"]');
-  bindLensDrag((tab) => nav(tab, { replace: true }));
+  bindLensDrag((tab) => nav(tab));
   if (pillTarget) requestAnimationFrame(() => moveLens(pillTarget, { animate: true }));
   return app.querySelector("#view");
 }
@@ -193,11 +207,20 @@ async function render() {
   if (route.public && route.bare && isLoggedIn() && path !== "server") { nav("home", { replace: true }); return; }
 
   // navigation direction for the page transition
-  const idx = history_.lastIndexOf(path);
   let direction = "forward";
-  if (idx >= 0 && idx === history_.length - 2) { direction = "back"; history_.pop(); }
-  else if (idx === history_.length - 1) direction = "same";
-  else history_.push(path);
+  if (goingBack) direction = "back";
+  else if (route.bare) history_ = [path]; // kirish ekranlari — tarix boshi
+  else {
+    const idx = history_.lastIndexOf(path);
+    const top = history_[history_.length - 1];
+    if (top && resolve(`#/${top}`).route.bare) history_ = [path]; // kirgandan keyin yangi boshlanish
+    else if (idx >= 0 && idx === history_.length - 1) direction = "same"; // bo'sh tarixda idx=-1 ham "-1" — tekshiruvsiz hech narsa yozilmasdi
+    else if (idx >= 0) { history_.length = idx + 1; direction = "back"; } // avval ochilgan sahifaga qaytish
+    else if (replaceTop && history_.length) history_[history_.length - 1] = path;
+    else history_.push(path);
+  }
+  goingBack = false;
+  replaceTop = false;
   const prevTab = current?.route?.tab;
   const tabSwitch = Boolean(route.tab && prevTab && document.getElementById("tabbar"));
   if (route.tab && prevTab) {
@@ -262,10 +285,11 @@ function setupNative() {
   plugins.App?.addListener("backButton", () => {
     if (closeTopSheet()) return;
     const { route, path } = resolve(location.hash);
-    if (route.tab === "home" || path === "login") { plugins.App.exitApp(); return; }
+    if (path === "login") { plugins.App.exitApp(); return; }
     if (path === "server") { nav("login", { replace: true }); return; }
-    if (route.tab) { nav("home", { replace: true }); return; }
-    back();
+    if (history_.length > 1) { back(); return; } // kelgan joyiga
+    if (route.tab === "home") { plugins.App.exitApp(); return; }
+    nav("home", { replace: true });
   });
 }
 export function applyTheme(dark) {
