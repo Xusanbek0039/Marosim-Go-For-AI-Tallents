@@ -28,11 +28,26 @@ import {
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 
-import { Badge, Button, Card, cn, EmptyState, ErrorState, Skeleton } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  cn,
+  EmptyState,
+  ErrorState,
+  Skeleton,
+} from "@/components/ui";
 import {
   aiApi,
   type AiStatus,
@@ -46,7 +61,13 @@ import {
 import { useMe } from "@/lib/auth";
 import { type Garment } from "@/lib/tryon";
 
-import { type GarmentInput, type Phase, type StudioDeps, StudioSession, type StudioState } from "./session";
+import {
+  type GarmentInput,
+  type Phase,
+  type StudioDeps,
+  StudioSession,
+  type StudioState,
+} from "./session";
 import { GarmentStore, HangerIcon, isSample } from "./store";
 import { MarosimVideoPlayer } from "./video-player";
 
@@ -54,7 +75,9 @@ import { MarosimVideoPlayer } from "./video-player";
 /** The official SDK is loaded only when the studio opens (it pulls in livekit-client). */
 async function createDeps(modelName: string): Promise<StudioDeps> {
   const sdk = await import("@decartai/sdk");
-  const model = sdk.models.realtime(modelName as Parameters<typeof sdk.models.realtime>[0]);
+  const model = sdk.models.realtime(
+    modelName as Parameters<typeof sdk.models.realtime>[0],
+  );
   return {
     hasSupport: () =>
       typeof window !== "undefined" &&
@@ -65,17 +88,35 @@ async function createDeps(modelName: string): Promise<StudioDeps> {
     getCamera: () =>
       navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { facingMode: "user", frameRate: model.fps, width: { ideal: model.width }, height: { ideal: model.height } },
+        video: {
+          facingMode: "user",
+          frameRate: model.fps,
+          width: { ideal: model.width },
+          height: { ideal: model.height },
+        },
       }),
-    connect: async ({ stream, image, prompt, apiKeyProvider, onRemoteStream, onConnectionChange }) => {
+    connect: async ({
+      stream,
+      image,
+      prompt,
+      apiKeyProvider,
+      onRemoteStream,
+      onConnectionChange,
+    }) => {
       // apiKeyProvider: the SDK asks our server for a fresh short-lived client token before every dial.
-      const client = sdk.createDecartClient({ apiKeyProvider, telemetry: false });
+      const client = sdk.createDecartClient({
+        apiKeyProvider,
+        telemetry: false,
+      });
       return client.realtime.connect(stream, {
         model,
         mirror: "auto",
         onRemoteStream,
         onConnectionChange,
-        initialState: { image, ...(prompt ? { prompt: { text: prompt, enhance: false } } : {}) },
+        initialState: {
+          image,
+          ...(prompt ? { prompt: { text: prompt, enhance: false } } : {}),
+        },
       });
     },
     api: {
@@ -96,8 +137,15 @@ async function createDeps(modelName: string): Promise<StudioDeps> {
 }
 
 function useStudio(session: StudioSession | null): StudioState {
-  const subscribe = useCallback((cb: () => void) => (session ? session.subscribe(cb) : () => undefined), [session]);
-  return useSyncExternalStore(subscribe, () => session?.snapshot ?? IDLE, () => IDLE);
+  const subscribe = useCallback(
+    (cb: () => void) => (session ? session.subscribe(cb) : () => undefined),
+    [session],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => session?.snapshot ?? IDLE,
+    () => IDLE,
+  );
 }
 
 const VIDEO_LOADER_NOTES = [
@@ -105,7 +153,7 @@ const VIDEO_LOADER_NOTES = [
   "Tanlangan libos qomatingizga moslashtirilmoqda...",
   "Mato burmalari va yorug'lik tabiiy ko'rinishga keltirilmoqda...",
   "Yuzingiz va harakatlaringiz saqlangan holda kadrlar yig'ilmoqda...",
-  "Haqiqiy harakatlaringiz bilan video 5–10 daqiqa tayyorlanadi. Sahifani yopsangiz ham video \"Saqlangan obrazlar\"da paydo bo'ladi.",
+  'Haqiqiy harakatlaringiz bilan video 5–10 daqiqa tayyorlanadi. Sahifani yopsangiz ham video "Saqlangan obrazlar"da paydo bo\'ladi.',
 ] as const;
 
 const PHOTO_LOADER_NOTES = [
@@ -116,7 +164,14 @@ const PHOTO_LOADER_NOTES = [
 ] as const;
 
 const IDLE: StudioState = { phase: "idle", metrics: {} };
-const ACTIVE: Phase[] = ["starting", "connecting", "processing", "live", "switching", "reconnecting"];
+const ACTIVE: Phase[] = [
+  "starting",
+  "connecting",
+  "processing",
+  "live",
+  "switching",
+  "reconnecting",
+];
 
 const PHASE_LABEL: Record<Phase, string> = {
   idle: "Tayyor",
@@ -140,11 +195,22 @@ const PHASE_LABEL: Record<Phase, string> = {
 };
 
 function toInput(g: Garment): GarmentInput | null {
-  return g.ai_reference_image ? { id: g.id, referenceUrl: g.ai_reference_image, prompt: g.ai_prompt ?? "" } : null;
+  return g.ai_reference_image
+    ? {
+        id: g.id,
+        referenceUrl: g.ai_reference_image,
+        prompt: g.ai_prompt ?? "",
+      }
+    : null;
 }
 
 // ------------------------------------------------------------------ video element bound to a MediaStream
-function StreamVideo({ stream, mirrored, className, videoRef }: {
+function StreamVideo({
+  stream,
+  mirrored,
+  className,
+  videoRef,
+}: {
   stream?: MediaStream;
   mirrored?: boolean;
   className?: string;
@@ -164,138 +230,260 @@ function StreamVideo({ stream, mirrored, className, videoRef }: {
       autoPlay
       muted
       playsInline
-      className={cn("h-full w-full object-cover", mirrored && "-scale-x-100", className)}
+      className={cn(
+        "h-full w-full object-cover",
+        mirrored && "-scale-x-100",
+        className,
+      )}
     />
   );
 }
 
 // ------------------------------------------------------------------ studio
 export function AiFashionStudio({ status }: { status: AiStatus }) {
-  if (status.mode === "snapshot") {
-    return <SnapshotAiStudio status={status} />;
-  }
-  return <RealtimeAiStudio status={status} />;
+  // Jonli (Decart) rejim faqat u sozlanganda; aks holda do'kon + kiyinish xonasi (AI o'chiq bo'lsa ham ko'rinadi).
+  if (status.enabled && status.mode === "realtime")
+    return <RealtimeAiStudio status={status} />;
+  return <SnapshotAiStudio status={status} />;
 }
 
+const MODEL_KEY = "mg_tryon_model";
+
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(query);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(query).matches,
+    () => true,
+  );
+}
+
+/** CSP connect-src fetch(data:) ga ruxsat bermaydi, shuning uchun data URL qo'lda Blob'ga aylantiriladi. */
+function dataUrlToBlob(url: string): Blob {
+  const [head, b64] = url.split(",");
+  const mime = /data:([^;]+)/.exec(head)?.[1] ?? "image/jpeg";
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+/** Model rasmi: 1440 px gacha kichraytirilgan JPEG (sessionStorage'ga sig'adi). */
+function toModelPhoto(
+  src: CanvasImageSource,
+  w: number,
+  h: number,
+  mirror: boolean,
+): string {
+  const s = Math.min(1, 1440 / Math.max(w, h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(w * s);
+  canvas.height = Math.round(h * s);
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    if (mirror) {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+  }
+  return canvas.toDataURL("image/jpeg", 0.9);
+}
+
+type Look = {
+  url: string;
+  videoUrl?: string;
+  lookId?: string;
+  garment: Garment;
+};
+
+/**
+ * Do'kon + kiyinish xonasi. Foydalanuvchi bir marta o'z rasmini qo'shadi (yuklaydi yoki kamerada tushadi);
+ * shundan keyin kartochkadagi ilgich bosilganda xona chapdan ochiladi va AI kiyimni shu rasmga kiydiradi.
+ * Natijalar kiyim bo'yicha eslab qolinadi: qayta bosilsa darhol ko'rinadi. AI o'chiq bo'lsa xona kiyimni
+ * katta ko'rsatadi (va AR qatlami bo'lsa, AR kameraga yo'naltiradi).
+ */
 function SnapshotAiStudio({ status }: { status: AiStatus }) {
-  const videoLeft = status.quota?.video_left;
+  const aiOn = status.enabled;
   const photoLeft = status.quota?.photo_left;
-  const [consent, setConsent] = useState(false);
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const [cameraError, setCameraError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<Garment | null>(null);
-  const [rendering, setRendering] = useState(false);
-  const [renderingMode, setRenderingMode] = useState<"photo" | "video">("photo");
-  const [recordingSec, setRecordingSec] = useState<number | null>(null);
-  const [renderError, setRenderError] = useState<unknown>(null);
-  const [result, setResult] = useState<{
-    url: string;
-    videoUrl?: string;
-    lookId?: string;
-    garment: Garment;
-    latencyMs: number;
-  } | null>(null);
-  /** "Sotib olish" oynasi: kartochkadagi savatdan yoki natijadan ochiladi. */
-  const [buy, setBuy] = useState<{ garment: Garment; lookId: string | null } | null>(null);
-  /** Shu seansda kiyib ko'rilgan kiyimlar (kiyinish xonasidagi lenta). */
-  const [tried, setTried] = useState<{ garment: Garment; url: string; videoUrl?: string; lookId?: string }[]>([]);
-  /** fast pipeline: the dressed photo is on screen while the video is still being made. */
-  const [videoPending, setVideoPending] = useState(false);
-  const runRef = useRef(0);
-  const showResult = (r: NonNullable<typeof result>) => {
-    setResult(r);
-    setTried((prev) =>
-      [{ garment: r.garment, url: r.url, videoUrl: r.videoUrl, lookId: r.lookId }, ...prev.filter((t) => t.garment.id !== r.garment.id)].slice(0, 8),
-    );
-  };
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const stageRef = useRef<HTMLElement | null>(null);
+  const videoLeft = status.quota?.video_left;
+  const wide = useMedia("(min-width: 1024px)");
   const queryClient = useQueryClient();
-  const saveLook = useSaveLook();
   const allAiGarments = useAiGarments(null);
 
-  // Auto-select garment if navigated from /kiyib-korish?garment=<id>
+  const [selected, setSelected] = useState<Garment | null>(null);
+  const [model, setModel] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem(MODEL_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [consent, setConsent] = useState(() => model !== null);
+  const [looks, setLooks] = useState<Record<string, Look>>({});
+  const [order, setOrder] = useState<string[]>([]);
+  const [rendering, setRendering] = useState<{
+    garment: Garment;
+    mode: "photo" | "video";
+  } | null>(null);
+  const [renderError, setRenderError] = useState<unknown>(null);
+  const [camera, setCamera] = useState<{
+    stream: MediaStream;
+    purpose: "photo" | "video";
+  } | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [recordingSec, setRecordingSec] = useState<number | null>(null);
+  const [videoPending, setVideoPending] = useState(false);
+  const [buy, setBuy] = useState<{
+    garment: Garment;
+    lookId: string | null;
+  } | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  // /kiyib-korish?garment=<id> dan kelinsa, o'sha kiyim xonada ochiladi.
   useEffect(() => {
     if (selected || typeof window === "undefined") return;
-    const preselectedId = new URLSearchParams(window.location.search).get("garment");
+    const preselectedId = new URLSearchParams(window.location.search).get(
+      "garment",
+    );
     if (!preselectedId) return;
-    const match = allAiGarments.data?.results.find((g) => g.id === preselectedId);
+    const match = allAiGarments.data?.results.find(
+      (g) => g.id === preselectedId,
+    );
     if (match) setSelected(match);
   }, [allAiGarments.data, selected]);
 
-  useEffect(() => {
-    return () => {
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-  }, [stream]);
+  useEffect(
+    () => () => camera?.stream.getTracks().forEach((t) => t.stop()),
+    [camera],
+  );
 
-  const openCamera = async () => {
-    if (!selected) return;
-    setCameraError(null);
-    setResult(null);
+  const busy = rendering !== null || recordingSec !== null;
+  const look = selected ? looks[selected.id] : undefined;
+
+  const remember = (l: Look) => {
+    setLooks((prev) => ({ ...prev, [l.garment.id]: l }));
+    setOrder((prev) =>
+      [l.garment.id, ...prev.filter((id) => id !== l.garment.id)].slice(0, 8),
+    );
+  };
+
+  const refreshStatus = () =>
+    void queryClient.invalidateQueries({ queryKey: ["tryon", "ai", "status"] });
+
+  const renderPhoto = async (garment: Garment, photo: string) => {
+    if (!aiOn || photoLeft === 0) return;
+    setRendering({ garment, mode: "photo" });
+    setRenderError(null);
     try {
-      const s = await navigator.mediaDevices.getUserMedia({
+      const out = await aiApi.render(dataUrlToBlob(photo), garment.id);
+      remember({ url: out.image, lookId: out.look_id, garment });
+      void queryClient.invalidateQueries({ queryKey: ["tryon", "looks"] });
+    } catch (err) {
+      setRenderError(err);
+    } finally {
+      setRendering(null);
+      refreshStatus();
+    }
+  };
+
+  const pick = (g: Garment) => {
+    setSelected(g);
+    setRenderError(null);
+    if (!looks[g.id] && model && !camera) void renderPhoto(g, model);
+  };
+
+  const closeCamera = () => {
+    camera?.stream.getTracks().forEach((t) => t.stop());
+    setCamera(null);
+  };
+
+  const closeRoom = () => {
+    closeCamera();
+    setSelected(null);
+    setRenderError(null);
+  };
+
+  const saveModel = (url: string) => {
+    setModel(url);
+    setLooks({});
+    setOrder([]);
+    try {
+      sessionStorage.setItem(MODEL_KEY, url);
+    } catch {
+      /* xotira to'la: rasm faqat shu sahifada qoladi */
+    }
+    if (selected) void renderPhoto(selected, url);
+  };
+
+  const openCamera = async (purpose: "photo" | "video") => {
+    setCameraError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { facingMode: "user", width: { ideal: 1080 }, height: { ideal: 1440 } },
+        video: {
+          facingMode: "user",
+          width: { ideal: 1080 },
+          height: { ideal: 1440 },
+        },
       });
-      setStream(s);
+      setCamera({ stream, purpose });
     } catch {
       setCameraError("Kameraga ruxsat berilmadi yoki kamera topilmadi.");
     }
   };
 
-  const stopCamera = () => {
-    stream?.getTracks().forEach((t) => t.stop());
-    setStream(null);
-  };
-
-  const tryOnNow = async (garment: Garment | null) => {
+  const snapPhoto = () => {
     const video = videoRef.current;
-    if (!garment || !video || !video.videoWidth) return;
-    setRenderingMode("photo");
-    setRendering(true);
-    setRenderError(null);
-    saveLook.reset();
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.translate(canvas.width, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0);
-      }
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.94));
-      if (!blob) throw new Error("Kadrni olib bo'lmadi.");
-      const out = await aiApi.render(blob, garment.id);
-      showResult({ url: out.image, lookId: out.look_id, garment, latencyMs: out.latency_ms });
-      void queryClient.invalidateQueries({ queryKey: ["tryon", "looks"] });
-    } catch (err) {
-      setRenderError(err);
-    } finally {
-      setRendering(false);
-      void queryClient.invalidateQueries({ queryKey: ["tryon", "ai", "status"] });
-    }
+    if (!video?.videoWidth) return;
+    const url = toModelPhoto(video, video.videoWidth, video.videoHeight, true);
+    closeCamera();
+    saveModel(url);
   };
 
-  const tryOnVideo = async (garment: Garment | null) => {
-    if (!garment || !stream || typeof MediaRecorder === "undefined") return;
+  const onFile = (file: File | undefined) => {
+    if (!file) return;
+    const src = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(src);
+      saveModel(toModelPhoto(img, img.naturalWidth, img.naturalHeight, false));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(src);
+      setCameraError("Rasmni o'qib bo'lmadi. JPG yoki PNG tanlang.");
+    };
+    img.src = src;
+  };
+
+  const recordVideo = async (garment: Garment) => {
+    const stream = camera?.stream;
+    if (!stream || typeof MediaRecorder === "undefined") return;
     setRenderError(null);
-    saveLook.reset();
-    const mimeCandidates = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
-    const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
+    const mimeType = [
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm",
+      "video/mp4",
+    ].find((m) => MediaRecorder.isTypeSupported(m));
     const chunks: BlobPart[] = [];
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const recorder = new MediaRecorder(
+      stream,
+      mimeType ? { mimeType } : undefined,
+    );
     recorder.ondataavailable = (e) => {
       if (e.data && e.data.size > 0) chunks.push(e.data);
     };
-
     const recorded = new Promise<Blob>((resolve, reject) => {
-      recorder.onerror = () => reject(new Error("Video yozishda xatolik yuz berdi."));
-      recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
+      recorder.onerror = () =>
+        reject(new Error("Video yozishda xatolik yuz berdi."));
+      recorder.onstop = () =>
+        resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
     });
-
     setRecordingSec(4);
     recorder.start(250);
     let left = 4;
@@ -312,23 +500,20 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
 
     try {
       const videoBlob = await recorded;
-      setRenderingMode("video");
-      setRendering(true);
-      const run = ++runRef.current;
+      closeCamera();
+      setRendering({ garment, mode: "video" });
       const out = await aiApi.renderVideo(videoBlob, garment.id, (job) => {
-        if (run !== runRef.current || !job.preview_url || job.status === "DONE") return;
-        // the photo is ready (~20 s): show it now, the video follows in about a minute
-        showResult({ url: job.preview_url, lookId: job.look_id, garment, latencyMs: 0 });
+        if (!job.preview_url || job.status === "DONE") return;
+        // rasm (~20 s) tayyor: darhol ko'rsatamiz, video taxminan bir daqiqadan keyin keladi
+        remember({ url: job.preview_url, lookId: job.look_id, garment });
         setVideoPending(true);
-        setRendering(false);
+        setRendering(null);
       });
-      if (run !== runRef.current) return; // the user started over meanwhile
-      showResult({
+      remember({
         url: out.poster_url,
         videoUrl: out.video_url,
         lookId: out.look_id,
         garment,
-        latencyMs: out.latency_ms,
       });
       void queryClient.invalidateQueries({ queryKey: ["tryon", "looks"] });
     } catch (err) {
@@ -336,321 +521,477 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
     } finally {
       window.clearInterval(timer);
       setRecordingSec(null);
-      setRendering(false);
+      setRendering(null);
       setVideoPending(false);
-      void queryClient.invalidateQueries({ queryKey: ["tryon", "ai", "status"] });
+      refreshStatus();
     }
   };
 
+  const tried = order.map((id) => looks[id]).filter(Boolean);
 
-  const pickGarment = (g: Garment) => {
-    setSelected(g);
-    setResult(null);
-    setRenderError(null);
-    if (window.matchMedia("(max-width: 1023px)").matches) stageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const roomBody = selected && (
+    <div className="flex flex-col gap-3">
+      <FittingRoomHeader selected={selected} onClose={closeRoom} />
 
-  const downloadResult = () => {
-    if (!result?.lookId) return;
-    const a = document.createElement("a");
-    a.href = aiApi.downloadUrl(result.lookId);
-    a.download = `marosimgo-look-${result.lookId.slice(0, 8)}.jpg`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  };
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[26px] bg-neutral-950 shadow-[0_30px_70px_-40px_rgb(15_23_42/0.9)] ring-1 ring-white/10">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div
+            key={
+              camera
+                ? "camera"
+                : look
+                  ? `look-${selected.id}-${look.videoUrl ? "v" : "p"}`
+                  : model
+                    ? "model"
+                    : `poster-${selected.id}`
+            }
+            initial={{ opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-0"
+          >
+            {camera ? (
+              <StreamVideo
+                stream={camera.stream}
+                mirrored
+                videoRef={videoRef}
+              />
+            ) : look?.videoUrl ? (
+              <video
+                src={look.videoUrl}
+                poster={look.url}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="h-full w-full object-cover"
+              />
+            ) : look ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- AI natijasi */
+              <img
+                src={look.url}
+                alt={`${selected.name} — sizda`}
+                className="h-full w-full object-cover"
+              />
+            ) : model ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- foydalanuvchining o'z rasmi (data URL) */
+              <img
+                src={model}
+                alt="Sizning rasmingiz"
+                className={cn(
+                  "h-full w-full object-cover transition duration-500",
+                  rendering && "scale-105 blur-md brightness-50",
+                )}
+              />
+            ) : (
+              <div className="h-full w-full bg-[radial-gradient(90%_70%_at_50%_30%,#ffffff,#f3eee7_70%,#e9e1d6)]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- media from the API */}
+                <img
+                  src={
+                    selected.cover_image ?? selected.ai_reference_image ?? ""
+                  }
+                  alt={selected.name}
+                  className="absolute inset-0 m-auto h-[80%] w-[80%] object-contain mix-blend-multiply"
+                />
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
 
-  const saveResult = async () => {
-    if (!result) return;
-    const res = await fetch(result.url);
-    const blob = await res.blob();
-    saveLook.mutate({ image: blob, garment: result.garment.id, session: null });
-  };
-
-  return (
-    <div className="flex flex-col gap-6">
-     <div className="grid gap-6 lg:grid-cols-[minmax(340px,420px)_minmax(0,1fr)] lg:items-start">
-      {/* -------------------------------------------------- chap: kiyinish xonasi */}
-      <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
-        <FittingRoomHeader
-          selected={selected}
-          onClose={
-            selected
-              ? () => {
-                  runRef.current += 1;
-                  setVideoPending(false);
-                  setResult(null);
-                  setSelected(null);
-                  stopCamera();
-                }
-              : undefined
-          }
-        />
-      <section
-        ref={stageRef}
-        aria-label="AI kiyib ko'rish"
-        className="relative scroll-mt-4 overflow-hidden rounded-[28px] bg-neutral-950 shadow-[0_30px_80px_-40px_rgb(15_23_42/0.8)] ring-1 ring-white/10"
-      >
-        <div className="relative aspect-[3/4] w-full">
-          {result?.videoUrl ? (
-            <video
-              src={result.videoUrl}
-              poster={result.url}
-              autoPlay
-              loop
-              controls
-              playsInline
-              className="h-full w-full bg-black object-contain"
-            />
-          ) : result ? (
-            /* eslint-disable-next-line @next/next/no-img-element -- data URL from OpenAI try-on */
-            <img src={result.url} alt={result.garment.name} className="h-full w-full object-contain bg-black" />
-          ) : stream ? (
-            <StreamVideo
-              stream={stream}
-              mirrored
-              videoRef={videoRef}
-              className={cn("transition", rendering && "scale-105 blur-md brightness-50")}
-            />
-          ) : (
-            <div className="brand-gradient absolute inset-0 opacity-30" />
-          )}
-
-          {/* top bar */}
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">
+        {/* holat */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">
+          <span className="inline-flex max-w-[80%] items-center gap-2 truncate rounded-full bg-black/50 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/15">
             <span
-              role="status"
-              aria-live="polite"
-              className="inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/15"
-            >
-              <span className={cn("size-2 rounded-full", rendering ? "animate-pulse bg-amber-400" : result ? "bg-emerald-400" : stream ? "bg-sky-400" : "bg-white/50")} />
-              {rendering
-                ? "AI tanlangan kiyimni kiydirmoqda..."
-                : result
-                  ? `Tayyor · ${result.garment.name}`
-                  : stream && selected
-                    ? `2-qadam: Rasmga tushing · ${selected.name}`
-                    : selected
-                      ? `Tanlangan kiyim: ${selected.name}`
-                      : "1-qadam: Kolleksiyadan kiyim tanlang"}
+              className={cn(
+                "size-2 shrink-0 rounded-full",
+                rendering
+                  ? "animate-pulse bg-amber-400"
+                  : look
+                    ? "bg-emerald-400"
+                    : camera
+                      ? "bg-sky-400"
+                      : "bg-white/50",
+              )}
+            />
+            {rendering
+              ? "AI kiydirmoqda..."
+              : look
+                ? "Sizda shunday ko'rinadi"
+                : camera
+                  ? camera.purpose === "video"
+                    ? "Video uchun tayyor turing"
+                    : "To'liq bo'yingiz ko'rinsin"
+                  : model
+                    ? "Sizning rasmingiz"
+                    : "Kiyim"}
+          </span>
+        </div>
+
+        {/* kiyim belgisi: natija ustida qaysi kiyim ekanligi */}
+        {(look || (model && !camera)) && (
+          <div className="absolute right-3 bottom-3 size-16 overflow-hidden rounded-2xl bg-white/90 p-1 shadow-lg ring-1 ring-black/5">
+            {/* eslint-disable-next-line @next/next/no-img-element -- media from the API */}
+            <img
+              src={selected.cover_image ?? selected.ai_reference_image ?? ""}
+              alt=""
+              className="size-full object-contain mix-blend-multiply"
+            />
+          </div>
+        )}
+
+        {rendering && (
+          <Busy
+            title={
+              rendering.mode === "video"
+                ? `${rendering.garment.name} — video tayyorlanmoqda`
+                : `${rendering.garment.name} kiydirilmoqda`
+            }
+            note={
+              rendering.mode === "video"
+                ? VIDEO_LOADER_NOTES
+                : PHOTO_LOADER_NOTES
+            }
+          />
+        )}
+
+        {recordingSec !== null && (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/25 text-white">
+            <span className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-4 py-1.5 text-sm font-bold shadow-lg">
+              <span className="size-2.5 animate-pulse rounded-full bg-white" />
+              Video yozilmoqda · {recordingSec}s
             </span>
-            <span className="rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white/80 backdrop-blur-md">
-              {status.model}
+            <p className="rounded-full bg-black/55 px-3 py-1 text-xs">
+              Sekin chapga va o&apos;ngga burilib turing
+            </p>
+          </div>
+        )}
+
+        {videoPending && (
+          <div className="pointer-events-none absolute inset-x-0 top-12 flex justify-center">
+            <span className="inline-flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md">
+              <Loader2Icon className="size-3.5 animate-spin" aria-hidden />{" "}
+              Video tayyorlanmoqda (≈1 daqiqa)
             </span>
           </div>
+        )}
 
-          {/* Selected garment mini preview while camera is open */}
-          {selected && stream && !result && !rendering && (
-            <div className="absolute top-14 right-3 flex items-center gap-2 rounded-2xl bg-black/55 p-1.5 pr-3 text-white backdrop-blur-md ring-1 ring-white/20">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={selected.cover_image ?? selected.ai_reference_image ?? ""}
-                alt={selected.name}
-                className="size-12 rounded-xl bg-white object-contain"
-              />
-              <div className="max-w-32">
-                <p className="text-[10px] text-white/70">Tanlangan kiyim</p>
-                <p className="truncate text-xs font-bold">{selected.name}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Overlay before camera opens */}
-          {!stream && !result && (
-            <Panel
-              icon={selected ? <CameraIcon /> : <ShirtIcon />}
-              title={selected ? "2-qadam: Kamerani yoqib rasmga tushing" : "1-qadam: Avval kiyim tanlang"}
+        {/* kamera boshqaruvi */}
+        {camera && recordingSec === null && (
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-4 bg-gradient-to-t from-black/75 to-transparent p-4 pt-12">
+            <button
+              type="button"
+              onClick={closeCamera}
+              className="rounded-full bg-black/50 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/20"
             >
-              {selected ? (
-                <>
-                  <div className="mx-auto flex items-center gap-3 rounded-2xl bg-white/10 p-2 text-left">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={selected.cover_image ?? selected.ai_reference_image ?? ""}
-                      alt={selected.name}
-                      className="size-14 shrink-0 rounded-xl bg-white object-contain"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-[11px] text-white/70">Tanlangan kiyim:</p>
-                      <p className="truncate text-sm font-bold text-white">{selected.name}</p>
-                    </div>
-                  </div>
-                  <p className="text-xs">
-                    Kamerani yoqing, tik va yorug&apos; joyda turing, so&apos;ng suratga oling — AI aynan shu kiyimni
-                    yuzingizni o&apos;zgartirmasdan ustingizda ko&apos;rsatadi.
-                  </p>
-                  {cameraError && <p className="text-xs text-rose-300">{cameraError}</p>}
-                  <label className="flex items-start gap-2 text-left text-white">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 size-4 accent-blue-500"
-                      checked={consent}
-                      onChange={(e) => setConsent(e.target.checked)}
-                    />
-                    <span>Kamera va AI qayta ishlashga roziman</span>
-                  </label>
-                  <Button size="lg" className="w-full" disabled={!consent} onClick={openCamera}>
-                    <CameraIcon /> Kamerani yoqish
-                  </Button>
-                </>
-              ) : (
-                <p>
-                  Kolleksiyadagi kiyimning ilgich belgisini bosing — kiyim shu xonaga o&apos;tadi, so&apos;ng
-                  kamerani yoqasiz.
-                </p>
-              )}
-            </Panel>
-          )}
-
-          {recordingSec !== null && (
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/25 text-white">
-              <span className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-4 py-1.5 text-sm font-bold shadow-lg">
-                <span className="size-2.5 animate-pulse rounded-full bg-white" />
-                Video yozilmoqda · {recordingSec}s
-              </span>
-              <p className="rounded-full bg-black/55 px-3 py-1 text-xs">Sekin chapga va o&apos;ngga burilib turing</p>
-            </div>
-          )}
-
-          {videoPending && (
-            <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-              <span className="inline-flex items-center gap-2 rounded-full bg-black/60 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/20">
-                <Loader2Icon className="size-3.5 animate-spin" aria-hidden /> Rasm tayyor · video tayyorlanmoqda (≈1 daqiqa)
-              </span>
-            </div>
-          )}
-
-          {rendering && (
-            <Busy
-              title={
-                renderingMode === "video"
-                  ? `${selected?.name ?? "Kiyim"} — Video Try-On tayyorlanmoqda`
-                  : `${selected?.name ?? "Kiyim"} kiydirilmoqda`
+              Bekor qilish
+            </button>
+            <button
+              type="button"
+              onClick={
+                camera.purpose === "video"
+                  ? () => void recordVideo(selected)
+                  : snapPhoto
               }
-              note={renderingMode === "video" ? VIDEO_LOADER_NOTES : PHOTO_LOADER_NOTES}
-            />
-          )}
-
-          {/* bottom controls */}
-          {stream && !rendering && recordingSec === null && (
-            <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-2 bg-gradient-to-t from-black/80 to-transparent p-4 pt-10">
-              {result ? (
-                <>
-                  <Button
-                    variant="outline"
-                    className="border-white/30 bg-white/15 text-white"
-                    onClick={() => {
-                      runRef.current += 1;
-                      setVideoPending(false);
-                      setResult(null);
-                    }}
-                  >
-                    <RefreshCwIcon /> Qayta tushish
-                  </Button>
-                  {result.lookId ? (
-                    <Button variant="outline" className="border-white/30 bg-white/15 text-white" onClick={downloadResult}>
-                      <DownloadIcon />
-                      {result.videoUrl
-                        ? "Videoni yuklab olish (MP4)"
-                        : status.is_premium
-                          ? "Yuklab olish (Premium)"
-                          : "Yuklab olish (MarosimGo)"}
-                    </Button>
-                  ) : !saveLook.isSuccess ? (
-                    <Button variant="outline" className="border-white/30 bg-white/15 text-white" loading={saveLook.isPending} onClick={saveResult}>
-                      <BookmarkIcon /> Saqlash
-                    </Button>
-                  ) : null}
-                  {!isSample(result.garment) && (
-                    <Button size="lg" onClick={() => setBuy({ garment: result.garment, lookId: result.lookId ?? null })}>
-                      <ShoppingBagIcon /> Sotib olish
-                    </Button>
-                  )}
-                </>
-              ) : (
-                <>
-                  {status.is_premium ? (
-                    <Button size="lg" onClick={() => void tryOnVideo(selected)} disabled={!selected || videoLeft === 0}>
-                      <VideoIcon /> {videoLeft === 0 ? "Video: bu oy limiti tugadi" : `Video Try-On (4 soniya) · ${videoLeft} ta`}
-                    </Button>
-                  ) : (
-                    <Link
-                      href="/obuna"
-                      className="inline-flex h-11 items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-5 text-sm font-bold text-white shadow-lg"
-                    >
-                      <CrownIcon className="size-4" aria-hidden /> Video Try-On — Premium
-                    </Link>
-                  )}
-                  <Button
-                    variant="outline"
-                    className="border-white/30 bg-white/15 text-white"
-                    onClick={() => void tryOnNow(selected)}
-                    disabled={!selected || photoLeft === 0}
-                  >
-                    <CameraIcon /> {photoLeft === 0 ? "Rasm: bu oy limiti tugadi" : `Rasm (tez)${photoLeft !== undefined ? ` · ${photoLeft} ta` : ""}`}
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={stopCamera}
-                    className="rounded-full bg-black/50 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/20 hover:bg-black/70"
-                  >
-                    <CircleStopIcon className="mr-1 inline size-4" /> O&apos;chirish
-                  </button>
-                </>
+              aria-label={
+                camera.purpose === "video" ? "Video yozish" : "Suratga olish"
+              }
+              className={cn(
+                "grid size-16 place-items-center rounded-full shadow-xl ring-4 ring-white/30 transition active:scale-90",
+                camera.purpose === "video"
+                  ? "bg-rose-600 text-white"
+                  : "bg-white text-neutral-900",
               )}
-            </div>
-          )}
-        </div>
-      </section>
+            >
+              {camera.purpose === "video" ? (
+                <VideoIcon className="size-7" />
+              ) : (
+                <CameraIcon className="size-7" />
+              )}
+            </button>
+            <span className="w-[84px]" aria-hidden />
+          </div>
+        )}
 
-      <TriedStrip
-        items={tried}
-        activeId={result?.garment.id ?? null}
-        disabled={rendering || recordingSec !== null}
-        onShow={(t) => {
-          runRef.current += 1;
-          setVideoPending(false);
-          setSelected(t.garment);
-          setResult({ url: t.url, videoUrl: t.videoUrl, lookId: t.lookId, garment: t.garment, latencyMs: 0 });
+        {/* AI o'chirilgan yoki rasm yo'q: birinchi qadam */}
+        {!camera && !look && !rendering && !model && (
+          <div className="absolute inset-x-3 bottom-3 rounded-3xl bg-black/65 p-4 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-xl">
+            {aiOn ? (
+              <>
+                <p className="text-sm font-bold">Rasmingizni qo&apos;shing</p>
+                <p className="mt-1 text-xs text-white/75">
+                  Bir marta to&apos;liq bo&apos;yli rasmingizni qo&apos;shing —
+                  keyin har bir kiyimning ilgichini bossangiz, AI uni sizga
+                  kiydiradi.
+                </p>
+                <label className="mt-3 flex items-start gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 size-4 accent-rose-500"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                  />
+                  <span>Rasmim AI yordamida qayta ishlanishiga roziman</span>
+                </label>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button
+                    size="sm"
+                    disabled={!consent}
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <ImagesIcon /> Rasm yuklash
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-white/30 bg-white/10 text-white"
+                    disabled={!consent}
+                    onClick={() => void openCamera("photo")}
+                  >
+                    <CameraIcon /> Suratga olish
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-bold">
+                  AI kiyib ko&apos;rish hozircha yoqilmagan
+                </p>
+                <p className="mt-1 text-xs text-white/75">
+                  Kiyimni kolleksiyada ko&apos;rib, buyurtma qilishingiz mumkin.
+                </p>
+                {selected.tryon_ready && (
+                  <Link href="/kiyib-korish" className="mt-3 inline-flex">
+                    <Button size="sm">
+                      <ShirtIcon /> AR kamerada kiyib ko&apos;rish
+                    </Button>
+                  </Link>
+                )}
+              </>
+            )}
+            {cameraError && (
+              <p className="mt-2 text-xs text-rose-300">{cameraError}</p>
+            )}
+          </div>
+        )}
+
+        {/* rasm bor, lekin natija yo'q (limit tugagan yoki xato) */}
+        {!camera && !look && !rendering && model && aiOn && (
+          <div className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent p-4 pt-12">
+            <Button
+              onClick={() => void renderPhoto(selected, model)}
+              disabled={photoLeft === 0}
+            >
+              <SparklesIcon />{" "}
+              {photoLeft === 0 ? "Bu oy rasm limiti tugadi" : "Kiyib ko'rish"}
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => {
+          onFile(e.target.files?.[0]);
+          e.target.value = "";
         }}
       />
 
-      {status.quota && (
+      {/* amallar */}
+      <div className="flex flex-wrap items-center gap-2">
+        {!isSample(selected) && (
+          <Button
+            onClick={() =>
+              setBuy({ garment: selected, lookId: look?.lookId ?? null })
+            }
+          >
+            <ShoppingBagIcon /> Sotib olish
+          </Button>
+        )}
+        {look?.lookId && (
+          <a
+            href={aiApi.downloadUrl(look.lookId)}
+            download={`marosimgo-look-${look.lookId.slice(0, 8)}.${look.videoUrl ? "mp4" : "jpg"}`}
+            className="glass inline-flex h-10 items-center gap-1.5 rounded-2xl px-3.5 text-sm font-semibold"
+          >
+            <DownloadIcon className="size-4" /> Yuklab olish
+          </a>
+        )}
+        {aiOn &&
+          !camera &&
+          (status.is_premium ? (
+            <button
+              type="button"
+              disabled={busy || videoLeft === 0}
+              onClick={() => void openCamera("video")}
+              className="glass inline-flex h-10 items-center gap-1.5 rounded-2xl px-3.5 text-sm font-semibold disabled:opacity-50"
+            >
+              <VideoIcon className="size-4" />{" "}
+              {videoLeft === 0
+                ? "Video limiti tugadi"
+                : `Video · ${videoLeft ?? 0} ta`}
+            </button>
+          ) : (
+            <Link
+              href="/obuna"
+              className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-3.5 text-sm font-bold text-white"
+            >
+              <CrownIcon className="size-4" aria-hidden /> Video · Premium
+            </Link>
+          ))}
+      </div>
+
+      {model && aiOn && !camera && (
+        <div className="glass flex items-center gap-3 rounded-2xl p-2 pr-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- foydalanuvchining o'z rasmi */}
+          <img src={model} alt="" className="size-11 rounded-xl object-cover" />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold">Sizning rasmingiz</p>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {photoLeft !== undefined
+                ? `Bu oy yana ${photoLeft} ta kiyib ko'rish`
+                : "Faqat shu brauzerda saqlanadi"}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+            title="Boshqa rasm yuklash"
+            aria-label="Boshqa rasm yuklash"
+            className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
+          >
+            <ImagesIcon className="size-4" />
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void openCamera("photo")}
+            title="Qayta suratga tushish"
+            aria-label="Qayta suratga tushish"
+            className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
+          >
+            <CameraIcon className="size-4" />
+          </button>
+        </div>
+      )}
+
+      <TriedStrip
+        items={tried}
+        activeId={look ? selected.id : null}
+        disabled={busy}
+        onShow={(t) => {
+          setSelected(t.garment);
+          setRenderError(null);
+        }}
+      />
+
+      {!!renderError && <ErrorState error={renderError} />}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-start gap-6">
+        {wide && (
+          <AnimatePresence initial={false}>
+            {selected && (
+              <motion.aside
+                key="room"
+                aria-label="Kiyinish xonasi"
+                initial={{ opacity: 0, x: -56, width: 0 }}
+                animate={{ opacity: 1, x: 0, width: 400 }}
+                exit={{ opacity: 0, x: -56, width: 0 }}
+                transition={{ type: "spring", stiffness: 240, damping: 32 }}
+                className="sticky top-4 shrink-0"
+              >
+                <div className="w-[400px]">{roomBody}</div>
+              </motion.aside>
+            )}
+          </AnimatePresence>
+        )}
+        <motion.div
+          layout
+          transition={{ type: "spring", stiffness: 240, damping: 32 }}
+          className="min-w-0 flex-1"
+        >
+          <GarmentStore
+            selected={selected}
+            onTryOn={pick}
+            onBuy={(g) =>
+              setBuy({ garment: g, lookId: looks[g.id]?.lookId ?? null })
+            }
+            disabled={busy}
+          />
+        </motion.div>
+      </div>
+
+      {/* telefonda xona pastdan chiqadigan varaq */}
+      {!wide &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {selected && (
+              <>
+                <motion.div
+                  key="room-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={busy ? undefined : closeRoom}
+                  className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px]"
+                />
+                <motion.aside
+                  key="room-sheet"
+                  aria-label="Kiyinish xonasi"
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  exit={{ y: "100%" }}
+                  transition={{ type: "spring", stiffness: 300, damping: 34 }}
+                  className="fixed inset-x-0 bottom-0 z-[61] max-h-[94dvh] overflow-y-auto rounded-t-[30px] bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.5)]"
+                >
+                  <div
+                    className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border"
+                    aria-hidden
+                  />
+                  <div className="mx-auto max-w-md">{roomBody}</div>
+                </motion.aside>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+
+      {status.quota && aiOn && (
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted-foreground">
           <span>
-            Bu oy: AI video <b>{status.quota.video_left}</b>/{status.quota.video_limit} · AI rasm <b>{status.quota.photo_left}</b>/
-            {status.quota.photo_limit}
+            Bu oy: AI video <b>{status.quota.video_left}</b>/
+            {status.quota.video_limit} · AI rasm{" "}
+            <b>{status.quota.photo_left}</b>/{status.quota.photo_limit}
           </span>
           {!status.is_premium && (
-            <Link href="/obuna" className="font-semibold text-brand underline-offset-2 hover:underline">
+            <Link
+              href="/obuna"
+              className="font-semibold text-brand underline-offset-2 hover:underline"
+            >
               Premium: oyiga 2 ta AI video va 15 ta rasm →
             </Link>
           )}
         </p>
       )}
 
-      {result && !status.is_premium && (
-        <p className="text-center text-xs text-muted-foreground">
-          Oddiy rejimda yuklab olingan rasmga <strong>MarosimGo</strong> logosi qo&apos;yiladi. Premium obunada rasm
-          logosiz yuklab olinadi.
-        </p>
+      {buy && (
+        <BuyGarmentModal
+          garment={buy.garment}
+          lookId={buy.lookId}
+          onClose={() => setBuy(null)}
+        />
       )}
 
-      {!!renderError && <ErrorState error={renderError} />}
-      </aside>
-
-      {/* -------------------------------------------------- o'ng: kolleksiya */}
-      <GarmentStore
-        selected={selected}
-        onTryOn={pickGarment}
-        onBuy={(g) => setBuy({ garment: g, lookId: result?.garment.id === g.id ? (result.lookId ?? null) : null })}
-        disabled={rendering || recordingSec !== null}
-      />
-     </div>
-
-      {buy && <BuyGarmentModal garment={buy.garment} lookId={buy.lookId} onClose={() => setBuy(null)} />}
-
-      <SavedLooks isPremium={!!status.is_premium} />
+      {aiOn && <SavedLooks isPremium={!!status.is_premium} />}
     </div>
   );
 }
@@ -668,7 +1009,8 @@ function BuyGarmentModal({
 }) {
   const { data: me } = useMe();
   const sizes = garment.sizes.length > 0 ? garment.sizes : DEFAULT_SIZES;
-  const colors = garment.colors.length > 0 ? garment.colors : [{ name: "Asl rang" }];
+  const colors =
+    garment.colors.length > 0 ? garment.colors : [{ name: "Asl rang" }];
   const [size, setSize] = useState(sizes[0] ?? "M");
   const [color, setColor] = useState(colors[0]?.name ?? "");
   const [quantity, setQuantity] = useState(1);
@@ -676,7 +1018,9 @@ function BuyGarmentModal({
     me ? `${me.first_name ?? ""} ${me.last_name ?? ""}`.trim() : "",
   );
   const [customerPhone, setCustomerPhone] = useState(me?.phone_number ?? "");
-  const [deliveryType, setDeliveryType] = useState<"DELIVERY" | "PICKUP">("DELIVERY");
+  const [deliveryType, setDeliveryType] = useState<"DELIVERY" | "PICKUP">(
+    "DELIVERY",
+  );
   const [deliveryAddress, setDeliveryAddress] = useState(me?.address ?? "");
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD">("CASH");
   const [notes, setNotes] = useState("");
@@ -696,7 +1040,8 @@ function BuyGarmentModal({
       customer_name: customerName.trim(),
       customer_phone: customerPhone.trim(),
       delivery_type: deliveryType,
-      delivery_address: deliveryType === "DELIVERY" ? deliveryAddress.trim() : "",
+      delivery_address:
+        deliveryType === "DELIVERY" ? deliveryAddress.trim() : "",
       payment_method: paymentMethod,
       notes: notes.trim(),
     });
@@ -704,7 +1049,7 @@ function BuyGarmentModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-label="Kiyim sotib olish"
@@ -718,19 +1063,32 @@ function BuyGarmentModal({
           <div className="flex items-center gap-3">
             {garment.cover_image && (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={garment.cover_image} alt={garment.name} className="size-16 rounded-2xl bg-white object-contain p-1" />
+              <img
+                src={garment.cover_image}
+                alt={garment.name}
+                className="size-16 rounded-2xl bg-white object-contain p-1"
+              />
             )}
             <div>
               <h2 className="text-base font-extrabold">{garment.name}</h2>
               <p className="text-xs text-muted-foreground">
-                {[garment.brand, garment.material].filter(Boolean).join(" · ") || garment.category.name}
+                {[garment.brand, garment.material]
+                  .filter(Boolean)
+                  .join(" · ") || garment.category.name}
               </p>
               <p className="mt-0.5 text-sm font-bold text-brand">
-                {unitPrice > 0 ? `${Math.round(unitPrice).toLocaleString("uz-UZ")} so'm` : "Kelishilgan narx"}
+                {unitPrice > 0
+                  ? `${Math.round(unitPrice).toLocaleString("uz-UZ")} so'm`
+                  : "Kelishilgan narx"}
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Yopish" className="rounded-full p-1.5 hover:bg-muted">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Yopish"
+            className="rounded-full p-1.5 hover:bg-muted"
+          >
             <XIcon className="size-5" />
           </button>
         </div>
@@ -738,10 +1096,13 @@ function BuyGarmentModal({
         {createOrder.isSuccess ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <CheckCircle2Icon className="size-12 text-emerald-500" />
-            <h3 className="text-lg font-extrabold">Buyurtmangiz qabul qilindi!</h3>
+            <h3 className="text-lg font-extrabold">
+              Buyurtmangiz qabul qilindi!
+            </h3>
             <p className="text-sm text-muted-foreground">
-              Operatorimiz tez orada <strong>{customerPhone}</strong> raqamiga bog&apos;lanib, o&apos;lcham ({size}) va
-              yetkazib berish tafsilotlarini tasdiqlaydi.
+              Operatorimiz tez orada <strong>{customerPhone}</strong> raqamiga
+              bog&apos;lanib, o&apos;lcham ({size}) va yetkazib berish
+              tafsilotlarini tasdiqlaydi.
             </p>
             <Button onClick={onClose}>Yopish</Button>
           </div>
@@ -749,7 +1110,9 @@ function BuyGarmentModal({
           <form onSubmit={submit} className="flex flex-col gap-3.5">
             {/* Razmer */}
             <div>
-              <label className="mb-1.5 block text-xs font-bold">Razmer tanlang *</label>
+              <label className="mb-1.5 block text-xs font-bold">
+                Razmer tanlang *
+              </label>
               <div className="flex flex-wrap gap-1.5">
                 {sizes.map((s) => (
                   <button
@@ -758,7 +1121,9 @@ function BuyGarmentModal({
                     onClick={() => setSize(s)}
                     className={cn(
                       "rounded-xl px-3 py-1.5 text-xs font-bold transition",
-                      size === s ? "brand-gradient text-white" : "glass text-foreground hover:bg-muted",
+                      size === s
+                        ? "brand-gradient text-white"
+                        : "glass text-foreground hover:bg-muted",
                     )}
                   >
                     {s}
@@ -784,13 +1149,17 @@ function BuyGarmentModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">Soni (dona)</label>
+                <label className="mb-1 block text-xs font-bold">
+                  Soni (dona)
+                </label>
                 <input
                   type="number"
                   min={1}
                   max={20}
                   value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+                  onChange={(e) =>
+                    setQuantity(Math.max(1, Number(e.target.value) || 1))
+                  }
                   className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
                 />
               </div>
@@ -799,7 +1168,9 @@ function BuyGarmentModal({
             {/* Qabul qiluvchi */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold">Ism-familiya *</label>
+                <label className="mb-1 block text-xs font-bold">
+                  Ism-familiya *
+                </label>
                 <input
                   type="text"
                   required
@@ -810,7 +1181,9 @@ function BuyGarmentModal({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">Telefon raqam *</label>
+                <label className="mb-1 block text-xs font-bold">
+                  Telefon raqam *
+                </label>
                 <input
                   type="tel"
                   required
@@ -825,10 +1198,14 @@ function BuyGarmentModal({
             {/* Yetkazib berish & To'lov */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold">Yetkazib berish</label>
+                <label className="mb-1 block text-xs font-bold">
+                  Yetkazib berish
+                </label>
                 <select
                   value={deliveryType}
-                  onChange={(e) => setDeliveryType(e.target.value as "DELIVERY" | "PICKUP")}
+                  onChange={(e) =>
+                    setDeliveryType(e.target.value as "DELIVERY" | "PICKUP")
+                  }
                   className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
                 >
                   <option value="DELIVERY">
@@ -838,10 +1215,14 @@ function BuyGarmentModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">To&apos;lov usuli</label>
+                <label className="mb-1 block text-xs font-bold">
+                  To&apos;lov usuli
+                </label>
                 <select
                   value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value as "CASH" | "CARD")}
+                  onChange={(e) =>
+                    setPaymentMethod(e.target.value as "CASH" | "CARD")
+                  }
                   className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
                 >
                   <option value="CASH">Naqd (yetkazilganda)</option>
@@ -852,7 +1233,9 @@ function BuyGarmentModal({
 
             {deliveryType === "DELIVERY" && (
               <div>
-                <label className="mb-1 block text-xs font-bold">Yetkazib berish manzili *</label>
+                <label className="mb-1 block text-xs font-bold">
+                  Yetkazib berish manzili *
+                </label>
                 <input
                   type="text"
                   required
@@ -865,7 +1248,9 @@ function BuyGarmentModal({
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-bold">Qo&apos;shimcha izoh (bo&apos;y, vazn, o&apos;lcham eslatmasi)</label>
+              <label className="mb-1 block text-xs font-bold">
+                Qo&apos;shimcha izoh (bo&apos;y, vazn, o&apos;lcham eslatmasi)
+              </label>
               <input
                 type="text"
                 value={notes}
@@ -879,9 +1264,13 @@ function BuyGarmentModal({
 
             <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
               <div>
-                <p className="text-[11px] text-muted-foreground">Jami to&apos;lov:</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Jami to&apos;lov:
+                </p>
                 <p className="text-base font-extrabold">
-                  {totalPrice > 0 ? `${Math.round(totalPrice).toLocaleString("uz-UZ")} so'm` : "Kelishilgan narx"}
+                  {totalPrice > 0
+                    ? `${Math.round(totalPrice).toLocaleString("uz-UZ")} so'm`
+                    : "Kelishilgan narx"}
                 </p>
               </div>
               <Button type="submit" size="lg" loading={createOrder.isPending}>
@@ -901,7 +1290,9 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
   const state = useStudio(session);
   const remoteRef = useRef<HTMLVideoElement | null>(null);
   const [selected, setSelected] = useState<Garment | null>(null);
-  const [capture, setCapture] = useState<{ blob: Blob; url: string } | null>(null);
+  const [capture, setCapture] = useState<{ blob: Blob; url: string } | null>(
+    null,
+  );
   const [buyGarment, setBuyGarment] = useState<Garment | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const saveLook = useSaveLook();
@@ -915,7 +1306,11 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
   useEffect(() => {
     if (!session) return;
     const onHide = () => {
-      if (document.visibilityState === "hidden" && ACTIVE.includes(session.snapshot.phase)) void session.end("PAGE_HIDDEN");
+      if (
+        document.visibilityState === "hidden" &&
+        ACTIVE.includes(session.snapshot.phase)
+      )
+        void session.end("PAGE_HIDDEN");
     };
     const onPageHide = () => void session.close();
     document.addEventListener("visibilitychange", onHide);
@@ -948,7 +1343,12 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
   const pick = (garment: Garment) => {
     setSelected(garment);
     const input = toInput(garment);
-    if (session && input && ["live", "switching", "processing"].includes(state.phase)) void session.switchGarment(input);
+    if (
+      session &&
+      input &&
+      ["live", "switching", "processing"].includes(state.phase)
+    )
+      void session.switchGarment(input);
   };
 
   const takeShot = async () => {
@@ -958,7 +1358,9 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext("2d")?.drawImage(video, 0, 0); // the AI result frame, as delivered by Decart
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.92));
+    const blob = await new Promise<Blob | null>((r) =>
+      canvas.toBlob(r, "image/jpeg", 0.92),
+    );
     if (blob) setCapture({ blob, url: URL.createObjectURL(blob) });
   };
 
@@ -968,8 +1370,13 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
     saveLook.reset();
   };
 
-  const secondsLeft = state.expiresAt && active ? Math.max(0, Math.round((state.expiresAt - now) / 1000)) : null;
-  const showRemote = !!state.remoteStream && ["live", "switching", "reconnecting"].includes(state.phase);
+  const secondsLeft =
+    state.expiresAt && active
+      ? Math.max(0, Math.round((state.expiresAt - now) / 1000))
+      : null;
+  const showRemote =
+    !!state.remoteStream &&
+    ["live", "switching", "reconnecting"].includes(state.phase);
 
   return (
     <div className="flex flex-col gap-4">
@@ -986,7 +1393,10 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
             <StreamVideo
               stream={state.localStream}
               mirrored
-              className={cn("transition", active && "scale-105 blur-md brightness-50")}
+              className={cn(
+                "transition",
+                active && "scale-105 blur-md brightness-50",
+              )}
             />
           ) : (
             <div className="brand-gradient absolute inset-0 opacity-30" />
@@ -1002,7 +1412,11 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
               <span
                 className={cn(
                   "size-2 rounded-full",
-                  state.phase === "live" ? "animate-pulse bg-emerald-400" : active ? "animate-pulse bg-amber-400" : "bg-white/50",
+                  state.phase === "live"
+                    ? "animate-pulse bg-emerald-400"
+                    : active
+                      ? "animate-pulse bg-amber-400"
+                      : "bg-white/50",
                 )}
               />
               {PHASE_LABEL[state.phase]}
@@ -1015,13 +1429,15 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
                 <span className="hidden items-center gap-1 rounded-full bg-black/45 px-2.5 py-1.5 text-[11px] font-medium text-white/85 backdrop-blur-md sm:inline-flex">
                   <GaugeIcon className="size-3.5" />
                   {state.metrics.fps} fps
-                  {state.metrics.glass_to_glass_ms !== undefined && ` · ${state.metrics.glass_to_glass_ms} ms`}
+                  {state.metrics.glass_to_glass_ms !== undefined &&
+                    ` · ${state.metrics.glass_to_glass_ms} ms`}
                 </span>
               )}
               {secondsLeft !== null && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-white backdrop-blur-md">
                   <TimerIcon className="size-3.5" />
-                  {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+                  {Math.floor(secondsLeft / 60)}:
+                  {String(secondsLeft % 60).padStart(2, "0")}
                 </span>
               )}
             </div>
@@ -1045,9 +1461,15 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
           {(active || state.phase === "camera-ready") && (
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10">
               {state.phase === "camera-ready" ? (
-                <Button size="lg" onClick={() => startAi(selected)} disabled={!selected}>
+                <Button
+                  size="lg"
+                  onClick={() => startAi(selected)}
+                  disabled={!selected}
+                >
                   <SparklesIcon />
-                  {selected ? "AI bilan kiyib ko'rish" : "Kolleksiyadan kiyim tanlang"}
+                  {selected
+                    ? "AI bilan kiyib ko'rish"
+                    : "Kolleksiyadan kiyim tanlang"}
                 </Button>
               ) : (
                 <>
@@ -1088,7 +1510,13 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
         onBuy={setBuyGarment}
         disabled={state.phase === "starting" || state.phase === "connecting"}
       />
-      {buyGarment && <BuyGarmentModal garment={buyGarment} lookId={null} onClose={() => setBuyGarment(null)} />}
+      {buyGarment && (
+        <BuyGarmentModal
+          garment={buyGarment}
+          lookId={null}
+          onClose={() => setBuyGarment(null)}
+        />
+      )}
 
       {/* -------------------------------------------------- saved looks */}
       <SavedLooks />
@@ -1111,10 +1539,16 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
               className="glass w-full max-w-md overflow-hidden rounded-3xl"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a local blob URL */}
-              <img src={capture.url} alt="AI natijasidan olingan kadr" className="max-h-[60vh] w-full object-contain bg-black" />
+              <img
+                src={capture.url}
+                alt="AI natijasidan olingan kadr"
+                className="max-h-[60vh] w-full object-contain bg-black"
+              />
               <div className="flex flex-col gap-3 p-4">
                 <p className="text-sm text-muted-foreground">
-                  {"Kadr faqat siz «Saqlash»ni bossangiz hisobingizga yuklanadi va faqat sizga ko'rinadi."}
+                  {
+                    "Kadr faqat siz «Saqlash»ni bossangiz hisobingizga yuklanadi va faqat sizga ko'rinadi."
+                  }
                 </p>
                 {saveLook.error && <ErrorState error={saveLook.error} />}
                 {saveLook.isSuccess ? (
@@ -1132,7 +1566,11 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
                     <Button
                       loading={saveLook.isPending}
                       onClick={() =>
-                        saveLook.mutate({ image: capture.blob, garment: state.garmentId ?? null, session: state.sessionId ?? null })
+                        saveLook.mutate({
+                          image: capture.blob,
+                          garment: state.garmentId ?? null,
+                          session: state.sessionId ?? null,
+                        })
                       }
                     >
                       <BookmarkIcon /> Saqlash
@@ -1149,7 +1587,15 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
 }
 
 // ------------------------------------------------------------------ overlays per phase
-function Panel({ icon, title, children }: { icon: React.ReactNode; title: string; children?: React.ReactNode }) {
+function Panel({
+  icon,
+  title,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  children?: React.ReactNode;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -1158,7 +1604,9 @@ function Panel({ icon, title, children }: { icon: React.ReactNode; title: string
       className="absolute inset-0 flex items-center justify-center p-5"
     >
       <div className="w-full max-w-sm rounded-3xl bg-white/10 p-5 text-center text-white shadow-2xl ring-1 ring-white/20 backdrop-blur-xl">
-        <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-white/15 [&_svg]:size-6">{icon}</div>
+        <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-white/15 [&_svg]:size-6">
+          {icon}
+        </div>
         <h2 className="text-lg font-bold">{title}</h2>
         <div className="mt-2 space-y-3 text-sm text-white/80">{children}</div>
       </div>
@@ -1166,8 +1614,17 @@ function Panel({ icon, title, children }: { icon: React.ReactNode; title: string
   );
 }
 
-function Busy({ title, note }: { title: string; note?: string | readonly string[] }) {
-  const notes = useMemo(() => (Array.isArray(note) ? note : note ? [note] : []), [note]);
+function Busy({
+  title,
+  note,
+}: {
+  title: string;
+  note?: string | readonly string[];
+}) {
+  const notes = useMemo(
+    () => (Array.isArray(note) ? note : note ? [note] : []),
+    [note],
+  );
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
@@ -1228,7 +1685,12 @@ function StageOverlay({
   onStart: () => void;
 }) {
   const retry = (
-    <Button variant="outline" className="border-white/30 bg-white/15 text-white" onClick={onStart} disabled={!selected}>
+    <Button
+      variant="outline"
+      className="border-white/30 bg-white/15 text-white"
+      onClick={onStart}
+      disabled={!selected}
+    >
       <RefreshCwIcon /> Qayta urinish
     </Button>
   );
@@ -1237,12 +1699,15 @@ function StageOverlay({
       return (
         <Panel icon={<ShieldCheckIcon />} title="MarosimGo AI Fashion Studio">
           <p>
-            Kamerangiz tasviri jonli ravishda AI xizmatiga (Decart) yuboriladi va siz tanlagan kiyimda qaytariladi.
-            Video serverlarimizda saqlanmaydi; kadr faqat siz «Saqlash»ni bossangiz saqlanadi.
+            Kamerangiz tasviri jonli ravishda AI xizmatiga (Decart) yuboriladi
+            va siz tanlagan kiyimda qaytariladi. Video serverlarimizda
+            saqlanmaydi; kadr faqat siz «Saqlash»ni bossangiz saqlanadi.
           </p>
           <p className="text-xs text-white/60">
-            Bugun: {Math.floor(status.seconds_left_today / 60)} daqiqa · {status.sessions_left_today} ta seans qoldi.
-            {" Bir seans ko'pi bilan "}{Math.round(status.max_session_seconds / 60)} daqiqa.
+            Bugun: {Math.floor(status.seconds_left_today / 60)} daqiqa ·{" "}
+            {status.sessions_left_today} ta seans qoldi.
+            {" Bir seans ko'pi bilan "}
+            {Math.round(status.max_session_seconds / 60)} daqiqa.
           </p>
           <label className="flex items-start gap-2 text-left text-white">
             <input
@@ -1253,24 +1718,47 @@ function StageOverlay({
             />
             <span>Kamera va AI qayta ishlashga roziman</span>
           </label>
-          <Button size="lg" className="w-full" disabled={!consent} onClick={onOpen}>
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={!consent}
+            onClick={onOpen}
+          >
             <CameraIcon /> Kamerani yoqish
           </Button>
         </Panel>
       );
     case "requesting-camera":
-      return <Busy title="Kameraga ruxsat so'ralmoqda" note="Brauzer oynasida «Ruxsat berish»ni bosing." />;
+      return (
+        <Busy
+          title="Kameraga ruxsat so'ralmoqda"
+          note="Brauzer oynasida «Ruxsat berish»ni bosing."
+        />
+      );
     case "unsupported":
       return (
         <Panel icon={<VideoOffIcon />} title="Bu qurilmada ishlamaydi">
-          <p>{state.message} {"Chrome, Safari (iOS 16+) yoki Edge'ning yangi versiyasidan HTTPS orqali foydalaning."}</p>
+          <p>
+            {state.message}{" "}
+            {
+              "Chrome, Safari (iOS 16+) yoki Edge'ning yangi versiyasidan HTTPS orqali foydalaning."
+            }
+          </p>
         </Panel>
       );
     case "camera-denied":
       return (
         <Panel icon={<VideoOffIcon />} title="Kameraga ruxsat berilmadi">
-          <p>{"Manzil satridagi qulf belgisi → «Kamera» → «Ruxsat berish», so'ng qayta urinib ko'ring."}</p>
-          <Button variant="outline" className="border-white/30 bg-white/15 text-white" onClick={onOpen}>
+          <p>
+            {
+              "Manzil satridagi qulf belgisi → «Kamera» → «Ruxsat berish», so'ng qayta urinib ko'ring."
+            }
+          </p>
+          <Button
+            variant="outline"
+            className="border-white/30 bg-white/15 text-white"
+            onClick={onOpen}
+          >
             <RefreshCwIcon /> Qayta urinish
           </Button>
         </Panel>
@@ -1279,7 +1767,11 @@ function StageOverlay({
       return (
         <Panel icon={<VideoOffIcon />} title="Kamera mavjud emas">
           <p>{state.message}</p>
-          <Button variant="outline" className="border-white/30 bg-white/15 text-white" onClick={onOpen}>
+          <Button
+            variant="outline"
+            className="border-white/30 bg-white/15 text-white"
+            onClick={onOpen}
+          >
             <RefreshCwIcon /> Qayta urinish
           </Button>
         </Panel>
@@ -1287,9 +1779,19 @@ function StageOverlay({
     case "starting":
       return <Busy title="Seans ochilmoqda" />;
     case "connecting":
-      return <Busy title="AI'ga ulanmoqda" note="Xavfsiz WebRTC ulanishi o'rnatilmoqda." />;
+      return (
+        <Busy
+          title="AI'ga ulanmoqda"
+          note="Xavfsiz WebRTC ulanishi o'rnatilmoqda."
+        />
+      );
     case "processing":
-      return <Busy title="AI qayta ishlamoqda" note="Birinchi kadr tayyorlanmoqda. Kameraga to'liq ko'rining." />;
+      return (
+        <Busy
+          title="AI qayta ishlamoqda"
+          note="Birinchi kadr tayyorlanmoqda. Kameraga to'liq ko'rining."
+        />
+      );
     case "switching":
       return (
         <motion.div
@@ -1298,15 +1800,24 @@ function StageOverlay({
           exit={{ opacity: 0 }}
           className="absolute bottom-28 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md"
         >
-          <Loader2Icon className="mr-2 inline size-4 animate-spin" /> Kiyim almashtirilmoqda
+          <Loader2Icon className="mr-2 inline size-4 animate-spin" /> Kiyim
+          almashtirilmoqda
         </motion.div>
       );
     case "reconnecting":
-      return <Busy title="Qayta ulanmoqda" note="Aloqa beqaror. Avtomatik qayta ulanmoqda." />;
+      return (
+        <Busy
+          title="Qayta ulanmoqda"
+          note="Aloqa beqaror. Avtomatik qayta ulanmoqda."
+        />
+      );
     case "network-error":
       return (
         <Panel icon={<WifiOffIcon />} title="Tarmoq xatosi">
-          <p>{state.message ?? "Aloqa uzildi."} Kamida 4 Mbit/s barqaror internet kerak.</p>
+          <p>
+            {state.message ?? "Aloqa uzildi."} Kamida 4 Mbit/s barqaror internet
+            kerak.
+          </p>
           {retry}
         </Panel>
       );
@@ -1334,7 +1845,12 @@ function StageOverlay({
       return (
         <Panel icon={<PauseIcon />} title="To'xtatildi">
           <p>{"Sahifa fonga o'tgani uchun AI to'xtatildi."}</p>
-          <Button variant="outline" className="border-white/30 bg-white/15 text-white" onClick={onStart} disabled={!selected}>
+          <Button
+            variant="outline"
+            className="border-white/30 bg-white/15 text-white"
+            onClick={onStart}
+            disabled={!selected}
+          >
             <SparklesIcon /> Davom ettirish
           </Button>
         </Panel>
@@ -1343,7 +1859,11 @@ function StageOverlay({
       return (
         <Panel icon={<ScanFaceIcon />} title="Seans yakunlandi">
           <p>{"Kamera o'chirildi."}</p>
-          <Button variant="outline" className="border-white/30 bg-white/15 text-white" onClick={onOpen}>
+          <Button
+            variant="outline"
+            className="border-white/30 bg-white/15 text-white"
+            onClick={onOpen}
+          >
             <CameraIcon /> Kamerani qayta yoqish
           </Button>
         </Panel>
@@ -1354,7 +1874,13 @@ function StageOverlay({
 }
 
 // ------------------------------------------------------------------ fitting room
-function FittingRoomHeader({ selected, onClose }: { selected: Garment | null; onClose?: () => void }) {
+function FittingRoomHeader({
+  selected,
+  onClose,
+}: {
+  selected: Garment | null;
+  onClose?: () => void;
+}) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -1362,8 +1888,12 @@ function FittingRoomHeader({ selected, onClose }: { selected: Garment | null; on
           <HangerIcon className="size-[18px]" />
         </span>
         <div className="min-w-0">
-          <h2 className="text-lg leading-tight font-extrabold tracking-tight">Kiyinish xonasi</h2>
-          <p className="truncate text-xs text-muted-foreground">{selected ? selected.name : "Kiyim tanlanmagan"}</p>
+          <h2 className="text-lg leading-tight font-extrabold tracking-tight">
+            Kiyinish xonasi
+          </h2>
+          <p className="truncate text-xs text-muted-foreground">
+            {selected ? selected.name : "Kiyim tanlanmagan"}
+          </p>
         </div>
       </div>
       {onClose && (
@@ -1381,7 +1911,9 @@ function FittingRoomHeader({ selected, onClose }: { selected: Garment | null; on
   );
 }
 
-function TriedStrip<T extends { garment: Garment; url: string; videoUrl?: string }>({
+function TriedStrip<
+  T extends { garment: Garment; url: string; videoUrl?: string },
+>({
   items,
   activeId,
   disabled,
@@ -1395,7 +1927,9 @@ function TriedStrip<T extends { garment: Garment; url: string; videoUrl?: string
   if (items.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs font-semibold text-muted-foreground">Kiyib ko&apos;rilganlar</p>
+      <p className="text-xs font-semibold text-muted-foreground">
+        Kiyib ko&apos;rilganlar
+      </p>
       <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
         <AnimatePresence initial={false}>
           {items.map((t) => {
@@ -1418,11 +1952,17 @@ function TriedStrip<T extends { garment: Garment; url: string; videoUrl?: string
                   title={t.garment.name}
                   className={cn(
                     "relative block size-16 overflow-hidden rounded-2xl bg-white ring-2 transition active:scale-95 disabled:opacity-50 dark:bg-[#161214]",
-                    active ? "ring-brand" : "ring-transparent hover:ring-border",
+                    active
+                      ? "ring-brand"
+                      : "ring-transparent hover:ring-border",
                   )}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- media from the API */}
-                  <img src={t.garment.cover_image ?? t.url} alt="" className="size-full object-contain p-1.5" />
+                  <img
+                    src={t.garment.cover_image ?? t.url}
+                    alt=""
+                    className="size-full object-contain p-1.5"
+                  />
                   {t.videoUrl && (
                     <span className="brand-gradient absolute right-1 bottom-1 grid size-4 place-items-center rounded-full text-white">
                       <PlayIcon className="size-2.5 fill-current" />
@@ -1467,7 +2007,9 @@ function SavedLooks({ isPremium = false }: { isPremium?: boolean }) {
             <ImagesIcon className="size-4" /> Saqlangan obrazlarim
           </h2>
           <span className="text-[11px] text-muted-foreground">
-            {isPremium ? "Premium · logosiz yuklab olish" : "Yuklab olishda MarosimGo logosi"}
+            {isPremium
+              ? "Premium · logosiz yuklab olish"
+              : "Yuklab olishda MarosimGo logosi"}
           </span>
         </div>
         {looks.error ? (
@@ -1475,15 +2017,23 @@ function SavedLooks({ isPremium = false }: { isPremium?: boolean }) {
         ) : looks.isPending ? (
           <Skeleton className="h-32 w-full rounded-2xl" />
         ) : rows.length === 0 ? (
-          <EmptyState title="Hali saqlangan obraz yo'q" description="Rasm yoki video kiyib ko'rganingizda natijalar avtomatik shu yerda saqlanadi." />
+          <EmptyState
+            title="Hali saqlangan obraz yo'q"
+            description="Rasm yoki video kiyib ko'rganingizda natijalar avtomatik shu yerda saqlanadi."
+          />
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {rows.map((look) => (
-              <li key={look.id} className="group relative overflow-hidden rounded-2xl bg-black">
+              <li
+                key={look.id}
+                className="group relative overflow-hidden rounded-2xl bg-black"
+              >
                 <button
                   type="button"
                   onClick={() => setActiveLook(look)}
-                  aria-label={look.video ? "Videoni ko'rish" : "Rasmni kattalashtirish"}
+                  aria-label={
+                    look.video ? "Videoni ko'rish" : "Rasmni kattalashtirish"
+                  }
                   className="relative block aspect-[3/4] w-full overflow-hidden text-left"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- owner-only API URL */}
@@ -1507,7 +2057,9 @@ function SavedLooks({ isPremium = false }: { isPremium?: boolean }) {
                   )}
                 </button>
                 <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-2 pt-6">
-                  <span className="truncate text-[11px] font-semibold text-white">{look.garment?.name ?? "—"}</span>
+                  <span className="truncate text-[11px] font-semibold text-white">
+                    {look.garment?.name ?? "—"}
+                  </span>
                   <div className="flex items-center gap-1">
                     <a
                       href={aiApi.downloadUrl(look.id)}
@@ -1585,9 +2137,13 @@ function SavedLooks({ isPremium = false }: { isPremium?: boolean }) {
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-neutral-950/95 px-4 py-3 text-white">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold">{activeLook.garment?.name ?? "Saqlangan obraz"}</p>
+                      <p className="truncate text-sm font-bold">
+                        {activeLook.garment?.name ?? "Saqlangan obraz"}
+                      </p>
                       <p className="text-[11px] text-white/60">
-                        {activeLook.video ? "AI Video Try-On · MP4" : "AI Foto Try-On"}
+                        {activeLook.video
+                          ? "AI Video Try-On · MP4"
+                          : "AI Foto Try-On"}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1597,7 +2153,9 @@ function SavedLooks({ isPremium = false }: { isPremium?: boolean }) {
                         className="brand-gradient inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-white shadow transition hover:brightness-110"
                       >
                         <DownloadIcon className="size-3.5" />
-                        {activeLook.video ? "Videoni yuklab olish" : "Yuklab olish"}
+                        {activeLook.video
+                          ? "Videoni yuklab olish"
+                          : "Yuklab olish"}
                       </a>
                       <button
                         type="button"
@@ -1622,4 +2180,3 @@ function SavedLooks({ isPremium = false }: { isPremium?: boolean }) {
     </>
   );
 }
-
