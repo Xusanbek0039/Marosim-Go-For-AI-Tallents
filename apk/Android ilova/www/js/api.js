@@ -113,13 +113,16 @@ function refreshSession() {
   return refreshing;
 }
 
-export async function request(path, { method = "GET", body, params, auth = true, noRefresh = false, timeout = 20000 } = {}) {
+export async function request(path, { method = "GET", body, form, params, auth = true, noRefresh = false, timeout = 20000 } = {}) {
   method = method.toUpperCase();
   const send = async () => {
     const headers = { Accept: "application/json", "X-Client": "mobile" };
     if (auth && tokens.access) headers.Authorization = `Bearer ${tokens.access}`;
     let payload;
-    if (body !== undefined) {
+    if (form) {
+      // multipart: Content-Type (boundary bilan) ni fetch / Capacitor native HTTP o'zi qo'yadi.
+      payload = form;
+    } else if (body !== undefined) {
       headers["Content-Type"] = "application/json";
       payload = JSON.stringify(body);
     }
@@ -246,6 +249,23 @@ export const planner = {
   summary: (id) => api.get(`/ai-planner/plans/${id}/summary/`),
   items: (id) => api.get(`/ai-planner/plans/${id}/items/`),
   create: (body) => api.post("/ai-planner/plans/", body),
+};
+
+// AI kiyib ko'rish: foydalanuvchi surati + kiyim -> AI natija (backend apps/virtual_tryon).
+export const tryon = {
+  status: () => api.get("/virtual-tryon/ai/status/"),
+  categories: () => api.get("/virtual-tryon/categories/"),
+  garments: (params) => api.get("/virtual-tryon/garments/", { ai: 1, page_size: 50, ...params }),
+  /** photo — File (JPEG). AI 20–90 soniya ishlashi mumkin, shuning uchun uzun timeout. */
+  render(garmentId, photo) {
+    const form = new FormData();
+    form.append("garment", garmentId);
+    form.append("photo", photo, photo.name || "photo.jpg");
+    return request("/virtual-tryon/ai/render/", { method: "POST", form, timeout: 180000 });
+  },
+  looks: () => api.get("/virtual-tryon/looks/", { page_size: 50 }),
+  lookImage: (id) => authImage(`/virtual-tryon/looks/${id}/image/`),
+  deleteLook: (id) => api.del(`/virtual-tryon/looks/${id}/`),
 };
 
 export const subscriptions = {
