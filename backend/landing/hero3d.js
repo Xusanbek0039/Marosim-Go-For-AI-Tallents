@@ -201,9 +201,10 @@ function makeCamera() { // studiya: kinokamera (media)
   const lens = new THREE.Group(); lens.position.set(0.12, -0.08, 0.28); g.add(lens);
   lens.add(new THREE.Mesh(lg, M.anodized));
   const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.372, 0.011, 10, 72), M.gold); stripe.position.z = 0.44; lens.add(stripe);
-  const glass = new THREE.Mesh(new THREE.SphereGeometry(0.36, 48, 24, 0, Math.PI * 2, 0, 0.62), M.lensGlass);
-  glass.rotation.x = Math.PI / 2; glass.scale.set(1, 0.32, 1); glass.position.z = 0.545; lens.add(glass);
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.012, 8, 48), M.chrome); inner.position.z = 0.6; lens.add(inner);
+  // old linza: gumbaz qopqoq, asosi chuqurchaga (z=0.58) tegib turadi
+  const glass = new THREE.Mesh(new THREE.SphereGeometry(0.5, 48, 24, 0, Math.PI * 2, 0, 0.69), M.lensGlass);
+  glass.rotation.x = Math.PI / 2; glass.scale.set(1, 0.32, 1); glass.position.z = 0.58 - 0.5 * Math.cos(0.69) * 0.32; lens.add(glass);
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.012, 8, 64), M.chrome); inner.position.z = 0.585; lens.add(inner);
   const rec = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 16), M.rec); rec.position.set(0.6, 0.3, 0.27); g.add(rec);
   g.userData.tick = (t) => { const on = Math.sin(t * 3.2) > 0; rec.material.emissiveIntensity = on ? 2.4 : 0.15; };
   return g;
@@ -275,7 +276,6 @@ function makePin() { // katalog: xarita ustidagi lokatsiya belgisi
     const m = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.1, 48), new THREE.MeshBasicMaterial({ color: 0xe0384f, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     m.rotation.x = -Math.PI / 2; m.position.copy(spot); m.position.y += 0.004; g.add(m); return m;
   });
-  g.rotation.x = 0.55;
   g.userData.tick = (t) => {
     const k = (t * 0.9) % 1, hop = Math.abs(Math.sin(t * 2.2)) * 0.22;   // sakrash va yerga tegish
     pin.position.y = spot.y + hop; pin.rotation.y = Math.sin(t * 0.8) * 0.5;
@@ -297,18 +297,19 @@ function makeLock() { // ruxsatli kirish: vaqti-vaqti bilan ochilib-yopiladigan 
   [kh, slot].forEach((sh) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 24), M.glassBlack); m.position.set(0, -0.04, front + 0.022); g.add(m); });
   // kamon: chap oyoq atrofida aylanadi (pivot), o'ng oyoq korpusdagi teshikdan chiqadi
   const top = 0.39 + 0.07, legX = 0.29, path = new THREE.CurvePath();
-  path.add(new THREE.LineCurve3(new THREE.Vector3(0, top - 0.25, 0), new THREE.Vector3(0, top + 0.28, 0)));
+  // chap oyoq uzunroq: kamon ko'tarilganda ham korpus ichida qoladi, o'ng oyoq esa teshikdan chiqadi
+  path.add(new THREE.LineCurve3(new THREE.Vector3(0, top - 0.55, 0), new THREE.Vector3(0, top + 0.28, 0)));
   const arc = new THREE.EllipseCurve(legX, top + 0.28, legX, legX, Math.PI, 0, true);
   path.add(new THREE.CatmullRomCurve3(arc.getPoints(32).map((p) => new THREE.Vector3(p.x, p.y, 0))));
-  path.add(new THREE.LineCurve3(new THREE.Vector3(legX * 2, top + 0.28, 0), new THREE.Vector3(legX * 2, top - 0.25, 0)));
+  path.add(new THREE.LineCurve3(new THREE.Vector3(legX * 2, top + 0.28, 0), new THREE.Vector3(legX * 2, top - 0.2, 0)));
   const shackle = new THREE.Group(); shackle.position.x = -legX; g.add(shackle);
   shackle.add(new THREE.Mesh(new THREE.TubeGeometry(path, 120, 0.07, 24, false), M.chrome));
-  [0, legX * 2].forEach((x) => { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 12), M.chrome); cap.position.set(x, top - 0.25, 0); shackle.add(cap); });
+  [[0, -0.55], [legX * 2, -0.2]].forEach(([x, y]) => { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 12), M.chrome); cap.position.set(x, top + y, 0); shackle.add(cap); });
   const ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
   g.userData.tick = (t) => {
     const c = t % 7, seg = (a, b) => ease(Math.min(1, Math.max(0, (c - a) / (b - a))));
     const lift = seg(3.4, 3.9) - seg(6.3, 6.6), turn = seg(3.9, 4.7) - seg(5.6, 6.3);
-    shackle.position.y = lift * 0.2; shackle.rotation.y = -turn * 2.1;
+    shackle.position.y = lift * 0.3; shackle.rotation.y = -turn * 2.1;
     const click = c > 6.6 && c < 6.9 ? Math.sin((c - 6.6) / 0.3 * Math.PI) * 0.04 : 0;   // yopilish "chiq"i
     g.position.y = -click; g.rotation.z = click * 0.6;
   };
@@ -338,7 +339,7 @@ Promise.all([loadTexture('/img/panels/app-user.webp'), loadTexture('/img/panels/
     actor(cam, [-1.95, 1.75, 0.5], { delay: 0.55, from: [-2, 2, -2], sway: 0.3, float: 0.2, speed: 0.9, scale: 0.82 });
     const cal = makeCalendar(); cal.rotation.set(-0.08, -0.5, 0.12);
     actor(cal, [3.25, -0.35, 0.9], { delay: 0.65, from: [3, -2, 0], sway: 0.25, float: 0.2, speed: 0.8, scale: 0.95 });
-    const pin = makePin(); pin.rotation.set(0.55, -0.45, 0.08);
+    const pin = makePin(); pin.rotation.set(0.8, -0.45, 0.08);
     actor(pin, [3.5, 2.2, -0.9], { delay: 0.75, from: [2, 3, -2], sway: 0.25, float: 0.18, speed: 1.1, scale: 0.9 });
     const lock = makeLock(); lock.rotation.set(0.12, 0.45, -0.08);
     actor(lock, [0.55, -2.85, 1.3], { delay: 0.85, from: [0, -3, 1], sway: 0.35, float: 0.16, speed: 1.3, scale: 0.8 });
