@@ -14,6 +14,7 @@ import {
 const MAX_SIDE = 1280; // backend baribir 1024 px gacha kichraytiradi; trafikni tejash uchun telefonda siqamiz
 const CONSENT_KEY = "mg_tryon_consent";
 
+let aiEnabled = true; // status kelguncha bloklamaymiz; server baribir aniq xato qaytaradi
 const listOf = (data) => (Array.isArray(data) ? data : data?.results || []);
 
 // ------------------------------------------------------------------ katalog
@@ -22,11 +23,8 @@ export async function render(ctx) {
   let category = "";
 
   view.innerHTML = String(html`
-    <section class="anim-fade-up flex items-start justify-between gap-gutter-sm">
-      <div>
-        <h1 class="font-headline text-headline-lg text-light-on-surface">Kiyib ko'rish</h1>
-        <p class="font-body text-body-sm text-light-outline">Libosni tanlang va o'z suratingizda ko'ring</p>
-      </div>
+    <section class="anim-fade-up flex items-center justify-between gap-gutter-sm">
+      <p class="font-body text-body-sm text-light-outline">Libosni tanlang va o'z suratingizda ko'ring</p>
       <button id="looks" class="pressable shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high border border-light-outline-variant font-label text-label-lg">${icon("photo_library", "text-title-sm")} Obrazlarim</button>
     </section>
     <div id="status"></div>
@@ -37,6 +35,7 @@ export async function render(ctx) {
 
   // holat va limit
   tryon.status().then((st) => {
+    aiEnabled = st.enabled;
     if (!ctx.isActive()) return;
     const q = st.quota || {};
     view.querySelector("#status").innerHTML = String(html`<div class="anim-fade-up flex items-center gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant">
@@ -128,6 +127,7 @@ function tryOnSheet(garment, nav) {
       <span>Suratim AI xizmatiga faqat shu natija uchun yuborilishiga roziman. MarosimGo suratimni saqlamaydi.</span>
     </label>
     <button id="go" disabled class="pressable w-full py-gutter-md rounded-md grad text-light-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs opacity-50">${icon("auto_awesome", "text-title-sm", true)} AI bilan kiyib ko'rish</button>
+    ${aiEnabled ? "" : html`<p class="font-body text-body-sm text-light-error text-center">AI kiyib ko'rish hozircha yoqilmagan. Keyinroq urinib ko'ring.</p>`}
     <div id="result"></div>
   </div>`, { onClose: () => photoUrl && URL.revokeObjectURL(photoUrl) });
 
@@ -135,7 +135,7 @@ function tryOnSheet(garment, nav) {
   const goBtn = root.querySelector("#go");
   const consentBox = root.querySelector("#consent");
   const refresh = () => {
-    const ok = Boolean(photo) && consentBox.checked;
+    const ok = aiEnabled && Boolean(photo) && consentBox.checked;
     goBtn.disabled = !ok;
     goBtn.classList.toggle("opacity-50", !ok);
   };
