@@ -498,7 +498,7 @@
   //  qobiq, render va hodisalar
   // =====================================================================
   const APPS = { family: FAMILY, studio: STUDIO, venue: VENUE };
-  const roots = {};
+  const roots = {}, lastKey = {};
   const timers = [];
   const later = (ms, fn) => timers.push(setTimeout(() => { fn(); refresh(); }, ms));
   const activeApp = () => box.querySelector('[role=tab][aria-selected=true]')?.getAttribute('aria-controls')?.replace('app-', '') || 'family';
@@ -541,7 +541,10 @@
       const n = A.badge[b.dataset.v]?.() || 0, nb = b.querySelector('.ma-nb'); nb.textContent = n || ''; nb.hidden = !n;
     });
     root.querySelector('.ma-title').textContent = A.heading(st);
-    body.innerHTML = `<div class="ma-view" data-view="${st.view}">${A.views[st.view](st)}</div>`;
+    // kirish animatsiyasi faqat boshqa sahifaga o'tganda — oddiy yangilanishda ekran "miltillamasin"
+    const key = st.view + (st.venue || '') + (name === 'family' && st.view === 'marosimlar' ? st.cer : '');
+    const enter = lastKey[name] !== undefined && lastKey[name] !== key; lastKey[name] = key;
+    body.innerHTML = `<div class="ma-view${enter ? ' enter' : ''}" data-view="${st.view}">${A.views[st.view](st)}</div>`;
     body.scrollTop = scroll;
     if (f) { const el = body.querySelector(`[data-model="${f.m}"]`); if (el) { el.focus(); try { el.setSelectionRange(f.s, f.s); } catch { /* select/date */ } } }
     else if (fb && ae && !ae.isConnected) root.querySelector(fb)?.focus({ preventScroll: true });

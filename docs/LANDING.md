@@ -8,9 +8,15 @@ The public page is served from `backend/landing/` by the existing Django panel r
 - `landing.css`: responsive dark/light design, focus styles, reduced motion and print styles.
 - `landing.js`: navigation, keyboard-accessible tabs, synthetic calendar and sharing examples, cabinet links, theme and reveal behavior.
 - `mercury-hero.js`: the user-selected Mercury nucleus, rendered with Three.js. The geometry and material match concept 01 of `liquid-lab.js`.
+- `cabinet-demo.js` / `cabinet-demo.css`: the "Kabinetlar" section. Three working mini cabinets (family, studio, venue) share one in-memory state, so they are linked: a family booking request appears in the venue cabinet, approving it updates the family's status; a studio owner invite appears in the family cabinet; studio uploads appear in the family gallery. Data is synthetic, nothing is sent anywhere, and files a visitor picks stay in the page as `blob:` URLs. "Qayta boshlash" resets the demo.
+- `hero3d.js`: the hero scene — phones plus realistic rings (comfort-fit bands, brilliant-cut diamond), cinema camera, map with location pin, and a padlock that unlocks and relocks.
 - `partner-form.js`: existing partner endpoint integration and HTTP-LAN-compatible SHA-256 proof of work, validation, one-time challenge retry, rate-limit feedback and receipt confirmation.
 - `vendor/`: pinned Three.js 0.180.0 and its room environment. License is in `THREE-LICENSE.txt`.
 - `motion-tanlov.html` / `liquid-lab.js`: separate exploration gallery, not loaded by the landing page.
+
+## Themes
+
+Light and dark are full themes: in light mode the dark sections (hero, cabinets, security, CTA, footer, menu) remap their own variables to the light palette at the end of `site.css`. Switching uses the View Transitions API to reveal the new theme in a circle from the toggle; browsers without it cross-fade colors.
 
 ## Behavior
 
