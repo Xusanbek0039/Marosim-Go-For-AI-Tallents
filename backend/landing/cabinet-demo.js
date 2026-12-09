@@ -373,7 +373,7 @@
     const c = cer(cerId); if (!c) return;
     [...files].slice(0, 8).forEach((f, i) => {
       const kind = /^video/.test(f.type) ? 'video' : 'photo', real = f instanceof Blob;
-      const url = real && kind === 'photo' ? URL.createObjectURL(f) : null; if (url) blobs.push(url);
+      const url = real ? URL.createObjectURL(f) : null; if (url) blobs.push(url);
       S.uploads.push({ id: nid('u'), cer: cerId, name: f.name, size: f.size, kind, url, hue: (cerId.length * 40 + i * 50) % 360, p: 0, speed: 100 / (16 + Math.min(30, f.size / 1.2e8) + i * 4) });
     });
     toast('studio', `${Math.min(files.length, 8)} ta fayl yuklanmoqda…`, 'ok', { label: 'Yuklamalar', tab: 'studio', v: 'yuklamalar' });
@@ -531,7 +531,10 @@
   function render(name) {
     const A = APPS[name], st = state[name], root = roots[name], body = root.querySelector('.ma-body');
     // qayta chizishda yozilayotgan maydon fokusini saqlaymiz (fon taymerlari ham refresh chaqiradi)
-    const f = root.contains(document.activeElement) && document.activeElement.dataset.model ? { m: document.activeElement.dataset.model, s: document.activeElement.selectionStart } : null;
+    const ae = root.contains(document.activeElement) ? document.activeElement : null;
+    const f = ae?.dataset.model ? { m: ae.dataset.model, s: ae.selectionStart } : null;
+    // tugma bosilgandan keyin klaviatura fokusi ham o'sha tugmada qolsin
+    const fb = !f && ae?.dataset.act ? ['act', 'id', 'v', 'd', 'date'].filter((k) => ae.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(ae.dataset[k])}"]`).join('') : null;
     const scroll = body.scrollTop;
     root.querySelectorAll('.ma-nav button').forEach((b) => {
       const on = b.dataset.v === st.view; b.setAttribute('aria-current', on ? 'page' : 'false');
@@ -541,6 +544,7 @@
     body.innerHTML = `<div class="ma-view" data-view="${st.view}">${A.views[st.view](st)}</div>`;
     body.scrollTop = scroll;
     if (f) { const el = body.querySelector(`[data-model="${f.m}"]`); if (el) { el.focus(); try { el.setSelectionRange(f.s, f.s); } catch { /* select/date */ } } }
+    else if (fb && ae && !ae.isConnected) root.querySelector(fb)?.focus({ preventScroll: true });
     if (activeApp() === name && urlEl) urlEl.textContent = A.host + A.path(st);
   }
   const refresh = () => Object.keys(APPS).forEach(render);
@@ -599,9 +603,9 @@
     layer.innerHTML = `<div class="ma-lb" role="dialog" aria-modal="true" aria-label="${esc(m.name)}">
       <button class="ma-icon ma-lb-x" data-lb="close" aria-label="Yopish">${ic('x')}</button>
       <div class="ma-player" style="--h:${m.hue}">
-        ${m.url ? `<img src="${m.url}" alt="${esc(m.name)}">` : `<span class="ma-scene"></span>`}
+        ${m.url ? (m.kind === 'video' ? `<video src="${m.url}" controls playsinline></video>` : `<img src="${m.url}" alt="${esc(m.name)}">`) : `<span class="ma-scene"></span>`}
         <span class="ma-wm">MarosimGo</span>
-        ${m.kind === 'video' ? `<button class="ma-bigplay" data-lb="play" aria-label="Ijro etish">${ic('play')}</button>
+        ${m.kind === 'video' && !m.url ? `<button class="ma-bigplay" data-lb="play" aria-label="Ijro etish">${ic('play')}</button>
           <div class="ma-ctrl"><button class="ma-icon" data-lb="play" aria-label="Ijro / pauza">${ic('play')}</button><div class="ma-seek"><i></i></div><span class="ma-time">00:00 / ${m.dur}</span></div>` : ''}
       </div>
       <div class="ma-lb-info"><button class="ma-icon" data-lb="prev" aria-label="Oldingi">${ic('left')}</button>
@@ -630,6 +634,7 @@
     if (lb.playing) lb.raf = requestAnimationFrame(step);
   }
   stage.addEventListener('click', (e) => {
+    if (lb && e.target.classList.contains('ma-layer')) { closeLightbox(); refresh(); return; }
     const b = e.target.closest('[data-lb]'); if (!b || !lb) return;
     const a = b.dataset.lb;
     if (a === 'close') { closeLightbox(); refresh(); }
