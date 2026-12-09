@@ -122,13 +122,16 @@ html:not(.js) .hero-fallback,.hero.no-webgl .hero-fallback{display:block}
 .role:hover{transform:translateY(-8px);box-shadow:0 30px 60px #2a0d1714}
 .role .ico{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--cream-2);color:var(--rose-deep)}
 .role .ico svg{width:26px;height:26px}
-.role:nth-child(2){background:var(--wine);color:var(--on-dark);border-color:transparent}
-.role:nth-child(2) p{color:var(--on-dark-soft)}
-.role:nth-child(2) .ico{background:#ffffff14;color:var(--rose)}
+/* Studiya kartasi: light temada boshqalar kabi och (rozali urg'u bilan), dark temada vino rangli */
+.role:nth-child(2){background:linear-gradient(160deg,#fdeef0 0%,var(--paper) 62%);border-color:#b8475e33}
+.role:nth-child(2) .ico{background:#f192a233;color:var(--rose-deep)}
+[data-theme=dark] .role:nth-child(2){color:var(--on-dark)}
+[data-theme=dark] .role:nth-child(2) p{color:var(--on-dark-soft)}
+[data-theme=dark] .role:nth-child(2) .ico{background:#ffffff14;color:var(--rose)}
 .role p{color:var(--ink-soft);line-height:1.6}
 .role ul{margin-top:auto;display:grid;gap:8px;font-size:14px}
 .role li::before{content:"—  ";color:var(--rose-deep)}
-.role:nth-child(2) li::before{color:var(--rose)}
+[data-theme=dark] .role:nth-child(2) li::before{color:var(--rose)}
 
 /* ---------- kabinetlar ---------- */
 .tabs{display:inline-flex;gap:6px;padding:6px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line-d);margin-bottom:40px;flex-wrap:wrap}
