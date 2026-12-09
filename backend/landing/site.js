@@ -16,7 +16,7 @@
   // Boshlang'ich qiymatni <head> dagi skript qo'yadi (sahifa oq yonib o'chmasligi uchun). Tanlov "theme"
   // kalitida saqlanadi — kabinetlar ham shu kalitni o'qiydi. Tanlanmagan bo'lsa, tizim sozlamasiga ergashadi.
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  const lightMeta = themeMeta?.content;
+  const META = { dark: '#140a0e', light: '#f7f1ec' };
   const applyTheme = (theme) => {
     root.dataset.theme = theme;
     const dark = theme === 'dark';
@@ -25,16 +25,31 @@
       b.setAttribute('aria-label', dark ? 'Kunduzgi rejimni yoqish' : 'Tun rejimini yoqish');
       b.title = dark ? 'Kunduzgi rejim' : 'Tun rejimi';
     });
-    if (themeMeta) themeMeta.content = dark ? '#140a0e' : lightMeta;
+    if (themeMeta) themeMeta.content = META[theme];
+    document.dispatchEvent(new CustomEvent('mg-theme', { detail: theme }));
   };
   applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
-  document.querySelectorAll('.theme-btn').forEach((b) => b.addEventListener('click', () => {
+  // Almashish: View Transitions bo'lsa — yangi rejim tugmadan doira bo'lib butun sahifaga yoyiladi;
+  // bo'lmasa — barcha ranglar silliq o'tadi (.theme-switching).
+  const switchTheme = (btn) => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.classList.add('theme-switching');
-    applyTheme(next);
     try { localStorage.setItem('theme', next); } catch { /* saqlab bo'lmasa — faqat shu sahifa uchun */ }
-    setTimeout(() => root.classList.remove('theme-switching'), 450);
-  }));
+    btn.classList.remove('flip'); void btn.offsetWidth; btn.classList.add('flip');
+    if (reduce) { applyTheme(next); return; }
+    if (!document.startViewTransition) {
+      root.classList.add('theme-switching');
+      applyTheme(next);
+      setTimeout(() => root.classList.remove('theme-switching'), 650);
+      return;
+    }
+    const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => applyTheme(next)).ready.then(() => {
+      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 850, easing: 'cubic-bezier(.65,0,.25,1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => {});
+  };
+  document.querySelectorAll('.theme-btn').forEach((b) => b.addEventListener('click', () => switchTheme(b)));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     let saved = null;
     try { saved = localStorage.getItem('theme'); } catch { /* yo'q */ }
@@ -159,11 +174,19 @@
   }
 
   // ---------- kabinet tablari (klaviatura bilan ham) ----------
+  // Har bir tab o'z panelini ochadi. Manzil satri (.bar [data-url]) — faqat brauzer ramkasidagi span:
+  // tab tugmalarining o'zida ham data-url bor, shuning uchun selektor aniq bo'lishi shart.
   document.querySelectorAll('[data-tabs]').forEach((box) => {
-    const tabs = [...box.querySelectorAll('[role=tab]')], imgs = box.querySelectorAll('.shots img'), url = box.querySelector('[data-url]');
+    const tabs = [...box.querySelectorAll('[role=tab]')], url = box.querySelector('.bar [data-url]');
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
     const select = (tab, focus) => {
-      tabs.forEach((t, j) => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; imgs[j].classList.toggle('on', on); });
+      tabs.forEach((t, j) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+        panels[j]?.classList.toggle('on', on); if (panels[j]) panels[j].hidden = !on;
+      });
       if (url) url.textContent = tab.dataset.url;
+      box.dispatchEvent(new CustomEvent('tabchange', { detail: tab }));
       if (focus) tab.focus();
     };
     tabs.forEach((t, i) => {

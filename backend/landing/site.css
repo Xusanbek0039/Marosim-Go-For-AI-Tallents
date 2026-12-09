@@ -351,15 +351,18 @@ html:not(.js) .curtain{display:none}
   .curtain{display:none}
 }
 
-/* ---------- tun rejimi ---------- */
-/* html[data-theme] ni <head> dagi skript qo'yadi; tugma site.js da. Och bo'limlar o'zgaruvchilar orqali qorayadi,
-   qora bo'limlar (hero, footer, CTA) o'zgarmaydi. */
-.theme-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;opacity:.85;transition:opacity .2s,background .2s,transform .4s var(--ease)}
+/* ---------- kun / tun rejimi ---------- */
+/* html[data-theme] ni <head> dagi skript qo'yadi; tugma site.js da.
+   Tun: och bo'limlar o'zgaruvchilar orqali qorayadi. Kun: qora bo'limlar (hero, kabinetlar, xavfsizlik, CTA,
+   footer, menyu) ham o'z o'zgaruvchilari orqali och rangga o'tadi — butun sahifa bitta palitrada. */
+.theme-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;opacity:.85;transition:opacity .2s,background .2s,transform .4s var(--ease);overflow:hidden}
 .theme-btn:hover{opacity:1;background:#ffffff10}
-.nav.on-light:not(.solid) .theme-btn:hover{background:var(--line-l)}
-.theme-btn:active{transform:rotate(-30deg)}
+.theme-btn:active{transform:scale(.9)}
 .theme-btn .sun,[data-theme=dark] .theme-btn .moon{display:none}
 [data-theme=dark] .theme-btn .sun{display:block}
+.theme-btn.flip svg{animation:iconIn .6s var(--ease)}
+@keyframes iconIn{from{transform:rotate(-120deg) scale(.3);opacity:0}}
+
 [data-theme=dark]{
   --cream:#1a0f12; --cream-2:#21131a; --paper:#26171d;
   --ink:#f3e8e4; --ink-soft:#bba6a3; --rose-deep:#f49aab;
@@ -375,4 +378,32 @@ html:not(.js) .curtain{display:none}
 [data-theme=dark] .role:hover{box-shadow:0 30px 60px #0007}
 [data-theme=dark] .shot,[data-theme=dark] .partner-form{box-shadow:0 40px 100px #0008}
 [data-theme=dark] .field select option{background:var(--paper)}
-html.theme-switching,html.theme-switching *{transition:background-color .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease)!important}
+
+/* kunduzgi rejim: "qora" bo'limlar och palitraga o'tadi */
+:root:not([data-theme=dark]) :is(.dark,footer,.marquee,.nav,.mobile-menu,.curtain){
+  --night:#f2e7e2; --wine:#f1dcdc; --wine-2:#ead0d2;
+  --on-dark:#24161a; --on-dark-soft:#6d5a5e; --line-d:#2a0d171a;
+}
+:root:not([data-theme=dark]) .hero{background:radial-gradient(110% 90% at 75% 38%,#fbe1e4 0%,#f7ebe6 48%,#f2e7e2 100%)}
+:root:not([data-theme=dark]) .cta{background:radial-gradient(90% 120% at 50% 0%,#f8e4e5 0%,var(--wine) 70%)}
+:root:not([data-theme=dark]) .cta .orn{opacity:.11}
+:root:not([data-theme=dark]) :is(.dark .eyebrow,.dark h1 em,.dark h2 em,.dark h3 em,.brand b,.perk .ic){color:var(--rose-deep)}
+:root:not([data-theme=dark]) .nav.solid{background:#fbf7f3e0;box-shadow:0 1px 0 var(--line-l),0 10px 30px #2a0d170d}
+:root:not([data-theme=dark]) :is(.text-btn,.theme-btn,.btn-line):hover{background:#2a0d170d}
+:root:not([data-theme=dark]) .tabs{background:#ffffffa6;box-shadow:0 8px 24px #2a0d170d}
+:root:not([data-theme=dark]) .browser{background:var(--paper);box-shadow:0 50px 110px #2a0d1726}
+:root:not([data-theme=dark]) .browser .bar i{background:#2a0d171f}
+:root:not([data-theme=dark]) .browser .bar span{background:#2a0d170a}
+:root:not([data-theme=dark]) :is(.trust div,.perk){background:var(--paper);box-shadow:0 20px 50px #2a0d170d}
+:root:not([data-theme=dark]) .perk .ic{background:var(--cream-2)}
+:root:not([data-theme=dark]) .scroll-cue span{background:#2a0d1726}
+:root:not([data-theme=dark]) .marquee .track span::after{color:#b8893a}
+:root:not([data-theme=dark]) .hero-fallback{box-shadow:0 40px 90px #2a0d1740}
+:root:not([data-theme=dark]) dialog::backdrop{background:#2a0d1766}
+
+/* almashish animatsiyasi: View Transitions bo'lsa tugmadan doira bo'lib yoyiladi (site.js),
+   bo'lmasa ranglar silliq o'tadi */
+html.theme-switching,html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:background .55s var(--ease),background-color .55s var(--ease),color .55s var(--ease),border-color .55s var(--ease),box-shadow .55s var(--ease),fill .55s,stroke .55s!important}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
