@@ -226,11 +226,21 @@ export const studios = {
 
 /** Auth talab qiladigan rasmni (masalan marosim thumbnaili) Bearer bilan yuklab, blob URL qaytaradi. */
 export async function authImage(path, params) {
+  return URL.createObjectURL(await authBlob(path, params));
+}
+
+/** Auth talab qiladigan faylni (rasm, yuklab olish) Bearer bilan Blob sifatida oladi. */
+export async function authBlob(path, params) {
   const send = () => fetch(buildUrl(path, params), { headers: { Authorization: `Bearer ${tokens.access}`, "X-Client": "mobile" } });
-  let res = await send();
-  if (res.status === 401 && (await refreshSession())) res = await send();
+  let res;
+  try {
+    res = await send();
+    if (res.status === 401 && (await refreshSession())) res = await send();
+  } catch {
+    throw new ApiError(0, "network_error", "Serverga ulanib bo'lmadi. Internetni tekshiring.");
+  }
   if (!res.ok) throw new ApiError(res.status, "image_error", "Rasm yuklanmadi");
-  return URL.createObjectURL(await res.blob());
+  return res.blob();
 }
 
 export const ceremonies = {
@@ -265,6 +275,8 @@ export const tryon = {
   },
   looks: () => api.get("/virtual-tryon/looks/", { page_size: 50 }),
   lookImage: (id) => authImage(`/virtual-tryon/looks/${id}/image/`),
+  /** Yuklab olish nusxasi: oddiy foydalanuvchida MarosimGo logosi bilan, Premium'da logosiz (backend hal qiladi). */
+  lookDownload: (id) => authBlob(`/virtual-tryon/looks/${id}/download/`),
   deleteLook: (id) => api.del(`/virtual-tryon/looks/${id}/`),
 };
 

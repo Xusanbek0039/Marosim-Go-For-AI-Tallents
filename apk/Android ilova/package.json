@@ -1,6 +1,6 @@
 {
   "name": "marosimgo-android",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "MarosimGo mijoz ilovasi (Android APK) — backend user API ustida",
   "scripts": {
@@ -8,7 +8,8 @@
     "build:assets": "node scripts/copy-assets.mjs",
     "build": "npm run build:assets && npm run build:css",
     "sync": "npm run build && cap sync android",
-    "apk": "npm run sync && node scripts/build-apk.mjs"
+    "apk": "npm run sync && node scripts/build-apk.mjs",
+    "apk:release": "npm run sync && node scripts/build-apk.mjs --release"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",

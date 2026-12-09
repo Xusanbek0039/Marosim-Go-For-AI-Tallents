@@ -1,3 +1,8 @@
 # Gradle keshlari va build natijalari (yig'ishda avtomatik qayta yaratiladi)
 .gradle/
 build/
+
+# Release imzo kaliti va parollar — HECH QACHON gitga qo'shilmaydi (docs/APK_RELEASE.md)
+keystore.properties
+*.jks
+*.keystore

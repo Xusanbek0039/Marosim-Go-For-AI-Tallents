@@ -23,15 +23,29 @@ const env = { ...process.env, JAVA_HOME, ANDROID_HOME, ANDROID_SDK_ROOT: ANDROID
 const pathKey = Object.keys(env).find((k) => k.toUpperCase() === "PATH") || "PATH";
 env[pathKey] = `${join(JAVA_HOME, "bin")}${isWin ? ";" : ":"}${env[pathKey] || ""}`;
 
+// `node scripts/build-apk.mjs --release` — haqiqiy foydalanuvchilar uchun imzolangan APK (docs/APK_RELEASE.md).
+const release = process.argv.includes("--release");
+if (release && !existsSync(join(android, "keystore.properties"))) {
+  throw new Error("android/keystore.properties topilmadi: release APK faqat doimiy kalit bilan imzolanadi. docs/APK_RELEASE.md ga qarang.");
+}
+
 // Yo'lda bo'sh joy bor ("Android ilova"), shuning uchun gradlew'ni cwd orqali nisbiy chaqiramiz.
-const args = ["assembleDebug", "--no-daemon", "--console=plain"];
+const args = [release ? "assembleRelease" : "assembleDebug", "--no-daemon", "--console=plain"];
 if (isWin) execFileSync(process.env.ComSpec || "cmd.exe",["/d", "/c", ".\\gradlew.bat", ...args], { cwd: android, env, stdio: "inherit" });
 else execFileSync("./gradlew", args, { cwd: android, env, stdio: "inherit" });
 
-const built = join(android, "app", "build", "outputs", "apk", "debug", "app-debug.apk");
+const built = release
+  ? join(android, "app", "build", "outputs", "apk", "release", "app-release.apk")
+  : join(android, "app", "build", "outputs", "apk", "debug", "app-debug.apk");
 if (!existsSync(built)) throw new Error(`APK topilmadi: ${built}`);
 const outDir = root;
 mkdirSync(outDir, { recursive: true });
 const out = join(outDir, "MarosimGo.apk");
 copyFileSync(built, out);
-console.log(`\nAPK tayyor: ${out}`);
+console.log(`\nAPK tayyor (${release ? "release, imzolangan" : "debug"}): ${out}`);
+if (release) {
+  // Sayt orqali tarqatish: landing /downloads/MarosimGo.apk (main'ga push qilinganda avtomatik deploy bo'ladi).
+  const landing = join(root, "..", "..", "backend", "landing", "downloads", "MarosimGo.apk");
+  copyFileSync(built, landing);
+  console.log(`Saytga nusxalandi: ${landing}`);
+}

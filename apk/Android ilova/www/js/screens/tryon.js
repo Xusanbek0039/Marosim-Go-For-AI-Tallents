@@ -177,8 +177,10 @@ function tryOnSheet(garment, nav) {
       result.innerHTML = String(html`<div class="anim-scale-in flex flex-col gap-gutter-sm">
         <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container"><img src="${r.image}" alt="AI natija" class="w-full h-auto" /></div>
         <p class="font-body text-body-sm text-light-outline text-center">${icon("cloud_done", "text-light-tertiary text-title-sm")} "Obrazlarim" bo'limiga saqlandi</p>
+        ${lookActions()}
         <button id="to-looks" class="pressable w-full py-gutter-sm rounded-md bg-light-surface-container-high border border-light-outline-variant font-label text-label-lg">Obrazlarimni ko'rish</button>
       </div>`);
+      bindLookActions(result, r.look_id);
       result.querySelector("#to-looks").onclick = () => { s.close(); nav("looks"); };
       result.scrollIntoView({ behavior: "smooth", block: "start" });
       toast("Tayyor!", "success");
@@ -223,6 +225,64 @@ async function compress(file) {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+// ------------------------------------------------------- galereya / ulashish
+const lookActions = () => html`<div class="grid grid-cols-2 gap-gutter-sm">
+  <button data-act="save" class="pressable py-gutter-sm rounded-md grad text-light-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs">${icon("download", "text-title-sm")} Galereyaga</button>
+  <button data-act="share" class="pressable py-gutter-sm rounded-md bg-light-surface-container-high border border-light-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-xs">${icon("share", "text-title-sm")} Ulashish</button>
+</div>`;
+
+function bindLookActions(root, lookId) {
+  root.querySelectorAll("[data-act]").forEach((btn) => {
+    btn.onclick = async () => {
+      if (!lookId) return toast("Obraz topilmadi", "error");
+      const done = busy(btn);
+      try {
+        await exportLook(lookId, btn.dataset.act);
+      } catch (err) {
+        toast(err?.message || "Saqlab bo'lmadi", "error");
+      } finally {
+        done();
+      }
+    };
+  });
+}
+
+/** Obrazni telefon galereyasiga saqlaydi ("save") yoki ulashish oynasini ochadi ("share"). */
+async function exportLook(lookId, action) {
+  const blob = await tryon.lookDownload(lookId);
+  const mime = blob.type && blob.type.startsWith("image/") ? blob.type : "image/jpeg";
+  const name = `marosimgo-${lookId.slice(0, 8)}-${Date.now()}.${mime === "image/webp" ? "webp" : "jpg"}`;
+  const native = window.MGNative;
+
+  if (native?.saveImage) {
+    const b64 = await toBase64(blob);
+    const res = action === "share" ? native.shareImage(b64, mime, name) : native.saveImage(b64, mime, name);
+    if (res === "ok") {
+      if (action === "save") toast("Galereyaga saqlandi (MarosimGo albomi)", "success");
+      return;
+    }
+    if (res === "permission") throw new Error("Xotiraga ruxsat bering va qayta bosing.");
+    throw new Error("Saqlab bo'lmadi. Telefon xotirasini tekshiring.");
+  }
+
+  // Brauzer (dasturchi rejimi): oddiy yuklab olish
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] || "");
+    r.onerror = () => reject(new Error("Rasmni o'qib bo'lmadi"));
+    r.readAsDataURL(blob);
+  });
 }
 
 // ---------------------------------------------------------------- obrazlarim
@@ -270,8 +330,10 @@ function lookSheet(id, blobs, card, ctx) {
   const src = blobs[id];
   const s = sheet("Obraz", html`<div class="flex flex-col gap-gutter-md">
     ${src ? html`<img src="${src}" alt="" class="w-full rounded-lg border border-light-outline-variant" />` : ""}
+    ${lookActions()}
     <button id="del" class="pressable w-full py-gutter-sm rounded-md bg-light-surface-container-high border border-light-outline-variant text-light-error font-label text-label-lg flex items-center justify-center gap-gutter-xs">${icon("delete", "text-title-sm")} O'chirish</button>
   </div>`);
+  bindLookActions(s.el, id);
   s.el.querySelector("#del").onclick = async () => {
     if (!(await confirmSheet("O'chirilsinmi?", "Bu obraz ro'yxatdan olib tashlanadi.", "O'chirish", true))) return;
     try {

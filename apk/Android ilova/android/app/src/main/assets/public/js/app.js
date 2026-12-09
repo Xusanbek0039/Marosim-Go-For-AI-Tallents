@@ -6,6 +6,7 @@ import * as authScreens from "./screens/auth.js";
 import * as home from "./screens/home.js";
 import * as catalog from "./screens/catalog.js";
 import * as aiStudio from "./screens/ai.js";
+import * as tryonScreens from "./screens/tryon.js";
 import * as bookings from "./screens/bookings.js";
 import * as profile from "./screens/profile.js";
 
@@ -30,6 +31,8 @@ const ROUTES = [
   { re: /^ai$/, screen: aiStudio.render, tab: "ai" },
   { re: /^plans$/, screen: aiStudio.plans, title: "AI reja" },
   { re: /^plan\/([\w-]+)$/, screen: aiStudio.plan, title: "Reja tafsilotlari" },
+  { re: /^tryon$/, screen: tryonScreens.render, title: "Kiyib ko'rish" },
+  { re: /^looks$/, screen: tryonScreens.looks, title: "Obrazlarim" },
   { re: /^bookings$/, screen: bookings.render, tab: "bookings" },
   { re: /^profile$/, screen: profile.render, tab: "profile" },
   { re: /^chats$/, screen: profile.chats, title: "Xabarlar" },

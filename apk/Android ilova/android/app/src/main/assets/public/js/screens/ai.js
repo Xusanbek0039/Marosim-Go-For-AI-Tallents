@@ -74,7 +74,7 @@ export async function render(ctx) {
           <header class="flex items-center justify-between gap-gutter-sm"><h2 class="font-title text-title-md">Kiyib ko'rish (Virtual)</h2>${icon("checkroom", "text-brand-orange")}</header>
           <p class="font-body text-body-md text-light-on-surface-variant">Kelin-kuyov liboslari va milliy choponlarni o'z suratingizda sinab ko'ring.</p>
           <footer class="pt-gutter-sm border-t border-light-outline-variant flex justify-end">
-            <button data-web="kiyib-korish" data-name="Kiyib ko'rish" class="pressable px-gutter-lg py-gutter-sm rounded-md grad text-light-on-primary font-label text-label-lg">Sinab ko'rish</button>
+            <button id="tryon" class="pressable px-gutter-lg py-gutter-sm rounded-md grad text-light-on-primary font-label text-label-lg">Sinab ko'rish</button>
           </footer>
         </div>
       </article>
@@ -83,6 +83,7 @@ export async function render(ctx) {
   stagger(view.querySelector("#cards"));
   view.querySelector("#plans").onclick = () => nav("plans");
   view.querySelector("#new-plan").onclick = () => newPlanSheet(nav);
+  view.querySelector("#tryon").onclick = () => nav("tryon");
   view.querySelectorAll("[data-web]").forEach((b) => (b.onclick = () => webFeatureSheet(b.dataset.name, b.dataset.web)));
 
   planner.status().then((st) => {
