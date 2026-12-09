@@ -88,6 +88,7 @@ REVALIDATE = "no-cache"
 mimetypes.add_type("text/plain", ".txt")
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("model/gltf+json", ".gltf")  # landing: /models/*.gltf (hero 3D)
 mimetypes.add_type("application/wasm", ".wasm")  # WebAssembly.instantiateStreaming needs it
 mimetypes.add_type("application/vnd.android.package-archive", ".apk")  # landing: /downloads/*.apk
 
