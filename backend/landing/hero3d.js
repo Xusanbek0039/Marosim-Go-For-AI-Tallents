@@ -6,7 +6,6 @@
 // teri va cho'tkalangan metall uchun protsedura bump-teksturalar, LatheGeometry bilan haqiqiy profillar.
 // Three.js vendor/ dan (CSP faqat 'self'). Intro MG loader yopilgach boshlanadi (site.js → MGLoaderGone).
 import * as THREE from 'three';
-import { RoomEnvironment } from '/vendor/RoomEnvironment.js';
 
 const hero = document.querySelector('.hero');
 const canvas = hero.querySelector('canvas');
@@ -21,21 +20,52 @@ try {
   throw e;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+// Khronos PBR Neutral: mahsulot suratlaridagidek ranglarni buzmaydi (oltin oltinligicha, qizil qizilligicha qoladi)
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+// Foto-studiya muhiti: metall va shishada aks etadigan haqiqiy softbox'lar (tepa, chap kalit, o'ng chiziq, old to'ldiruvchi,
+// orqa rozali kontur). Rang qiymatlari 1 dan katta — HDR, PMREM ularni yorqin aks sifatida saqlaydi.
+function studioEnvironment(light) {
+  const s = new THREE.Scene();
+  const wall = new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: light ? 0x8f8483 : 0x2a2224, side: THREE.BackSide }));
+  s.add(wall);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(28, 48), new THREE.MeshBasicMaterial({ color: light ? 0xb8a6a2 : 0x3b2c2c }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -9; s.add(floor);
+  const box = (w, h, power, color, pos) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
+  };
+  box(16, 7, 7, 0xfff5ec, [0, 15, 3]);      // tepadagi katta softbox
+  box(3.5, 14, 10, 0xffe7d4, [-15, 2, 7]);  // chap kalit chiziq-softbox (iliq)
+  box(2.5, 13, 6, 0xfff1f3, [15, 1, 4]);    // o'ng chiziq-softbox
+  box(12, 4, 2.2, 0xffffff, [0, -3, 17]);   // old to'ldiruvchi (kamera orqasida)
+  box(7, 11, 4, 0xffc2cf, [9, 3, -15]);     // orqa rozali kontur
+  return pmrem.fromScene(s, 0.02).texture;
+}
+const envMaps = { light: studioEnvironment(true), dark: studioEnvironment(false) };
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
 camera.position.set(0, 0, 13);
-const key = new THREE.DirectionalLight(0xffe3c8, 2.2); key.position.set(-4, 6, 8); scene.add(key);
+const key = new THREE.DirectionalLight(0xfff0e2, 1.8); key.position.set(-4, 6, 8); scene.add(key);
+key.castShadow = true;
+const lowEnd = matchMedia('(max-width: 959px)').matches;
+key.shadow.mapSize.setScalar(lowEnd ? 1024 : 2048);
+Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025;
 const rim = new THREE.PointLight(0xf192a2, 60, 30); rim.position.set(6, 2, -3); scene.add(rim);
 const world = new THREE.Group(); scene.add(world);
-scene.add(new THREE.HemisphereLight(0xfff1ea, 0x3a1822, 0.6));
-// kun rejimida fon och — ekspozitsiya va kontur yorug'ligini biroz yumshatamiz
-const setTheme = (th) => { const light = th !== 'dark'; renderer.toneMappingExposure = light ? 0.98 : 1.05; rim.intensity = light ? 40 : 60; };
+scene.add(new THREE.HemisphereLight(0xfff1ea, 0x3a1822, 0.25));
+// kun rejimida fon och — studiya muhiti yorqinroq, kontur yorug'ligi yumshoqroq
+const setTheme = (th) => {
+  const light = th !== 'dark';
+  scene.environment = light ? envMaps.light : envMaps.dark;
+  renderer.toneMappingExposure = light ? 1 : 1.08; rim.intensity = light ? 35 : 60;
+};
 setTheme(document.documentElement.dataset.theme); document.addEventListener('mg-theme', (e) => setTheme(e.detail));
 
 // ---------- materiallar ----------
@@ -56,18 +86,26 @@ const brushed = noiseTex(512, 64, (x, w, h) => {
   for (let i = 0; i < 900; i++) { const v = 100 + Math.random() * 80 | 0; x.strokeStyle = `rgba(${v},${v},${v},.5)`; x.lineWidth = Math.random() * 1.2; const y = Math.random() * h; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y + Math.random() * 2 - 1); x.stroke(); }
 });
 const M = {
-  gold: new THREE.MeshPhysicalMaterial({ color: 0xf7c76a, metalness: 1, roughness: 0.11, clearcoat: 0.35, envMapIntensity: 1.25 }),
-  roseGold: new THREE.MeshPhysicalMaterial({ color: 0xedae98, metalness: 1, roughness: 0.15, clearcoat: 0.35, envMapIntensity: 1.2 }),
-  platinum: new THREE.MeshPhysicalMaterial({ color: 0xe9e7e4, metalness: 1, roughness: 0.09, envMapIntensity: 1.3 }),
-  chrome: new THREE.MeshPhysicalMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.07, envMapIntensity: 1.4 }),
-  brass: new THREE.MeshPhysicalMaterial({ color: 0xe0ad55, metalness: 1, roughness: 0.3, bumpMap: brushed, bumpScale: 0.6, clearcoat: 0.5, clearcoatRoughness: 0.2 }),
-  body: new THREE.MeshPhysicalMaterial({ color: 0x1b1013, metalness: 0.7, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 }),
-  glassBlack: new THREE.MeshPhysicalMaterial({ color: 0x050304, metalness: 0, roughness: 0.05, clearcoat: 1 }),
+  // metallar: haqiqiy F0 ranglari (oltin, qizil oltin, platina), sayqal darajasiga mos g'adir-budurlik
+  gold: new THREE.MeshPhysicalMaterial({ color: 0xffcf73, metalness: 1, roughness: 0.08, envMapIntensity: 1.15 }),
+  roseGold: new THREE.MeshPhysicalMaterial({ color: 0xf3b49b, metalness: 1, roughness: 0.12, envMapIntensity: 1.1 }),
+  platinum: new THREE.MeshPhysicalMaterial({ color: 0xe4e2df, metalness: 1, roughness: 0.07, envMapIntensity: 1.2 }),
+  chrome: new THREE.MeshPhysicalMaterial({ color: 0xe6e8ec, metalness: 1, roughness: 0.04, envMapIntensity: 1.3 }),
+  // cho'tkalangan latun: anizotrop aks (yorug'lik chiziq bo'lib cho'ziladi) + mayda chiziqlar
+  brass: new THREE.MeshPhysicalMaterial({ color: 0xe3b25e, metalness: 1, roughness: 0.32, anisotropy: 0.85, bumpMap: brushed, bumpScale: 0.25 }),
+  // telefon: orqa matlangan shisha (ustida yaltiroq qatlam) va titan ramka
+  body: new THREE.MeshPhysicalMaterial({ color: 0x24161a, metalness: 0, roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.03 }),
+  frame: new THREE.MeshPhysicalMaterial({ color: 0x8c7b78, metalness: 1, roughness: 0.26, anisotropy: 0.6, envMapIntensity: 1.1 }),
+  glassBlack: new THREE.MeshPhysicalMaterial({ color: 0x050304, metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02 }),
+  // ekran ustidagi qoplama shisha: qora albedo + qo'shuvchi aralashma = faqat studiya akslari qo'shiladi
+  coverGlass: new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.03, specularIntensity: 1, envMapIntensity: 1.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
   diamond: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, thickness: 0.35, ior: 2.42, dispersion: 5, specularIntensity: 1, envMapIntensity: 3, flatShading: true }),
   leather: new THREE.MeshPhysicalMaterial({ color: 0x1c1b1d, metalness: 0.05, roughness: 0.72, bumpMap: leatherBump, bumpScale: 1.2, sheen: 0.4, sheenColor: new THREE.Color(0x4a4048) }),
   camMetal: new THREE.MeshPhysicalMaterial({ color: 0x2b2b2f, metalness: 0.75, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
   anodized: new THREE.MeshPhysicalMaterial({ color: 0x141416, metalness: 0.6, roughness: 0.4 }),
-  lensGlass: new THREE.MeshPhysicalMaterial({ color: 0x0a0e1c, metalness: 0.1, roughness: 0.02, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [250, 650], envMapIntensity: 2.2 }),
+  // old linza shaffof: ichidagi ko'p qatlamli elementlar va diafragma ko'rinadi, ustida antiblik qoplama tovlanadi
+  lensGlass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.01, transmission: 1, thickness: 0.25, ior: 1.6, iridescence: 0.8, iridescenceIOR: 1.8, iridescenceThicknessRange: [250, 650], envMapIntensity: 2 }),
+  lensCoat: new THREE.MeshPhysicalMaterial({ color: 0x0b0c18, metalness: 0.2, roughness: 0.05, clearcoat: 1, iridescence: 1, iridescenceIOR: 2, iridescenceThicknessRange: [300, 700], envMapIntensity: 2.2 }),
   rec: new THREE.MeshStandardMaterial({ color: 0xff2a3d, emissive: 0xff1030, emissiveIntensity: 2 }),
   pinRed: new THREE.MeshPhysicalMaterial({ color: 0xe0384f, metalness: 0.05, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 }),
   rose: new THREE.MeshPhysicalMaterial({ color: 0xf192a2, metalness: 0.15, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 }),
@@ -104,7 +142,7 @@ function loadTexture(src) {
 const PH = { w: 2.12, h: 4.46, r: 0.32, d: 0.16, bevel: 0.04 };
 function makePhone(tex) {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(roundedSlab(PH.w, PH.h, PH.r, PH.d, PH.bevel), M.body));
+  g.add(new THREE.Mesh(roundedSlab(PH.w, PH.h, PH.r, PH.d, PH.bevel), [M.body, M.frame])); // orqa shisha + titan ramka
   const front = (PH.d + PH.bevel * 2) / 2;
   const glass = new THREE.Mesh(roundedPlane(PH.w - 0.02, PH.h - 0.02, PH.r - 0.01), M.glassBlack); // qora shisha ramka
   glass.position.z = front + 0.001; g.add(glass);
@@ -113,23 +151,14 @@ function makePhone(tex) {
   screen.position.z = front + 0.002; g.add(screen);
   const island = new THREE.Mesh(roundedPlane(0.4, 0.11, 0.055), new THREE.MeshBasicMaterial({ color: 0x050304 }));
   island.position.set(0, sh / 2 - 0.13, front + 0.003); g.add(island);
-  const glare = new THREE.Mesh(roundedPlane(sw, sh, sr), new THREE.MeshBasicMaterial({ map: glareTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glare.position.z = front + 0.004; g.add(glare);
+  const cover = new THREE.Mesh(roundedPlane(PH.w - 0.02, PH.h - 0.02, PH.r - 0.01), M.coverGlass); // old shishadagi akslar
+  cover.position.z = front + 0.004; cover.renderOrder = 2; g.add(cover);
   [[0.75, 0.5], [0.35, 0.32]].forEach(([y, len]) => { // yon tugmalar
-    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, len, 4, 12), M.body);
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, len, 4, 12), M.frame);
     b.position.set(PH.w / 2 + PH.bevel + 0.01, y, 0); g.add(b);
   });
   return g;
 }
-function glareTex() {
-  const c = document.createElement('canvas'); c.width = 64; c.height = 128;
-  const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 64, 128);
-  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0)');
-  gr.addColorStop(0.5, 'rgba(255,255,255,.09)'); gr.addColorStop(0.62, 'rgba(255,255,255,0)');
-  x.fillStyle = gr; x.fillRect(0, 0, 64, 128);
-  return new THREE.CanvasTexture(c);
-}
-
 // ---------- loyiha belgilari ----------
 // Nikoh uzugi profili (comfort-fit): tashqi tomoni gumbaz, ichki tomoni biroz qavariq. Lathe Y o'qi atrofida aylantiradi,
 // so'ng geometriyani X bo'yicha 90° buramiz — uzuk XY tekisligida, kameraga qaragan bo'ladi.
@@ -205,6 +234,11 @@ function makeCamera() { // studiya: kinokamera (media)
   const glass = new THREE.Mesh(new THREE.SphereGeometry(0.5, 48, 24, 0, Math.PI * 2, 0, 0.69), M.lensGlass);
   glass.rotation.x = Math.PI / 2; glass.scale.set(1, 0.32, 1); glass.position.z = 0.58 - 0.5 * Math.cos(0.69) * 0.32; lens.add(glass);
   const inner = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.012, 8, 64), M.chrome); inner.position.z = 0.585; lens.add(inner);
+  // ichki qism: tovlanuvchi qoplamali ikkinchi linza va qora diafragma halqasi (old shisha orqali ko'rinadi)
+  const coat = new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 16, 0, Math.PI * 2, 0, 0.75), M.lensCoat);
+  coat.rotation.x = Math.PI / 2; coat.scale.set(1, 0.25, 1); coat.position.z = 0.58 - 0.3 * Math.cos(0.75) * 0.25 + 0.002; lens.add(coat);
+  const iris = new THREE.Mesh(new THREE.RingGeometry(0.205, 0.31, 48), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.6 }));
+  iris.position.z = 0.584; lens.add(iris);
   const rec = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 16), M.rec); rec.position.set(0.6, 0.3, 0.27); g.add(rec);
   g.userData.tick = (t) => { const on = Math.sin(t * 3.2) > 0; rec.material.emissiveIntensity = on ? 2.4 : 0.15; };
   return g;
@@ -223,10 +257,10 @@ function calendarTexture() {
 function makeCalendar() { // to'yxona: bron kalendari
   const g = new THREE.Group(), w = 1.35, h = 1.42, r = 0.2;
   g.add(new THREE.Mesh(roundedSlab(w, h, r, 0.1, 0.035), M.pearl));
-  const face = new THREE.Mesh(roundedPlane(w, h, r), new THREE.MeshBasicMaterial({ map: calendarTexture(), toneMapped: false }));
+  const face = new THREE.Mesh(roundedPlane(w, h, r), new THREE.MeshPhysicalMaterial({ map: calendarTexture(), roughness: 0.5, clearcoat: 0.6, clearcoatRoughness: 0.12 })); // laklangan karton
   face.position.z = 0.086; g.add(face);
   [-0.35, 0.35].forEach((px) => { // kalendar halqalari
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 12, 32), M.gold);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 16, 40), M.gold);
     ring.position.set(px, h / 2 + 0.02, 0.05); ring.rotation.y = Math.PI / 2; g.add(ring);
   });
   return g;
@@ -318,10 +352,19 @@ function makeLock() { // ruxsatli kirish: vaqti-vaqti bilan ochilib-yopiladigan 
 
 // ---------- aktyorlar: yakuniy holat + intro siljishi + suzish ----------
 const actors = [];
+// Soyalar: yoritiladigan har bir jism soya tashlaydi va qabul qiladi; o'zi nur chiqaradigan yoki shaffof qismlar — yo'q.
+function enableShadows(obj) {
+  obj.traverse((m) => {
+    if (!m.isMesh) return;
+    const mats = [].concat(m.material);
+    const lit = mats.every((x) => !x.isMeshBasicMaterial && !x.transparent && !x.transmission);
+    m.castShadow = lit; m.receiveShadow = lit || mats.some((x) => x.transmission);
+  });
+}
 function actor(obj, rest, { delay = 0, from = [0, -4, -2], spin = [0, 0, 0], sway = 0, float = 0.14, speed = 1, scale = 1 } = {}) {
   obj.userData = { tick: obj.userData.tick, rest: new THREE.Vector3(...rest), restRot: obj.rotation.clone(), from: new THREE.Vector3(...from), delay, spin, sway, float, speed, scale, ph: Math.random() * 6.28 };
   obj.position.copy(obj.userData.rest).add(obj.userData.from); obj.scale.setScalar(0.001);
-  world.add(obj); actors.push(obj); return obj;
+  enableShadows(obj); world.add(obj); actors.push(obj); return obj;
 }
 
 let started = false, t0 = 0, frontPhone = null;
