@@ -2,10 +2,11 @@
 // Sahna: haqiqiy ilova skrinshotlari qo'yilgan ikki telefon va platformaning o'z belgilari:
 //   nikoh uzuklari (oila), kinokamera (studiya videolari), bron kalendari (to'yxona),
 //   xarita va lokatsiya belgisi (to'yxonalar katalogi), ochilib-yopiladigan qulf (ruxsatli kirish).
-// Buyumlar real ko'rinishi uchun: oltin/platina PBR materiallar, olmos — sindiruvchi (ior 2.42, dispersiya),
+// Kinokamera — haqiqiy fotoskan 3D model (Poly Haven, CC0). Qolgan buyumlar uchun: oltin/platina PBR materiallar, olmos — sindiruvchi (ior 2.42, dispersiya),
 // teri va cho'tkalangan metall uchun protsedura bump-teksturalar, LatheGeometry bilan haqiqiy profillar.
 // Three.js vendor/ dan (CSP faqat 'self'). Intro MG loader yopilgach boshlanadi (site.js → MGLoaderGone).
 import * as THREE from 'three';
+import { GLTFLoader } from '/vendor/GLTFLoader.js';
 
 const hero = document.querySelector('.hero');
 const canvas = hero.querySelector('canvas');
@@ -74,12 +75,6 @@ function noiseTex(w, h, draw) {
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
-// teri (kamera korpusi): mayda donador bo'rtiqlar
-const leatherBump = noiseTex(256, 256, (x, w, h) => {
-  x.fillStyle = '#808080'; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < 5200; i++) { const v = 90 + Math.random() * 90 | 0; x.fillStyle = `rgb(${v},${v},${v})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 0.8 + Math.random() * 2.2, 0, 7); x.fill(); }
-});
-leatherBump.repeat.set(3, 3);
 // cho'tkalangan metall (qulf korpusi): gorizontal chiziqlar
 const brushed = noiseTex(512, 64, (x, w, h) => {
   x.fillStyle = '#7a7a7a'; x.fillRect(0, 0, w, h);
@@ -100,13 +95,6 @@ const M = {
   // ekran ustidagi qoplama shisha: qora albedo + qo'shuvchi aralashma = faqat studiya akslari qo'shiladi
   coverGlass: new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.03, specularIntensity: 1, envMapIntensity: 1.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
   diamond: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, thickness: 0.35, ior: 2.42, dispersion: 5, specularIntensity: 1, envMapIntensity: 3, flatShading: true }),
-  leather: new THREE.MeshPhysicalMaterial({ color: 0x1c1b1d, metalness: 0.05, roughness: 0.72, bumpMap: leatherBump, bumpScale: 1.2, sheen: 0.4, sheenColor: new THREE.Color(0x4a4048) }),
-  camMetal: new THREE.MeshPhysicalMaterial({ color: 0x2b2b2f, metalness: 0.75, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
-  anodized: new THREE.MeshPhysicalMaterial({ color: 0x141416, metalness: 0.6, roughness: 0.4 }),
-  // old linza shaffof: ichidagi ko'p qatlamli elementlar va diafragma ko'rinadi, ustida antiblik qoplama tovlanadi
-  lensGlass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.01, transmission: 1, thickness: 0.25, ior: 1.6, iridescence: 0.8, iridescenceIOR: 1.8, iridescenceThicknessRange: [250, 650], envMapIntensity: 2 }),
-  lensCoat: new THREE.MeshPhysicalMaterial({ color: 0x0b0c18, metalness: 0.2, roughness: 0.05, clearcoat: 1, iridescence: 1, iridescenceIOR: 2, iridescenceThicknessRange: [300, 700], envMapIntensity: 2.2 }),
-  rec: new THREE.MeshStandardMaterial({ color: 0xff2a3d, emissive: 0xff1030, emissiveIntensity: 2 }),
   pinRed: new THREE.MeshPhysicalMaterial({ color: 0xe0384f, metalness: 0.05, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 }),
   rose: new THREE.MeshPhysicalMaterial({ color: 0xf192a2, metalness: 0.15, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 }),
   wine: new THREE.MeshPhysicalMaterial({ color: 0x7e243f, metalness: 0.2, roughness: 0.3, clearcoat: 1 }),
@@ -209,39 +197,16 @@ function makeRings() { // oila: unashuv uzugi (olmosli) va nikoh uzugi bir-birig
   g.userData.tick = (t) => { const k = Math.pow(Math.max(0, Math.sin(t * 1.7)), 14); spark.scale.setScalar(0.05 + k * 0.55); spark.material.rotation = t * 0.6; };
   return g;
 }
-function makeCamera() { // studiya: kinokamera (media)
-  const g = new THREE.Group();
-  const lower = new THREE.Mesh(roundedSlab(1.5, 0.74, 0.14, 0.46, 0.05), M.leather); lower.position.y = -0.1; g.add(lower);
-  const plate = new THREE.Mesh(roundedSlab(1.5, 0.22, 0.08, 0.47, 0.045), M.camMetal); plate.position.y = 0.38; g.add(plate);
-  const hump = new THREE.Shape(); hump.moveTo(-0.32, 0); hump.lineTo(0.32, 0); hump.lineTo(0.2, 0.26); hump.lineTo(-0.2, 0.26); hump.closePath();
-  const hg = new THREE.ExtrudeGeometry(hump, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4 }); hg.center();
-  const hm = new THREE.Mesh(hg, M.camMetal); hm.position.set(0, 0.6, -0.02); g.add(hm);
-  const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.2), M.chrome); shoe.position.set(0, 0.76, -0.02); g.add(shoe);
-  const grip = new THREE.Mesh(roundedSlab(0.34, 0.86, 0.15, 0.22, 0.07), M.leather); grip.position.set(-0.58, -0.04, 0.3); g.add(grip);
-  const shutter = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.07, 0.05, 32), M.gold); shutter.position.set(-0.58, 0.52, 0.2); g.add(shutter);
-  const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 28, 1), M.camMetal); dial.material = dial.material.clone(); dial.material.flatShading = true;
-  dial.position.set(0.45, 0.53, -0.02); g.add(dial);
-  const dialTop = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.01, 32), M.chrome); dialTop.position.set(0.45, 0.575, -0.02); g.add(dialTop);
-  // obyektiv: halqa, yivli fokus halqasi, oltin chiziq, old qism
-  const prof = [[0.001, 0], [0.43, 0], [0.43, 0.06], [0.395, 0.075], [0.395, 0.15]];
-  for (let y = 0.16; y < 0.34; y += 0.018) prof.push([0.41, y], [0.41, y + 0.009], [0.398, y + 0.012]);
-  prof.push([0.395, 0.36], [0.37, 0.38], [0.37, 0.5], [0.4, 0.53], [0.4, 0.62], [0.35, 0.63], [0.32, 0.58], [0.001, 0.58]);
-  const lg = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 72); lg.rotateX(Math.PI / 2);
-  const lens = new THREE.Group(); lens.position.set(0.12, -0.08, 0.28); g.add(lens);
-  lens.add(new THREE.Mesh(lg, M.anodized));
-  const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.372, 0.011, 10, 72), M.gold); stripe.position.z = 0.44; lens.add(stripe);
-  // old linza: gumbaz qopqoq, asosi chuqurchaga (z=0.58) tegib turadi
-  const glass = new THREE.Mesh(new THREE.SphereGeometry(0.5, 48, 24, 0, Math.PI * 2, 0, 0.69), M.lensGlass);
-  glass.rotation.x = Math.PI / 2; glass.scale.set(1, 0.32, 1); glass.position.z = 0.58 - 0.5 * Math.cos(0.69) * 0.32; lens.add(glass);
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.012, 8, 64), M.chrome); inner.position.z = 0.585; lens.add(inner);
-  // ichki qism: tovlanuvchi qoplamali ikkinchi linza va qora diafragma halqasi (old shisha orqali ko'rinadi)
-  const coat = new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 16, 0, Math.PI * 2, 0, 0.75), M.lensCoat);
-  coat.rotation.x = Math.PI / 2; coat.scale.set(1, 0.25, 1); coat.position.z = 0.58 - 0.3 * Math.cos(0.75) * 0.25 + 0.002; lens.add(coat);
-  const iris = new THREE.Mesh(new THREE.RingGeometry(0.205, 0.31, 48), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.6 }));
-  iris.position.z = 0.584; lens.add(iris);
-  const rec = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 16), M.rec); rec.position.set(0.6, 0.3, 0.27); g.add(rec);
-  g.userData.tick = (t) => { const on = Math.sin(t * 3.2) > 0; rec.material.emissiveIntensity = on ? 2.4 : 0.15; };
-  return g;
+// studiya: haqiqiy 8mm kinokamera — Poly Haven fotoskan modeli (CC0, models/vintage_video_camera/).
+// Sahifa ochilishini kutdirmaslik uchun alohida yuklanadi; o'lchami boshqa buyumlarga moslab normallashtiriladi.
+function loadCamera() {
+  return new GLTFLoader().loadAsync('/models/vintage_video_camera/vintage_video_camera.gltf').then(({ scene: model }) => {
+    const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
+    const k = 1.7 / Math.max(size.x, size.y, size.z);
+    model.scale.setScalar(k); model.position.copy(box.getCenter(new THREE.Vector3())).multiplyScalar(-k);
+    model.traverse((m) => { if (m.isMesh) m.material.envMapIntensity = 1.1; });
+    const g = new THREE.Group(); g.add(model); return g;
+  });
 }
 function calendarTexture() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 540;
@@ -369,6 +334,12 @@ function actor(obj, rest, { delay = 0, from = [0, -4, -2], spin = [0, 0, 0], swa
 
 let started = false, t0 = 0, frontPhone = null;
 const clock = new THREE.Clock();
+loadCamera().then((cam) => {
+  cam.rotation.set(0.1, 0.65, -0.06);
+  // intro o'tib ketgan bo'lsa, kamera o'z kirish animatsiyasini yuklangan paytdan boshlaydi
+  const delay = started ? clock.getElapsedTime() - t0 + 0.1 : 0.55;
+  actor(cam, [-1.95, 1.6, 0.5], { delay, from: [-2, 2, -2], sway: 0.3, float: 0.2, speed: 0.9 });
+}).catch(() => {});
 Promise.all([loadTexture('/img/panels/app-user.webp'), loadTexture('/img/panels/app-venue.webp'), document.fonts.ready])
   .then(([tu, tv]) => {
     const back = makePhone(tv); back.rotation.set(0.06, -0.5, 0.1);
@@ -378,8 +349,6 @@ Promise.all([loadTexture('/img/panels/app-user.webp'), loadTexture('/img/panels/
 
     const rings = makeRings();
     actor(rings, [-1.75, -1.7, 1.6], { delay: 0.45, from: [-3, -2, 2], sway: 0.55, float: 0.18, speed: 1.2, scale: 1.15 });
-    const cam = makeCamera(); cam.rotation.set(0.12, 0.55, -0.08);
-    actor(cam, [-1.95, 1.75, 0.5], { delay: 0.55, from: [-2, 2, -2], sway: 0.3, float: 0.2, speed: 0.9, scale: 0.82 });
     const cal = makeCalendar(); cal.rotation.set(-0.08, -0.5, 0.12);
     actor(cal, [3.25, -0.35, 0.9], { delay: 0.65, from: [3, -2, 0], sway: 0.25, float: 0.2, speed: 0.8, scale: 0.95 });
     const pin = makePin(); pin.rotation.set(0.8, -0.45, 0.08);
