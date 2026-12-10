@@ -54,7 +54,7 @@ const envMaps = { light: studioEnvironment(true), dark: studioEnvironment(false)
 // Haqiqiy fotostudiya HDRI (Poly Haven studio_small_09, CC0): metall va shishadagi akslar suratdagidek bo'ladi.
 // 1.6 MB — sahna ochilishini kutdirmaslik uchun keyin yuklanadi; kelguncha yuqoridagi sun'iy studiya ishlaydi.
 let hdrEnv = null;
-new HDRLoader().loadAsync('/img/env/studio_small_09_1k.hdr').then((hdr) => {
+new HDRLoader().loadAsync('/img/hdri/studio_small_09_1k.hdr').then((hdr) => {
   hdrEnv = pmrem.fromEquirectangular(hdr).texture; hdr.dispose();
   setTheme(document.documentElement.dataset.theme);
 }).catch(() => {});
@@ -122,7 +122,7 @@ const M = {
   chrome: metal(0xd4d6da, 0.16),
   steel: metal(0xc3c5c8, 0.42),
   // cho'tkalangan latun: anizotrop aks (yorug'lik chiziq bo'lib cho'ziladi) + mayda chiziqlar
-  brass: metal(0xdcb873, 0.5, { anisotropy: 0.8, bumpMap: brushed, bumpScale: 0.35 }),
+  brass: metal(0xdcb873, 0.34, { anisotropy: 0.8, bumpMap: brushed, bumpScale: 0.35 }),
   paper: new THREE.MeshStandardMaterial({ color: 0xfbf7f0, roughness: 0.88, bumpMap: paperGrain, bumpScale: 0.6 }),
   board: new THREE.MeshStandardMaterial({ color: 0x3a3533, roughness: 0.92, bumpMap: paperGrain, bumpScale: 0.8 }),
   // telefon: orqa matlangan shisha (ustida yaltiroq qatlam) va titan ramka
@@ -130,7 +130,7 @@ const M = {
   frame: new THREE.MeshPhysicalMaterial({ color: 0x8c7b78, metalness: 1, roughness: 0.26, anisotropy: 0.6, envMapIntensity: 1.1 }),
   glassBlack: new THREE.MeshPhysicalMaterial({ color: 0x050304, metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02 }),
   // ekran ustidagi qoplama shisha: qora albedo + qo'shuvchi aralashma = faqat studiya akslari qo'shiladi
-  coverGlass: new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.03, specularIntensity: 1, envMapIntensity: 1.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+  coverGlass: new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.03, specularIntensity: 0.45, envMapIntensity: 1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
   diamond: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, thickness: 0.3, ior: 2.42, dispersion: 0.9, specularIntensity: 1, envMapIntensity: 2.2 }),
   // to'g'nog'ich boshi: quyma akril plastik — ichi to'q, ustida silliq yaltiroq qatlam
   pinRed: new THREE.MeshPhysicalMaterial({ color: 0xc4162f, metalness: 0, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.04, sheen: 0.3, sheenColor: new THREE.Color(0xff6070) }),
@@ -283,8 +283,8 @@ function calendarTexture() {
   x.fillStyle = '#fbf3ee'; x.textAlign = 'center';
   x.font = '600 52px "Instrument Sans", system-ui, sans-serif'; x.fillText('SENTABR', W / 2, 112);
   x.font = '500 22px "Instrument Sans", system-ui, sans-serif'; x.fillStyle = 'rgba(251,243,238,.75)'; x.fillText('2026', W / 2, 142);
-  x.fillStyle = '#22191b'; x.font = '600 250px "MG Serif", Georgia, serif'; x.fillText('14', W / 2, 400);
-  x.fillStyle = '#7a6a6c'; x.font = '500 30px "Instrument Sans", system-ui, sans-serif'; x.fillText('DUSHANBA', W / 2, 450);
+  x.fillStyle = '#22191b'; x.font = '600 240px "MG Serif", Georgia, serif'; x.fillText('14', W / 2, 390);
+  x.fillStyle = '#7a6a6c'; x.font = '500 30px "Instrument Sans", system-ui, sans-serif'; x.fillText('DUSHANBA', W / 2, 462);
   x.strokeStyle = 'rgba(34,25,27,.12)'; x.lineWidth = 1.5;                // eslatma chiziqlari
   [492, 528, 564].forEach((y) => { x.beginPath(); x.moveTo(48, y); x.lineTo(W - 48, y); x.stroke(); });
   // rezina muhr: qiyshiq, ikki qator chegara, siyoh notekis
@@ -294,7 +294,7 @@ function calendarTexture() {
   x.font = '700 40px "Instrument Sans", system-ui, sans-serif'; x.fillText('✓ BRON', 0, 14);
   x.restore();
   x.globalCompositeOperation = 'destination-out';                       // siyoh tushmagan joylar
-  for (let i = 0; i < 1800; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.9})`; x.fillRect(W * 0.66 - 140 + Math.random() * 280, 460 + Math.random() * 120, 1.6, 1.6); }
+  for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.7})`; x.fillRect(W * 0.66 - 140 + Math.random() * 280, 460 + Math.random() * 120, 1.6, 1.6); }
   x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fbf8f2'; x.fillRect(0, 0, W, H);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
