@@ -1790,6 +1790,33 @@
         "PATCH /api/v1/admins/{id}/",
         "POST /api/v1/admins/"
       ]
+    },
+    {
+      "revision": 33,
+      "date": "2026-12-10",
+      "note": "Raqamli taklifnomalar (invitation_cards): egasining API'si va mehmon RSVP",
+      "added": [
+        "DELETE /api/v1/me/invitation-cards/{id}/",
+        "GET /api/v1/me/invitation-cards/",
+        "GET /api/v1/me/invitation-cards/designs/",
+        "GET /api/v1/me/invitation-cards/{id}/",
+        "GET /api/v1/me/invitation-cards/{id}/rsvps/",
+        "PATCH /api/v1/me/invitation-cards/{id}/",
+        "POST /api/v1/me/invitation-cards/",
+        "POST /api/v1/me/invitation-cards/{id}/publish/",
+        "POST /api/v1/me/invitation-cards/{id}/unpublish/",
+        "POST /api/v1/public/invitation-cards/{slug}/rsvp/"
+      ],
+      "removed": [],
+      "changed": {
+        "PATCH /api/v1/admin/platform-policy/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "PATCH /api/v1/admin/platform-policy/"
+      ]
     }
   ]
 }

@@ -8,6 +8,7 @@ export const APP = {
   nav: [
     { href: "/", label: "Mening marosimlarim" },
     { href: "/ai-reja", label: "AI reja" },
+    { href: "/taklifnomalar", label: "Taklifnomalar" },
     { href: "/toyxonalar", label: "To'yxonalar" },
     { href: "/studiyalar", label: "Studiyalar" },
     { href: "/kiyib-korish", label: "Kiyib ko'rish" },

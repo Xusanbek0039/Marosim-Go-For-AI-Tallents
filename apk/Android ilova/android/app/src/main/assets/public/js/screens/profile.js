@@ -49,6 +49,7 @@ export async function render(ctx) {
         <div id="menu" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg divide-y divide-light-outline-variant overflow-hidden">
           ${row("chats", "chat_bubble_outline", "Xabarlar", unread ? badge(`${unread} yangi`, "brand") : "")}
           ${row("bookings", "event_available", "Bronlarim")}
+          ${row("invites", "drafts", "Taklifnomalar")}
           ${row("subscription", "workspace_premium", "Obuna boshqaruvi")}
           ${row("support", "help_outline", "Yordam va qo'llab-quvvatlash")}
           <button id="theme" class="pressable w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left">
@@ -63,7 +64,7 @@ export async function render(ctx) {
         <button id="logout" class="pressable w-full p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center gap-gutter-sm text-light-error">
           ${icon("logout", "text-title-md")}<span class="font-label text-label-lg">Hisobdan chiqish</span>
         </button>
-        <p class="text-center font-body text-body-sm text-light-outline mt-gutter-md">MarosimGo • v1.0.0</p>
+        <p class="text-center font-body text-body-sm text-light-outline mt-gutter-md">MarosimGo • v1.2.0</p>
       </section>
     `);
     stagger(view.querySelector("#menu"));

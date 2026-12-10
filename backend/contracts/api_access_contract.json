@@ -283,6 +283,20 @@
       "operation_id": "ceremonies_participants_destroy",
       "schema_fingerprint": "4dfd36b68f103d2d"
     },
+    "DELETE /api/v1/me/invitation-cards/{id}/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'zi yaratgan taklifnomalar; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_destroy",
+      "schema_fingerprint": "d9e54e66451e5551"
+    },
     "DELETE /api/v1/public/studios/{studio_id}/portfolio/{item_id}/comments/{comment_id}/": {
       "allowed_roles": [
         "USER"
@@ -2264,6 +2278,62 @@
       "operation_id": "me_ceremonies_owner_requests_list",
       "schema_fingerprint": "591704ca9b044ce5"
     },
+    "GET /api/v1/me/invitation-cards/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'zi yaratgan taklifnomalar; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_list",
+      "schema_fingerprint": "cb55df52d3335a08"
+    },
+    "GET /api/v1/me/invitation-cards/designs/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": null,
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_designs_list",
+      "schema_fingerprint": "3feefe5ddf67b7a2"
+    },
+    "GET /api/v1/me/invitation-cards/{id}/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'zi yaratgan taklifnomalar; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_retrieve",
+      "schema_fingerprint": "93fe562ed0ce9e18"
+    },
+    "GET /api/v1/me/invitation-cards/{id}/rsvps/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'zi yaratgan taklifnomalar; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_rsvps_list",
+      "schema_fingerprint": "7166baeb2d145208"
+    },
     "GET /api/v1/me/invitations/": {
       "allowed_roles": [
         "USER"
@@ -3452,7 +3522,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_platform_policy_partial_update",
-      "schema_fingerprint": "8c5dacd360d1958f"
+      "schema_fingerprint": "19f923f8d0065101"
     },
     "PATCH /api/v1/admin/reviews/{id}/": {
       "allowed_roles": [
@@ -3775,6 +3845,20 @@
       "deprecated": false,
       "operation_id": "me_ceremonies_folder_partial_update",
       "schema_fingerprint": "c3bcc1656197901e"
+    },
+    "PATCH /api/v1/me/invitation-cards/{id}/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'zi yaratgan taklifnomalar; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_partial_update",
+      "schema_fingerprint": "5dabf72ea35b0634"
     },
     "PATCH /api/v1/studios/me/{studio_id}/images/{image_id}/": {
       "allowed_roles": [
@@ -5236,6 +5320,50 @@
       "operation_id": "me_ceremonies_viewers_revoke_create",
       "schema_fingerprint": "57b45a1daeb29387"
     },
+    "POST /api/v1/me/invitation-cards/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": null,
+      "conditions": [
+        "Bir hisobga ko'pi bilan 20 ta taklifnoma."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_create",
+      "schema_fingerprint": "2049e696c48cd51c"
+    },
+    "POST /api/v1/me/invitation-cards/{id}/publish/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'zi yaratgan taklifnomalar; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_publish_create",
+      "schema_fingerprint": "a8e41d3cf78a1078"
+    },
+    "POST /api/v1/me/invitation-cards/{id}/unpublish/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'zi yaratgan taklifnomalar; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "me_invitation_cards_unpublish_create",
+      "schema_fingerprint": "a8e41d3cf78a1078"
+    },
     "POST /api/v1/me/invitations/{id}/accept/": {
       "allowed_roles": [
         "USER"
@@ -5378,6 +5506,23 @@
       "deprecated": false,
       "operation_id": "me_venue_bookings_cancel_create",
       "schema_fingerprint": "abf39e10c79ba5b9"
+    },
+    "POST /api/v1/public/invitation-cards/{slug}/rsvp/": {
+      "allowed_roles": [
+        "PUBLIC"
+      ],
+      "auth_type": "NONE",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": null,
+      "conditions": [
+        "Faqat e'lon qilingan va javob yoqilgan taklifnoma.",
+        "Bitta taklifnomaga ko'pi bilan 1000 ta javob; IP bo'yicha cheklov."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "public_invitation_cards_rsvp_create",
+      "schema_fingerprint": "1e93cb34eae6635e"
     },
     "POST /api/v1/public/partner-applications/": {
       "allowed_roles": [

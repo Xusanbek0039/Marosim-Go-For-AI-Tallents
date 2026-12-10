@@ -17,6 +17,7 @@ FEATURE_LABELS = {
     "support": "Yordamga murojaat qilish",
     "tryon": "Kiyimlarni kamerada kiyib ko'rish",
     "ai_planner": "AI marosim rejalashtiruvchisi",
+    "invitation_cards": "Raqamli taklifnomalar",
 }
 ROLE_FEATURES = {
     "PUBLIC": ("registration",),
@@ -30,6 +31,7 @@ ROLE_FEATURES = {
         "support",
         "tryon",
         "ai_planner",
+        "invitation_cards",
     ),
     Role.STUDIO: ("ceremonies", "media", "portfolio", "subscriptions", "support"),
     Role.VENUE_OWNER: ("venues", "subscriptions", "support"),
@@ -70,6 +72,7 @@ def feature_of(view):
         "support": "support",
         "virtual_tryon": "tryon",
         "event_planner": "ai_planner",
+        "invitation_cards": "invitation_cards",
     }.get(module)
 
 

@@ -518,6 +518,19 @@ OWNERSHIP_TESTS = {
         ],
         "ownership_look_files_and_orders_are_own",
     ),
+    # digital invitation cards — tests live in tests/test_invitation_cards.py
+    **dict.fromkeys(
+        [
+            "me_invitation_cards_list",
+            "me_invitation_cards_retrieve",
+            "me_invitation_cards_partial_update",
+            "me_invitation_cards_destroy",
+            "me_invitation_cards_publish_create",
+            "me_invitation_cards_unpublish_create",
+            "me_invitation_cards_rsvps_list",
+        ],
+        "ownership_invitation_cards_are_own",
+    ),
     # AI event planner — tests live in tests/test_event_planner.py
     **dict.fromkeys(
         [
@@ -678,11 +691,13 @@ ownership_ai_tokens_only_for_own_active_session = _ai_tryon_tests.test_token_onl
 ownership_saved_looks_are_private = _ai_tryon_tests.test_saved_looks_are_private_files
 ownership_look_files_and_orders_are_own = _ai_tryon_tests.test_look_files_and_garment_orders_are_own
 
+from . import test_invitation_cards as _card_tests  # noqa: E402
 from . import test_event_planner as _planner_tests  # noqa: E402
 
 ownership_planner_data_is_own = _planner_tests.test_planner_data_is_isolated_per_user
 ownership_planner_own_account_data = _planner_tests.test_feedback_report_export_and_delete
 ownership_planner_admin_masked_and_audited = _planner_tests.test_admin_rights_come_only_from_ai_codes
+ownership_invitation_cards_are_own = _card_tests.test_cards_are_private_per_owner
 
 
 @pytest.mark.parametrize(

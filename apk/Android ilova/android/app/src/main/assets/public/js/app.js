@@ -9,6 +9,7 @@ import * as aiStudio from "./screens/ai.js";
 import * as tryonScreens from "./screens/tryon.js";
 import * as bookings from "./screens/bookings.js";
 import * as profile from "./screens/profile.js";
+import * as invites from "./screens/invites.js";
 
 /* ------------------------------------------------------------------ routes */
 const TABS = [
@@ -40,6 +41,9 @@ const ROUTES = [
   { re: /^support$/, screen: profile.support, title: "Yordam" },
   { re: /^ticket\/([\w-]+)$/, screen: profile.ticket, title: "Murojaat" },
   { re: /^subscription$/, screen: profile.subscription, title: "Obuna" },
+  { re: /^invites$/, screen: invites.render, title: "Taklifnomalar" },
+  { re: /^invite\/(new|[\w-]+)$/, screen: (ctx) => invites.editor(ctx, ctx.params[0]), title: "Taklifnoma" },
+  { re: /^invite\/([\w-]+)\/answers$/, screen: (ctx) => invites.answers(ctx, ctx.params[0]), title: "Javoblar" },
 ];
 
 const app = document.getElementById("app");

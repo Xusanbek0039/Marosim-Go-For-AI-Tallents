@@ -37,7 +37,7 @@ qolgani va nima yangi qo'shilgani [quyida](#meros-va-yangi-qismlar) aniq ko'rsat
 
 | Rol | Imkoniyatlar |
 |---|---|
-| **Kuyov-kelin (USER)** | Marosim galereyasini ko'rish, mehmonlarni muddatli (24 soat – 1 oy) taklif qilish, to'yxona qidirish va bron qilish, AI maslahatchi bilan to'y rejasi va byudjet, kamera orqali kiyib ko'rish (AR), **AI Fashion Studio** (rasm va video), libos buyurtma qilish, Premium obuna, bildirishnomalar |
+| **Kuyov-kelin (USER)** | Marosim galereyasini ko'rish, mehmonlarni muddatli (24 soat – 1 oy) taklif qilish, to'yxona qidirish va bron qilish, AI maslahatchi bilan to'y rejasi va byudjet, kamera orqali kiyib ko'rish (AR), **AI Fashion Studio** (rasm va video), libos buyurtma qilish, **raqamli taklifnoma** (6 dizayn, mehmon javoblari), Premium obuna, bildirishnomalar |
 | **Studiya (STUDIO)** | Marosim yaratish, Google Drive'ga to'g'ridan-to'g'ri katta video/rasm yuklash, kuyov-kelinni taklif qilish, portfolio va reels, mijozlar bilan chat, Premium (galichka) |
 | **To'yxona (VENUE_OWNER)** | Zallar, smenalar, narxlar va bandlik kalendari, bronlarni boshqarish, galereya, sharhlar, Premium (galichka) |
 | **Admin** | Super Admin bergan ruxsatlar doirasida: foydalanuvchilar, studiyalar, to'yxonalar, obunalar, kirim-chiqim, Backup, so'rovlar, AI, virtual kiyim katalogi, yordam |
@@ -88,6 +88,7 @@ Backend modullari (`backend/apps/`):
 | `backup` | **Backup rejimi**, bepul muddatlar, ilova ichidagi bildirishnomalar |
 | `virtual_tryon` | Kiyim katalogi, AR kiyib ko'rish, AI rasm/video kiyib ko'rish, AI limitlari, buyurtmalar |
 | `event_planner` | AI maslahatchi: to'y rejasi, byudjet, to'yxona/studiya tavsiyalari |
+| `invitation_cards` | **Raqamli taklifnomalar**: 6 dizayn, ochiq sahifa `/t/<slug>/` (server render, Telegram preview), mehmon javobi (RSVP), qoralama uchun maxfiy ko'rish havolasi |
 | `support` | Yordam xatlari, hamkorlik arizalari |
 | `dashboard`, `monitoring`, `devcenter`, `audit` | Statistika, API monitoring, OpenAPI Developer Center, audit logi |
 
@@ -339,6 +340,7 @@ kiradi.
 |---|---|
 | AI | **AI Fashion Studio**: fal.ai orqali rasm va 4 soniyalik video kiyib ko'rish, fon video joblari (pul ikki marta yechilmaydi, tab yopilsa ham video saqlanadi), libos buyurtmasi |
 | AI | **AI maslahatchi**: to'y rejasi, byudjet, tavsiyalar, token sarfi hisobi |
+| Mahsulot | **Raqamli taklifnomalar** (`apps/invitation_cards`, kabinetda `/taklifnomalar`, mobil ilovada "Taklifnomalar"): dizayn tanlash, muqova surati, e'lon qilish, mehmonlar havola orqali javob beradi. Dizayn yo'nalishlari muallif ruxsati bilan [Vimora](https://github.com/Coder-Doniyorbek/Vimora-platforma) taklifnoma shablonlaridan olingan; kod MarosimGo uchun qayta yozilgan (Vimora'ning to'lov oqimi va JSON-ombori olinmagan) |
 | Biznes | **Premium narxlari** real AI xarajatlari asosida, oylik AI limitlari, admin bonus limitlari (`grant_ai_quota`) |
 | Biznes | To'yxona va studiyalar uchun **majburiy oylik to'lov**, to'lamaganlarni katalogdan yashirish, panel banneri |
 | Biznes | Admin panelda **Kirim-chiqim**: kirim, avtomatik AI xarajatlari, qo'lda xarajatlar, qarzdorlar, tarif iqtisodi |

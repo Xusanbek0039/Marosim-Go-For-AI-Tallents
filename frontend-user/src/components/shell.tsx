@@ -10,6 +10,7 @@ import {
   LayoutGridIcon,
   LifeBuoyIcon,
   LogOutIcon,
+  MailOpenIcon,
   MessageCircleIcon,
   MoonIcon,
   ShirtIcon,
@@ -45,6 +46,7 @@ const useMounted = () =>
 const NAV_ICON: Record<string, LucideIcon> = {
   "/": HomeIcon,
   "/ai-reja": BotIcon,
+  "/taklifnomalar": MailOpenIcon,
   "/ai-studio": SparklesIcon,
   "/kiyib-korish": ShirtIcon,
   "/toyxonalar": CastleIcon,
@@ -57,14 +59,14 @@ const NAV_ICON: Record<string, LucideIcon> = {
 };
 
 const NAV_GROUPS: { title: string; hrefs: string[] }[] = [
-  { title: "Asosiy", hrefs: ["/", "/ai-reja", "/ai-studio", "/kiyib-korish"] },
+  { title: "Asosiy", hrefs: ["/", "/ai-reja", "/taklifnomalar", "/ai-studio", "/kiyib-korish"] },
   { title: "Katalog", hrefs: ["/toyxonalar", "/studiyalar", "/bronlarim"] },
   { title: "Shaxsiy", hrefs: ["/xabarlar", "/obuna", "/yordam", "/profile"] },
 ];
 
 /** Pastki menyu tartibi: telefonda birinchi 4 tasi, planshetda 6 tasi, qolgani "Bo'limlar" varag'ida. */
 const DOCK_ORDER = ["/", "/ai-reja", "/ai-studio", "/toyxonalar", "/kiyib-korish", "/studiyalar"];
-const DOCK_SHORT: Record<string, string> = { "/": "Asosiy", "/kiyib-korish": "Kiyim" };
+const DOCK_SHORT: Record<string, string> = { "/": "Asosiy", "/kiyib-korish": "Kiyim", "/taklifnomalar": "Taklif" };
 
 export function Logo({ className }: { className?: string }) {
   return (

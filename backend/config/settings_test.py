@@ -42,6 +42,7 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "ai_planner_message": "10000/min",
     "ai_planner_write": "10000/min",
     "ai_planner_admin_write": "10000/min",
+    "invitation_rsvp": "10000/min",
 }
 MEDIA_ROOT = BASE_DIR / ".test-media"  # noqa: F405
 PRIVATE_MEDIA_ROOT = BASE_DIR / ".test-media" / "private"  # noqa: F405

@@ -280,6 +280,18 @@ export const tryon = {
   deleteLook: (id) => api.del(`/virtual-tryon/looks/${id}/`),
 };
 
+// Raqamli taklifnomalar (backend apps.invitation_cards). Yozish multipart (muqova surati bilan).
+export const invitationCards = {
+  list: () => api.get("/me/invitation-cards/"),
+  designs: () => api.get("/me/invitation-cards/designs/"),
+  detail: (id) => api.get(`/me/invitation-cards/${id}/`),
+  create: (form) => request("/me/invitation-cards/", { method: "POST", form, timeout: 60000 }),
+  update: (id, form) => request(`/me/invitation-cards/${id}/`, { method: "PATCH", form, timeout: 60000 }),
+  publish: (id, on) => api.post(`/me/invitation-cards/${id}/${on ? "publish" : "unpublish"}/`),
+  remove: (id) => api.del(`/me/invitation-cards/${id}/`),
+  rsvps: (id) => api.get(`/me/invitation-cards/${id}/rsvps/`),
+};
+
 export const subscriptions = {
   status: () => api.get("/me/subscriptions/status/"),
   request: (plan, user_note) => api.post("/me/subscriptions/", { plan, user_note }),

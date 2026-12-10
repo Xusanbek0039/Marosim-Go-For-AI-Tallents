@@ -30,6 +30,11 @@ export async function render(ctx) {
     </section>
     <div id="hero">${skeletonCards(1, "h-48")}</div>
     <div id="invites"></div>
+    <button id="go-cards" class="pressable anim-fade-up w-full p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-gutter-md text-left">
+      <span class="w-12 h-12 rounded-full grad flex items-center justify-center shrink-0">${icon("drafts", "text-white", true)}</span>
+      <span class="min-w-0 flex-1"><span class="block font-title text-title-sm text-light-on-surface">Raqamli taklifnoma</span><span class="block font-body text-body-sm text-light-outline">Chiroyli havola yuboring, mehmonlar javobini kuzating</span></span>
+      ${icon("chevron_right", "text-light-outline")}
+    </button>
     <section class="flex flex-col gap-gutter-sm">
       <h2 class="font-title text-title-md text-light-on-surface">Marosim galereyalari</h2>
       <div id="ceremonies">${skeletonRows(2)}</div>
@@ -40,6 +45,7 @@ export async function render(ctx) {
     </section>
   `);
   view.querySelector("#new-plan").onclick = () => newPlanSheet(nav);
+  view.querySelector("#go-cards").onclick = () => nav("invites");
 
   const [plansRes, cerRes, invRes] = await Promise.allSettled([planner.plans(), ceremonies.mine(), ceremonies.invitations()]);
   if (!ctx.isActive()) return;

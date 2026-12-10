@@ -15,6 +15,7 @@ from apps.ceremonies.views import (
 )
 from apps.event_planner import admin_views as planner_admin
 from apps.event_planner import views as planner_views
+from apps.invitation_cards.views import MyInvitationCardViewSet, PublicRsvpView
 from apps.media.admin_views import AdminDeletionRequestViewSet
 from apps.monitoring.health import LiveView, ReadyView
 from apps.reviews.models import TargetKind
@@ -65,6 +66,7 @@ router.register("admin/finance", AdminFinanceViewSet, basename="admin-finance")
 router.register("admin/backup", AdminBackupViewSet, basename="admin-backup")
 router.register("me/notifications", MyNotificationViewSet, basename="my-notification")
 router.register("me/venue-bookings", MyVenueBookingViewSet, basename="my-venue-booking")
+router.register("me/invitation-cards", MyInvitationCardViewSet, basename="my-invitation-card")
 router.register("admin/media-deletion-requests", AdminDeletionRequestViewSet, basename="admin-media-deletion-request")
 router.register("support/tickets", MySupportTicketViewSet, basename="support-ticket")
 router.register("admin/support/tickets", StaffSupportTicketViewSet, basename="admin-support-ticket")
@@ -200,6 +202,7 @@ urlpatterns = [
     path("ceremonies/<uuid:ceremony_id>/media/", include("apps.media.urls")),
     path("me/ceremonies/<uuid:ceremony_id>/media/", include("apps.media.urls_me")),
     path("me/backup/", MyBackupView.as_view(), name="my-backup"),
+    path("public/invitation-cards/<slug:slug>/rsvp/", PublicRsvpView.as_view(), name="public-invitation-card-rsvp"),
     path("admin/backup/ceremonies/<uuid:ceremony_id>/media/", include("apps.backup.urls_media")),
     path(
         "admin/subscription-settings/",

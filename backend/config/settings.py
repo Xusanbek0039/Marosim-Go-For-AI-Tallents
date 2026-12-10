@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.virtual_tryon",
     "apps.event_planner",
     "apps.backup",
+    "apps.invitation_cards",
 ]
 
 MIDDLEWARE = [
@@ -169,6 +170,7 @@ REST_FRAMEWORK = {
         "ai_planner_message": env.str("THROTTLE_AI_PLANNER_MESSAGE", default="30/min"),
         "ai_planner_write": env.str("THROTTLE_AI_PLANNER_WRITE", default="600/hour"),
         "ai_planner_admin_write": env.str("THROTTLE_AI_PLANNER_ADMIN_WRITE", default="120/hour"),
+        "invitation_rsvp": env.str("THROTTLE_INVITATION_RSVP", default="20/hour"),
     },
     "NUM_PROXIES": NUM_PROXIES or None,
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
@@ -628,6 +630,8 @@ MONITORING = {
 }
 # Base URL shown in the API command examples of the monitoring catalog (documentation only).
 PUBLIC_API_BASE_URL = env.str("PUBLIC_API_BASE_URL", default="http://localhost:8000").rstrip("/")
+# Base of the shareable invitation links (/t/<slug>/); empty = the host the request came to.
+INVITATION_PUBLIC_BASE_URL = env.str("INVITATION_PUBLIC_BASE_URL", default="").rstrip("/")
 
 # ----------------------------------------------------------------------- logging
 LOGGING = {
