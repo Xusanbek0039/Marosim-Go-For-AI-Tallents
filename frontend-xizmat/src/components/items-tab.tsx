@@ -2,7 +2,7 @@
 
 import { CarFrontIcon, ImageUpIcon, PackageIcon, PencilIcon, PlusIcon, SparklesIcon, Trash2Icon, UserRoundIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ApiError } from "@/lib/api";
@@ -18,7 +18,9 @@ const errorText = (err: unknown, fallback: string) => (err instanceof ApiError ?
 /** Pick an image file (checked locally for size); the save sends it as a second, multipart PATCH. */
 function ImagePicker({ current, file, onFile }: { current: string | null; file: File | null; onFile: (f: File | null) => void }) {
   const input = useRef<HTMLInputElement>(null);
-  const preview = file ? URL.createObjectURL(file) : current;
+  const local = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => void (local && URL.revokeObjectURL(local)), [local]);
+  const preview = local ?? current;
   return (
     <div className="flex items-center gap-3">
       <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-muted">
