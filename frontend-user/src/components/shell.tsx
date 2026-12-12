@@ -4,6 +4,7 @@ import {
   BotIcon,
   CalendarCheck2Icon,
   CameraIcon,
+  CarFrontIcon,
   CastleIcon,
   CrownIcon,
   HomeIcon,
@@ -50,6 +51,7 @@ const NAV_ICON: Record<string, LucideIcon> = {
   "/ai-studio": SparklesIcon,
   "/kiyib-korish": ShirtIcon,
   "/toyxonalar": CastleIcon,
+  "/xizmatlar": CarFrontIcon,
   "/studiyalar": CameraIcon,
   "/bronlarim": CalendarCheck2Icon,
   "/xabarlar": MessageCircleIcon,
@@ -60,7 +62,7 @@ const NAV_ICON: Record<string, LucideIcon> = {
 
 const NAV_GROUPS: { title: string; hrefs: string[] }[] = [
   { title: "Asosiy", hrefs: ["/", "/ai-reja", "/taklifnomalar", "/ai-studio", "/kiyib-korish"] },
-  { title: "Katalog", hrefs: ["/toyxonalar", "/studiyalar", "/bronlarim"] },
+  { title: "Katalog", hrefs: ["/toyxonalar", "/xizmatlar", "/studiyalar", "/bronlarim"] },
   { title: "Shaxsiy", hrefs: ["/xabarlar", "/obuna", "/yordam", "/profile"] },
 ];
 

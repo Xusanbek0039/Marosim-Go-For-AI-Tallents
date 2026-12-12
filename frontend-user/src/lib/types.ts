@@ -1,6 +1,6 @@
 /** Shapes returned by the Django API (see docs/openapi.yaml). Money is a decimal string. */
 
-export type Role = "SUPER_ADMIN" | "ADMIN" | "STUDIO" | "VENUE_OWNER" | "USER";
+export type Role = "SUPER_ADMIN" | "ADMIN" | "STUDIO" | "VENUE_OWNER" | "SERVICE_PROVIDER" | "USER";
 
 export interface Me {
   is_verified: boolean;

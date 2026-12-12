@@ -1,4 +1,4 @@
-export type Role = "SUPER_ADMIN" | "ADMIN" | "STUDIO" | "VENUE_OWNER" | "USER";
+export type Role = "SUPER_ADMIN" | "ADMIN" | "STUDIO" | "VENUE_OWNER" | "SERVICE_PROVIDER" | "USER";
 
 export type PermissionCode =
   | "platform.view"
@@ -19,6 +19,12 @@ export type PermissionCode =
   | "venues.delete"
   | "venues.publish"
   | "venues.schedule"
+  | "services.view"
+  | "services.create"
+  | "services.update"
+  | "services.delete"
+  | "services.publish"
+  | "services.schedule"
   | "reviews.view"
   | "reviews.moderate"
   | "subscriptions.view"
@@ -406,6 +412,98 @@ export interface AdminVenue {
   }[];
   created_at: string;
   updated_at: string;
+}
+
+// ------------------------------------------------------------------ services
+export type ServiceCategory = "KORTEJ" | "HOME_DECOR" | "BIRTHDAY_DECOR";
+export type ServiceMemberRole = "OWNER" | "MANAGER" | "VIEWER";
+export type ServicePriceUnit = "FIXED" | "HOURLY";
+
+export interface ServicePackage {
+  id: string;
+  name: string;
+  description: string;
+  price: string;
+  price_unit: ServicePriceUnit;
+  min_hours: number;
+  includes: string[];
+  image: string | null;
+  is_active: boolean;
+  position: number;
+}
+
+export interface KortejCar {
+  id: string;
+  brand: string;
+  model: string;
+  color: string;
+  year: number | null;
+  seats: number;
+  hourly_price: string;
+  min_hours: number;
+  with_driver: boolean;
+  decoration_included: boolean;
+  image: string | null;
+  is_active: boolean;
+  position: number;
+}
+
+export interface AdminServiceProvider {
+  is_verified: boolean;
+  id: string;
+  name: string;
+  category: ServiceCategory;
+  description: string;
+  address: string;
+  region: VenueRegion;
+  district: string;
+  phone_number: string;
+  cover_image: string | null;
+  base_price: string;
+  currency: "UZS";
+  daily_capacity: number;
+  is_active: boolean;
+  publication_status: PublicationStatus;
+  images: VenueImage[];
+  package_count: number;
+  car_count: number;
+  members: {
+    membership_id: string;
+    user_id: string;
+    full_name: string;
+    phone_number: string;
+    role: ServiceMemberRole;
+    is_active: boolean;
+  }[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ServiceBooking {
+  id: string;
+  package: { id: string; name: string; price_unit: ServicePriceUnit } | null;
+  cars: { id: string; brand: string; model: string; color: string }[];
+  date: string;
+  start_time: string | null;
+  hours: number | null;
+  status: BookingStatus;
+  source: "USER" | "PROVIDER";
+  event_type: string;
+  requester: { id: string; full_name: string; phone_number: string } | null;
+  contact_name: string;
+  contact_phone: string;
+  address: string;
+  note: string;
+  provider_note: string;
+  quoted_price: string | null;
+  created_at: string;
+}
+
+export interface ServiceCalendar {
+  date_from: string;
+  date_to: string;
+  daily_capacity: number;
+  bookings: ServiceBooking[];
 }
 
 // ------------------------------------------------------------------ schedules

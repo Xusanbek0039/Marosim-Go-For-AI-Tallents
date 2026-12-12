@@ -59,6 +59,7 @@ export const AUTHOR_ROLES: Partial<Record<Role, string>> = {
   USER: "Foydalanuvchi",
   STUDIO: "Studiya",
   VENUE_OWNER: "To'yxona",
+  SERVICE_PROVIDER: "Xizmat",
   ADMIN: "Admin",
 };
 

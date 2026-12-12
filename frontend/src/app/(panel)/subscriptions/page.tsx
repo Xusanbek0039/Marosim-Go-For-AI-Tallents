@@ -45,6 +45,7 @@ import { cn } from "@/lib/utils";
 const FILTERS = [
   { key: "audience", label: "Tarif turi", options: [
     { value: "USER", label: "Foydalanuvchi" }, { value: "STUDIO", label: "Studiya galichkasi" }, { value: "VENUE", label: "To'yxona galichkasi" },
+    { value: "SERVICE", label: "Xizmat galichkasi" },
   ] },
   {
     key: "state",
@@ -352,7 +353,7 @@ function SubscriptionsTab() {
                 </div>
                 <div className="w-36">
                   <p className="font-semibold">{s.plan.name}</p>
-                  <p className="text-xs text-muted-foreground">{s.studio_name || s.venue_name || `${s.max_viewers} kishi`}</p>
+                  <p className="text-xs text-muted-foreground">{s.studio_name || s.venue_name || s.provider_name || `${s.max_viewers} kishi`}</p>
                 </div>
                 <div className="w-36 tabular-nums">
                   <p className="font-semibold">{formatMoney(s.paid_amount ?? s.price)}</p>
@@ -490,7 +491,7 @@ function CreatePlanForm() {
     });
   }}>
     <h3 className="font-bold sm:col-span-2">Yangi tarif</h3>
-    <label className="text-sm">Kim uchun<select className={nativeSelect} value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value as Plan["audience"] })}><option value="USER">Foydalanuvchi</option><option value="STUDIO">Studiya galichkasi</option><option value="VENUE">To&apos;yxona galichkasi</option></select></label>
+    <label className="text-sm">Kim uchun<select className={nativeSelect} value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value as Plan["audience"] })}><option value="USER">Foydalanuvchi</option><option value="STUDIO">Studiya galichkasi</option><option value="VENUE">To&apos;yxona galichkasi</option><option value="SERVICE">Xizmat galichkasi</option></select></label>
     <label className="text-sm">Kod<Input required maxLength={20} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="Masalan STUDIO_M3" /></label>
     <label className="text-sm">Nomi<Input required maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
     <label className="text-sm">Narx (so&apos;m)<Input required type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></label>

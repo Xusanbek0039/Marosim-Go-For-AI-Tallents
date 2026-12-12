@@ -6,6 +6,7 @@ export const ROLE_SLUGS: Record<string, ApiRole> = {
   user: "USER",
   studio: "STUDIO",
   "venue-owner": "VENUE_OWNER",
+  "service-provider": "SERVICE_PROVIDER",
   admin: "ADMIN",
   "super-admin": "SUPER_ADMIN",
 };

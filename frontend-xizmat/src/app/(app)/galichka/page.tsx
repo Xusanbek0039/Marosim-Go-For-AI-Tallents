@@ -11,8 +11,8 @@ import { Badge, Button, Card, ErrorState, Field, Skeleton, Textarea } from "@/co
 import { api } from "@/lib/api";
 import { formatMoney, formatEventDate } from "@/lib/format";
 
-type Target = { id: string; name: string; kind: "studio" | "venue" };
-type Purchase = { id: string; plan: { name: string }; state: string; ends_at: string | null; admin_note: string; price: string; studio: string | null; venue: string | null };
+type Target = { id: string; name: string; kind: "studio" | "venue" | "provider" };
+type Purchase = { id: string; plan: { name: string }; state: string; ends_at: string | null; admin_note: string; price: string; studio: string | null; venue: string | null; provider: string | null };
 type Status = { is_verified: boolean; purchase_enabled: boolean; active: Purchase | null; pending: Purchase | null; paid_until: string | null; payment_instructions: string; plans: { id: string; name: string; price: string; duration_months: number; perks: string[] }[] };
 const stateLabels: Record<string, string> = { PENDING: "To'lov kutilmoqda", ACTIVE: "Faol", SCHEDULED: "Navbatda", EXPIRED: "Muddati tugagan", REJECTED: "Rad etilgan", CANCELLED: "Bekor qilingan" };
 
@@ -24,7 +24,7 @@ function PurchasePanel({ target }: { target: Target }) {
   const billing = useBilling();
   const status = useQuery({ queryKey: key, queryFn: () => api.get<Status>("/me/subscriptions/status/", { [target.kind]: target.id }), refetchInterval: 60_000 });
   const history = useQuery({ queryKey: ["badge-history"], queryFn: () => api.get<Purchase[]>("/me/subscriptions/") });
-  const refresh = () => { qc.invalidateQueries({ queryKey: ["business-billing"] }); qc.invalidateQueries({ queryKey: key }); qc.invalidateQueries({ queryKey: ["badge-history"] }); qc.invalidateQueries({ queryKey: ["studio"] }); qc.invalidateQueries({ queryKey: ["venues"] }); };
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["business-billing"] }); qc.invalidateQueries({ queryKey: key }); qc.invalidateQueries({ queryKey: ["badge-history"] }); qc.invalidateQueries({ queryKey: ["providers"] }); };
   const buy = useMutation({
     mutationFn: () => api.post("/me/subscriptions/", { plan: planId, [target.kind]: target.id, user_note: note.trim() }),
     onSuccess: () => { refresh(); setPlanId(""); setNote(""); toast.success("So'rov yuborildi. To'lov tekshirilgach galichka yoqiladi."); },

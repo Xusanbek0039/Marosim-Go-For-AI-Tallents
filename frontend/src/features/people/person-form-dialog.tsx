@@ -40,7 +40,7 @@ function buildSchema(mode: "create" | "edit") {
       pinfl,
       password: z.string().max(128),
       address: z.string().trim().max(255),
-      role: z.enum(["USER", "STUDIO", "VENUE_OWNER", "ADMIN"]),
+      role: z.enum(["USER", "STUDIO", "VENUE_OWNER", "SERVICE_PROVIDER", "ADMIN"]),
       is_active: z.boolean(),
       permissions: z.array(z.string()),
       profile_picture: z.custom<File | null | undefined>(),
@@ -252,6 +252,7 @@ export function PersonFormDialog({ kind, open, onOpenChange, person }: PersonFor
                       <SelectItem value="USER">Foydalanuvchi</SelectItem>
                       <SelectItem value="STUDIO">Studiya mas&apos;uli</SelectItem>
                       <SelectItem value="VENUE_OWNER">To&apos;yxona egasi / xodimi</SelectItem>
+                      <SelectItem value="SERVICE_PROVIDER">Xizmat ko&apos;rsatuvchi (kortej, dekoratsiya)</SelectItem>
                     </SelectContent>
                   </Select>
                 )}

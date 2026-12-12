@@ -50,7 +50,7 @@ const thisMonth = () => {
 };
 const errorText = (e: unknown, fallback: string) =>
   e instanceof ApiError ? ((Object.values(e.fieldErrors)[0] as string | undefined) ?? e.message) : fallback;
-const AUDIENCE = { USER: "Foydalanuvchi Premium", STUDIO: "Studiyalar (150 000/oy)", VENUE: "To'yxonalar (300 000/oy)" };
+const AUDIENCE = { USER: "Foydalanuvchi Premium", STUDIO: "Studiyalar (150 000/oy)", VENUE: "To'yxonalar (300 000/oy)", SERVICE: "Xizmatlar: kortej, dekor (150 000/oy)" };
 
 // ================================================================ cards
 function StatCards({ r }: { r: FinanceReport }) {
@@ -67,7 +67,7 @@ function StatCards({ r }: { r: FinanceReport }) {
     {
       label: "Bizneslardan oylik to'lov",
       value: formatMoney(r.receivables.monthly_recurring),
-      hint: `${r.receivables.paying_venues} to'yxona · ${r.receivables.paying_studios} studiya to'lagan`,
+      hint: `${r.receivables.paying_venues} to'yxona · ${r.receivables.paying_studios} studiya · ${r.receivables.paying_providers ?? 0} xizmat to'lagan`,
       icon: BuildingIcon,
       tone: "from-violet-500 to-fuchsia-500",
     },
@@ -222,9 +222,9 @@ function Breakdown({ r }: { r: FinanceReport }) {
           {(Object.keys(AUDIENCE) as (keyof typeof AUDIENCE)[]).map((a) => (
             <li key={a} className="flex items-center justify-between gap-3 py-2.5">
               <span>
-                {AUDIENCE[a]} <span className="text-muted-foreground">· {r.income.by_audience[a].count} ta to&apos;lov</span>
+                {AUDIENCE[a]} <span className="text-muted-foreground">· {r.income.by_audience[a]?.count ?? 0} ta to&apos;lov</span>
               </span>
-              <b className="tabular-nums">{formatMoney(r.income.by_audience[a].amount)}</b>
+              <b className="tabular-nums">{formatMoney(r.income.by_audience[a]?.amount ?? 0)}</b>
             </li>
           ))}
         </ul>
@@ -281,7 +281,7 @@ function Receivables({ r }: { r: FinanceReport }) {
           {rows.map((b) => (
             <li key={`${b.kind}-${b.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
               <span className="min-w-40 flex-1 font-semibold">
-                {b.name} <span className="font-normal text-muted-foreground">· {b.kind === "venue" ? "To'yxona" : "Studiya"}</span>
+                {b.name} <span className="font-normal text-muted-foreground">· {b.kind === "venue" ? "To'yxona" : b.kind === "provider" ? "Xizmat" : "Studiya"}</span>
               </span>
               <span
                 className={cn(

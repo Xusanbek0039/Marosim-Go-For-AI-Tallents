@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { formatEventDate } from "@/lib/format";
 
 export type BusinessBilling = {
-  kind: "studio" | "venue";
+  kind: "studio" | "venue" | "provider";
   id: string;
   name: string;
   state: "OK" | "GRACE" | "OVERDUE";

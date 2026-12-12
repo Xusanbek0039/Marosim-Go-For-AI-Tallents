@@ -129,6 +129,7 @@ const DOCK_SHORT: Record<string, string> = {
   "/dashboard": "Asosiy",
   "/users": "Mijozlar",
   "/venues": "To'yxona",
+  "/services": "Xizmat",
   "/platform": "Platforma",
 };
 

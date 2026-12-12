@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "../frontend/node_modules/typescript/lib/typescript.js";
 
-const files = ["frontend/src/lib/api/client.ts", "frontend-user/src/lib/api.ts", "frontend-studio/src/lib/api.ts", "frontend-toyxona/src/lib/api.ts"];
+const files = ["frontend/src/lib/api/client.ts", "frontend-user/src/lib/api.ts", "frontend-studio/src/lib/api.ts", "frontend-toyxona/src/lib/api.ts", "frontend-xizmat/src/lib/api.ts"];
 const originalFetch = globalThis.fetch;
 const originalDocument = globalThis.document;
 try {

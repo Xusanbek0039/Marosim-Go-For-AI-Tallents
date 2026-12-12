@@ -125,6 +125,7 @@ function UsersContent() {
                 { value: "USER", label: "Foydalanuvchi" },
                 { value: "STUDIO", label: "Studiya" },
                 { value: "VENUE_OWNER", label: "To'yxona" },
+                { value: "SERVICE_PROVIDER", label: "Xizmat (kortej, dekor)" },
               ],
             },
           ]}

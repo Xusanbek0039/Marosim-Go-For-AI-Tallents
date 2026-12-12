@@ -28,6 +28,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   ADMIN: "Admin",
   STUDIO: "Studiya",
   VENUE_OWNER: "To'yxona",
+  SERVICE_PROVIDER: "Xizmat",
   USER: "Foydalanuvchi",
 };
 

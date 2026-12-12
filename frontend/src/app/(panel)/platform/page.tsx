@@ -11,7 +11,7 @@ import { api } from "@/lib/api/client";
 
 type Feature = { code: string; role: string; label: string; enabled: boolean };
 const key = ["platform-policy"];
-const roles: Record<string, string> = { PUBLIC: "Mehmonlar", USER: "Foydalanuvchilar", STUDIO: "Studiyalar", VENUE_OWNER: "To'yxonalar" };
+const roles: Record<string, string> = { PUBLIC: "Mehmonlar", USER: "Foydalanuvchilar", STUDIO: "Studiyalar", VENUE_OWNER: "To'yxonalar", SERVICE_PROVIDER: "Xizmatlar" };
 
 function Controls() {
   const qc = useQueryClient();

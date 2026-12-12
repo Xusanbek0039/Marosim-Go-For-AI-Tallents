@@ -32,7 +32,7 @@ type Money = number | string;
 export interface FinanceReport {
   month: string;
   usd_rate: Money;
-  income: { total: Money; by_audience: Record<"USER" | "STUDIO" | "VENUE", { amount: Money; count: number }> };
+  income: { total: Money; by_audience: Record<"USER" | "STUDIO" | "VENUE" | "SERVICE", { amount: Money; count: number }> };
   expenses: {
     total: Money;
     ai_total: Money;
@@ -44,7 +44,7 @@ export interface FinanceReport {
   trend: { month: string; income: Money; expense: Money; profit: Money }[];
   receivables: {
     rows: {
-      kind: "studio" | "venue";
+      kind: "studio" | "venue" | "provider";
       id: string;
       name: string;
       state: "GRACE" | "OVERDUE";
@@ -55,6 +55,7 @@ export interface FinanceReport {
     total_due: Money;
     paying_venues: number;
     paying_studios: number;
+    paying_providers: number;
     monthly_recurring: Money;
   };
   unit_costs: { ai_video: Money; ai_photo: Money; storage_gb_month: Money };
@@ -62,7 +63,7 @@ export interface FinanceReport {
     id: string;
     code: string;
     name: string;
-    audience: "USER" | "STUDIO" | "VENUE";
+    audience: "USER" | "STUDIO" | "VENUE" | "SERVICE";
     price: Money;
     duration_months: number;
     ai_video_per_month: number;

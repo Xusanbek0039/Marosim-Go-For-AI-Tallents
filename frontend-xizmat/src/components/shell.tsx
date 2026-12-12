@@ -115,7 +115,7 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
           <nav aria-label="Xizmat menyusi" className="relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
             <LiquidLens axis="y" />
             <p className="px-3 pb-1 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-              To&apos;yxona kabineti
+              Xizmat kabineti
             </p>
             {nav.map((item) => {
               const active = isActive(item.href);
@@ -144,7 +144,7 @@ export function Shell({ nav, children }: { nav: NavLink[]; children: React.React
                 <p className="truncate text-sm font-bold">
                   {me?.first_name || "Profil"} <PaidBadge verified={me?.is_verified} />
                 </p>
-                <p className="truncate text-[11px] text-muted-foreground">To&apos;yxona egasi</p>
+                <p className="truncate text-[11px] text-muted-foreground">Xizmat ko&apos;rsatuvchi</p>
               </div>
             </Link>
             <button

@@ -10,7 +10,7 @@ export type SubscriptionState = "PENDING" | "ACTIVE" | "SCHEDULED" | "EXPIRED" |
 export type PaymentMethod = "CARD_TRANSFER" | "CASH" | "CLICK" | "PAYME" | "BANK" | "OTHER";
 
 export interface Plan {
-  audience: "USER" | "STUDIO" | "VENUE";
+  audience: "USER" | "STUDIO" | "VENUE" | "SERVICE";
   id: string;
   code: string;
   name: string;
@@ -30,6 +30,7 @@ export interface AdminSubscription {
   venue: string | null;
   studio_name: string | null;
   venue_name: string | null;
+  provider_name?: string | null;
   id: string;
   user: { id: string; full_name: string; phone_number: string };
   plan: { id: string; code: string; name: string };
