@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from apps.accounts.models import CLIENT_ROLES, User
 from apps.studios.models import Studio
+from apps.event_services.models import ServiceProvider
 from apps.venues.models import Venue
 
 from . import services
@@ -65,6 +66,7 @@ class MySubscriptionSerializer(serializers.ModelSerializer):
     state = serializers.SerializerMethodField()
     studio_name = serializers.CharField(source="studio.name", read_only=True, default=None)
     venue_name = serializers.CharField(source="venue.name", read_only=True, default=None)
+    provider_name = serializers.CharField(source="provider.name", read_only=True, default=None)
 
     class Meta:
         model = Subscription
@@ -73,8 +75,10 @@ class MySubscriptionSerializer(serializers.ModelSerializer):
             "plan",
             "studio",
             "venue",
+            "provider",
             "studio_name",
             "venue_name",
+            "provider_name",
             "status",
             "state",
             "price",
@@ -105,6 +109,11 @@ class BusinessTargetSerializer(serializers.Serializer):
     venue = serializers.PrimaryKeyRelatedField(
         queryset=Venue.objects.filter(deleted_at__isnull=True, is_active=True), required=False, allow_null=True
     )
+    provider = serializers.PrimaryKeyRelatedField(
+        queryset=ServiceProvider.objects.filter(deleted_at__isnull=True, is_active=True),
+        required=False,
+        allow_null=True,
+    )
 
 
 class SubscriptionRequestSerializer(BusinessTargetSerializer):
@@ -129,7 +138,7 @@ class MySubscriptionStatusSerializer(serializers.Serializer):
 class SubscriptionTargetSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
-    kind = serializers.ChoiceField(choices=["studio", "venue"])
+    kind = serializers.ChoiceField(choices=["studio", "venue", "provider"])
 
 
 # ------------------------------------------------------------------ admin
@@ -209,7 +218,7 @@ class UsdRateSerializer(serializers.Serializer):
 
 
 class BusinessBillingSerializer(serializers.Serializer):
-    kind = serializers.ChoiceField(choices=["studio", "venue"])
+    kind = serializers.ChoiceField(choices=["studio", "venue", "provider"])
     id = serializers.UUIDField()
     name = serializers.CharField()
     state = serializers.ChoiceField(choices=["OK", "GRACE", "OVERDUE"])

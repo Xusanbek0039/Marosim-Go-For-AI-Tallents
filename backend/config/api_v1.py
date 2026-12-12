@@ -14,6 +14,9 @@ from apps.ceremonies.views import (
     StudioMeView,
 )
 from apps.event_planner import admin_views as planner_admin
+from apps.event_services.admin_views import AdminProviderViewSet
+from apps.event_services.public_views import MyServiceBookingViewSet, PublicProviderViewSet
+from apps.event_services.views import ProviderOwnerViewSet
 from apps.event_planner import views as planner_views
 from apps.invitation_cards.views import MyInvitationCardViewSet, PublicRsvpView
 from apps.media.admin_views import AdminDeletionRequestViewSet
@@ -56,6 +59,10 @@ router.register("me/invitations", InvitationViewSet, basename="my-invitation")
 router.register("venue-owner/venues", VenueOwnerVenueViewSet, basename="venue-owner-venue")
 router.register("admin/venues", AdminVenueViewSet, basename="admin-venue")
 router.register("venues", PublicVenueViewSet, basename="venue")
+router.register("service-provider/providers", ProviderOwnerViewSet, basename="service-provider-provider")
+router.register("admin/services", AdminProviderViewSet, basename="admin-service")
+router.register("services", PublicProviderViewSet, basename="service")
+router.register("me/service-bookings", MyServiceBookingViewSet, basename="my-service-booking")
 router.register("public/studios", PublicStudioViewSet, basename="public-studio")
 router.register("admin/reviews", AdminReviewViewSet, basename="admin-review")
 router.register("subscriptions/plans", PlanListViewSet, basename="subscription-plan")

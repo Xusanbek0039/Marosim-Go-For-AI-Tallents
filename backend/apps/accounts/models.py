@@ -15,13 +15,14 @@ class Role(models.TextChoices):
     ADMIN = "ADMIN", "Admin"
     STUDIO = "STUDIO", "Studiya"
     VENUE_OWNER = "VENUE_OWNER", "To'yxona"
+    SERVICE_PROVIDER = "SERVICE_PROVIDER", "Xizmat ko'rsatuvchi"
     USER = "USER", "Foydalanuvchi"
 
 
 #: Roles managed through /api/v1/users/ (admins have their own endpoint; super admins none).
-#: STUDIO / VENUE_OWNER are *account types* (role gates); what such an account may do in a given
-#: business comes from its StudioMembership / VenueMembership rows, never from ``role`` alone.
-CLIENT_ROLES = (Role.USER, Role.STUDIO, Role.VENUE_OWNER)
+#: STUDIO / VENUE_OWNER / SERVICE_PROVIDER are *account types* (role gates); what such an account may
+#: do in a given business comes from its Studio- / Venue- / ProviderMembership rows, never from ``role``.
+CLIENT_ROLES = (Role.USER, Role.STUDIO, Role.VENUE_OWNER, Role.SERVICE_PROVIDER)
 
 
 class PlatformPolicy(models.Model):

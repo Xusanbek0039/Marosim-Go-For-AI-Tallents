@@ -137,14 +137,14 @@ class ManagedUserViewSetBase(viewsets.ModelViewSet):
 
 
 @extend_schema_view(
-    list=extend_schema(summary="Mijozlar ro'yxati (USER, STUDIO, VENUE_OWNER)"),
+    list=extend_schema(summary="Mijozlar ro'yxati (USER, STUDIO, VENUE_OWNER, SERVICE_PROVIDER)"),
     create=extend_schema(summary="Mijoz qo'shish"),
     retrieve=extend_schema(summary="Mijoz ma'lumotlari"),
     partial_update=extend_schema(summary="Mijozni tahrirlash"),
     destroy=extend_schema(summary="Mijozni o'chirish (soft delete)"),
 )
 class UserViewSet(ManagedUserViewSetBase):
-    """Clients of the platform: USER, STUDIO and VENUE_OWNER accounts."""
+    """Clients of the platform: USER, STUDIO, VENUE_OWNER and SERVICE_PROVIDER accounts."""
 
     managed_roles = tuple(r.value for r in CLIENT_ROLES)
     serializer_class = ManagedUserSerializer
@@ -161,7 +161,8 @@ class UserViewSet(ManagedUserViewSetBase):
     }
     access_notes = {
         "*": AccessNote(
-            ownership="Faqat USER, STUDIO va VENUE_OWNER rolidagi, o'chirilmagan hisoblar (get_queryset). "
+            ownership="Faqat USER, STUDIO, VENUE_OWNER va SERVICE_PROVIDER rolidagi, o'chirilmagan hisoblar "
+            "(get_queryset). "
             "ADMIN / SUPER_ADMIN hisoblari bu yerda ko'rinmaydi (404)."
         ),
         "pinfl": AccessNote(conditions=("Har bir ko'rish audit qilinadi (PINFL_REVEAL)", "Throttle: pinfl_reveal")),

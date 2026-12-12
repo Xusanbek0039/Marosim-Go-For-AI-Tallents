@@ -32,7 +32,7 @@ from apps.storage import services as storage_services
 from .conftest import bearer_client
 
 ENDPOINTS = catalog.build()
-CALLERS = ("ANONYMOUS", "USER", "STUDIO", "VENUE_OWNER", "ADMIN_NO_PERMS", "ADMIN_WITH_PERMS", "SUPER_ADMIN")
+CALLERS = ("ANONYMOUS", "USER", "STUDIO", "VENUE_OWNER", "SERVICE_PROVIDER", "ADMIN_NO_PERMS", "ADMIN_WITH_PERMS", "SUPER_ADMIN")
 
 
 def expected_allowed(endpoint: dict, caller: str) -> bool:
@@ -156,11 +156,11 @@ def test_schema_exposes_role_extensions():
     assert op["x-allowed-roles"] == ["ADMIN", "SUPER_ADMIN"]
     assert op["x-required-permissions"] == ["users.view_pinfl"]
     assert op["x-auth-type"] == "JWT"
-    assert op["x-ownership-scope"].startswith("Faqat USER, STUDIO va VENUE_OWNER")
+    assert op["x-ownership-scope"].startswith("Faqat USER, STUDIO, VENUE_OWNER va SERVICE_PROVIDER")
     assert op["x-access-status"] == "DERIVED"
     assert any("PINFL_REVEAL" in c for c in op["x-access-conditions"])
     me = catalog.get_schema()["paths"]["/api/v1/auth/me/"]["get"]
-    assert me["x-allowed-roles"] == ["USER", "STUDIO", "VENUE_OWNER", "ADMIN", "SUPER_ADMIN"]
+    assert me["x-allowed-roles"] == ["USER", "STUDIO", "VENUE_OWNER", "SERVICE_PROVIDER", "ADMIN", "SUPER_ADMIN"]
     assert "403" not in me["responses"]  # any signed-in role passes
 
 
@@ -430,6 +430,73 @@ OWNERSHIP_TESTS = {
         ],
         "ownership_panel_venue_schedule",
     ),
+    # event services (kortej, dekoratsiya) — tests live in tests/test_event_services.py
+    **{
+        f"service_provider_providers_{op}": "ownership_provider_scope_is_own_membership"
+        for op in (
+            "list",
+            "retrieve",
+            "partial_update",
+            "packages_list",
+            "packages_create",
+            "packages_partial_update",
+            "packages_destroy",
+            "cars_list",
+            "cars_create",
+            "cars_partial_update",
+            "cars_destroy",
+            "images_list",
+            "images_create",
+            "images_destroy",
+            "members_list",
+            "members_create",
+            "members_partial_update",
+            "calendar_retrieve",
+            "bookings_list",
+            "bookings_create",
+            "bookings_partial_update",
+            "bookings_confirm_create",
+            "bookings_reject_create",
+            "bookings_cancel_create",
+        )
+    },
+    **{
+        f"admin_services_{op}": "ownership_admin_services_all"
+        for op in (
+            "list",
+            "create",
+            "retrieve",
+            "partial_update",
+            "destroy",
+            "packages_list",
+            "packages_create",
+            "packages_partial_update",
+            "packages_destroy",
+            "cars_list",
+            "cars_create",
+            "cars_partial_update",
+            "cars_destroy",
+            "images_list",
+            "images_create",
+            "images_destroy",
+        )
+    },
+    **{
+        f"admin_services_{op}": "ownership_panel_service_schedule"
+        for op in (
+            "calendar_retrieve",
+            "bookings_list",
+            "bookings_create",
+            "bookings_partial_update",
+            "bookings_confirm_create",
+            "bookings_reject_create",
+            "bookings_cancel_create",
+        )
+    },
+    **dict.fromkeys(
+        ["me_service_bookings_list", "me_service_bookings_retrieve", "me_service_bookings_cancel_create"],
+        "ownership_service_booking_scope",
+    ),
     # subscriptions — tests live in tests/test_subscriptions.py
     "me_subscriptions_targets_list": "ownership_subscription_targets",
     "me_subscriptions_billing_list": "ownership_business_billing_is_own",
@@ -657,6 +724,13 @@ ownership_folders_are_personal = _folder_tests.test_user_folders_are_personal
 ownership_admin_user_folders = _folder_tests.test_admin_manages_user_folders
 ownership_account_features = _folder_tests.test_capabilities_per_account
 ownership_studio_storage_is_own = _folder_tests.test_portfolio_quota
+
+from . import test_event_services as _service_tests  # noqa: E402
+
+ownership_provider_scope_is_own_membership = _service_tests.test_provider_scope_is_own_membership
+ownership_admin_services_all = _service_tests.test_admin_provider_rights_come_only_from_granted_codes
+ownership_panel_service_schedule = _service_tests.test_panel_controls_every_provider_schedule
+ownership_service_booking_scope = _service_tests.test_booking_scope_is_own
 
 from . import test_subscriptions as _subscription_tests  # noqa: E402
 
@@ -891,7 +965,7 @@ def test_new_endpoint_is_catalogued_with_its_role():
 
     undocumented = by_path["/api/v1/probe/undocumented/"]
     assert undocumented["documentation_status"] == "MISSING"
-    assert undocumented["allowed_roles"] == ["USER", "STUDIO", "VENUE_OWNER", "ADMIN", "SUPER_ADMIN"]  # DRF default
+    assert undocumented["allowed_roles"] == ["USER", "STUDIO", "VENUE_OWNER", "SERVICE_PROVIDER", "ADMIN", "SUPER_ADMIN"]  # DRF default
 
     unknown = by_path["/api/v1/probe/unknown/"]
     assert unknown["access_status"] == REVIEW_REQUIRED and unknown["allowed_roles"] == []
@@ -908,7 +982,7 @@ def test_catalog_api_reports_contract_status(super_admin, client_for):
     data = client_for(super_admin).get("/api/v1/monitoring/endpoints/").data
     assert {e["contract_status"] for e in data["results"]} == {contract.MATCHES}
     me = next(e for e in data["results"] if e["path"] == "/api/v1/auth/me/" and e["method"] == "GET")
-    assert me["allowed_roles"] == ["USER", "STUDIO", "VENUE_OWNER", "ADMIN", "SUPER_ADMIN"]
+    assert me["allowed_roles"] == ["USER", "STUDIO", "VENUE_OWNER", "SERVICE_PROVIDER", "ADMIN", "SUPER_ADMIN"]
     assert me["ownership_scope"] and me["documentation_status"] == "DOCUMENTED"
     # "documented" and "matches contract" are not "healthy": traffic status is reported separately.
     assert me["status"] in {"idle", "healthy", "degraded", "failing"}

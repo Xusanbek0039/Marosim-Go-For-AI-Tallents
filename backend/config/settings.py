@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "apps.event_planner",
     "apps.backup",
     "apps.invitation_cards",
+    "apps.event_services",
 ]
 
 MIDDLEWARE = [
@@ -157,6 +158,7 @@ REST_FRAMEWORK = {
         "invitation_respond": env.str("THROTTLE_INVITATION_RESPOND", default="30/hour"),
         "media_upload": env.str("THROTTLE_MEDIA_UPLOAD", default="600/hour"),
         "venue_member_add": env.str("THROTTLE_VENUE_MEMBER_ADD", default="30/hour"),
+        "provider_member_add": env.str("THROTTLE_PROVIDER_MEMBER_ADD", default="30/hour"),
         "storage_connect": env.str("THROTTLE_STORAGE_CONNECT", default="20/hour"),
         "storage_callback": env.str("THROTTLE_STORAGE_CALLBACK", default="30/hour"),
         "token_refresh": env.str("THROTTLE_REFRESH", default="30/min"),
@@ -339,7 +341,13 @@ SPECTACULAR_SETTINGS = {
         "GarmentOrderStatusEnum": "apps.virtual_tryon.models.OrderStatus",
         "GarmentPaymentMethodEnum": "apps.virtual_tryon.models.PaymentMethod",
         "BackupStateEnum": ["NO_VIDEO", "TRIAL", "PREMIUM", "BACKUP"],
-        "BusinessKindEnum": ["studio", "venue"],
+        "BusinessKindEnum": ["studio", "venue", "provider"],
+        "ServiceCategoryEnum": "apps.event_services.models.ServiceCategory",
+        "ServiceMembershipRoleEnum": "apps.event_services.models.MembershipRole",
+        "ServiceBookingStatusEnum": "apps.event_services.models.BookingStatus",
+        "ServiceBookingSourceEnum": "apps.event_services.models.BookingSource",
+        "ServiceEventTypeEnum": "apps.event_services.models.ServiceEventType",
+        "ServicePriceUnitEnum": "apps.event_services.models.PriceUnit",
         "GarmentApprovalStatusEnum": "apps.virtual_tryon.models.ApprovalStatus",
         "GarmentAssetTypeEnum": "apps.virtual_tryon.models.GarmentAssetType",
         "GarmentAudienceEnum": "apps.virtual_tryon.models.Audience",
@@ -494,6 +502,8 @@ BUSINESS_BILLING = {
     "START": env.str("BUSINESS_BILLING_START", default="2026-11-26"),
     "VENUE_MONTHLY_FEE": env.int("BUSINESS_VENUE_MONTHLY_FEE", default=300_000),
     "STUDIO_MONTHLY_FEE": env.int("BUSINESS_STUDIO_MONTHLY_FEE", default=150_000),
+    # Kortej / dekoratsiya xizmatlari (apps.event_services), user decision 2026-12-12.
+    "SERVICE_MONTHLY_FEE": env.int("BUSINESS_SERVICE_MONTHLY_FEE", default=150_000),
 }
 
 # Backup mode (apps.backup): free months from the first ceremony video, and again after Premium ends.

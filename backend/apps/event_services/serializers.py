@@ -245,7 +245,7 @@ class OwnerProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
 
 
 # ------------------------------------------------------------- members
-class MemberUserSerializer(serializers.Serializer):
+class ProviderMemberUserSerializer(serializers.Serializer):
     """A colleague as other provider members see them: no JSHSHIR, email or address."""
 
     id = serializers.UUIDField(read_only=True)
@@ -254,7 +254,7 @@ class MemberUserSerializer(serializers.Serializer):
 
 
 class ProviderMemberSerializer(serializers.ModelSerializer):
-    user = MemberUserSerializer(read_only=True)
+    user = ProviderMemberUserSerializer(read_only=True)
 
     class Meta:
         model = ProviderMembership
@@ -319,31 +319,31 @@ class AdminProviderSerializer(OwnerProviderSerializer):
 
 
 # ------------------------------------------------------------ bookings
-class _PackageBriefSerializer(serializers.Serializer):
+class _ServicePackageBriefSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     price_unit = serializers.CharField()
 
 
-class _CarBriefSerializer(serializers.Serializer):
+class _KortejCarBriefSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     brand = serializers.CharField()
     model = serializers.CharField()
     color = serializers.CharField()
 
 
-class _RequesterSerializer(serializers.Serializer):
+class _ServiceRequesterSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     full_name = serializers.CharField()
     phone_number = serializers.CharField()
 
 
-class OwnerBookingSerializer(serializers.ModelSerializer):
+class ProviderBookingSerializer(serializers.ModelSerializer):
     """An order as the provider sees it: incl. the couple's contact and the internal note."""
 
-    package = _PackageBriefSerializer(read_only=True, allow_null=True)
-    cars = _CarBriefSerializer(many=True, read_only=True)
-    requester = _RequesterSerializer(read_only=True, allow_null=True)
+    package = _ServicePackageBriefSerializer(read_only=True, allow_null=True)
+    cars = _KortejCarBriefSerializer(many=True, read_only=True)
+    requester = _ServiceRequesterSerializer(read_only=True, allow_null=True)
 
     class Meta:
         model = ServiceBooking
@@ -372,7 +372,7 @@ class OwnerBookingSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class OwnerBookingCreateSerializer(serializers.Serializer):
+class ProviderBookingCreateSerializer(serializers.Serializer):
     date = serializers.DateField()
     status = serializers.ChoiceField(
         choices=[BookingStatus.CONFIRMED, BookingStatus.BLOCKED],
@@ -390,7 +390,7 @@ class OwnerBookingCreateSerializer(serializers.Serializer):
     provider_note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
 
 
-class OwnerBookingUpdateSerializer(serializers.ModelSerializer):
+class ProviderBookingUpdateSerializer(serializers.ModelSerializer):
     contact_phone = PhoneNumberField(required=False, allow_blank=True)
 
     class Meta:
@@ -398,15 +398,15 @@ class OwnerBookingUpdateSerializer(serializers.ModelSerializer):
         fields = ["event_type", "start_time", "contact_name", "contact_phone", "address", "provider_note"]
 
 
-class BookingDecisionSerializer(serializers.Serializer):
+class ServiceBookingDecisionSerializer(serializers.Serializer):
     provider_note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
 
 
-class OwnerCalendarSerializer(serializers.Serializer):
+class ProviderCalendarSerializer(serializers.Serializer):
     date_from = serializers.DateField()
     date_to = serializers.DateField()
     daily_capacity = serializers.IntegerField()
-    bookings = OwnerBookingSerializer(many=True)
+    bookings = ProviderBookingSerializer(many=True)
 
 
 # -------------------------------------------------------------- public
@@ -492,7 +492,7 @@ class QuoteSerializer(serializers.Serializer):
 
 
 # ----------------------------------------------------- my (couple) bookings
-class _ProviderBriefSerializer(serializers.Serializer):
+class _ServiceProviderBriefSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     category = serializers.CharField()
@@ -501,9 +501,9 @@ class _ProviderBriefSerializer(serializers.Serializer):
 
 
 class MyServiceBookingSerializer(serializers.ModelSerializer):
-    provider = _ProviderBriefSerializer(read_only=True)
-    package = _PackageBriefSerializer(read_only=True, allow_null=True)
-    cars = _CarBriefSerializer(many=True, read_only=True)
+    provider = _ServiceProviderBriefSerializer(read_only=True)
+    package = _ServicePackageBriefSerializer(read_only=True, allow_null=True)
+    cars = _KortejCarBriefSerializer(many=True, read_only=True)
 
     class Meta:
         model = ServiceBooking

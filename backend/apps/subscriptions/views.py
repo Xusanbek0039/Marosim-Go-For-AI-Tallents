@@ -110,7 +110,9 @@ class MySubscriptionViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, view
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Subscription.objects.none()
-        return Subscription.objects.filter(user=self.request.user).select_related("plan", "studio", "venue")
+        return Subscription.objects.filter(user=self.request.user).select_related(
+            "plan", "studio", "venue", "provider"
+        )
 
     @extend_schema(
         summary="Galichka sotib olish mumkin bo'lgan o'z bizneslarim",
@@ -140,6 +142,19 @@ class MySubscriptionViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, view
                     deleted_at__isnull=True,
                 )
             ]
+        elif user.role == Role.SERVICE_PROVIDER:
+            from apps.event_services.models import ServiceProvider
+
+            rows = [
+                {"id": p.pk, "name": p.name, "kind": "provider"}
+                for p in ServiceProvider.objects.filter(
+                    memberships__user=user,
+                    memberships__role="OWNER",
+                    memberships__is_active=True,
+                    is_active=True,
+                    deleted_at__isnull=True,
+                )
+            ]
         return Response(SubscriptionTargetSerializer(rows, many=True).data)
 
     @extend_schema(
@@ -151,10 +166,11 @@ class MySubscriptionViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, view
     def billing(self, request):
         rows = []
         for target in self.targets(request).data:
+            from apps.event_services.models import ServiceProvider
             from apps.studios.models import Studio
             from apps.venues.models import Venue
 
-            model = Studio if target["kind"] == "studio" else Venue
+            model = {"studio": Studio, "venue": Venue, "provider": ServiceProvider}[target["kind"]]
             business = model.objects.get(pk=target["id"])
             st = billing.standing(**{target["kind"]: business})
             rows.append(
@@ -192,6 +208,7 @@ class MySubscriptionViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, view
         parameters=[
             OpenApiParameter("studio", str, description="STUDIO: o'z studiyangiz UUID si"),
             OpenApiParameter("venue", str, description="VENUE_OWNER: o'z to'yxonangiz UUID si"),
+            OpenApiParameter("provider", str, description="SERVICE_PROVIDER: o'z xizmatingiz UUID si"),
         ],
     )
     @action(detail=False, methods=["get"])
@@ -201,21 +218,27 @@ class MySubscriptionViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, view
             Role.USER: PlanAudience.USER,
             Role.STUDIO: PlanAudience.STUDIO,
             Role.VENUE_OWNER: PlanAudience.VENUE,
+            Role.SERVICE_PROVIDER: PlanAudience.SERVICE,
         }[user.role]
-        studio = venue = None
+        studio = venue = provider = None
         if audience != PlanAudience.USER:
             # Validate both UUID syntax and ownership before looking up any subscription.
             target = BusinessTargetSerializer(
                 data={
-                    **{key: request.query_params[key] for key in ("studio", "venue") if key in request.query_params},
+                    **{
+                        key: request.query_params[key]
+                        for key in ("studio", "venue", "provider")
+                        if key in request.query_params
+                    },
                 }
             )
             target.is_valid(raise_exception=True)
             studio, venue = target.validated_data.get("studio"), target.validated_data.get("venue")
+            provider = target.validated_data.get("provider")
             from types import SimpleNamespace
 
-            services.ensure_target(user, SimpleNamespace(audience=audience), studio, venue)
-        scope = services.target_filter(user, studio, venue)
+            services.ensure_target(user, SimpleNamespace(audience=audience), studio, venue, provider)
+        scope = services.target_filter(user, studio, venue, provider)
         now = timezone.now()
         active = (
             Subscription.objects.filter(**scope, status=SubscriptionStatus.ACTIVE, starts_at__lte=now, ends_at__gt=now)
@@ -227,7 +250,7 @@ class MySubscriptionViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, view
             "pending": Subscription.objects.filter(**scope, status=SubscriptionStatus.PENDING)
             .select_related("plan")
             .first(),
-            "paid_until": services.paid_until(user, studio, venue),
+            "paid_until": services.paid_until(user, studio, venue, provider),
             "clean_access": audience == PlanAudience.USER and active is not None,
             "is_verified": active is not None,
             "purchase_enabled": f"{user.role}.subscriptions" not in PlatformPolicy.load().disabled_features,
@@ -297,6 +320,7 @@ class AdminSubscriptionViewSet(
         "payment_reference",
         "studio__name",
         "venue__name",
+        "provider__name",
     ]
     ordering_fields = ["created_at", "ends_at", "price"]
     ordering = ["-created_at"]
@@ -305,7 +329,7 @@ class AdminSubscriptionViewSet(
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Subscription.objects.none()
-        return Subscription.objects.select_related("plan", "user", "decided_by", "studio", "venue")
+        return Subscription.objects.select_related("plan", "user", "decided_by", "studio", "venue", "provider")
 
     def create(self, request, *args, **kwargs):
         body = GrantSerializer(data=request.data)

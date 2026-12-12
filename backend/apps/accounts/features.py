@@ -18,6 +18,8 @@ FEATURE_LABELS = {
     "tryon": "Kiyimlarni kamerada kiyib ko'rish",
     "ai_planner": "AI marosim rejalashtiruvchisi",
     "invitation_cards": "Raqamli taklifnomalar",
+    "event_services": "Xizmat (kortej, dekoratsiya) va buyurtmalar boshqaruvi",
+    "service_bookings": "Kortej va dekoratsiya xizmatlariga buyurtma berish",
 }
 ROLE_FEATURES = {
     "PUBLIC": ("registration",),
@@ -32,9 +34,11 @@ ROLE_FEATURES = {
         "tryon",
         "ai_planner",
         "invitation_cards",
+        "service_bookings",
     ),
     Role.STUDIO: ("ceremonies", "media", "portfolio", "subscriptions", "support"),
     Role.VENUE_OWNER: ("venues", "subscriptions", "support"),
+    Role.SERVICE_PROVIDER: ("event_services", "subscriptions", "support"),
 }
 FEATURE_CODES = {f"{role}.{feature}" for role, features in ROLE_FEATURES.items() for feature in features}
 
@@ -49,6 +53,8 @@ def feature_of(view):
         return "registration"
     if module == "venues":
         return "bookings" if name == "MyVenueBookingViewSet" else "venues"
+    if module == "event_services":
+        return "service_bookings" if name == "MyServiceBookingViewSet" else "event_services"
     if module == "studios":
         return "portfolio"
     if module == "ceremonies":

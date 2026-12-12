@@ -1817,6 +1817,318 @@
       "schema_changed": [
         "PATCH /api/v1/admin/platform-policy/"
       ]
+    },
+    {
+      "revision": 34,
+      "date": "2026-12-12",
+      "note": "Xizmatlar: kortej, kelin-kuyov uyi va tug'ilgan kun dekoratsiyasi (SERVICE_PROVIDER roli, kabinet, panel, katalog, buyurtmalar)",
+      "added": [
+        "DELETE /api/v1/admin/services/{id}/",
+        "DELETE /api/v1/admin/services/{id}/cars/{car_id}/",
+        "DELETE /api/v1/admin/services/{id}/images/{image_id}/",
+        "DELETE /api/v1/admin/services/{id}/packages/{package_id}/",
+        "DELETE /api/v1/service-provider/providers/{id}/cars/{car_id}/",
+        "DELETE /api/v1/service-provider/providers/{id}/images/{image_id}/",
+        "DELETE /api/v1/service-provider/providers/{id}/packages/{package_id}/",
+        "GET /api/v1/admin/services/",
+        "GET /api/v1/admin/services/{id}/",
+        "GET /api/v1/admin/services/{id}/bookings/",
+        "GET /api/v1/admin/services/{id}/calendar/",
+        "GET /api/v1/admin/services/{id}/cars/",
+        "GET /api/v1/admin/services/{id}/images/",
+        "GET /api/v1/admin/services/{id}/packages/",
+        "GET /api/v1/me/service-bookings/",
+        "GET /api/v1/me/service-bookings/{id}/",
+        "GET /api/v1/service-provider/providers/",
+        "GET /api/v1/service-provider/providers/{id}/",
+        "GET /api/v1/service-provider/providers/{id}/bookings/",
+        "GET /api/v1/service-provider/providers/{id}/calendar/",
+        "GET /api/v1/service-provider/providers/{id}/cars/",
+        "GET /api/v1/service-provider/providers/{id}/images/",
+        "GET /api/v1/service-provider/providers/{id}/members/",
+        "GET /api/v1/service-provider/providers/{id}/packages/",
+        "GET /api/v1/services/",
+        "GET /api/v1/services/{id}/",
+        "GET /api/v1/services/{id}/availability/",
+        "PATCH /api/v1/admin/services/{id}/",
+        "PATCH /api/v1/admin/services/{id}/bookings/{booking_id}/",
+        "PATCH /api/v1/admin/services/{id}/cars/{car_id}/",
+        "PATCH /api/v1/admin/services/{id}/packages/{package_id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/bookings/{booking_id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/cars/{car_id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/members/{membership_id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/packages/{package_id}/",
+        "POST /api/v1/admin/services/",
+        "POST /api/v1/admin/services/{id}/bookings/",
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/cancel/",
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/confirm/",
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/reject/",
+        "POST /api/v1/admin/services/{id}/cars/",
+        "POST /api/v1/admin/services/{id}/images/",
+        "POST /api/v1/admin/services/{id}/packages/",
+        "POST /api/v1/me/service-bookings/",
+        "POST /api/v1/me/service-bookings/{id}/cancel/",
+        "POST /api/v1/service-provider/providers/",
+        "POST /api/v1/service-provider/providers/{id}/bookings/",
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/cancel/",
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/confirm/",
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/reject/",
+        "POST /api/v1/service-provider/providers/{id}/cars/",
+        "POST /api/v1/service-provider/providers/{id}/images/",
+        "POST /api/v1/service-provider/providers/{id}/members/",
+        "POST /api/v1/service-provider/providers/{id}/packages/",
+        "POST /api/v1/services/{id}/quote/"
+      ],
+      "removed": [],
+      "changed": {
+        "GET /api/v1/admin/subscription-plans/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/subscriptions/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/subscriptions/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admins/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admins/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/auth/me/": [
+          "allowed_roles",
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/dashboard/overview/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/devcenter/endpoints/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/me/subscriptions/": [
+          "allowed_roles",
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/me/subscriptions/billing/": [
+          "allowed_roles",
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/me/subscriptions/status/": [
+          "allowed_roles",
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/me/subscriptions/targets/": [
+          "allowed_roles",
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/studios/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/studios/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/subscriptions/plans/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/users/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/users/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/platform-policy/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/subscription-plans/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admins/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/auth/me/": [
+          "allowed_roles",
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/studios/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/users/{id}/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/subscription-plans/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/subscriptions/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/subscriptions/{id}/approve/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/subscriptions/{id}/cancel/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/subscriptions/{id}/reject/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admins/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admins/{id}/verify-phone/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/auth/login/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/auth/refresh/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/auth/register/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/me/subscriptions/": [
+          "allowed_roles",
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/me/subscriptions/{id}/cancel/": [
+          "allowed_roles",
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/studios/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/users/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/users/{id}/verify-phone/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [
+        "GET /api/v1/auth/me/",
+        "GET /api/v1/me/subscriptions/",
+        "GET /api/v1/me/subscriptions/billing/",
+        "GET /api/v1/me/subscriptions/status/",
+        "GET /api/v1/me/subscriptions/targets/",
+        "PATCH /api/v1/auth/me/",
+        "POST /api/v1/me/subscriptions/",
+        "POST /api/v1/me/subscriptions/{id}/cancel/"
+      ],
+      "schema_changed": [
+        "GET /api/v1/admin/subscription-plans/",
+        "GET /api/v1/admin/subscriptions/",
+        "GET /api/v1/admin/subscriptions/{id}/",
+        "GET /api/v1/admins/",
+        "GET /api/v1/admins/{id}/",
+        "GET /api/v1/auth/me/",
+        "GET /api/v1/dashboard/overview/",
+        "GET /api/v1/devcenter/endpoints/",
+        "GET /api/v1/me/subscriptions/",
+        "GET /api/v1/me/subscriptions/billing/",
+        "GET /api/v1/me/subscriptions/status/",
+        "GET /api/v1/me/subscriptions/targets/",
+        "GET /api/v1/studios/",
+        "GET /api/v1/studios/{id}/",
+        "GET /api/v1/subscriptions/plans/",
+        "GET /api/v1/users/",
+        "GET /api/v1/users/{id}/",
+        "PATCH /api/v1/admin/platform-policy/",
+        "PATCH /api/v1/admin/subscription-plans/{id}/",
+        "PATCH /api/v1/admins/{id}/",
+        "PATCH /api/v1/auth/me/",
+        "PATCH /api/v1/studios/{id}/",
+        "PATCH /api/v1/users/{id}/",
+        "POST /api/v1/admin/subscription-plans/",
+        "POST /api/v1/admin/subscriptions/",
+        "POST /api/v1/admin/subscriptions/{id}/approve/",
+        "POST /api/v1/admin/subscriptions/{id}/cancel/",
+        "POST /api/v1/admin/subscriptions/{id}/reject/",
+        "POST /api/v1/admins/",
+        "POST /api/v1/admins/{id}/verify-phone/",
+        "POST /api/v1/auth/login/",
+        "POST /api/v1/auth/refresh/",
+        "POST /api/v1/auth/register/",
+        "POST /api/v1/me/subscriptions/",
+        "POST /api/v1/me/subscriptions/{id}/cancel/",
+        "POST /api/v1/studios/",
+        "POST /api/v1/users/",
+        "POST /api/v1/users/{id}/verify-phone/"
+      ]
+    },
+    {
+      "revision": 35,
+      "date": "2026-12-12",
+      "note": "Yordam xatlari: SERVICE_PROVIDER ham yozadi",
+      "added": [],
+      "removed": [],
+      "changed": {
+        "DELETE /api/v1/users/{id}/": [
+          "ownership_scope"
+        ],
+        "GET /api/v1/admin/support/tickets/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/support/tickets/": [
+          "allowed_roles"
+        ],
+        "GET /api/v1/support/tickets/summary/": [
+          "allowed_roles"
+        ],
+        "GET /api/v1/support/tickets/{id}/": [
+          "allowed_roles"
+        ],
+        "GET /api/v1/users/": [
+          "ownership_scope"
+        ],
+        "GET /api/v1/users/{id}/": [
+          "ownership_scope"
+        ],
+        "GET /api/v1/users/{id}/features/": [
+          "ownership_scope"
+        ],
+        "GET /api/v1/users/{id}/folders/": [
+          "ownership_scope"
+        ],
+        "GET /api/v1/users/{id}/pinfl/": [
+          "ownership_scope"
+        ],
+        "PATCH /api/v1/users/{id}/": [
+          "ownership_scope"
+        ],
+        "PATCH /api/v1/users/{id}/features/": [
+          "ownership_scope"
+        ],
+        "PATCH /api/v1/users/{id}/folders/{ceremony_id}/": [
+          "ownership_scope"
+        ],
+        "POST /api/v1/support/tickets/": [
+          "allowed_roles"
+        ],
+        "POST /api/v1/support/tickets/{id}/close/": [
+          "allowed_roles"
+        ],
+        "POST /api/v1/support/tickets/{id}/messages/": [
+          "allowed_roles"
+        ],
+        "POST /api/v1/users/": [
+          "ownership_scope"
+        ],
+        "POST /api/v1/users/{id}/verify-phone/": [
+          "ownership_scope"
+        ]
+      },
+      "breaking": [
+        "GET /api/v1/support/tickets/",
+        "GET /api/v1/support/tickets/summary/",
+        "GET /api/v1/support/tickets/{id}/",
+        "POST /api/v1/support/tickets/",
+        "POST /api/v1/support/tickets/{id}/close/",
+        "POST /api/v1/support/tickets/{id}/messages/"
+      ],
+      "schema_changed": [
+        "GET /api/v1/admin/support/tickets/"
+      ]
     }
   ]
 }

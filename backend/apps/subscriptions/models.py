@@ -36,6 +36,7 @@ class PlanAudience(models.TextChoices):
     USER = "USER", "Foydalanuvchi obunasi"
     STUDIO = "STUDIO", "Studiya galichkasi"
     VENUE = "VENUE", "To'yxona galichkasi"
+    SERVICE = "SERVICE", "Xizmat galichkasi"
 
 
 class SubscriptionPlan(BaseModel):
@@ -93,6 +94,13 @@ class Subscription(BaseModel):
     venue = models.ForeignKey(
         "venues.Venue", on_delete=models.PROTECT, null=True, blank=True, related_name="subscriptions"
     )
+    provider = models.ForeignKey(
+        "event_services.ServiceProvider",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="subscriptions",
+    )
     plan = models.ForeignKey(SubscriptionPlan, on_delete=models.PROTECT, related_name="subscriptions")
     status = models.CharField(max_length=10, choices=SubscriptionStatus.choices, default=SubscriptionStatus.PENDING)
     price = models.DecimalField(**MONEY)
@@ -125,7 +133,7 @@ class Subscription(BaseModel):
         constraints = [
             models.UniqueConstraint(
                 fields=["user"],
-                condition=Q(status="PENDING", studio__isnull=True, venue__isnull=True),
+                condition=Q(status="PENDING", studio__isnull=True, venue__isnull=True, provider__isnull=True),
                 name="subscriptions_one_pending_per_user",
             ),
             models.UniqueConstraint(
@@ -138,8 +146,18 @@ class Subscription(BaseModel):
                 condition=Q(status="PENDING", venue__isnull=False),
                 name="subscriptions_one_pending_per_venue",
             ),
+            models.UniqueConstraint(
+                fields=["provider"],
+                condition=Q(status="PENDING", provider__isnull=False),
+                name="subscriptions_one_pending_per_provider",
+            ),
             models.CheckConstraint(
-                condition=Q(studio__isnull=True) | Q(venue__isnull=True), name="subscriptions_single_target"
+                condition=(
+                    Q(studio__isnull=True, venue__isnull=True)
+                    | Q(studio__isnull=True, provider__isnull=True)
+                    | Q(venue__isnull=True, provider__isnull=True)
+                ),
+                name="subscriptions_single_target",
             ),
             models.CheckConstraint(
                 condition=Q(status__in=[s.value for s in SubscriptionStatus]), name="subscriptions_status_valid"

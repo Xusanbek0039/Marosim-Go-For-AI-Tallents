@@ -37,6 +37,7 @@ def running(user, at: datetime.datetime | None = None):
         user=user,
         studio__isnull=True,
         venue__isnull=True,
+        provider__isnull=True,
         status=SubscriptionStatus.ACTIVE,
         starts_at__lte=at,
         ends_at__gt=at,
@@ -61,19 +62,23 @@ def viewer_limit(user) -> int:
     return max(sub.max_viewers, free) if sub else free
 
 
-def target_filter(user, studio=None, venue=None) -> dict:
+def target_filter(user, studio=None, venue=None, provider=None) -> dict:
     if studio is not None:
         return {"studio": studio}
     if venue is not None:
         return {"venue": venue}
-    return {"user": user, "studio__isnull": True, "venue__isnull": True}
+    if provider is not None:
+        return {"provider": provider}
+    return {"user": user, "studio__isnull": True, "venue__isnull": True, "provider__isnull": True}
 
 
-def paid_until(user, studio=None, venue=None) -> datetime.datetime | None:
+def paid_until(user, studio=None, venue=None, provider=None) -> datetime.datetime | None:
     """End of the last queued ACTIVE period (renewals stack after it)."""
     last = (
         Subscription.objects.filter(
-            **target_filter(user, studio, venue), status=SubscriptionStatus.ACTIVE, ends_at__gt=timezone.now()
+            **target_filter(user, studio, venue, provider),
+            status=SubscriptionStatus.ACTIVE,
+            ends_at__gt=timezone.now(),
         )
         .order_by("-ends_at")
         .values_list("ends_at", flat=True)
@@ -100,18 +105,31 @@ def _ensure_client(user) -> None:
         raise ValidationError({"user_id": ["Obuna faqat mijoz (USER) hisoblariga beriladi."]})
 
 
-def ensure_target(user, plan, studio=None, venue=None) -> None:
+def ensure_target(user, plan, studio=None, venue=None, provider=None) -> None:
     """A business purchase belongs to one business, never to all businesses of a payer."""
     if not user or not user.is_active or user.is_deleted:
         raise ValidationError({"user_id": ["Faol hisob talab qilinadi."]})
     if plan.audience == PlanAudience.USER:
         _ensure_client(user)
-        valid = studio is None and venue is None
+        valid = studio is None and venue is None and provider is None
+    elif plan.audience == PlanAudience.SERVICE:
+        from apps.event_services.models import MembershipRole as ProviderRole
+
+        valid = (
+            user.role == Role.SERVICE_PROVIDER
+            and provider is not None
+            and studio is None
+            and venue is None
+            and provider.is_active
+            and not provider.is_deleted
+            and provider.memberships.filter(user=user, is_active=True, role=ProviderRole.OWNER).exists()
+        )
     elif plan.audience == PlanAudience.STUDIO:
         valid = (
             user.role == Role.STUDIO
             and studio is not None
             and venue is None
+            and provider is None
             and studio.is_active
             and not studio.is_deleted
             and studio.responsible_user_id == user.pk
@@ -123,23 +141,29 @@ def ensure_target(user, plan, studio=None, venue=None) -> None:
             user.role == Role.VENUE_OWNER
             and venue is not None
             and studio is None
+            and provider is None
             and venue.is_active
             and not venue.is_deleted
             and venue.memberships.filter(user=user, is_active=True, role=MembershipRole.OWNER).exists()
         )
     if not valid:
-        raise ValidationError({"plan": ["Tarif turiga mos, o'zingizga tegishli studiya yoki to'yxonani tanlang."]})
+        raise ValidationError(
+            {"plan": ["Tarif turiga mos, o'zingizga tegishli studiya, to'yxona yoki xizmatni tanlang."]}
+        )
 
 
-def business_verified(*, studio=None, venue=None) -> bool:
-    if studio is None and venue is None:
+def business_verified(*, studio=None, venue=None, provider=None) -> bool:
+    target = next((t for t in (studio, venue, provider) if t is not None), None)
+    if target is None:
         return False
-    target = studio if studio is not None else venue
     if not target.is_active or target.is_deleted:
         return False
     now = timezone.now()
     return Subscription.objects.filter(
-        **target_filter(None, studio, venue), status=SubscriptionStatus.ACTIVE, starts_at__lte=now, ends_at__gt=now
+        **target_filter(None, studio, venue, provider),
+        status=SubscriptionStatus.ACTIVE,
+        starts_at__lte=now,
+        ends_at__gt=now,
     ).exists()
 
 
@@ -157,22 +181,27 @@ def _terms(plan: SubscriptionPlan) -> dict:
 
 @transaction.atomic
 def request_subscription(
-    request, user, plan: SubscriptionPlan, user_note: str = "", *, studio=None, venue=None
+    request, user, plan: SubscriptionPlan, user_note: str = "", *, studio=None, venue=None, provider=None
 ) -> Subscription:
-    _lock_target(user, studio, venue)
-    ensure_target(user, plan, studio, venue)
+    _lock_target(user, studio, venue, provider)
+    ensure_target(user, plan, studio, venue, provider)
     if not plan.is_active:
         raise ValidationError({"plan": ["Bu tarif hozir sotuvda emas."]})
-    if Subscription.objects.filter(**target_filter(user, studio, venue), status=SubscriptionStatus.PENDING).exists():
+    pending = Subscription.objects.filter(
+        **target_filter(user, studio, venue, provider), status=SubscriptionStatus.PENDING
+    )
+    if pending.exists():
         raise ValidationError({"plan": ["Sizda tasdiq kutayotgan so'rov bor. Avval uni bekor qiling."]})
-    sub = Subscription.objects.create(user=user, studio=studio, venue=venue, user_note=user_note, **_terms(plan))
+    sub = Subscription.objects.create(
+        user=user, studio=studio, venue=venue, provider=provider, user_note=user_note, **_terms(plan)
+    )
     record(request, AuditAction.CREATE, sub, changes={"plan": plan.code, "price": str(plan.price)})
     return sub
 
 
 def _activate(sub: Subscription, by, payment: dict) -> None:
     now = timezone.now()
-    starts = max(now, paid_until(sub.user, sub.studio, sub.venue) or now)
+    starts = max(now, paid_until(sub.user, sub.studio, sub.venue, sub.provider) or now)
     sub.status = SubscriptionStatus.ACTIVE
     sub.starts_at = starts
     sub.ends_at = add_months(starts, sub.duration_months)
@@ -189,8 +218,8 @@ def approve(request, sub: Subscription, **payment) -> Subscription:
     sub = Subscription.objects.select_for_update().get(pk=sub.pk)
     if sub.status != SubscriptionStatus.PENDING:
         raise ValidationError({"status": ["Faqat kutilayotgan so'rovni tasdiqlash mumkin."]})
-    _lock_target(sub.user, sub.studio, sub.venue)
-    ensure_target(sub.user, sub.plan, sub.studio, sub.venue)
+    _lock_target(sub.user, sub.studio, sub.venue, sub.provider)
+    ensure_target(sub.user, sub.plan, sub.studio, sub.venue, sub.provider)
     _activate(sub, request.user, payment)
     sub.save()
     record(
@@ -201,13 +230,15 @@ def approve(request, sub: Subscription, **payment) -> Subscription:
 
 
 @transaction.atomic
-def grant(request, user, plan: SubscriptionPlan, *, studio=None, venue=None, **payment) -> Subscription:
+def grant(
+    request, user, plan: SubscriptionPlan, *, studio=None, venue=None, provider=None, **payment
+) -> Subscription:
     """An admin sells a subscription directly (e.g. paid in cash at the office)."""
-    _lock_target(user, studio, venue)
-    ensure_target(user, plan, studio, venue)
+    _lock_target(user, studio, venue, provider)
+    ensure_target(user, plan, studio, venue, provider)
     if not plan.is_active:
         raise ValidationError({"plan": ["Bu tarif hozir sotuvda emas."]})
-    sub = Subscription(user=user, studio=studio, venue=venue, user_note="", **_terms(plan))
+    sub = Subscription(user=user, studio=studio, venue=venue, provider=provider, user_note="", **_terms(plan))
     _activate(sub, request.user, payment)
     sub.save()
     record(request, AuditAction.CREATE, sub, changes={"plan": plan.code, "status": "ACTIVE", "granted": True})
@@ -245,18 +276,18 @@ def cancel(request, sub: Subscription, *, by_user: bool, admin_note: str = "") -
 
 def _sync_backup(sub: Subscription) -> None:
     """Buying Premium takes a couple out of Backup at once (apps.backup), after this transaction."""
-    if sub.studio_id or sub.venue_id:
+    if sub.studio_id or sub.venue_id or sub.provider_id:
         return
     from apps.backup.services import sync
 
     transaction.on_commit(lambda: sync(sub.user))
 
 
-def _lock_target(user, studio=None, venue=None) -> None:
+def _lock_target(user, studio=None, venue=None, provider=None) -> None:
     """Serialise period stacking for one user (two approvals cannot both start 'now')."""
     from apps.accounts.models import User
 
-    target = studio if studio is not None else venue
+    target = next((t for t in (studio, venue, provider) if t is not None), None)
     if target is not None:
         type(target).objects.select_for_update().get(pk=target.pk)
     else:

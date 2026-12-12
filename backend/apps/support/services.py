@@ -9,7 +9,7 @@ from apps.core.exceptions import Conflict
 
 from .models import SupportMessage, SupportTicket, TicketAudience, TicketStatus
 
-AUTHOR_ROLES = (Role.USER, Role.STUDIO, Role.VENUE_OWNER, Role.ADMIN)
+AUTHOR_ROLES = (Role.USER, Role.STUDIO, Role.VENUE_OWNER, Role.SERVICE_PROVIDER, Role.ADMIN)
 
 
 def _studio_of(user):

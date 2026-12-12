@@ -37,8 +37,13 @@ def launch() -> datetime.datetime:
     return timezone.make_aware(datetime.datetime.combine(day, datetime.time.min))
 
 
+#: Business kinds and the ``Subscription`` FK that holds their payments.
+KINDS = ("venue", "studio", "provider")
+_FEE_KEYS = {"venue": "VENUE_MONTHLY_FEE", "studio": "STUDIO_MONTHLY_FEE", "provider": "SERVICE_MONTHLY_FEE"}
+
+
 def monthly_fee(kind: str) -> int:
-    return _cfg()["VENUE_MONTHLY_FEE"] if kind == "venue" else _cfg()["STUDIO_MONTHLY_FEE"]
+    return _cfg()[_FEE_KEYS[kind]]
 
 
 @dataclass(frozen=True)
@@ -62,8 +67,8 @@ def _paid_until(kind: str, business) -> datetime.datetime | None:
     )
 
 
-def standing(*, studio=None, venue=None) -> Standing:
-    kind, business = ("studio", studio) if studio is not None else ("venue", venue)
+def standing(*, studio=None, venue=None, provider=None) -> Standing:
+    kind, business = next((k, b) for k, b in (("studio", studio), ("venue", venue), ("provider", provider)) if b)
     now = timezone.now()
     paid_until = _paid_until(kind, business)
     period_end = paid_until or max(business.created_at, launch())
@@ -78,7 +83,7 @@ def standing(*, studio=None, venue=None) -> Standing:
 
 
 def visible_q(kind: str) -> Q:
-    """Filter for the public catalog of ``kind`` ("studio" / "venue"): paid, or still within grace."""
+    """Filter for the public catalog of ``kind`` ("studio" / "venue" / "provider"): paid, or still in grace."""
     if not enforced():
         return Q()
     now = timezone.now()

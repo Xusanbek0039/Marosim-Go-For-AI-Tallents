@@ -30,6 +30,7 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "invitation_respond": "10000/min",
     "media_upload": "10000/min",
     "venue_member_add": "10000/min",
+    "provider_member_add": "10000/min",
     "storage_callback": "10000/min",
     "token_refresh": "10000/min",
     "pinfl_reveal": "10000/min",

@@ -14,7 +14,7 @@ class PaidBadgeSerializer(serializers.Serializer):
 
     def get_is_verified(self, obj) -> bool:
         model = obj._meta.model_name
-        target = {"user": "user", "studio": "studio", "venue": "venue"}[model]
+        target = {"user": "user", "studio": "studio", "venue": "venue", "serviceprovider": "provider"}[model]
         key = f"_paid_badges_{target}"
         cache = self.context.setdefault(key, {})
         if obj.pk not in cache:
@@ -27,7 +27,7 @@ class PaidBadgeSerializer(serializers.Serializer):
                 status=SubscriptionStatus.ACTIVE, starts_at__lte=now, ends_at__gt=now, **{f"{target}_id__in": ids}
             )
             if target == "user":
-                qs = qs.filter(studio__isnull=True, venue__isnull=True)
+                qs = qs.filter(studio__isnull=True, venue__isnull=True, provider__isnull=True)
             verified = set(qs.values_list(f"{target}_id", flat=True))
             cache.update({pk: pk in verified for pk in ids})
         return cache[obj.pk] and getattr(obj, "is_active", True) and not obj.is_deleted

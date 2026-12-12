@@ -35,6 +35,12 @@ ADMIN_PERMISSIONS: tuple[PermissionDef, ...] = (
     PermissionDef(
         "venues.schedule", "venues", "To'yxona jadvalini boshqarish (bron tasdiqlash / rad / bekor, smenalar)"
     ),
+    PermissionDef("services.view", "services", "Xizmatlarni ko'rish (kortej, uy va tug'ilgan kun dekoratsiyasi)"),
+    PermissionDef("services.create", "services", "Xizmat qo'shish"),
+    PermissionDef("services.update", "services", "Xizmatni tahrirlash (paketlar, mashinalar, rasmlar, bloklash)"),
+    PermissionDef("services.delete", "services", "Xizmatni o'chirish"),
+    PermissionDef("services.publish", "services", "Xizmatni ommaga chiqarishni tasdiqlash / rad etish / to'xtatish"),
+    PermissionDef("services.schedule", "services", "Xizmat buyurtmalarini boshqarish (tasdiqlash / rad / bekor)"),
     PermissionDef("reviews.view", "reviews", "To'yxona va studiyalar sharhlarini ko'rish"),
     PermissionDef("reviews.moderate", "reviews", "Sharhlarni yashirish / o'chirish"),
     PermissionDef("subscriptions.view", "subscriptions", "Obunalar va to'lovlarni ko'rish"),
@@ -79,6 +85,7 @@ MODULE_LABELS = {
     "users": "Foydalanuvchilar",
     "studios": "Studiyalar",
     "venues": "To'yxonalar",
+    "services": "Xizmatlar (kortej, dekoratsiya)",
     "reviews": "Sharhlar",
     "subscriptions": "Obunalar",
     "finance": "Kirim-chiqim",

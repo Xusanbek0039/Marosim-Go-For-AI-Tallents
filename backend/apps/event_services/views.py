@@ -1,0 +1,494 @@
+"""Provider-side endpoints (``/api/v1/service-provider/providers/…``) — cabinet and mobile REST API.
+
+Row scope lives in ``services.providers_for`` and is applied in ``get_queryset``: a provider without
+an active membership of the caller is a 404, never a 403. Writes additionally need the matching
+membership capability (``services.ensure_capability``).
+
+``ProviderResourcesMixin`` holds the packages / cars / gallery / calendar / bookings actions shared
+with the admin panel (``admin_views``); each side decides access in ``require``.
+"""
+
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+
+from apps.accounts.access import AccessNote
+from apps.audit.services import AuditAction, record
+
+from . import booking as booking_rules
+from . import services
+from .models import (
+    OPEN_STATUSES,
+    BookingStatus,
+    Capability,
+    KortejCar,
+    ProviderImage,
+    ProviderMembership,
+    ServicePackage,
+    ServiceProvider,
+)
+from .permissions import IsServiceProviderAccount
+from .serializers import (
+    ServiceBookingDecisionSerializer,
+    KortejCarSerializer,
+    ProviderBookingCreateSerializer,
+    ProviderBookingSerializer,
+    ProviderBookingUpdateSerializer,
+    ProviderCalendarSerializer,
+    OwnerProviderSerializer,
+    ProviderImageSerializer,
+    ProviderImageUploadSerializer,
+    ProviderMemberCreateSerializer,
+    ProviderMemberSerializer,
+    ProviderMemberUpdateSerializer,
+    ServicePackageSerializer,
+)
+
+PROVIDER_SCOPE = "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404."
+BLOCKED = "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi."
+UUID_RE = "[0-9a-fA-F-]{36}"
+
+
+def _needs(capability: str) -> str:
+    return f"A'zolik roli `{capability}` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER)."
+
+
+def booking_capability(entry_status: str) -> str:
+    return Capability.MANAGE_SCHEDULE if entry_status == BookingStatus.BLOCKED else Capability.MANAGE_BOOKINGS
+
+
+class ProviderResourcesMixin:
+    """Packages, cars, gallery, calendar and bookings of one provider (``self.get_object()``)."""
+
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
+
+    def require(self, request, provider: ServiceProvider, capability: str) -> None:  # pragma: no cover
+        raise NotImplementedError
+
+    # ----------------------------------------------------------- packages
+    @extend_schema(summary="Xizmat paketlari", responses=ServicePackageSerializer(many=True))
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
+    def packages(self, request, pk=None):
+        provider = self.get_object()
+        rows = provider.packages.filter(deleted_at__isnull=True)
+        return Response(ServicePackageSerializer(rows, many=True, context={"request": request}).data)
+
+    @extend_schema(summary="Paket qo'shish", request=ServicePackageSerializer, responses={201: ServicePackageSerializer})
+    @packages.mapping.post
+    def add_package(self, request, pk=None):
+        provider = self.get_object()
+        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        serializer = ServicePackageSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        package = services.save_package(request, serializer, provider)
+        data = ServicePackageSerializer(package, context={"request": request}).data
+        return Response(data, status=status.HTTP_201_CREATED)
+
+    def _package(self, provider, package_id):
+        return get_object_or_404(ServicePackage, pk=package_id, provider=provider, deleted_at__isnull=True)
+
+    @extend_schema(summary="Paketni tahrirlash", request=ServicePackageSerializer, responses=ServicePackageSerializer)
+    @action(
+        detail=True,
+        methods=["patch"],
+        url_path=rf"packages/(?P<package_id>{UUID_RE})",
+        url_name="package",
+        filter_backends=[],
+    )
+    def update_package(self, request, pk=None, package_id=None):
+        provider = self.get_object()
+        package = self._package(provider, package_id)
+        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        serializer = ServicePackageSerializer(package, data=request.data, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        package = services.save_package(request, serializer, provider)
+        return Response(ServicePackageSerializer(package, context={"request": request}).data)
+
+    @extend_schema(summary="Paketni o'chirish", responses={204: None})
+    @update_package.mapping.delete
+    def delete_package(self, request, pk=None, package_id=None):
+        provider = self.get_object()
+        package = self._package(provider, package_id)
+        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        services.delete_package(request, package)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    # --------------------------------------------------------------- cars
+    @extend_schema(summary="Kortej mashinalari", responses=KortejCarSerializer(many=True))
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
+    def cars(self, request, pk=None):
+        provider = self.get_object()
+        rows = provider.cars.filter(deleted_at__isnull=True)
+        return Response(KortejCarSerializer(rows, many=True, context={"request": request}).data)
+
+    @extend_schema(summary="Mashina qo'shish", request=KortejCarSerializer, responses={201: KortejCarSerializer})
+    @cars.mapping.post
+    def add_car(self, request, pk=None):
+        provider = self.get_object()
+        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        serializer = KortejCarSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        car = services.save_car(request, serializer, provider)
+        return Response(KortejCarSerializer(car, context={"request": request}).data, status=status.HTTP_201_CREATED)
+
+    def _car(self, provider, car_id):
+        return get_object_or_404(KortejCar, pk=car_id, provider=provider, deleted_at__isnull=True)
+
+    @extend_schema(summary="Mashinani tahrirlash", request=KortejCarSerializer, responses=KortejCarSerializer)
+    @action(
+        detail=True,
+        methods=["patch"],
+        url_path=rf"cars/(?P<car_id>{UUID_RE})",
+        url_name="car",
+        filter_backends=[],
+    )
+    def update_car(self, request, pk=None, car_id=None):
+        provider = self.get_object()
+        car = self._car(provider, car_id)
+        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        serializer = KortejCarSerializer(car, data=request.data, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        car = services.save_car(request, serializer, provider)
+        return Response(KortejCarSerializer(car, context={"request": request}).data)
+
+    @extend_schema(summary="Mashinani o'chirish", responses={204: None})
+    @update_car.mapping.delete
+    def delete_car(self, request, pk=None, car_id=None):
+        provider = self.get_object()
+        car = self._car(provider, car_id)
+        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        services.delete_car(request, car)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    # ------------------------------------------------------------ gallery
+    @extend_schema(summary="Galereya rasmlari", responses=ProviderImageSerializer(many=True))
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
+    def images(self, request, pk=None):
+        provider = self.get_object()
+        return Response(ProviderImageSerializer(provider.images.all(), many=True, context={"request": request}).data)
+
+    @extend_schema(
+        summary="Galereyaga rasm qo'shish",
+        request={"multipart/form-data": ProviderImageUploadSerializer},
+        responses={201: ProviderImageSerializer},
+    )
+    @images.mapping.post
+    def add_image(self, request, pk=None):
+        provider = self.get_object()
+        self.require(request, provider, Capability.EDIT_PROFILE)
+        upload = ProviderImageUploadSerializer(data=request.data)
+        upload.is_valid(raise_exception=True)
+        image = services.add_gallery_image(request, provider, upload.validated_data["image"])
+        data = ProviderImageSerializer(image, context={"request": request}).data
+        return Response(data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(summary="Galereyadan rasmni o'chirish", responses={204: None})
+    @action(
+        detail=True,
+        methods=["delete"],
+        url_path=rf"images/(?P<image_id>{UUID_RE})",
+        url_name="image",
+        filter_backends=[],
+    )
+    def delete_image(self, request, pk=None, image_id=None):
+        provider = self.get_object()
+        self.require(request, provider, Capability.EDIT_PROFILE)
+        services.delete_gallery_image(request, get_object_or_404(ProviderImage, pk=image_id, provider=provider))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    # ----------------------------------------------------------- calendar
+    @extend_schema(
+        summary="Kalendar: shu oraliqdagi barcha ochiq yozuvlar",
+        parameters=[
+            OpenApiParameter("from", OpenApiTypes.DATE, required=True),
+            OpenApiParameter("to", OpenApiTypes.DATE, required=True, description="Ko'pi bilan 62 kun."),
+        ],
+        responses=ProviderCalendarSerializer,
+    )
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
+    def calendar(self, request, pk=None):
+        provider = self.get_object()
+        start, end = booking_rules.parse_range(request.query_params)
+        rows = booking_rules.provider_bookings(provider).filter(
+            date__gte=start, date__lte=end, status__in=OPEN_STATUSES
+        )
+        data = {"date_from": start, "date_to": end, "daily_capacity": provider.daily_capacity, "bookings": rows}
+        return Response(ProviderCalendarSerializer(data).data)
+
+    # ----------------------------------------------------------- bookings
+    def _booking(self, provider, booking_id):
+        return get_object_or_404(booking_rules.provider_bookings(provider), pk=booking_id)
+
+    @extend_schema(
+        summary="Buyurtmalar va so'rovlar",
+        parameters=[
+            OpenApiParameter("status", str, description="REQUESTED / CONFIRMED / BLOCKED / REJECTED / CANCELLED"),
+            OpenApiParameter("from", OpenApiTypes.DATE),
+            OpenApiParameter("to", OpenApiTypes.DATE),
+        ],
+        responses=ProviderBookingSerializer(many=True),
+    )
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
+    def bookings(self, request, pk=None):
+        rows = booking_rules.provider_bookings(self.get_object())
+        params = request.query_params
+        if params.get("status") in BookingStatus.values:
+            rows = rows.filter(status=params["status"])
+        if params.get("from"):
+            rows = rows.filter(date__gte=booking_rules.parse_date(params["from"], "from"))
+        if params.get("to"):
+            rows = rows.filter(date__lte=booking_rules.parse_date(params["to"], "to"))
+        rows = rows.order_by("date", "start_time", "created_at")[:500]
+        return Response(ProviderBookingSerializer(rows, many=True).data)
+
+    @extend_schema(
+        summary="Kalendarga yozuv qo'shish (o'z mijozi yoki yopiq kun)",
+        request=ProviderBookingCreateSerializer,
+        responses={201: ProviderBookingSerializer},
+    )
+    @bookings.mapping.post
+    def create_booking(self, request, pk=None):
+        provider = self.get_object()
+        serializer = ProviderBookingCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        self.require(request, provider, booking_capability(data["status"]))
+        booking = booking_rules.provider_create_entry(request, provider, data.pop("date"), **data)
+        return Response(ProviderBookingSerializer(self._booking(provider, booking.pk)).data, status=201)
+
+    @extend_schema(
+        summary="Yozuv tafsilotlarini tahrirlash",
+        request=ProviderBookingUpdateSerializer,
+        responses=ProviderBookingSerializer,
+    )
+    @action(
+        detail=True,
+        methods=["patch"],
+        url_path=rf"bookings/(?P<booking_id>{UUID_RE})",
+        url_name="booking",
+        filter_backends=[],
+    )
+    def update_booking(self, request, pk=None, booking_id=None):
+        provider = self.get_object()
+        booking = self._booking(provider, booking_id)
+        self.require(request, provider, booking_capability(booking.status))
+        serializer = ProviderBookingUpdateSerializer(booking, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            booking = serializer.save()
+            record(request, AuditAction.UPDATE, booking, changes={"fields": sorted(serializer.validated_data)})
+        return Response(ProviderBookingSerializer(self._booking(provider, booking.pk)).data)
+
+    def _decide(self, request, booking_id, fn, capability=None):
+        provider = self.get_object()
+        booking = self._booking(provider, booking_id)
+        self.require(request, provider, capability or booking_capability(booking.status))
+        body = ServiceBookingDecisionSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        booking = fn(booking, body.validated_data.get("provider_note", ""))
+        return Response(ProviderBookingSerializer(self._booking(provider, booking.pk)).data)
+
+    @extend_schema(
+        summary="So'rovni tasdiqlash", request=ServiceBookingDecisionSerializer, responses=ProviderBookingSerializer
+    )
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path=rf"bookings/(?P<booking_id>{UUID_RE})/confirm",
+        url_name="confirm-booking",
+        filter_backends=[],
+    )
+    def confirm_booking(self, request, pk=None, booking_id=None):
+        return self._decide(
+            request, booking_id, lambda b, _n: booking_rules.confirm(request, b), Capability.MANAGE_BOOKINGS
+        )
+
+    @extend_schema(summary="So'rovni rad etish", request=ServiceBookingDecisionSerializer, responses=ProviderBookingSerializer)
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path=rf"bookings/(?P<booking_id>{UUID_RE})/reject",
+        url_name="reject-booking",
+        filter_backends=[],
+    )
+    def reject_booking(self, request, pk=None, booking_id=None):
+        return self._decide(
+            request, booking_id, lambda b, note: booking_rules.reject(request, b, note), Capability.MANAGE_BOOKINGS
+        )
+
+    @extend_schema(
+        summary="Yozuvni bekor qilish (kun bo'shaydi)",
+        request=ServiceBookingDecisionSerializer,
+        responses=ProviderBookingSerializer,
+    )
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path=rf"bookings/(?P<booking_id>{UUID_RE})/cancel",
+        url_name="cancel-booking",
+        filter_backends=[],
+    )
+    def cancel_booking(self, request, pk=None, booking_id=None):
+        return self._decide(request, booking_id, lambda b, _n: booking_rules.cancel(request, b, by_requester=False))
+
+
+@extend_schema(tags=["service-provider"])
+@extend_schema_view(
+    list=extend_schema(summary="Mening xizmatlarim"),
+    create=extend_schema(summary="Xizmat yaratish (PRIVATE holatda)"),
+    retrieve=extend_schema(summary="Xizmat ma'lumotlari (egasi uchun)"),
+    partial_update=extend_schema(summary="Xizmatni tahrirlash"),
+)
+class ProviderOwnerViewSet(
+    ProviderResourcesMixin,
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    serializer_class = OwnerProviderSerializer
+    queryset = ServiceProvider.objects.none()  # typing only; real rows come from get_queryset
+    permission_classes = [IsServiceProviderAccount]
+    lookup_value_regex = UUID_RE
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    search_fields = ["name", "address", "district"]
+    ordering_fields = ["name", "created_at", "base_price"]
+    ordering = ["-created_at"]
+    access_notes = {
+        "*": AccessNote(ownership=PROVIDER_SCOPE),
+        "create": AccessNote(
+            ownership="",
+            conditions=("Yaratuvchi OWNER a'zo bo'ladi.", "publication_status=PRIVATE, is_active — faqat admin."),
+        ),
+        "partial_update": AccessNote(conditions=(_needs(Capability.EDIT_PROFILE), BLOCKED)),
+        "add_package": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
+        "update_package": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
+        "delete_package": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
+        "add_car": AccessNote(
+            conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED, "Faqat KORTEJ turidagi xizmat.")
+        ),
+        "update_car": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
+        "delete_car": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
+        "add_image": AccessNote(
+            conditions=(
+                _needs(Capability.EDIT_PROFILE),
+                BLOCKED,
+                f"Ko'pi bilan {services.MAX_GALLERY_IMAGES} ta rasm, har biri 5 MB gacha (JPG/PNG/WEBP)",
+            )
+        ),
+        "delete_image": AccessNote(conditions=(_needs(Capability.EDIT_PROFILE), BLOCKED)),
+        "calendar": AccessNote(conditions=("Har qanday faol a'zo (VIEW).", "Oraliq ko'pi bilan 62 kun.")),
+        "create_booking": AccessNote(
+            conditions=(
+                "CONFIRMED: " + _needs(Capability.MANAGE_BOOKINGS),
+                "BLOCKED: " + _needs(Capability.MANAGE_SCHEDULE),
+                BLOCKED,
+                "Kun to'lgan / yopiq yoki mashina band bo'lsa — 409.",
+            )
+        ),
+        "update_booking": AccessNote(conditions=("BLOCKED: MANAGE_SCHEDULE, boshqalar: MANAGE_BOOKINGS", BLOCKED)),
+        "confirm_booking": AccessNote(
+            conditions=(
+                _needs(Capability.MANAGE_BOOKINGS),
+                BLOCKED,
+                "Kun to'lsa yoki mashina band bo'lsa shu kundagi qolgan so'rovlar avtomatik rad etiladi.",
+            )
+        ),
+        "reject_booking": AccessNote(conditions=(_needs(Capability.MANAGE_BOOKINGS), BLOCKED)),
+        "cancel_booking": AccessNote(conditions=("BLOCKED: MANAGE_SCHEDULE, boshqalar: MANAGE_BOOKINGS", BLOCKED)),
+        "members": AccessNote(
+            conditions=(
+                _needs(Capability.MANAGE_MEMBERS),
+                BLOCKED,
+                "POST: faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa — bitta umumiy xato.",
+                "Throttle: provider_member_add",
+            )
+        ),
+        "add_member": AccessNote(
+            conditions=(
+                _needs(Capability.MANAGE_MEMBERS),
+                BLOCKED,
+                "Faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa — bitta umumiy xato.",
+                "Throttle: provider_member_add",
+            )
+        ),
+        "update_member": AccessNote(
+            conditions=(_needs(Capability.MANAGE_MEMBERS), BLOCKED, "Oxirgi faol OWNER olib tashlanmaydi.")
+        ),
+    }
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ServiceProvider.objects.none()
+        return services.providers_for(self.request.user).prefetch_related("images", "packages", "cars")
+
+    def get_throttles(self):
+        if self.action == "add_member":
+            self.throttle_scope = "provider_member_add"
+            return [*super().get_throttles(), ScopedRateThrottle()]
+        return super().get_throttles()
+
+    def require(self, request, provider, capability):
+        services.ensure_capability(request.user, provider, capability)
+
+    def perform_create(self, serializer):
+        serializer.instance = services.create_provider(
+            self.request, self.request.user, **serializer.validated_data
+        )
+
+    def perform_update(self, serializer):
+        services.ensure_capability(self.request.user, serializer.instance, Capability.EDIT_PROFILE)
+        services.update_provider(self.request, serializer)
+
+    # ----------------------------------------------------------- members
+    @extend_schema(summary="Xizmat a'zolari", responses=ProviderMemberSerializer(many=True))
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
+    def members(self, request, pk=None):
+        provider = self.get_object()
+        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        rows = ProviderMembership.objects.filter(provider=provider).select_related("user")
+        return Response(ProviderMemberSerializer(rows, many=True).data)
+
+    @extend_schema(
+        summary="A'zo qo'shish (telefon raqam bo'yicha)",
+        request=ProviderMemberCreateSerializer,
+        responses={201: ProviderMemberSerializer},
+    )
+    @members.mapping.post
+    def add_member(self, request, pk=None):
+        provider = self.get_object()
+        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        serializer = ProviderMemberCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        membership = services.add_member_by_phone(
+            request, provider, serializer.validated_data["phone_number"], serializer.validated_data["role"]
+        )
+        return Response(ProviderMemberSerializer(membership).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        summary="A'zoning rolini / faolligini o'zgartirish",
+        request=ProviderMemberUpdateSerializer,
+        responses=ProviderMemberSerializer,
+    )
+    @action(
+        detail=True,
+        methods=["patch"],
+        url_path=rf"members/(?P<membership_id>{UUID_RE})",
+        url_name="member",
+        filter_backends=[],
+    )
+    def update_member(self, request, pk=None, membership_id=None):
+        provider = self.get_object()
+        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        membership = get_object_or_404(ProviderMembership, pk=membership_id, provider=provider)
+        serializer = ProviderMemberUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        membership = services.update_member(request, membership, **serializer.validated_data)
+        return Response(ProviderMemberSerializer(membership).data)

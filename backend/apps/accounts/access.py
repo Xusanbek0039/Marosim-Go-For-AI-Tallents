@@ -26,6 +26,7 @@ ROLE_ORDER = (
     Role.USER.value,
     Role.STUDIO.value,
     Role.VENUE_OWNER.value,
+    Role.SERVICE_PROVIDER.value,
     Role.ADMIN.value,
     Role.SUPER_ADMIN.value,
 )

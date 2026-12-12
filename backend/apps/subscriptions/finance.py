@@ -1,7 +1,7 @@
 """Income / expense report of the platform for the admin panel ("Kirim-chiqim").
 
 * Income: subscription payments recorded by admins (``paid_amount`` on ``paid_at``), split into
-  couples (USER Premium), studios and venues.
+  couples (USER Premium), studios, venues and event-service providers.
 * Expenses: computed AI usage (try-on renders, the AI planner's logged token cost, live Decart
   seconds) converted to so'm at the admin's USD rate, plus costs admins enter by hand (``Expense``).
 * Receivables: businesses whose mandatory monthly fee is due (grace / overdue).
@@ -14,6 +14,7 @@ from django.conf import settings
 from django.db.models import Count, Sum
 from django.utils import timezone
 
+from apps.event_services.models import ServiceProvider
 from apps.studios.models import Studio
 from apps.venues.models import Venue
 
@@ -131,6 +132,7 @@ def receivables() -> dict:
     for kind, qs in (
         ("venue", Venue.objects.filter(deleted_at__isnull=True, is_active=True)),
         ("studio", Studio.objects.filter(deleted_at__isnull=True, is_active=True)),
+        ("provider", ServiceProvider.objects.filter(deleted_at__isnull=True, is_active=True)),
     ):
         for business in qs.order_by("name"):
             st = billing.standing(**{kind: business})
@@ -157,16 +159,15 @@ def receivables() -> dict:
         .values(kind)
         .distinct()
         .count()
-        for kind in ("venue", "studio")
+        for kind in billing.KINDS
     }
     return {
         "rows": rows,
         "total_due": sum((Decimal(r["monthly_fee"]) for r in rows), ZERO),
         "paying_venues": paying["venue"],
         "paying_studios": paying["studio"],
-        "monthly_recurring": Decimal(
-            paying["venue"] * billing.monthly_fee("venue") + paying["studio"] * billing.monthly_fee("studio")
-        ),
+        "paying_providers": paying["provider"],
+        "monthly_recurring": Decimal(sum(paying[kind] * billing.monthly_fee(kind) for kind in billing.KINDS)),
     }
 
 

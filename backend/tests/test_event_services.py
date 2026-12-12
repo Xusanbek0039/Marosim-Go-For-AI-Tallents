@@ -1,0 +1,372 @@
+"""Event services (kortej, uy va tug'ilgan kun dekoratsiyasi): cabinet, panel, catalog and orders."""
+
+import datetime
+from decimal import Decimal
+
+import pytest
+
+from apps.accounts.models import Role
+from apps.event_services import booking, services
+from apps.event_services.models import (
+    BookingStatus,
+    KortejCar,
+    MembershipRole,
+    PriceUnit,
+    ProviderMembership,
+    PublicationStatus,
+    ServiceBooking,
+    ServicePackage,
+    ServiceProvider,
+)
+from apps.subscriptions.models import SubscriptionPlan
+
+from .conftest import image_file
+
+CABINET = "/api/v1/service-provider/providers/"
+PANEL = "/api/v1/admin/services/"
+CATALOG = "/api/v1/services/"
+MINE = "/api/v1/me/service-bookings/"
+
+PROVIDER_DATA = {
+    "name": "Oq limuzin kortej",
+    "category": "KORTEJ",
+    "region": "TASHKENT_CITY",
+    "district": "Yunusobod",
+    "phone_number": "+998901234567",
+    "base_price": "600000.00",
+    "daily_capacity": 2,
+}
+
+
+def in_days(n: int) -> datetime.date:
+    return booking.today() + datetime.timedelta(days=n)
+
+
+@pytest.fixture
+def provider_owner(make_user):
+    return make_user(Role.SERVICE_PROVIDER)
+
+
+@pytest.fixture
+def make_provider(db):
+    def factory(owner, approved=True, **extra):
+        data = {**PROVIDER_DATA, "base_price": Decimal(PROVIDER_DATA["base_price"]), **extra}
+        data.setdefault("name", f"Xizmat {owner.pk.hex[:6]}")
+        provider = services.create_provider(None, owner, **data)
+        if approved:
+            provider.publication_status = PublicationStatus.APPROVED
+            provider.save(update_fields=["publication_status"])
+        return provider
+
+    return factory
+
+
+def add_car(provider, **extra) -> KortejCar:
+    data = {"brand": "Chevrolet", "model": "Malibu", "hourly_price": Decimal("200000"), "min_hours": 2, **extra}
+    return KortejCar.objects.create(provider=provider, **data)
+
+
+def add_package(provider, **extra) -> ServicePackage:
+    data = {"name": "Standart", "price": Decimal("1500000"), **extra}
+    return ServicePackage.objects.create(provider=provider, **data)
+
+
+# ------------------------------------------------------------------ cabinet
+@pytest.mark.django_db
+def test_provider_scope_is_own_membership(provider_owner, make_user, make_provider, client_for):
+    mine = make_provider(provider_owner, approved=False)
+    stranger = make_user(Role.SERVICE_PROVIDER)
+    theirs = make_provider(stranger, approved=False)
+
+    client = client_for(provider_owner)
+    listed = client.get(CABINET)
+    assert listed.status_code == 200
+    assert [row["id"] for row in listed.data["results"]] == [str(mine.pk)]
+    assert listed.data["results"][0]["membership_role"] == "OWNER"
+    for path in ("", "packages/", "cars/", "images/", "calendar/?from=2026-01-01&to=2026-01-31", "bookings/"):
+        assert client.get(f"{CABINET}{theirs.pk}/{path}").status_code == 404
+    assert client.patch(f"{CABINET}{theirs.pk}/", {"name": "X"}).status_code == 404
+
+    # other roles never reach the cabinet
+    assert client_for(make_user(Role.VENUE_OWNER)).get(CABINET).status_code == 403
+    assert client_for(make_user(Role.USER)).get(CABINET).status_code == 403
+
+
+@pytest.mark.django_db
+def test_create_is_private_and_owner_cannot_publish_or_unblock(provider_owner, client_for):
+    client = client_for(provider_owner)
+    res = client.post(CABINET, {**PROVIDER_DATA, "publication_status": "APPROVED", "is_active": False})
+    assert res.status_code == 201, res.data
+    assert res.data["publication_status"] == "PRIVATE"
+    assert res.data["is_active"] is True
+    provider = ServiceProvider.objects.get(pk=res.data["id"])
+    assert provider.memberships.get().role == MembershipRole.OWNER
+
+
+@pytest.mark.django_db
+def test_membership_capabilities_and_blocked_provider(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner)
+    viewer = make_user(Role.SERVICE_PROVIDER)
+    services.add_member(None, provider, viewer, MembershipRole.VIEWER)
+
+    as_viewer = client_for(viewer)
+    assert as_viewer.get(f"{CABINET}{provider.pk}/").status_code == 200
+    assert as_viewer.patch(f"{CABINET}{provider.pk}/", {"name": "Yangi"}).status_code == 403
+    assert as_viewer.post(f"{CABINET}{provider.pk}/packages/", {"name": "A", "price": "1"}).status_code == 403
+    assert as_viewer.get(f"{CABINET}{provider.pk}/members/").status_code == 403
+
+    owner = client_for(provider_owner)
+    added = owner.post(
+        f"{CABINET}{provider.pk}/members/", {"phone_number": make_user(Role.USER).phone_number, "role": "MANAGER"}
+    )
+    assert added.status_code == 400  # only SERVICE_PROVIDER accounts can join
+    last_owner = ProviderMembership.objects.get(provider=provider, user=provider_owner)
+    demote = owner.patch(f"{CABINET}{provider.pk}/members/{last_owner.pk}/", {"role": "VIEWER"})
+    assert demote.status_code == 400
+
+    provider.is_active = False
+    provider.save(update_fields=["is_active"])
+    assert owner.get(f"{CABINET}{provider.pk}/").status_code == 200
+    assert owner.patch(f"{CABINET}{provider.pk}/", {"name": "Yangi"}).status_code == 403
+
+
+@pytest.mark.django_db
+def test_packages_cars_and_gallery(provider_owner, make_provider, client_for):
+    provider = make_provider(provider_owner)
+    client = client_for(provider_owner)
+    pkg = client.post(
+        f"{CABINET}{provider.pk}/packages/",
+        {"name": " Premium  kortej ", "price": "500000", "price_unit": "HOURLY", "min_hours": 3, "includes": ["Gul"]},
+        format="json",
+    )
+    assert pkg.status_code == 201, pkg.data
+    assert pkg.data["name"] == "Premium kortej"
+    car = client.post(
+        f"{CABINET}{provider.pk}/cars/",
+        {"brand": "Mercedes", "model": "S-Class", "hourly_price": "400000", "seats": 4, "image": image_file()},
+        format="multipart",
+    )
+    assert car.status_code == 201, car.data
+    assert car.data["image"]
+    assert client.patch(f"{CABINET}{provider.pk}/cars/{car.data['id']}/", {"color": "Oq"}).data["color"] == "Oq"
+    assert client.delete(f"{CABINET}{provider.pk}/cars/{car.data['id']}/").status_code == 204
+    assert client.get(f"{CABINET}{provider.pk}/cars/").data == []
+    assert client.delete(f"{CABINET}{provider.pk}/packages/{pkg.data['id']}/").status_code == 204
+
+    img = client.post(f"{CABINET}{provider.pk}/images/", {"image": image_file()}, format="multipart")
+    assert img.status_code == 201
+    assert client.delete(f"{CABINET}{provider.pk}/images/{img.data['id']}/").status_code == 204
+
+    decor = make_provider(provider_owner, category="HOME_DECOR")
+    no_cars = client.post(f"{CABINET}{decor.pk}/cars/", {"brand": "A", "model": "B", "hourly_price": "1"})
+    assert no_cars.status_code == 400
+
+
+# -------------------------------------------------------------------- panel
+@pytest.mark.django_db
+def test_admin_provider_rights_come_only_from_granted_codes(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner, approved=False)
+    nobody = client_for(make_user(Role.ADMIN, admin_permissions=[]))
+    assert nobody.get(PANEL).status_code == 403
+
+    viewer = client_for(make_user(Role.ADMIN, admin_permissions=["services.view"]))
+    listed = viewer.get(PANEL)
+    assert listed.status_code == 200 and listed.data["count"] == 1
+    assert listed.data["results"][0]["members"][0]["role"] == "OWNER"
+    assert viewer.get(f"{PANEL}{provider.pk}/bookings/").status_code == 200
+    assert viewer.patch(f"{PANEL}{provider.pk}/", {"is_active": False}).status_code == 403
+
+    editor = client_for(make_user(Role.ADMIN, admin_permissions=["services.update"]))
+    assert editor.patch(f"{PANEL}{provider.pk}/", {"is_active": False}).status_code == 200
+    denied = editor.patch(f"{PANEL}{provider.pk}/", {"publication_status": "APPROVED"})
+    assert denied.status_code == 403
+    assert editor.post(f"{PANEL}{provider.pk}/packages/", {"name": "P", "price": "10"}).status_code == 201
+
+    publisher = client_for(make_user(Role.ADMIN, admin_permissions=["services.update", "services.publish"]))
+    assert publisher.patch(f"{PANEL}{provider.pk}/", {"publication_status": "APPROVED"}).status_code == 200
+
+    sa = client_for(make_user(Role.SUPER_ADMIN))
+    created = sa.post(PANEL, {**PROVIDER_DATA, "category": "BIRTHDAY_DECOR", "owner_id": str(provider_owner.pk)})
+    assert created.status_code == 201, created.data
+    assert sa.post(PANEL, {**PROVIDER_DATA, "owner_id": str(make_user(Role.USER).pk)}).status_code == 400
+    assert sa.delete(f"{PANEL}{created.data['id']}/").status_code == 204
+    assert ServiceProvider.objects.get(pk=created.data["id"]).deleted_at is not None
+
+
+@pytest.mark.django_db
+def test_panel_controls_every_provider_schedule(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner)
+    pkg = add_package(provider)
+    couple = make_user(Role.USER)
+    req = client_for(couple).post(MINE, {"provider": str(provider.pk), "date": in_days(5), "package": str(pkg.pk)})
+    assert req.status_code == 201, req.data
+
+    viewer = client_for(make_user(Role.ADMIN, admin_permissions=["services.view"]))
+    assert viewer.post(f"{PANEL}{provider.pk}/bookings/{req.data['id']}/confirm/").status_code == 403
+    scheduler = client_for(make_user(Role.ADMIN, admin_permissions=["services.view", "services.schedule"]))
+    done = scheduler.post(f"{PANEL}{provider.pk}/bookings/{req.data['id']}/confirm/")
+    assert done.status_code == 200 and done.data["status"] == "CONFIRMED"
+    cal = scheduler.get(f"{PANEL}{provider.pk}/calendar/", {"from": in_days(0), "to": in_days(10)})
+    assert cal.status_code == 200 and len(cal.data["bookings"]) == 1
+
+
+# ---------------------------------------------------------- catalog / orders
+@pytest.mark.django_db
+def test_catalog_shows_only_approved_active_providers(provider_owner, make_provider, anon):
+    shown = make_provider(provider_owner, name="Ko'rinadi")
+    make_provider(provider_owner, approved=False, name="Yopiq")
+    blocked = make_provider(provider_owner, name="Bloklangan")
+    blocked.is_active = False
+    blocked.save(update_fields=["is_active"])
+    decor = make_provider(provider_owner, name="Dekor", category="HOME_DECOR")
+
+    rows = anon.get(CATALOG).data
+    assert {r["name"] for r in rows} == {"Ko'rinadi", "Dekor"}
+    assert [r["name"] for r in anon.get(CATALOG, {"category": "HOME_DECOR"}).data] == ["Dekor"]
+    assert anon.get(f"{CATALOG}{blocked.pk}/").status_code == 404
+    detail = anon.get(f"{CATALOG}{shown.pk}/")
+    assert detail.status_code == 200
+    assert "memberships" not in detail.data["provider"]
+    assert decor.pk  # silence unused
+
+
+@pytest.mark.django_db
+def test_booking_scope_is_own(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner)
+    pkg = add_package(provider)
+    alice, bob = make_user(Role.USER), make_user(Role.USER)
+    res = client_for(alice).post(MINE, {"provider": str(provider.pk), "date": in_days(3), "package": str(pkg.pk)})
+    assert res.status_code == 201
+    assert res.data["quoted_price"] == "1500000.00"
+    assert client_for(bob).get(f"{MINE}{res.data['id']}/").status_code == 404
+    assert client_for(bob).post(f"{MINE}{res.data['id']}/cancel/").status_code == 404
+    assert client_for(bob).get(MINE).data == []
+    assert client_for(alice).post(f"{MINE}{res.data['id']}/cancel/").data["status"] == "CANCELLED"
+    # a provider account cannot place customer orders
+    other = client_for(make_user(Role.SERVICE_PROVIDER))
+    assert other.post(MINE, {"provider": str(provider.pk), "date": in_days(3)}).status_code == 403
+
+
+@pytest.mark.django_db
+def test_daily_capacity_and_leftover_requests_are_rejected(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner, category="HOME_DECOR", daily_capacity=1)
+    pkg = add_package(provider)
+    day = in_days(10)
+    first, second = make_user(Role.USER), make_user(Role.USER)
+    body = {"provider": str(provider.pk), "date": day, "package": str(pkg.pk), "address": "Chilonzor 5"}
+    a = client_for(first).post(MINE, body)
+    b = client_for(second).post(MINE, body)
+    assert a.status_code == b.status_code == 201
+    assert client_for(first).post(MINE, body).status_code == 400  # one request per day
+
+    owner = client_for(provider_owner)
+    ok = owner.post(f"{CABINET}{provider.pk}/bookings/{a.data['id']}/confirm/")
+    assert ok.status_code == 200
+    assert ServiceBooking.objects.get(pk=b.data["id"]).status == BookingStatus.REJECTED
+    assert client_for(make_user(Role.USER)).post(MINE, body).status_code == 409
+
+    avail = client_for(first).get(f"{CATALOG}{provider.pk}/availability/", {"from": day, "to": day})
+    assert avail.data["days"] == {}
+    listed = client_for(first).get(CATALOG, {"date": day})
+    assert listed.data == []
+
+    # closing a day with a confirmed order is refused; a free day can be closed
+    assert owner.post(f"{CABINET}{provider.pk}/bookings/", {"date": day, "status": "BLOCKED"}).status_code == 400
+    other_day = in_days(11)
+    pending = client_for(second).post(MINE, {**body, "date": other_day})
+    closed = owner.post(f"{CABINET}{provider.pk}/bookings/", {"date": other_day, "status": "BLOCKED"})
+    assert closed.status_code == 201
+    assert ServiceBooking.objects.get(pk=pending.data["id"]).status == BookingStatus.REJECTED
+    again = owner.post(f"{CABINET}{provider.pk}/bookings/", {"date": other_day, "status": "BLOCKED"})
+    assert again.status_code == 409
+
+
+@pytest.mark.django_db
+def test_kortej_cars_are_quoted_hourly_and_ride_once_a_day(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner, daily_capacity=3)
+    limo = add_car(provider, hourly_price=Decimal("300000"), min_hours=3)
+    sedan = add_car(provider, hourly_price=Decimal("100000"), min_hours=2)
+    hourly = add_package(provider, name="Video + bezak", price=Decimal("50000"), price_unit=PriceUnit.HOURLY)
+    day = in_days(7)
+
+    quote = client_for(make_user(Role.USER)).post(
+        f"{CATALOG}{provider.pk}/quote/",
+        {"cars": [str(limo.pk), str(sedan.pk)], "package": str(hourly.pk), "hours": 2},
+        format="json",
+    )
+    assert quote.status_code == 200
+    assert quote.data["hours"] == 3  # the limo's minimum wins
+    assert Decimal(quote.data["price"]) == Decimal("300000") * 3 + Decimal("100000") * 3 + Decimal("50000") * 3
+
+    first, second = make_user(Role.USER), make_user(Role.USER)
+    a = client_for(first).post(MINE, {"provider": str(provider.pk), "date": day, "cars": [str(limo.pk)]}, format="json")
+    b = client_for(second).post(
+        MINE, {"provider": str(provider.pk), "date": day, "cars": [str(limo.pk), str(sedan.pk)]}, format="json"
+    )
+    c = client_for(make_user(Role.USER)).post(
+        MINE, {"provider": str(provider.pk), "date": day, "cars": [str(sedan.pk)]}, format="json"
+    )
+    assert a.status_code == b.status_code == c.status_code == 201
+    assert a.data["hours"] == 3 and a.data["quoted_price"] == "900000.00"
+
+    owner = client_for(provider_owner)
+    assert owner.post(f"{CABINET}{provider.pk}/bookings/{a.data['id']}/confirm/").status_code == 200
+    # the limo is taken: the request that also wanted it is rejected, the sedan-only one survives
+    assert ServiceBooking.objects.get(pk=b.data["id"]).status == BookingStatus.REJECTED
+    assert ServiceBooking.objects.get(pk=c.data["id"]).status == BookingStatus.REQUESTED
+    taken = client_for(make_user(Role.USER)).post(
+        MINE, {"provider": str(provider.pk), "date": day, "cars": [str(limo.pk)]}, format="json"
+    )
+    assert taken.status_code == 409
+    avail = client_for(first).get(f"{CATALOG}{provider.pk}/availability/", {"from": day, "to": day})
+    assert avail.data["days"][day.isoformat()] == {"remaining": 2, "busy_cars": [str(limo.pk)]}
+
+    # nothing selected, or a car of another provider
+    empty = client_for(first).post(MINE, {"provider": str(provider.pk), "date": in_days(8)}, format="json")
+    assert empty.status_code == 400
+    foreign = add_car(make_provider(provider_owner))
+    wrong = client_for(first).post(
+        MINE, {"provider": str(provider.pk), "date": in_days(8), "cars": [str(foreign.pk)]}, format="json"
+    )
+    assert wrong.status_code == 400
+
+
+@pytest.mark.django_db
+def test_past_and_unpublished_dates_are_refused(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner, approved=False)
+    pkg = add_package(provider)
+    client = client_for(make_user(Role.USER))
+    assert client.post(MINE, {"provider": str(provider.pk), "date": in_days(3), "package": str(pkg.pk)}).status_code == 400
+    provider.publication_status = PublicationStatus.APPROVED
+    provider.save(update_fields=["publication_status"])
+    assert client.post(MINE, {"provider": str(provider.pk), "date": in_days(-1), "package": str(pkg.pk)}).status_code == 400
+
+
+# ------------------------------------------------------------ galichka / fee
+@pytest.mark.django_db
+def test_provider_buys_service_galichka(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner)
+    client = client_for(provider_owner)
+    targets = client.get("/api/v1/me/subscriptions/targets/")
+    assert targets.data == [{"id": str(provider.pk), "name": provider.name, "kind": "provider"}]
+    status_res = client.get("/api/v1/me/subscriptions/status/", {"provider": str(provider.pk)})
+    assert status_res.status_code == 200
+    assert {p["code"] for p in status_res.data["plans"]} == {"SERVICE_M1", "SERVICE_Y1"}
+    billing = client.get("/api/v1/me/subscriptions/billing/")
+    assert billing.data[0]["kind"] == "provider" and billing.data[0]["monthly_fee"] == 150_000
+
+    plan = SubscriptionPlan.objects.get(code="SERVICE_M1")
+    venue_plan = SubscriptionPlan.objects.get(code="VENUE_M1")
+    wrong = client.post("/api/v1/me/subscriptions/", {"plan": str(venue_plan.pk), "provider": str(provider.pk)})
+    assert wrong.status_code == 400
+    req = client.post("/api/v1/me/subscriptions/", {"plan": str(plan.pk), "provider": str(provider.pk)})
+    assert req.status_code == 201, req.data
+    assert req.data["provider_name"] == provider.name
+
+    stranger = client_for(make_user(Role.SERVICE_PROVIDER))
+    assert stranger.post("/api/v1/me/subscriptions/", {"plan": str(plan.pk), "provider": str(provider.pk)}).status_code == 400
+
+    sa = client_for(make_user(Role.SUPER_ADMIN))
+    assert sa.post(f"/api/v1/admin/subscriptions/{req.data['id']}/approve/", {}).status_code == 200
+    assert client.get(f"{CABINET}{provider.pk}/").data["is_verified"] is True
+    assert client_for(make_user(Role.USER)).get(f"{CATALOG}{provider.pk}/").data["provider"]["is_verified"] is True

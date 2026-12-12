@@ -1,8 +1,8 @@
 """Help tickets.
 
-* ``/support/tickets/`` — the author's own tickets (USER, STUDIO, VENUE_OWNER, ADMIN; others' are 404).
+* ``/support/tickets/`` — the author's own tickets (USER, STUDIO, VENUE_OWNER, SERVICE_PROVIDER, ADMIN; others' are 404).
 * ``/admin/support/tickets/`` — the staff queue: SUPER_ADMIN everything; ADMIN with ``support.view``
-  the tickets of USER / STUDIO / VENUE_OWNER, plus with ``support.monitor`` also the admins' tickets
+  the tickets of USER / STUDIO / VENUE_OWNER / SERVICE_PROVIDER, plus with ``support.monitor`` also the admins' tickets
   to the Super Admin (read only).
 """
 
@@ -142,7 +142,10 @@ class StaffTicketFilter(django_filters.FilterSet):
     status = django_filters.ChoiceFilter(choices=TicketStatus.choices)
     audience = django_filters.ChoiceFilter(choices=TicketAudience.choices)
     author_role = django_filters.ChoiceFilter(
-        choices=[(r.value, r.label) for r in (Role.USER, Role.STUDIO, Role.VENUE_OWNER, Role.ADMIN)]
+        choices=[
+            (r.value, r.label)
+            for r in (Role.USER, Role.STUDIO, Role.VENUE_OWNER, Role.SERVICE_PROVIDER, Role.ADMIN)
+        ]
     )
     studio = django_filters.UUIDFilter(field_name="studio_id")
     venue = django_filters.UUIDFilter(field_name="venue_id")
