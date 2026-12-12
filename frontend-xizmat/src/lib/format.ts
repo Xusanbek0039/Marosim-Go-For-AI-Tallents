@@ -1,7 +1,3 @@
-import type { AccessStatus, CeremonyStatus, ParticipantType } from "./types";
-
-type Tone = "neutral" | "brand" | "success" | "warning" | "danger";
-
 const pad = (n: number) => String(n).padStart(2, "0");
 const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 
@@ -37,32 +33,3 @@ export function formatMoney(value?: string | number | null) {
   const n = Math.round(Number(value));
   return `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} so'm`;
 }
-
-export const STATUS_LABELS: Record<CeremonyStatus, string> = {
-  DRAFT: "Qoralama",
-  UPLOADING: "Yuklanmoqda",
-  PROCESSING: "Qayta ishlanmoqda",
-  READY: "Tayyor",
-  ARCHIVED: "Arxiv",
-};
-
-export const STATUS_TONE: Record<CeremonyStatus, Tone> = {
-  DRAFT: "neutral",
-  UPLOADING: "brand",
-  PROCESSING: "brand",
-  READY: "success",
-  ARCHIVED: "warning",
-};
-
-export const PARTICIPANT_LABELS: Record<ParticipantType, string> = {
-  BRIDE: "Kelin",
-  GROOM: "Kuyov",
-  OTHER: "Boshqa",
-};
-
-export const ACCESS_LABELS: Record<AccessStatus, string> = {
-  INVITED: "Taklif yuborilgan",
-  ACTIVE: "Faol",
-  DECLINED: "Rad etgan",
-  REVOKED: "Bekor qilingan",
-};
