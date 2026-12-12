@@ -2,7 +2,7 @@
 # Starts every panel for the local network (LAN demo): one Django app per port, picking the panel by port.
 # Usage: bash start-lan.sh        Stop: Ctrl+C
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-PORTS="8000,8001,8002,8003,3002,3003"
+PORTS="8000,8001,8002,8003,3002,3003,3004"
 
 # Prefer the activated environment, then the project's conventional venv locations.
 # Normalize Windows paths so environments activated in PowerShell also work in Git Bash.
@@ -43,8 +43,8 @@ trap 'free_ports; exit 0' INT TERM
 
 # Each port serves one panel + the API (as on production, where the subdomain picks the panel):
 # 8000 = Super Admin (http://127.0.0.1:8000/ = the marosimgo.uz landing page), 8001 = Admin,
-# 8002 = Studio, 8003 = landing (for tunnels), 3002 = User, 3003 = To'yxona.
-# User / To'yxona are static builds now (npm run build:panel in frontend-user / frontend-toyxona).
+# 8002 = Studio, 8003 = landing (for tunnels), 3002 = User, 3003 = To'yxona, 3004 = Xizmat.
+# User / To'yxona / Xizmat are static builds (npm run build:panel in frontend-user / -toyxona / -xizmat).
 # serve <port> <panel> [panel for 127.0.0.1]; other hosts (e.g. *.trycloudflare.com tunnels) get <panel>
 serve() {
   (cd "$ROOT/backend" && PANEL_HOST_SITES="192.168.1.12=$2,localhost=$2,127.0.0.1=${3:-$2}" PANEL_DEFAULT_SITE="$2" \
@@ -56,6 +56,7 @@ serve 8002 studio
 serve 8003 landing
 serve 3002 userlogin
 serve 3003 toyxona
+serve 3004 xizmat
 
 # Git Bash's "wait" can return early on Windows: idle until Ctrl+C instead.
 while true; do sleep 3600; done

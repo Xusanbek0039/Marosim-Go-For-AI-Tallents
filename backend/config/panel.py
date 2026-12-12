@@ -9,9 +9,10 @@ the panel by the host's first DNS label (``settings.PANEL_SITES``):
 * ``studio.marosimgo.uz``     — Studio cabinet     (``backend/panel-studio/``)
 * ``userlogin.marosimgo.uz``  — User cabinet       (``backend/panel-user/``)
 * ``toyxona.marosimgo.uz``    — Venue cabinet      (``backend/panel-toyxona/``)
+* ``xizmat.marosimgo.uz``     — Service cabinet    (``backend/panel-xizmat/``): kortej, dekoratsiya
 
 One-domain path mode (``PANEL_PATHS=true``, e.g. ``marosim-itc-host.uz``): the first path segment picks
-the panel instead — ``/studio/...``, ``/toyxona/...``, ``/userlogin/...``, ``/superadmin/...``,
+the panel instead — ``/studio/...``, ``/toyxona/...``, ``/xizmat/...``, ``/userlogin/...``, ``/superadmin/...``,
 ``/admin/...``; every other path is the landing page. Those builds are made with
 ``PANEL_BASE_PATH=/<site>`` (the build scripts do it) so their links and assets carry the prefix.
 
@@ -51,6 +52,7 @@ PUBLIC_PAGES = {
     "admin": ("/login",),
     "studio": ("/login",),
     "toyxona": ("/login",),
+    "xizmat": ("/login",),
     "userlogin": ("/login", "/register"),
 }
 # Extra browser connections a site needs: the studio uploads videos straight to Google Drive.

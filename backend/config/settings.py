@@ -598,6 +598,7 @@ PANEL_SITES = {
     "studio": BASE_DIR / "panel-studio",
     "userlogin": BASE_DIR / "panel-user",  # couples and guests (frontend-user)
     "toyxona": BASE_DIR / "panel-toyxona",  # venue owners (frontend-toyxona)
+    "xizmat": BASE_DIR / "panel-xizmat",  # kortej / dekoratsiya providers (frontend-xizmat)
     "landing": BASE_DIR / "landing",  # hand-written page, no build step
 }
 # A host picks its site by its first DNS label (studio.marosimgo.uz → studio, studio.localhost → studio).
@@ -618,7 +619,8 @@ PANEL_HOST_SITES = {
 PANEL_DEFAULT_SITE = env.str("PANEL_DEFAULT_SITE", default="")
 # One domain for every panel (no subdomains yet): /go/<site>/ picks the panel for this browser.
 PANEL_SWITCH = env.bool("PANEL_SWITCH", default=False)
-# One domain, one path prefix per panel (marosim-itc-host.uz/studio, /toyxona, /userlogin, /superadmin, /admin);
+# One domain, one path prefix per panel (marosim-itc-host.uz/studio, /toyxona, /xizmat, /userlogin, /superadmin,
+# /admin);
 # every other path is the landing page. Build the panels with their prefix (npm run build:panel does it).
 PANEL_PATHS = env.bool("PANEL_PATHS", default=False)
 

@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [frontend, frontend-studio, frontend-user, frontend-toyxona]
+        app: [frontend, frontend-studio, frontend-user, frontend-toyxona, frontend-xizmat]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
