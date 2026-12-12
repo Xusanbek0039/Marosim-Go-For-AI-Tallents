@@ -29,7 +29,9 @@ from .serializers import (
 )
 from .views import UUID_RE
 
-PUBLIC_ONLY = "Faqat admin tasdiqlagan (APPROVED), faol va to'lovi o'z vaqtida xizmatlar; mijozlar haqida ma'lumot yo'q."
+PUBLIC_ONLY = (
+    "Faqat admin tasdiqlagan (APPROVED), faol va to'lovi o'z vaqtida xizmatlar; mijozlar haqida ma'lumot yo'q."
+)
 
 
 @extend_schema(tags=["services"])
@@ -75,7 +77,9 @@ class PublicProviderViewSet(viewsets.GenericViewSet):
             providers = [p for p in providers if p.pk in free]
         return Response(PublicProviderSerializer(providers, many=True, context={"request": request}).data)
 
-    @extend_schema(summary="Xizmat (ommaviy ma'lumot, paketlar va mashinalar)", responses=PublicProviderDetailSerializer)
+    @extend_schema(
+        summary="Xizmat (ommaviy ma'lumot, paketlar va mashinalar)", responses=PublicProviderDetailSerializer
+    )
     def retrieve(self, request, pk=None):
         provider = self.get_object()
         data = {
@@ -100,7 +104,11 @@ class PublicProviderViewSet(viewsets.GenericViewSet):
         days = booking_rules.availability(provider, start, end)
         return Response(ProviderAvailabilitySerializer({"date_from": start, "date_to": end, "days": days}).data)
 
-    @extend_schema(summary="Narxni hisoblash (paket / mashinalar / soat)", request=QuoteRequestSerializer, responses=QuoteSerializer)
+    @extend_schema(
+        summary="Narxni hisoblash (paket / mashinalar / soat)",
+        request=QuoteRequestSerializer,
+        responses=QuoteSerializer,
+    )
     @action(detail=True, methods=["post"])
     def quote(self, request, pk=None):
         provider = self.get_object()

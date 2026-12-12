@@ -14,10 +14,10 @@ from apps.ceremonies.views import (
     StudioMeView,
 )
 from apps.event_planner import admin_views as planner_admin
+from apps.event_planner import views as planner_views
 from apps.event_services.admin_views import AdminProviderViewSet
 from apps.event_services.public_views import MyServiceBookingViewSet, PublicProviderViewSet
 from apps.event_services.views import ProviderOwnerViewSet
-from apps.event_planner import views as planner_views
 from apps.invitation_cards.views import MyInvitationCardViewSet, PublicRsvpView
 from apps.media.admin_views import AdminDeletionRequestViewSet
 from apps.monitoring.health import LiveView, ReadyView

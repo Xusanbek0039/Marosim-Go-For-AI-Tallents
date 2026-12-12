@@ -230,9 +230,7 @@ def approve(request, sub: Subscription, **payment) -> Subscription:
 
 
 @transaction.atomic
-def grant(
-    request, user, plan: SubscriptionPlan, *, studio=None, venue=None, provider=None, **payment
-) -> Subscription:
+def grant(request, user, plan: SubscriptionPlan, *, studio=None, venue=None, provider=None, **payment) -> Subscription:
     """An admin sells a subscription directly (e.g. paid in cash at the office)."""
     _lock_target(user, studio, venue, provider)
     ensure_target(user, plan, studio, venue, provider)

@@ -32,7 +32,16 @@ from apps.storage import services as storage_services
 from .conftest import bearer_client
 
 ENDPOINTS = catalog.build()
-CALLERS = ("ANONYMOUS", "USER", "STUDIO", "VENUE_OWNER", "SERVICE_PROVIDER", "ADMIN_NO_PERMS", "ADMIN_WITH_PERMS", "SUPER_ADMIN")
+CALLERS = (
+    "ANONYMOUS",
+    "USER",
+    "STUDIO",
+    "VENUE_OWNER",
+    "SERVICE_PROVIDER",
+    "ADMIN_NO_PERMS",
+    "ADMIN_WITH_PERMS",
+    "SUPER_ADMIN",
+)
 
 
 def expected_allowed(endpoint: dict, caller: str) -> bool:
@@ -765,8 +774,8 @@ ownership_ai_tokens_only_for_own_active_session = _ai_tryon_tests.test_token_onl
 ownership_saved_looks_are_private = _ai_tryon_tests.test_saved_looks_are_private_files
 ownership_look_files_and_orders_are_own = _ai_tryon_tests.test_look_files_and_garment_orders_are_own
 
-from . import test_invitation_cards as _card_tests  # noqa: E402
 from . import test_event_planner as _planner_tests  # noqa: E402
+from . import test_invitation_cards as _card_tests  # noqa: E402
 
 ownership_planner_data_is_own = _planner_tests.test_planner_data_is_isolated_per_user
 ownership_planner_own_account_data = _planner_tests.test_feedback_report_export_and_delete
@@ -965,7 +974,14 @@ def test_new_endpoint_is_catalogued_with_its_role():
 
     undocumented = by_path["/api/v1/probe/undocumented/"]
     assert undocumented["documentation_status"] == "MISSING"
-    assert undocumented["allowed_roles"] == ["USER", "STUDIO", "VENUE_OWNER", "SERVICE_PROVIDER", "ADMIN", "SUPER_ADMIN"]  # DRF default
+    assert undocumented["allowed_roles"] == [
+        "USER",
+        "STUDIO",
+        "VENUE_OWNER",
+        "SERVICE_PROVIDER",
+        "ADMIN",
+        "SUPER_ADMIN",
+    ]  # DRF default
 
     unknown = by_path["/api/v1/probe/unknown/"]
     assert unknown["access_status"] == REVIEW_REQUIRED and unknown["allowed_roles"] == []

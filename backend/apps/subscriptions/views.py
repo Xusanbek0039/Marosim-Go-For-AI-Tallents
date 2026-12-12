@@ -110,9 +110,7 @@ class MySubscriptionViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, view
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Subscription.objects.none()
-        return Subscription.objects.filter(user=self.request.user).select_related(
-            "plan", "studio", "venue", "provider"
-        )
+        return Subscription.objects.filter(user=self.request.user).select_related("plan", "studio", "venue", "provider")
 
     @extend_schema(
         summary="Galichka sotib olish mumkin bo'lgan o'z bizneslarim",

@@ -188,9 +188,7 @@ def add_member_by_phone(request, provider: ServiceProvider, phone_number: str, r
     """Add a SERVICE_PROVIDER account found by its login phone. One generic error for every miss."""
     from apps.accounts.models import User
 
-    user = (
-        User.objects.alive().filter(phone_number=phone_number, role=Role.SERVICE_PROVIDER, is_active=True).first()
-    )
+    user = User.objects.alive().filter(phone_number=phone_number, role=Role.SERVICE_PROVIDER, is_active=True).first()
     if user is None:
         raise ValidationError({"phone_number": [MEMBER_NOT_FOUND]})
     if ProviderMembership.objects.filter(provider=provider, user=user, is_active=True).exists():

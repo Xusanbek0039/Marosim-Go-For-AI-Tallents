@@ -27,7 +27,6 @@ from .models import (
     OPEN_STATUSES,
     BookingSource,
     BookingStatus,
-    KortejCar,
     PriceUnit,
     PublicationStatus,
     ServiceBooking,
@@ -419,15 +418,9 @@ def cancel(request, booking: ServiceBooking, *, by_requester: bool) -> ServiceBo
 
 def provider_bookings(provider: ServiceProvider):
     return (
-        ServiceBooking.objects.filter(provider=provider)
-        .select_related("package", "requester")
-        .prefetch_related("cars")
+        ServiceBooking.objects.filter(provider=provider).select_related("package", "requester").prefetch_related("cars")
     )
 
 
 def my_bookings(user):
-    return (
-        ServiceBooking.objects.filter(requester=user)
-        .select_related("provider", "package")
-        .prefetch_related("cars")
-    )
+    return ServiceBooking.objects.filter(requester=user).select_related("provider", "package").prefetch_related("cars")

@@ -2,8 +2,8 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.models import CLIENT_ROLES, User
-from apps.studios.models import Studio
 from apps.event_services.models import ServiceProvider
+from apps.studios.models import Studio
 from apps.venues.models import Venue
 
 from . import services

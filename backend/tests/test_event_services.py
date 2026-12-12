@@ -336,10 +336,15 @@ def test_past_and_unpublished_dates_are_refused(provider_owner, make_user, make_
     provider = make_provider(provider_owner, approved=False)
     pkg = add_package(provider)
     client = client_for(make_user(Role.USER))
-    assert client.post(MINE, {"provider": str(provider.pk), "date": in_days(3), "package": str(pkg.pk)}).status_code == 400
+    assert (
+        client.post(MINE, {"provider": str(provider.pk), "date": in_days(3), "package": str(pkg.pk)}).status_code == 400
+    )
     provider.publication_status = PublicationStatus.APPROVED
     provider.save(update_fields=["publication_status"])
-    assert client.post(MINE, {"provider": str(provider.pk), "date": in_days(-1), "package": str(pkg.pk)}).status_code == 400
+    assert (
+        client.post(MINE, {"provider": str(provider.pk), "date": in_days(-1), "package": str(pkg.pk)}).status_code
+        == 400
+    )
 
 
 # ------------------------------------------------------------ galichka / fee
@@ -364,7 +369,10 @@ def test_provider_buys_service_galichka(provider_owner, make_user, make_provider
     assert req.data["provider_name"] == provider.name
 
     stranger = client_for(make_user(Role.SERVICE_PROVIDER))
-    assert stranger.post("/api/v1/me/subscriptions/", {"plan": str(plan.pk), "provider": str(provider.pk)}).status_code == 400
+    assert (
+        stranger.post("/api/v1/me/subscriptions/", {"plan": str(plan.pk), "provider": str(provider.pk)}).status_code
+        == 400
+    )
 
     sa = client_for(make_user(Role.SUPER_ADMIN))
     assert sa.post(f"/api/v1/admin/subscriptions/{req.data['id']}/approve/", {}).status_code == 200

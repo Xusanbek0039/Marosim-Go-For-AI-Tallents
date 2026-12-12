@@ -81,7 +81,9 @@ class AdminProviderViewSet(ProviderResourcesMixin, viewsets.ModelViewSet):
     access_notes = {
         "*": AccessNote(ownership=ALL_PROVIDERS),
         "partial_update": AccessNote(conditions=("publication_status o'zgarishi uchun qo'shimcha `services.publish`",)),
-        "add_image": AccessNote(conditions=(f"Ko'pi bilan {services.MAX_GALLERY_IMAGES} ta rasm, har biri 5 MB gacha",)),
+        "add_image": AccessNote(
+            conditions=(f"Ko'pi bilan {services.MAX_GALLERY_IMAGES} ta rasm, har biri 5 MB gacha",)
+        ),
         "add_car": AccessNote(conditions=("Faqat KORTEJ turidagi xizmat.",)),
     }
 

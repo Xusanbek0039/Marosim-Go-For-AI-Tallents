@@ -35,18 +35,18 @@ from .models import (
 )
 from .permissions import IsServiceProviderAccount
 from .serializers import (
-    ServiceBookingDecisionSerializer,
     KortejCarSerializer,
+    OwnerProviderSerializer,
     ProviderBookingCreateSerializer,
     ProviderBookingSerializer,
     ProviderBookingUpdateSerializer,
     ProviderCalendarSerializer,
-    OwnerProviderSerializer,
     ProviderImageSerializer,
     ProviderImageUploadSerializer,
     ProviderMemberCreateSerializer,
     ProviderMemberSerializer,
     ProviderMemberUpdateSerializer,
+    ServiceBookingDecisionSerializer,
     ServicePackageSerializer,
 )
 
@@ -79,7 +79,9 @@ class ProviderResourcesMixin:
         rows = provider.packages.filter(deleted_at__isnull=True)
         return Response(ServicePackageSerializer(rows, many=True, context={"request": request}).data)
 
-    @extend_schema(summary="Paket qo'shish", request=ServicePackageSerializer, responses={201: ServicePackageSerializer})
+    @extend_schema(
+        summary="Paket qo'shish", request=ServicePackageSerializer, responses={201: ServicePackageSerializer}
+    )
     @packages.mapping.post
     def add_package(self, request, pk=None):
         provider = self.get_object()
@@ -309,7 +311,9 @@ class ProviderResourcesMixin:
             request, booking_id, lambda b, _n: booking_rules.confirm(request, b), Capability.MANAGE_BOOKINGS
         )
 
-    @extend_schema(summary="So'rovni rad etish", request=ServiceBookingDecisionSerializer, responses=ProviderBookingSerializer)
+    @extend_schema(
+        summary="So'rovni rad etish", request=ServiceBookingDecisionSerializer, responses=ProviderBookingSerializer
+    )
     @action(
         detail=True,
         methods=["post"],
@@ -439,9 +443,7 @@ class ProviderOwnerViewSet(
         services.ensure_capability(request.user, provider, capability)
 
     def perform_create(self, serializer):
-        serializer.instance = services.create_provider(
-            self.request, self.request.user, **serializer.validated_data
-        )
+        serializer.instance = services.create_provider(self.request, self.request.user, **serializer.validated_data)
 
     def perform_update(self, serializer):
         services.ensure_capability(self.request.user, serializer.instance, Capability.EDIT_PROFILE)
