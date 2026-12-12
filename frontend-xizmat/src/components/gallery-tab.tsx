@@ -6,21 +6,21 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ApiError } from "@/lib/api";
-import type { Venue } from "@/lib/types";
-import { can, MAX_GALLERY_IMAGES, MAX_IMAGE_BYTES, useDeleteImage, useUploadImage } from "@/lib/venues";
+import type { Provider } from "@/lib/types";
+import { can, MAX_GALLERY_IMAGES, MAX_IMAGE_BYTES, useDeleteImage, useUploadImage } from "@/lib/providers";
 
 import { Button, Card, cn } from "./ui";
 
 const errorText = (e: unknown, fallback: string) => (e instanceof ApiError ? (e.fieldErrors.image ?? e.message) : fallback);
 
-export function GalleryTab({ venue }: { venue: Venue }) {
-  const editable = can(venue, "EDIT_PROFILE");
-  const upload = useUploadImage(venue.id);
-  const remove = useDeleteImage(venue.id);
+export function GalleryTab({ provider }: { provider: Provider }) {
+  const editable = can(provider, "EDIT_PROFILE");
+  const upload = useUploadImage(provider.id);
+  const remove = useDeleteImage(provider.id);
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const left = MAX_GALLERY_IMAGES - venue.images.length;
+  const left = MAX_GALLERY_IMAGES - provider.images.length;
 
   const add = async (files: FileList | File[]) => {
     const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
@@ -51,10 +51,10 @@ export function GalleryTab({ venue }: { venue: Venue }) {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold">Rasmlar</h2>
-          <p className="text-sm text-muted-foreground">Mijozlar to&apos;yxonangizni shu rasmlar orqali ko&apos;radi. JPG, PNG, WEBP · har biri 5 MB gacha.</p>
+          <p className="text-sm text-muted-foreground">Mijozlar ishlaringizni shu rasmlar orqali ko&apos;radi. JPG, PNG, WEBP · har biri 5 MB gacha.</p>
         </div>
         <span className={cn("text-sm font-bold tabular-nums", left === 0 ? "text-danger" : "text-muted-foreground")}>
-          {venue.images.length}/{MAX_GALLERY_IMAGES}
+          {provider.images.length}/{MAX_GALLERY_IMAGES}
         </span>
       </div>
 
@@ -95,12 +95,12 @@ export function GalleryTab({ venue }: { venue: Venue }) {
         </div>
       )}
 
-      {venue.images.length === 0 ? (
+      {provider.images.length === 0 ? (
         <p className="rounded-2xl bg-muted/50 p-6 text-center text-sm text-muted-foreground">Hali rasm yuklanmagan.</p>
       ) : (
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <AnimatePresence initial={false}>
-            {venue.images.map((img, i) => (
+            {provider.images.map((img, i) => (
               <motion.li
                 key={img.id}
                 layout
