@@ -157,7 +157,11 @@ def test_root_domain_serves_the_landing_page(settings):
 
 @pytest.mark.parametrize(
     ("host", "site", "folder"),
-    [("userlogin.marosimgo.uz", "userlogin", "panel-user"), ("toyxona.marosimgo.uz", "toyxona", "panel-toyxona")],
+    [
+        ("userlogin.marosimgo.uz", "userlogin", "panel-user"),
+        ("toyxona.marosimgo.uz", "toyxona", "panel-toyxona"),
+        ("xizmat.marosimgo.uz", "xizmat", "panel-xizmat"),
+    ],
 )
 def test_user_and_venue_cabinets_have_their_own_subdomains(settings, host, site, folder):
     from django.conf import settings as conf
@@ -178,7 +182,7 @@ def test_only_the_user_panel_may_connect_to_decart():
     connect = next(d for d in user.split("; ") if d.startswith("connect-src"))
     assert "wss://api.decart.ai" in connect and "https://*.decart.ai" in connect
     assert "'wasm-unsafe-eval'" in user  # the AR mode's body tracker still works
-    for site in ("superadmin", "admin", "studio", "toyxona", "landing"):
+    for site in ("superadmin", "admin", "studio", "toyxona", "xizmat", "landing"):
         assert "decart" not in csp(site)
     # the keys must be real site names, or the user cabinet silently loses its camera and Decart
     from django.conf import settings

@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-12 — Xizmatlar: kortej, kelin-kuyov uyi va tug'ilgan kun dekoratsiyasi ✅
+
+* **Backend** (`apps/event_services`, `accounts/0006`, `subscriptions/0007–0008`): yangi `SERVICE_PROVIDER` roli; `ServiceProvider` (yo'nalish: KORTEJ / HOME_DECOR / BIRTHDAY_DECOR, kuniga N ta buyurtma), paketlar (qat'iy yoki soatbay), kortej mashinalari (marka, rang, yil, o'rin, soatlik narx, eng kam soat, haydovchi, bezak), galereya, jamoa (OWNER / MANAGER / VIEWER).
+* **Bron:** sana bo'yicha so'rov → xizmat yoki admin tasdiqlaydi; tasdiqlangan buyurtmalar kunni band qiladi (kunlik sig'im), mashina kuniga bitta buyurtmaga chiqadi, kunni yopish mumkin; to'lgan kunning qolgan so'rovlari avtomatik rad etiladi. Narx serverda hisoblanadi (`/services/{id}/quote/`).
+* **To'lov:** "Xizmat galichkasi" (`PlanAudience.SERVICE`, standart 150 000 so'm/oy, `BUSINESS_SERVICE_MONTHLY_FEE`); to'lanmasa xizmat katalogdan yashiriladi.
+* **API:** `/service-provider/providers/` (kabinet), `/admin/services/` (`services.view|create|update|delete|publish|schedule`), `/services/` (ochiq katalog), `/me/service-bookings/` (foydalanuvchi).
+* **Frontend:** yangi `frontend-xizmat/` (3004, `xizmat.marosimgo.uz`, `backend/panel-xizmat/`); admin paneli — "Xizmatlar" bo'limi; foydalanuvchi ilovasi — "Kortej va dekor" katalogi, buyurtma, "Bronlarim"da xizmatlar.
+* **Testlar:** `tests/test_event_services.py` (12), kontrakt 408 operatsiya, to'liq to'plam yashil. Brauzerda bosib ko'rilmadi. Xizmatlar uchun sharhlar (reviews) keyingi bosqichda.
+
 ## 2026-11-10 — Marosim papkalari, har bir profil uchun imkoniyatlar, studiyaga 1 GB Drive joyi ✅
 
 * **Mening marosimlarim — papkalar** (`ceremonies/0006`, `CeremonyFolder`): foydalanuvchi ilovasida har bir marosim papka; ikki guruh — "Mening to'yim" (OWNER) va "Menga ruxsat berilganlar" (VIEWER). Papka nomi shaxsiy: `PATCH /me/ceremonies/{id}/folder/` (bo'sh nom — marosim nomiga qaytadi), studiya va boshqa a'zolar asl nomni ko'radi. `MyCeremony.folder_name` qo'shildi.

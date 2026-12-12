@@ -36,6 +36,7 @@ Node.js kerak emas:
 | `studio.marosimgo.uz` | Studiya kabineti + `/api/v1/` | `backend/panel-studio/` |
 | `userlogin.marosimgo.uz` | Foydalanuvchi (kelin-kuyov, mehmon) kabineti + `/api/v1/` | `backend/panel-user/` |
 | `toyxona.marosimgo.uz` | To'yxona kabineti + `/api/v1/` | `backend/panel-toyxona/` |
+| `xizmat.marosimgo.uz` | Xizmat (kortej, dekoratsiya) kabineti + `/api/v1/` | `backend/panel-xizmat/` |
 
 Domen qaysi panelni olishi uning birinchi qismidan aniqlanadi (`studio.` → studiya). Har bir panel API'ni
 o'z domenida chaqiradi, shuning uchun cookie'lar first-party bo'lib qoladi va CORS kerak bo'lmaydi.
@@ -48,6 +49,7 @@ cd frontend         && npm run build:panel:admin  # → backend/panel-admin/
 cd frontend-studio  && npm run build:panel        # → backend/panel-studio/
 cd frontend-user    && npm run build:panel        # → backend/panel-user/
 cd frontend-toyxona && npm run build:panel        # → backend/panel-toyxona/
+cd frontend-xizmat  && npm run build:panel        # → backend/panel-xizmat/
 ```
 
 Build fayllari gitga commit qilinadi, server ularni `git pull` bilan oladi.
@@ -69,9 +71,9 @@ Build fayllari gitga commit qilinadi, server ularni `git pull` bilan oladi.
 > natijada har bir so'rov 400 xato beradi.
 
 ```dotenv
-DJANGO_ALLOWED_HOSTS=marosimgo.uz,www.marosimgo.uz,api.marosimgo.uz,superadmin.marosimgo.uz,admin.marosimgo.uz,studio.marosimgo.uz,userlogin.marosimgo.uz,toyxona.marosimgo.uz
-CSRF_TRUSTED_ORIGINS=https://superadmin.marosimgo.uz,https://admin.marosimgo.uz,https://studio.marosimgo.uz,https://userlogin.marosimgo.uz,https://toyxona.marosimgo.uz
-CORS_ALLOWED_ORIGINS=https://superadmin.marosimgo.uz,https://admin.marosimgo.uz,https://studio.marosimgo.uz,https://userlogin.marosimgo.uz,https://toyxona.marosimgo.uz
+DJANGO_ALLOWED_HOSTS=marosimgo.uz,www.marosimgo.uz,api.marosimgo.uz,superadmin.marosimgo.uz,admin.marosimgo.uz,studio.marosimgo.uz,userlogin.marosimgo.uz,toyxona.marosimgo.uz,xizmat.marosimgo.uz
+CSRF_TRUSTED_ORIGINS=https://superadmin.marosimgo.uz,https://admin.marosimgo.uz,https://studio.marosimgo.uz,https://userlogin.marosimgo.uz,https://toyxona.marosimgo.uz,https://xizmat.marosimgo.uz
+CORS_ALLOWED_ORIGINS=https://superadmin.marosimgo.uz,https://admin.marosimgo.uz,https://studio.marosimgo.uz,https://userlogin.marosimgo.uz,https://toyxona.marosimgo.uz,https://xizmat.marosimgo.uz
 MEDIA_UPLOAD_BROWSER_ORIGINS=https://studio.marosimgo.uz
 PANEL_URL=https://superadmin.marosimgo.uz
 ```
