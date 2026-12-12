@@ -1,0 +1,545 @@
+from drf_spectacular.utils import OpenApiExample, extend_schema_field, extend_schema_serializer
+from rest_framework import serializers
+
+from apps.accounts.models import Role, User
+from apps.accounts.serializers import PhoneNumberField
+from apps.subscriptions.badges import PaidBadgeSerializer
+
+from . import services
+from .models import (
+    BookingStatus,
+    KortejCar,
+    MembershipRole,
+    ProviderImage,
+    ProviderMembership,
+    PublicationStatus,
+    ServiceBooking,
+    ServiceCategory,
+    ServiceEventType,
+    ServicePackage,
+    ServiceProvider,
+)
+
+MAX_PRICE = 10**11
+MAX_INCLUDES = 20
+
+
+class ProviderImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProviderImage
+        fields = ["id", "image", "position", "created_at"]
+        read_only_fields = fields
+
+
+class ProviderImageUploadSerializer(serializers.Serializer):
+    image = serializers.ImageField(help_text="JPG / PNG / WEBP, 5 MB gacha. WEBP'ga qayta kodlanadi, EXIF o'chiriladi.")
+
+
+def _clean_text(value: str) -> str:
+    return " ".join(value.split())
+
+
+# ---------------------------------------------------------- packages / cars
+class ServicePackageSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField(required=False, allow_null=True)
+    includes = serializers.ListField(
+        child=serializers.CharField(max_length=120), max_length=MAX_INCLUDES, required=False
+    )
+
+    class Meta:
+        model = ServicePackage
+        fields = [
+            "id",
+            "name",
+            "description",
+            "price",
+            "price_unit",
+            "min_hours",
+            "includes",
+            "image",
+            "is_active",
+            "position",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "created_at", "updated_at"]
+        extra_kwargs = {
+            "description": {"required": False, "allow_blank": True},
+            "price": {"min_value": 0, "max_value": MAX_PRICE},
+            "min_hours": {"min_value": 1, "max_value": 24},
+            "position": {"max_value": 1000},
+        }
+
+    def validate_name(self, value: str) -> str:
+        value = _clean_text(value)
+        if not value:
+            raise serializers.ValidationError("Paket nomi kiritilishi shart.")
+        return value
+
+    def validate_includes(self, value: list) -> list:
+        return [line for line in (_clean_text(v) for v in value) if line]
+
+    def validate_image(self, value):
+        return services.processed_image(value, max_side=1280) if value else value
+
+
+class KortejCarSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField(required=False, allow_null=True)
+
+    class Meta:
+        model = KortejCar
+        fields = [
+            "id",
+            "brand",
+            "model",
+            "color",
+            "year",
+            "seats",
+            "hourly_price",
+            "min_hours",
+            "with_driver",
+            "decoration_included",
+            "image",
+            "is_active",
+            "position",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "created_at", "updated_at"]
+        extra_kwargs = {
+            "color": {"required": False, "allow_blank": True},
+            "year": {"min_value": 1950, "max_value": 2100},
+            "seats": {"min_value": 1, "max_value": 60},
+            "hourly_price": {"min_value": 0, "max_value": MAX_PRICE},
+            "min_hours": {"min_value": 1, "max_value": 24},
+            "position": {"max_value": 1000},
+        }
+
+    def validate_brand(self, value: str) -> str:
+        value = _clean_text(value)
+        if not value:
+            raise serializers.ValidationError("Markasi kiritilishi shart.")
+        return value
+
+    def validate_model(self, value: str) -> str:
+        value = _clean_text(value)
+        if not value:
+            raise serializers.ValidationError("Modeli kiritilishi shart.")
+        return value
+
+    def validate_image(self, value):
+        return services.processed_image(value, max_side=1280) if value else value
+
+
+# ----------------------------------------------------------------- provider
+@extend_schema_serializer(
+    examples=[
+        OpenApiExample(
+            "Kortej xizmatini yaratish",
+            value={
+                "name": "Oq limuzin kortej",
+                "category": "KORTEJ",
+                "region": "TASHKENT_CITY",
+                "district": "Yunusobod",
+                "phone_number": "+998901234567",
+                "base_price": "600000.00",
+                "daily_capacity": 2,
+            },
+            request_only=True,
+        )
+    ]
+)
+class OwnerProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
+    """A provider as seen by its own members. ``is_active`` / ``publication_status`` are read-only here."""
+
+    phone_number = PhoneNumberField(required=False, allow_blank=True)
+    cover_image = serializers.ImageField(required=False, allow_null=True)
+    images = ProviderImageSerializer(many=True, read_only=True)
+    package_count = serializers.SerializerMethodField()
+    car_count = serializers.SerializerMethodField()
+    membership_role = serializers.SerializerMethodField()
+    membership_capabilities = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ServiceProvider
+        fields = [
+            "is_verified",
+            "id",
+            "name",
+            "category",
+            "description",
+            "address",
+            "region",
+            "district",
+            "phone_number",
+            "cover_image",
+            "base_price",
+            "currency",
+            "daily_capacity",
+            "is_active",
+            "publication_status",
+            "images",
+            "package_count",
+            "car_count",
+            "membership_role",
+            "membership_capabilities",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "currency", "is_active", "publication_status", "created_at", "updated_at"]
+        extra_kwargs = {
+            "description": {"required": False, "allow_blank": True},
+            "address": {"required": False, "allow_blank": True},
+            "base_price": {"min_value": 0, "max_value": MAX_PRICE},
+            "daily_capacity": {"min_value": 1, "max_value": 50},
+        }
+
+    # ------------------------------------------------------------ read side
+    def _membership(self, provider):
+        cache = self.context.get("_memberships")
+        if cache is None:
+            user = self.context["request"].user
+            cache = self.context["_memberships"] = {m.provider_id: m for m in services.active_memberships(user)}
+        return cache.get(provider.pk)
+
+    def get_package_count(self, provider) -> int:
+        return sum(1 for p in provider.packages.all() if p.deleted_at is None)
+
+    def get_car_count(self, provider) -> int:
+        return sum(1 for c in provider.cars.all() if c.deleted_at is None)
+
+    @extend_schema_field(serializers.ChoiceField(choices=MembershipRole.choices, allow_null=True))
+    def get_membership_role(self, provider):
+        membership = self._membership(provider)
+        return membership.role if membership else None
+
+    @extend_schema_field(serializers.ListField(child=serializers.CharField()))
+    def get_membership_capabilities(self, provider):
+        return sorted(services.capabilities_of(self._membership(provider), provider))
+
+    # ----------------------------------------------------------- write side
+    def validate_name(self, value: str) -> str:
+        value = _clean_text(value)
+        if not value:
+            raise serializers.ValidationError("Nomi kiritilishi shart.")
+        return value
+
+    def validate_district(self, value: str) -> str:
+        return _clean_text(value)
+
+    def validate_address(self, value: str) -> str:
+        return value.strip()
+
+    def validate_description(self, value: str) -> str:
+        return value.strip()
+
+    def validate_cover_image(self, value):
+        return services.processed_image(value, field="cover_image") if value else value
+
+    def validate_category(self, value):
+        if self.instance is not None and value != self.instance.category:
+            has_cars = self.instance.cars.filter(deleted_at__isnull=True).exists()
+            if self.instance.category == ServiceCategory.KORTEJ and has_cars:
+                raise serializers.ValidationError("Mashinalari bor kortej xizmatining turini o'zgartirib bo'lmaydi.")
+        return value
+
+
+# ------------------------------------------------------------- members
+class MemberUserSerializer(serializers.Serializer):
+    """A colleague as other provider members see them: no JSHSHIR, email or address."""
+
+    id = serializers.UUIDField(read_only=True)
+    full_name = serializers.CharField(read_only=True)
+    phone_number = serializers.CharField(read_only=True)
+
+
+class ProviderMemberSerializer(serializers.ModelSerializer):
+    user = MemberUserSerializer(read_only=True)
+
+    class Meta:
+        model = ProviderMembership
+        fields = ["id", "user", "role", "is_active", "created_at", "updated_at"]
+        read_only_fields = fields
+
+
+class ProviderMemberCreateSerializer(serializers.Serializer):
+    phone_number = PhoneNumberField(help_text="Faol SERVICE_PROVIDER hisobining login telefon raqami.")
+    role = serializers.ChoiceField(choices=MembershipRole.choices)
+
+
+class ProviderMemberUpdateSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=MembershipRole.choices, required=False)
+    is_active = serializers.BooleanField(required=False)
+
+
+# ------------------------------------------------------------- admin panel
+class ProviderOwnerBriefSerializer(serializers.Serializer):
+    membership_id = serializers.UUIDField(source="id")
+    user_id = serializers.UUIDField(source="user.id")
+    full_name = serializers.CharField(source="user.full_name")
+    phone_number = serializers.CharField(source="user.phone_number")
+    role = serializers.ChoiceField(choices=MembershipRole.choices)
+    is_active = serializers.BooleanField()
+
+
+class AdminProviderSerializer(OwnerProviderSerializer):
+    """A provider in the Super Admin / Admin panel: everything, incl. block and publication status.
+
+    Changing ``publication_status`` additionally needs ``services.publish`` (checked in the view).
+    """
+
+    owner_id = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.filter(role=Role.SERVICE_PROVIDER, is_active=True, deleted_at__isnull=True),
+        write_only=True,
+        required=False,
+        help_text="Yaratishda majburiy: xizmat egasi (faol SERVICE_PROVIDER hisobi).",
+    )
+    members = serializers.SerializerMethodField()
+
+    class Meta(OwnerProviderSerializer.Meta):
+        fields = [
+            f for f in OwnerProviderSerializer.Meta.fields if f not in ("membership_role", "membership_capabilities")
+        ] + ["owner_id", "members"]
+        read_only_fields = ["id", "currency", "created_at", "updated_at"]
+
+    @extend_schema_field(ProviderOwnerBriefSerializer(many=True))
+    def get_members(self, provider):
+        return ProviderOwnerBriefSerializer(list(provider.memberships.all()), many=True).data
+
+    def validate_publication_status(self, value):
+        if value not in PublicationStatus.values:
+            raise serializers.ValidationError("Noma'lum holat.")
+        return value
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if self.instance is None and "owner_id" not in attrs:
+            raise serializers.ValidationError({"owner_id": ["Xizmat egasini tanlang."]})
+        return attrs
+
+
+# ------------------------------------------------------------ bookings
+class _PackageBriefSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    price_unit = serializers.CharField()
+
+
+class _CarBriefSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    brand = serializers.CharField()
+    model = serializers.CharField()
+    color = serializers.CharField()
+
+
+class _RequesterSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    full_name = serializers.CharField()
+    phone_number = serializers.CharField()
+
+
+class OwnerBookingSerializer(serializers.ModelSerializer):
+    """An order as the provider sees it: incl. the couple's contact and the internal note."""
+
+    package = _PackageBriefSerializer(read_only=True, allow_null=True)
+    cars = _CarBriefSerializer(many=True, read_only=True)
+    requester = _RequesterSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = ServiceBooking
+        fields = [
+            "id",
+            "package",
+            "cars",
+            "date",
+            "start_time",
+            "hours",
+            "status",
+            "source",
+            "event_type",
+            "requester",
+            "contact_name",
+            "contact_phone",
+            "address",
+            "note",
+            "provider_note",
+            "quoted_price",
+            "currency",
+            "decided_at",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class OwnerBookingCreateSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    status = serializers.ChoiceField(
+        choices=[BookingStatus.CONFIRMED, BookingStatus.BLOCKED],
+        default=BookingStatus.CONFIRMED,
+        help_text="CONFIRMED — xizmatning o'z mijozi; BLOCKED — kun yopiq (dam olish, band…).",
+    )
+    package = serializers.UUIDField(required=False, allow_null=True)
+    cars = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=30)
+    start_time = serializers.TimeField(required=False, allow_null=True)
+    hours = serializers.IntegerField(min_value=1, max_value=24, required=False, allow_null=True)
+    event_type = serializers.ChoiceField(choices=ServiceEventType.choices, required=False)
+    contact_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    contact_phone = PhoneNumberField(required=False, allow_blank=True)
+    address = serializers.CharField(max_length=255, required=False, allow_blank=True)
+    provider_note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+
+class OwnerBookingUpdateSerializer(serializers.ModelSerializer):
+    contact_phone = PhoneNumberField(required=False, allow_blank=True)
+
+    class Meta:
+        model = ServiceBooking
+        fields = ["event_type", "start_time", "contact_name", "contact_phone", "address", "provider_note"]
+
+
+class BookingDecisionSerializer(serializers.Serializer):
+    provider_note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+
+class OwnerCalendarSerializer(serializers.Serializer):
+    date_from = serializers.DateField()
+    date_to = serializers.DateField()
+    daily_capacity = serializers.IntegerField()
+    bookings = OwnerBookingSerializer(many=True)
+
+
+# -------------------------------------------------------------- public
+class PublicProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
+    """What anyone may see about an approved provider — the business, never its customers."""
+
+    images = ProviderImageSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ServiceProvider
+        fields = [
+            "is_verified",
+            "id",
+            "name",
+            "category",
+            "description",
+            "address",
+            "region",
+            "district",
+            "phone_number",
+            "cover_image",
+            "base_price",
+            "currency",
+            "images",
+        ]
+        read_only_fields = fields
+
+
+class PublicPackageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ServicePackage
+        fields = ["id", "name", "description", "price", "price_unit", "min_hours", "includes", "image"]
+        read_only_fields = fields
+
+
+class PublicCarSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = KortejCar
+        fields = [
+            "id",
+            "brand",
+            "model",
+            "color",
+            "year",
+            "seats",
+            "hourly_price",
+            "min_hours",
+            "with_driver",
+            "decoration_included",
+            "image",
+        ]
+        read_only_fields = fields
+
+
+class PublicProviderDetailSerializer(serializers.Serializer):
+    provider = PublicProviderSerializer()
+    packages = PublicPackageSerializer(many=True)
+    cars = PublicCarSerializer(many=True)
+
+
+class ProviderAvailabilitySerializer(serializers.Serializer):
+    date_from = serializers.DateField()
+    date_to = serializers.DateField()
+    days = serializers.DictField(
+        child=serializers.DictField(),
+        help_text=(
+            "{YYYY-MM-DD: {remaining: bo'sh buyurtma o'rni, busy_cars: [band mashina id'lari]}} — "
+            "yopiq, to'lgan yoki o'tgan kunlar ro'yxatda yo'q."
+        ),
+    )
+
+
+class QuoteRequestSerializer(serializers.Serializer):
+    package = serializers.UUIDField(required=False, allow_null=True)
+    cars = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=30)
+    hours = serializers.IntegerField(min_value=1, max_value=24, required=False, allow_null=True)
+
+
+class QuoteSerializer(serializers.Serializer):
+    hours = serializers.IntegerField(allow_null=True)
+    price = serializers.DecimalField(max_digits=14, decimal_places=2)
+    currency = serializers.CharField()
+
+
+# ----------------------------------------------------- my (couple) bookings
+class _ProviderBriefSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    category = serializers.CharField()
+    address = serializers.CharField()
+    phone_number = serializers.CharField()
+
+
+class MyServiceBookingSerializer(serializers.ModelSerializer):
+    provider = _ProviderBriefSerializer(read_only=True)
+    package = _PackageBriefSerializer(read_only=True, allow_null=True)
+    cars = _CarBriefSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ServiceBooking
+        fields = [
+            "id",
+            "provider",
+            "package",
+            "cars",
+            "date",
+            "start_time",
+            "hours",
+            "status",
+            "event_type",
+            "contact_phone",
+            "address",
+            "note",
+            "quoted_price",
+            "currency",
+            "decided_at",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
+class MyServiceBookingCreateSerializer(serializers.Serializer):
+    provider = serializers.UUIDField()
+    date = serializers.DateField()
+    package = serializers.UUIDField(required=False, allow_null=True)
+    cars = serializers.ListField(
+        child=serializers.UUIDField(), required=False, max_length=30, help_text="Faqat kortej: mashina id'lari."
+    )
+    start_time = serializers.TimeField(required=False, allow_null=True)
+    hours = serializers.IntegerField(
+        min_value=1, max_value=24, required=False, allow_null=True, help_text="Soatbay paket / mashinalar uchun."
+    )
+    event_type = serializers.ChoiceField(choices=ServiceEventType.choices, required=False)
+    contact_phone = PhoneNumberField(required=False, allow_blank=True)
+    address = serializers.CharField(max_length=255, required=False, allow_blank=True)
+    note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
