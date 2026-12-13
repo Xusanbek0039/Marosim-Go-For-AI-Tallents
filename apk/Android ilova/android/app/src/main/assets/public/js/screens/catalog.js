@@ -41,12 +41,14 @@ export async function render(ctx) {
       </div>
     </section>
     <section class="anim-fade-up flex flex-col gap-gutter-md" style="animation-delay:.06s">
-      <div class="relative flex items-center">
+      <div class="flex items-center gap-gutter-sm">
+      <div class="relative flex items-center flex-1 min-w-0">
         ${icon("search", "text-light-outline absolute left-3 pointer-events-none")}
         <input id="q" type="search" value="${state.q}" class="w-full pl-10 pr-gutter-lg py-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder-light-outline font-body text-body-md outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pink/30" />
       </div>
+      <button id="region-btn" class="pressable shrink-0 max-w-[42%] h-[50px] inline-flex items-center gap-1 px-gutter-md rounded-md border font-label text-label-lg transition-colors" aria-label="Hududni tanlash">${icon("location_on", "text-title-md")}<span class="truncate"></span>${icon("expand_more", "text-title-md")}</button>
+      </div>
       <div id="kinds" class="grid grid-cols-3 gap-gutter-xs">${Object.entries(KINDS).map(([k, c]) => html`<button data-kind="${k}" class="pressable p-gutter-sm rounded-lg border flex flex-col items-center gap-1 text-center">${icon(c.icon, "text-title-lg")}<span class="font-label text-[12px] leading-4">${c.label}</span></button>`)}</div>
-      <div id="chips" class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs -mx-page-margin px-page-margin"></div>
     </section>
     <section id="list" class="flex flex-col gap-gutter-lg"></section>
   `);
@@ -61,7 +63,7 @@ export async function render(ctx) {
       b.classList.toggle("text-light-outline", !on);
     });
     qInput.placeholder = state.tab === "venues" ? "To'yxona nomi yoki tuman..." : state.tab === "services" ? "Xizmat nomi yoki tuman..." : "Studiya nomi...";
-    view.querySelector("#chips").classList.toggle("hidden", state.tab === "studios");
+    view.querySelector("#region-btn").classList.toggle("hidden", state.tab === "studios");
     const kinds = view.querySelector("#kinds");
     kinds.classList.toggle("hidden", state.tab !== "services");
     kinds.querySelectorAll("[data-kind]").forEach((b) => {
@@ -88,27 +90,33 @@ export async function render(ctx) {
     load();
   }));
 
-  // region chips
-  const chips = view.querySelector("#chips");
-  const chipList = [["", "Barchasi"], ...Object.entries(REGIONS)];
-  chips.innerHTML = String(html`${chipList.map(([k, v]) => html`<button data-region="${k}" class="pressable shrink-0 inline-flex items-center px-gutter-md py-gutter-xs rounded-full border font-label text-label-sm transition-colors"><span>${v}</span></button>`)}`);
-  const paintChips = () => chips.querySelectorAll("[data-region]").forEach((b) => {
-    const on = b.dataset.region === state.region;
-    b.classList.toggle("border-brand-pink", on);
-    b.classList.toggle("bg-light-surface-container-highest", on);
-    b.classList.toggle("text-light-on-surface", on);
-    b.classList.toggle("border-light-outline-variant", !on);
-    b.classList.toggle("bg-light-surface-container-lowest", !on);
-    b.classList.toggle("text-light-outline", !on);
-  });
-  paintChips();
-  chips.querySelectorAll("[data-region]").forEach((b) => (b.onclick = () => {
-    state.region = b.dataset.region;
-    paintChips();
-    b.classList.add("anim-pop");
-    setTimeout(() => b.classList.remove("anim-pop"), 400);
-    load();
-  }));
+  // region: one button, the list opens in a bottom sheet
+  const regionBtn = view.querySelector("#region-btn");
+  const paintRegion = () => {
+    const on = Boolean(state.region);
+    regionBtn.querySelector(".truncate").textContent = on ? REGIONS[state.region] : "Hudud";
+    regionBtn.classList.toggle("border-brand-pink", on);
+    regionBtn.classList.toggle("text-brand-pink", on);
+    regionBtn.classList.toggle("bg-light-surface-container-low", on);
+    regionBtn.classList.toggle("border-light-outline-variant", !on);
+    regionBtn.classList.toggle("text-light-on-surface", !on);
+    regionBtn.classList.toggle("bg-light-surface-container-lowest", !on);
+  };
+  paintRegion();
+  regionBtn.onclick = () => {
+    const rows = [["", "Barcha hududlar"], ...Object.entries(REGIONS)];
+    const s = sheet("Hududni tanlang", html`<div class="flex flex-col">${rows.map(([k, v]) => {
+      const on = k === state.region;
+      return html`<button data-region="${k}" class="pressable flex items-center justify-between gap-gutter-md py-gutter-md border-b border-light-outline-variant last:border-b-0 text-left font-body text-body-lg ${on ? "text-brand-pink" : "text-light-on-surface"}"><span>${v}</span>${on ? icon("check_circle", "fill-icon text-title-md") : ""}</button>`;
+    })}</div>`);
+    s.el.querySelectorAll("[data-region]").forEach((b) => (b.onclick = () => {
+      const changed = state.region !== b.dataset.region;
+      state.region = b.dataset.region;
+      s.close();
+      paintRegion();
+      if (changed) load();
+    }));
+  };
 
   let timer;
   qInput.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { state.q = qInput.value.trim(); load(); }, 350); };
