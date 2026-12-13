@@ -31,3 +31,10 @@ const css = `
 `;
 writeFileSync(join(root, "www", "assets", "fonts.css"), css.trim() + "\n");
 console.log("assets copied");
+
+// Server manzili yig'ish vaqtida: MG_SERVER berilsa (sinov, masalan http://127.0.0.1:8000) ilova shunga ulanadi,
+// berilmasa production serverga. Har yig'ishda qayta yoziladi — oddiy `npm run apk` doim production.
+const server = (process.env.MG_SERVER || "").trim().replace(/\/+$/, "");
+if (server && !/^https?:\/\/[^\s"]+$/i.test(server)) throw new Error(`MG_SERVER noto'g'ri: ${server}`);
+writeFileSync(join(root, "www", "js", "config.js"), `export const BUILD_SERVER = ${JSON.stringify(server)};\n`);
+console.log(`server: ${server || "production (standart)"}`);

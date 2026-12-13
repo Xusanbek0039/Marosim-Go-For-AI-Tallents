@@ -5,6 +5,7 @@ import { bindLensDrag, consumeDragClick, moveLens } from "./glassnav.js";
 import * as authScreens from "./screens/auth.js";
 import * as home from "./screens/home.js";
 import * as catalog from "./screens/catalog.js";
+import * as serviceScreens from "./screens/services.js";
 import * as aiStudio from "./screens/ai.js";
 import * as tryonScreens from "./screens/tryon.js";
 import * as bookings from "./screens/bookings.js";
@@ -14,7 +15,7 @@ import * as invites from "./screens/invites.js";
 /* ------------------------------------------------------------------ routes */
 const TABS = [
   { path: "home", label: "Marosimlar", icon: "home" },
-  { path: "catalog", label: "To'yxonalar", icon: "castle" },
+  { path: "catalog", label: "Katalog", icon: "storefront" },
   { path: "ai", label: "AI Studio", icon: "auto_awesome" },
   { path: "bookings", label: "Bronlarim", icon: "event_available" },
   { path: "profile", label: "Profil", icon: "person" },
@@ -26,7 +27,8 @@ const ROUTES = [
   { re: /^server$/, screen: authScreens.server, public: true, bare: true },
   { re: /^home$/, screen: home.render, tab: "home" },
   { re: /^ceremony\/([\w-]+)$/, screen: home.ceremony, title: "Marosim" },
-  { re: /^catalog(?:\/(studios))?$/, screen: catalog.render, tab: "catalog" },
+  { re: /^catalog(?:\/(studios|services))?(?:\/(KORTEJ|HOME_DECOR|BIRTHDAY_DECOR))?$/, screen: catalog.render, tab: "catalog" },
+  { re: /^service\/([\w-]+)(?:\/(KORTEJ|HOME_DECOR|BIRTHDAY_DECOR))?$/, screen: serviceScreens.detail, title: "Xizmat" },
   { re: /^venue\/([\w-]+)$/, screen: catalog.venue, title: "To'yxona" },
   { re: /^studio\/([\w-]+)$/, screen: catalog.studio, title: "Studiya" },
   { re: /^ai$/, screen: aiStudio.render, tab: "ai" },

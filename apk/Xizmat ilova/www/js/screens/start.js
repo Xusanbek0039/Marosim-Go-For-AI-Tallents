@@ -91,6 +91,8 @@ export async function render(ctx) {
 /* ------------------------------------------------------------------ join */
 export async function join(ctx) {
   const { view, back } = ctx;
+  // Bir vaqtda bitta guruh: guruhdagi odam bu ekranni ko'rmaydi (faqat guruhdan chiqqach).
+  try { if ((await loadProviders(true)).length) { restart("home"); return; } } catch { /* tarmoq: server javobi hal qiladi */ }
   view.innerHTML = String(html`
     <div class="anim-fade-up bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md items-center text-center">
       <div class="w-16 h-16 rounded-full grad-br text-light-on-primary flex items-center justify-center anim-float">${icon("group_add", "text-[32px]", true)}</div>

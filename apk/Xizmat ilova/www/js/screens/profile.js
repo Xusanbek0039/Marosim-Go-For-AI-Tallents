@@ -1,11 +1,10 @@
-import { auth, getServer, joins, provider as api } from "../api.js";
+import { auth, getServer, provider as api } from "../api.js";
 import { applyTheme, logout } from "../app.js";
 import { CATEGORIES, DECOR, PUBLICATION, REGIONS, ROLES, can, categoryLabel, currentProvider, invalidateProviders, rememberProvider } from "../provider.js";
 import {
   badge, busy, confirmSheet, emptyState, errorState, field, formatMoney, formatPhone, html, icon, img, initials, normalizePhone, raw,
   showFieldErrors, skeletonCards, stagger, toast,
 } from "../ui.js";
-import { bindJoinCancels, joinRequestsHtml } from "./start.js";
 
 const inputCls = "w-full px-gutter-md py-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pink/30";
 
@@ -19,11 +18,10 @@ export async function render(ctx) {
   const { view, nav } = ctx;
   view.innerHTML = String(skeletonCards(3, "h-28"));
   try {
-    const [p, me, mine] = await Promise.all([currentProvider(), auth.me().catch(() => auth.cachedMe()), joins.mine().catch(() => [])]);
+    const [p, me] = await Promise.all([currentProvider(), auth.me().catch(() => auth.cachedMe())]);
     if (!ctx.isActive()) return;
     const [pubLabel, pubTone] = PUBLICATION[p.publication_status] || ["", "neutral"];
     const dark = document.documentElement.classList.contains("dark");
-    const pendingMine = mine.filter((r) => r.status === "PENDING");
     view.innerHTML = String(html`
       <section class="anim-scale-in bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg flex items-center gap-gutter-md">
         <div class="w-14 h-14 rounded-full grad-br text-light-on-primary flex items-center justify-center font-headline text-headline-md shrink-0">${initials(me?.first_name, me?.last_name)}</div>
@@ -49,14 +47,6 @@ export async function render(ctx) {
         </div>
       </section>
 
-      <section class="flex flex-col gap-gutter-sm">
-        <span class="font-label text-label-sm text-light-outline">GURUHGA QO'SHILISH</span>
-        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
-          ${item("join", "group_add", "Guruhga qo'shilish", "Boshqa kortej / jamoaning 6 xonali ID raqami bilan", pendingMine.length ? badge(`${pendingMine.length} kutilmoqda`, "warning") : "")}
-        </div>
-        <div id="mine">${mine.length ? joinRequestsHtml(mine.slice(0, 5)) : ""}</div>
-      </section>
-
       <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg divide-y divide-light-outline-variant overflow-hidden">
         ${item("notifications", "notifications", "Bildirishnomalar", "Yangi buyurtmalar va jamoa xabarlari")}
         <button id="theme" class="pressable w-full text-left p-gutter-md flex items-center gap-gutter-md">
@@ -68,7 +58,6 @@ export async function render(ctx) {
       <button id="logout" class="pressable w-full py-gutter-md rounded-md bg-light-surface-container-high border border-light-outline-variant text-light-error font-label text-label-lg flex items-center justify-center gap-gutter-xs">${icon("logout", "text-title-sm")} Hisobdan chiqish</button>
       <p class="text-center font-body text-[12px] text-light-outline">MarosimGo Xizmat · 1.0</p>`);
     view.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => nav(b.dataset.go)));
-    bindJoinCancels(view.querySelector("#mine"), () => render(ctx));
     view.querySelector("#theme").onclick = () => { applyTheme(!dark); render(ctx); };
     view.querySelector("#logout").onclick = async () => { if (await confirmSheet("Hisobdan chiqasizmi?", "Qayta kirish uchun telefon raqam va parol kerak bo'ladi.", "Chiqish", true)) logout(); };
   } catch (err) {

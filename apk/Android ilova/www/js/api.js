@@ -10,7 +10,11 @@
 
 // Production server (ITC-HOST). Kompyuterdagi serverga USB orqali ulanish uchun kirish ekranidagi
 // "Server" tugmasidan http://127.0.0.1:3002 (mijoz) / :3003 (to'yxona) kiriting va `adb reverse` qiling.
-export const DEFAULT_SERVER = "https://marosim-go-for-ai-tallents.itc-host.uz";
+import { BUILD_SERVER } from "./config.js";
+
+// Sinov yig'ishida MG_SERVER=... bilan boshqa manzil beriladi (scripts/copy-assets.mjs), aks holda production.
+export const PROD_SERVER = "https://marosim-go-for-ai-tallents.itc-host.uz";
+export const DEFAULT_SERVER = BUILD_SERVER || PROD_SERVER;
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -302,4 +306,16 @@ export const support = {
   ticket: (id) => api.get(`/support/tickets/${id}/`),
   create: (subject, body) => api.post("/support/tickets/", { subject, body }),
   reply: (id, body) => api.post(`/support/tickets/${id}/messages/`, { body }),
+};
+
+// ------------------------------------------------------- xizmatlar (kortej, dekoratsiya)
+export const services = {
+  /** category: KORTEJ | HOME_DECOR | BIRTHDAY_DECOR */
+  catalog: async (params) => { const d = await api.get("/services/", params); return Array.isArray(d) ? d : d?.results || []; },
+  detail: (id, category) => api.get(`/services/${id}/`, { category }),
+  availability: (id, from, to) => api.get(`/services/${id}/availability/`, { from, to }),
+  quote: (id, body) => api.post(`/services/${id}/quote/`, body),
+  myBookings: async () => { const d = await api.get("/me/service-bookings/"); return Array.isArray(d) ? d : d?.results || []; },
+  book: (body) => api.post("/me/service-bookings/", body),
+  cancel: (id) => api.post(`/me/service-bookings/${id}/cancel/`, {}),
 };

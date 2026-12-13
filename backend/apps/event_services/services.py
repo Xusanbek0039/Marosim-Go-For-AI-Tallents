@@ -297,6 +297,17 @@ JOIN_CODE_TRIES = 20
 #: One account may have this many open requests at a time (and is throttled per hour on top).
 MAX_PENDING_JOIN_REQUESTS = 3
 JOIN_CODE_NOT_FOUND = "Bu ID bo'yicha faol guruh topilmadi."
+ALREADY_IN_TEAM = "Siz allaqachon guruhdasiz. Boshqa guruhga qo'shilish uchun avval hozirgisidan chiqing."
+
+
+def in_a_team(user, *, exclude_provider=None) -> bool:
+    """One team at a time: an active membership of a live provider blocks joining another."""
+    rows = ProviderMembership.objects.filter(
+        user=user, is_active=True, provider__deleted_at__isnull=True, provider__is_active=True
+    )
+    if exclude_provider is not None:
+        rows = rows.exclude(provider=exclude_provider)
+    return rows.exists()
 
 
 def _random_join_code() -> str:
@@ -343,6 +354,8 @@ def create_join_request(request, user, code: str) -> ProviderJoinRequest:
     provider = _lock(provider)
     if ProviderMembership.objects.filter(provider=provider, user=user, is_active=True).exists():
         raise ValidationError({"code": ["Siz bu guruhga allaqachon a'zosiz."]})
+    if in_a_team(user):
+        raise ValidationError({"code": [ALREADY_IN_TEAM]})
     mine = ProviderJoinRequest.objects.filter(user=user)
     if _pending(mine).filter(provider=provider).exists():
         raise ValidationError({"code": ["Bu guruhga so'rovingiz allaqachon yuborilgan."]})
@@ -383,8 +396,14 @@ def decide_join_request(request, join: ProviderJoinRequest, *, approve: bool, ro
             raise ValidationError({"role": ["Noma'lum a'zolik roli."]})
         if role == MembershipRole.OWNER:
             raise ValidationError({"role": ["Boshqaruvni o'tkazish uchun alohida amal bor (transfer-ownership)."]})
+        if in_a_team(join.user, exclude_provider=join.provider):
+            raise ValidationError({"user": ["Bu foydalanuvchi boshqa guruhga qo'shilib bo'lgan. So'rovni rad eting."]})
         add_member(request, join.provider, join.user, role)  # refuses deleted / non-provider accounts
         join.role = role
+        # One team at a time: the user's other open requests are withdrawn.
+        _pending(ProviderJoinRequest.objects.filter(user=join.user).exclude(pk=join.pk)).update(
+            status=JoinRequestStatus.CANCELLED, decided_at=timezone.now(), updated_at=timezone.now()
+        )
     join.status = JoinRequestStatus.APPROVED if approve else JoinRequestStatus.REJECTED
     join.decided_by, join.decided_at = request.user, timezone.now()
     join.save(update_fields=["status", "role", "decided_by", "decided_at", "updated_at"])

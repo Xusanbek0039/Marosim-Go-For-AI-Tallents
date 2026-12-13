@@ -1,9 +1,10 @@
-import { venues } from "../api.js";
+import { services, venues } from "../api.js";
 import {
   badge, busy, confirmSheet, emptyState, errorState, formatDate, formatDateTime, formatMoney, formatMoneyShort, formatPhone,
   hhmm, html, icon, sheet, skeletonCards, stagger, todayIso, toast,
 } from "../ui.js";
 import { EVENT_TYPES } from "./catalog.js";
+import { serviceBookingCard, serviceBookingSheet } from "./services.js";
 
 const STATUS = {
   REQUESTED: ["Kutilmoqda", "warning", "To'yxona so'rovingizni ko'rib chiqmoqda."],
@@ -50,20 +51,24 @@ export async function render(ctx) {
     seg.querySelector('[data-count="history"]').textContent = history.length ? `(${history.length})` : "";
     const rows = tab === "active" ? active : history;
     list.innerHTML = rows.length
-      ? String(html`${rows.map(card)}`)
+      ? String(html`${rows.map((b) => (b._service ? serviceBookingCard(b, formatDate) : card(b)))}`)
       : String(tab === "active"
-        ? emptyState("event_available", "Faol bronlar yo'q", "To'yxonalar katalogidan bo'sh sanani tanlab band qiling.",
-          html`<button id="go-catalog" class="pressable mt-gutter-sm px-gutter-lg py-gutter-sm rounded-md grad text-light-on-primary font-label text-label-lg">To'yxona tanlash</button>`)
+        ? emptyState("event_available", "Faol bronlar yo'q", "Katalogdan to'yxona, kortej yoki dekoratsiyani tanlab band qiling.",
+          html`<button id="go-catalog" class="pressable mt-gutter-sm px-gutter-lg py-gutter-sm rounded-md grad text-light-on-primary font-label text-label-lg">Katalogga o'tish</button>`)
         : emptyState("history", "Yakunlangan bronlar yo'q", "O'tgan marosimlaringiz tarixi shu yerda saqlanadi."));
     list.querySelector("#go-catalog")?.addEventListener("click", () => nav("catalog"));
-    list.querySelectorAll("[data-detail]").forEach((b) => (b.onclick = () => detailSheet(data.find((x) => x.id === b.dataset.detail), load)));
+    list.querySelectorAll("[data-detail]").forEach((b) => (b.onclick = () => {
+      const row = data.find((x) => x.id === b.dataset.detail);
+      if (row?._service) serviceBookingSheet(row, load, { confirmSheet, formatDate }); else detailSheet(row, load);
+    }));
     stagger(list);
   };
   seg.querySelectorAll("[data-seg]").forEach((b) => (b.onclick = () => { if (tab !== b.dataset.seg) { tab = b.dataset.seg; paint(); } }));
 
   async function load() {
     try {
-      data = await venues.myBookings();
+      const [v, sv] = await Promise.all([venues.myBookings(), services.myBookings().catch(() => [])]);
+      data = [...(Array.isArray(v) ? v : v?.results || []), ...sv.map((x) => ({ ...x, _service: true }))];
       if (ctx.isActive()) paint();
     } catch (err) {
       list.innerHTML = String(errorState(err));

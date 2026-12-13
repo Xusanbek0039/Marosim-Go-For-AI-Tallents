@@ -3,6 +3,7 @@ import {
   addDaysIso, busy, emptyState, errorState, field, formatDate, formatMoney, formatMoneyShort, formatPhone, hhmm, html,
   icon, img, normalizePhone, raw, sheet, showFieldErrors, skeletonCards, stagger, toast, todayIso,
 } from "../ui.js";
+import { KINDS, renderList as renderServices } from "./services.js";
 
 export const REGIONS = {
   TASHKENT_CITY: "Toshkent shahri", TASHKENT: "Toshkent viloyati", SAMARKAND: "Samarqand", BUKHARA: "Buxoro",
@@ -18,22 +19,25 @@ const rating = (stats) =>
   stats && stats.rating_avg ? html`<span class="font-mono text-mono-sm text-brand-gold tabular-nums shrink-0">${Number(stats.rating_avg).toFixed(1)} ★</span>` : "";
 const verified = (v) => (v ? icon("verified", "text-body-md text-brand-verified", true) : "");
 
-const state = { tab: "venues", q: "", region: "" };
+const state = { tab: "venues", q: "", region: "", kind: "KORTEJ" };
+const SEGS = ["venues", "studios", "services"];
 
 export async function render(ctx) {
   const { view, params, nav } = ctx;
-  if (params[0] === "studios") state.tab = "studios";
+  if (params[0] === "studios" || params[0] === "services") state.tab = params[0];
+  if (KINDS[params[1]]) state.kind = params[1];
 
   view.innerHTML = String(html`
     <section class="anim-fade-up flex flex-col gap-gutter-md">
       <div>
         <h1 class="font-headline text-headline-lg text-light-on-surface">Katalog</h1>
-        <p class="font-body text-body-sm text-light-outline">Eng sara to'yxona va studiyalar</p>
+        <p class="font-body text-body-sm text-light-outline">To'yxona, studiya, kortej va dekoratsiya</p>
       </div>
-      <div id="seg" class="seg grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-lg bg-light-surface-container border border-light-outline-variant" data-active="${state.tab === "studios" ? "1" : "0"}">
+      <div id="seg" class="seg grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-lg bg-light-surface-container border border-light-outline-variant" data-n="3" data-active="${SEGS.indexOf(state.tab)}">
         <div class="seg-indicator grad"></div>
         <button data-seg="venues" class="py-gutter-sm rounded-md font-label text-label-lg text-center">To'yxonalar</button>
         <button data-seg="studios" class="py-gutter-sm rounded-md font-label text-label-lg text-center">Studiyalar</button>
+        <button data-seg="services" class="py-gutter-sm rounded-md font-label text-label-lg text-center">Xizmatlar</button>
       </div>
     </section>
     <section class="anim-fade-up flex flex-col gap-gutter-md" style="animation-delay:.06s">
@@ -41,6 +45,7 @@ export async function render(ctx) {
         ${icon("search", "text-light-outline absolute left-3 pointer-events-none")}
         <input id="q" type="search" value="${state.q}" class="w-full pl-10 pr-gutter-lg py-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder-light-outline font-body text-body-md outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pink/30" />
       </div>
+      <div id="kinds" class="grid grid-cols-3 gap-gutter-xs">${Object.entries(KINDS).map(([k, c]) => html`<button data-kind="${k}" class="pressable p-gutter-sm rounded-lg border flex flex-col items-center gap-1 text-center">${icon(c.icon, "text-title-lg")}<span class="font-label text-[12px] leading-4">${c.label}</span></button>`)}</div>
       <div id="chips" class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs -mx-page-margin px-page-margin"></div>
     </section>
     <section id="list" class="flex flex-col gap-gutter-lg"></section>
@@ -49,16 +54,33 @@ export async function render(ctx) {
   const seg = view.querySelector("#seg");
   const qInput = view.querySelector("#q");
   const paintSeg = () => {
-    seg.dataset.active = state.tab === "studios" ? "1" : "0";
+    seg.dataset.active = String(SEGS.indexOf(state.tab));
     seg.querySelectorAll("[data-seg]").forEach((b) => {
       const on = b.dataset.seg === state.tab;
       b.classList.toggle("text-light-on-primary", on);
       b.classList.toggle("text-light-outline", !on);
     });
-    qInput.placeholder = state.tab === "venues" ? "To'yxona nomi yoki tuman..." : "Studiya nomi...";
-    view.querySelector("#chips").classList.toggle("hidden", state.tab !== "venues");
+    qInput.placeholder = state.tab === "venues" ? "To'yxona nomi yoki tuman..." : state.tab === "services" ? "Xizmat nomi yoki tuman..." : "Studiya nomi...";
+    view.querySelector("#chips").classList.toggle("hidden", state.tab === "studios");
+    const kinds = view.querySelector("#kinds");
+    kinds.classList.toggle("hidden", state.tab !== "services");
+    kinds.querySelectorAll("[data-kind]").forEach((b) => {
+      const on = b.dataset.kind === state.kind;
+      b.classList.toggle("border-brand-pink", on);
+      b.classList.toggle("bg-light-surface-container-low", on);
+      b.classList.toggle("text-brand-pink", on);
+      b.classList.toggle("border-light-outline-variant", !on);
+      b.classList.toggle("bg-light-surface-container-lowest", !on);
+      b.querySelector(".material-symbols-outlined").classList.toggle("fill-icon", on);
+    });
   };
   paintSeg();
+  view.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => {
+    if (state.kind === b.dataset.kind) return;
+    state.kind = b.dataset.kind;
+    paintSeg();
+    load();
+  }));
   seg.querySelectorAll("[data-seg]").forEach((b) => (b.onclick = () => {
     if (state.tab === b.dataset.seg) return;
     state.tab = b.dataset.seg;
@@ -97,6 +119,10 @@ export async function render(ctx) {
     const my = ++seq;
     list.innerHTML = String(skeletonCards(3, state.tab === "venues" ? "h-72" : "h-56"));
     try {
+      if (state.tab === "services") {
+        await renderServices(list, { kind: state.kind, q: state.q, region: state.region }, ctx);
+        return;
+      }
       if (state.tab === "venues") {
         const data = await venues.catalog({ q: state.q, region: state.region });
         if (my !== seq || !ctx.isActive()) return;

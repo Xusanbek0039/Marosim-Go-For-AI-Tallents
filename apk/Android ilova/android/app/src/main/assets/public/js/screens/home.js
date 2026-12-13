@@ -3,6 +3,7 @@ import {
   badge, busy, countUp, daysUntil, emptyState, errorState, field, formatDate, formatMoneyShort, html, icon,
   showFieldErrors, sheet, skeletonCards, skeletonRows, stagger, toast,
 } from "../ui.js";
+import { KINDS } from "./services.js";
 
 const CEREMONY_STATUS = {
   DRAFT: ["Qoralama", "neutral"],
@@ -30,6 +31,14 @@ export async function render(ctx) {
     </section>
     <div id="hero">${skeletonCards(1, "h-48")}</div>
     <div id="invites"></div>
+    <section class="anim-fade-up flex flex-col gap-gutter-sm">
+      <h2 class="font-title text-title-md text-light-on-surface">Xizmatlar</h2>
+      <div class="grid grid-cols-3 gap-gutter-sm">${Object.entries(KINDS).map(([k, c]) => html`<button data-kind="${k}" class="card pressable p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col items-center gap-gutter-xs text-center">
+        <span class="w-12 h-12 rounded-full grad-br text-light-on-primary flex items-center justify-center">${icon(c.icon, "text-title-lg", true)}</span>
+        <span class="font-label text-label-lg leading-5">${c.label}</span>
+        <span class="font-body text-[11px] leading-4 text-light-outline">${c.hint}</span>
+      </button>`)}</div>
+    </section>
     <button id="go-cards" class="pressable anim-fade-up w-full p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-gutter-md text-left">
       <span class="w-12 h-12 rounded-full grad flex items-center justify-center shrink-0">${icon("drafts", "text-white", true)}</span>
       <span class="min-w-0 flex-1"><span class="block font-title text-title-sm text-light-on-surface">Raqamli taklifnoma</span><span class="block font-body text-body-sm text-light-outline">Chiroyli havola yuboring, mehmonlar javobini kuzating</span></span>
@@ -46,6 +55,7 @@ export async function render(ctx) {
   `);
   view.querySelector("#new-plan").onclick = () => newPlanSheet(nav);
   view.querySelector("#go-cards").onclick = () => nav("invites");
+  view.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => nav(`catalog/services/${b.dataset.kind}`)));
 
   const [plansRes, cerRes, invRes] = await Promise.allSettled([planner.plans(), ceremonies.mine(), ceremonies.invitations()]);
   if (!ctx.isActive()) return;

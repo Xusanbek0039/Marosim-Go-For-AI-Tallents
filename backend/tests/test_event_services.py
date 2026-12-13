@@ -577,6 +577,41 @@ def test_partner_joins_a_kortej_by_its_id_and_the_leader_decides(
 
 
 @pytest.mark.django_db
+def test_one_team_at_a_time(provider_owner, make_user, make_provider, client_for):
+    team_a = make_provider(provider_owner)
+    leader_b = make_user(Role.SERVICE_PROVIDER)
+    team_b = make_provider(leader_b)
+    team_c = make_provider(make_user(Role.SERVICE_PROVIDER))
+    partner_user = make_user(Role.SERVICE_PROVIDER)
+    partner = client_for(partner_user)
+
+    # open requests to two teams; approving one withdraws the other
+    to_a = partner.post(JOIN, {"code": team_a.join_code}).data
+    to_b = partner.post(JOIN, {"code": team_b.join_code}).data
+    ok = client_for(provider_owner).post(f"{CABINET}{team_a.pk}/join-requests/{to_a['id']}/approve/", {})
+    assert ok.status_code == 200
+    statuses = {r["id"]: r["status"] for r in partner.get(JOIN).data}
+    assert statuses == {to_a["id"]: "APPROVED", to_b["id"]: "CANCELLED"}
+    assert client_for(leader_b).get(f"{CABINET}{team_b.pk}/join-requests/").data == []
+
+    # a member cannot ask another team (nor own a team and ask one)
+    refused = partner.post(JOIN, {"code": team_c.join_code})
+    assert refused.status_code == 400 and "avval" in refused.data["error"]["details"]["code"][0]
+    assert client_for(leader_b).post(JOIN, {"code": team_a.join_code}).status_code == 400
+
+    # a request decided after the user joined elsewhere is refused
+    late_user = make_user(Role.SERVICE_PROVIDER)
+    late = client_for(late_user).post(JOIN, {"code": team_c.join_code}).data
+    services.add_member(None, team_b, late_user, MembershipRole.VIEWER)
+    leader_c = team_c.memberships.get().user
+    assert client_for(leader_c).post(f"{CABINET}{team_c.pk}/join-requests/{late['id']}/approve/", {}).status_code == 400
+
+    # after leaving, joining is possible again
+    assert partner.post(f"{CABINET}{team_a.pk}/leave/").status_code == 204
+    assert partner.post(JOIN, {"code": team_c.join_code}).status_code == 201
+
+
+@pytest.mark.django_db
 def test_leadership_transfer_and_leaving(provider_owner, make_user, make_provider, client_for):
     team = make_provider(provider_owner)
     partner_user = make_user(Role.SERVICE_PROVIDER)
