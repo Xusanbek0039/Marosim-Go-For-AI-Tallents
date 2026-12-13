@@ -38,6 +38,9 @@ public class MainActivity extends BridgeActivity {
         bridge.getWebView().addJavascriptInterface(new NativeBridge(), "MGNative");
         // Android 12+ "stretch" overscroll butun WebView'ni (pastki menyu bilan birga) cho'zadi.
         bridge.getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
+        // Skroll paytida o'ng chetda chiqadigan tizim skroll chizig'i kerak emas.
+        bridge.getWebView().setVerticalScrollBarEnabled(false);
+        bridge.getWebView().setHorizontalScrollBarEnabled(false);
         new Handler(Looper.getMainLooper()).postDelayed(() -> loaderShown = true, MAX_HOLD_MS);
     }
 

@@ -1,7 +1,7 @@
 import { auth, studios, venues } from "../api.js";
 import {
   addDaysIso, busy, emptyState, errorState, field, formatDate, formatMoney, formatMoneyShort, formatPhone, hhmm, html,
-  icon, img, normalizePhone, raw, sheet, showFieldErrors, skeletonCards, stagger, toast, todayIso,
+  icon, img, mountCalendar, normalizePhone, raw, sheet, showFieldErrors, skeletonCards, stagger, toast, todayIso,
 } from "../ui.js";
 import { KINDS, renderList as renderServices } from "./services.js";
 
@@ -222,7 +222,6 @@ function bindCarousel(root) {
   }, { passive: true });
 }
 
-const WEEK = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
 
 export async function venue(ctx) {
   const { view, params, setTitle } = ctx;
@@ -260,16 +259,7 @@ export async function venue(ctx) {
     </section>
     <section class="anim-fade-up flex flex-col gap-gutter-sm" style="animation-delay:.08s">
       <h3 class="font-title text-title-md">Bo'sh sanani tanlang</h3>
-      <div id="dates" class="flex gap-gutter-sm py-1 overflow-x-auto no-scrollbar -mx-page-margin px-page-margin pb-gutter-xs">
-        ${days.map((d) => {
-          const dt = new Date(`${d}T00:00:00`);
-          return html`<button data-date="${d}" class="pressable shrink-0 w-14 py-gutter-sm rounded-md border flex flex-col items-center gap-0.5 transition-all duration-200">
-            <span class="font-label text-label-sm opacity-80">${WEEK[dt.getDay()]}</span>
-            <span class="font-title text-title-md">${dt.getDate()}</span>
-            <span class="font-label text-label-sm opacity-80">${formatDate(d).split(",")[0].split("-")[1].slice(0, 3)}</span>
-          </button>`;
-        })}
-      </div>
+      <div id="dates"></div>
       <div id="halls" class="flex flex-col gap-gutter-sm"></div>
     </section>
   `);
@@ -277,16 +267,7 @@ export async function venue(ctx) {
 
   const datesEl = view.querySelector("#dates");
   const hallsEl = view.querySelector("#halls");
-  const paintDates = () => datesEl.querySelectorAll("[data-date]").forEach((b) => {
-    const on = b.dataset.date === selected;
-    b.classList.toggle("grad", on);
-    b.classList.toggle("text-light-on-primary", on);
-    b.classList.toggle("border-transparent", on);
-    b.classList.toggle("scale-105", on);
-    b.classList.toggle("bg-light-surface-container-lowest", !on);
-    b.classList.toggle("border-light-outline-variant", !on);
-  });
-  paintDates();
+  mountCalendar(datesEl, { days, selected, onSelect: (d) => { selected = d; paintHalls(); } });
 
   let avail = null;
   const loadAvail = async () => {
@@ -325,7 +306,6 @@ export async function venue(ctx) {
       bookingSheet(ctx, v, hall, session, selected, loadAvail);
     }));
   };
-  datesEl.querySelectorAll("[data-date]").forEach((b) => (b.onclick = () => { selected = b.dataset.date; paintDates(); paintHalls(); }));
   loadAvail();
 }
 
@@ -387,7 +367,7 @@ function bookingSheet(ctx, v, hall, session, date, onDone) {
 
 /** Muvaffaqiyatli bronda konfetti animatsiyasi. */
 export function celebrate() {
-  const colors = ["#881337", "#9B4500", "#B45309", "#FD8A42", "#FF93A6", "#0369A1"];
+  const colors = ["#1D4ED8", "#9B4500", "#B45309", "#FD8A42", "#0F766E", "#0369A1"];
   const layer = document.createElement("div");
   layer.className = "fixed inset-0 pointer-events-none z-[90] overflow-hidden";
   for (let i = 0; i < 70; i++) {

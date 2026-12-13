@@ -283,3 +283,56 @@ export const badge = (text, tone = "neutral") => {
   };
   return html`<span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full shrink-0 ${tones[tone] || tones.neutral}">${text}</span>`;
 };
+
+/* ------------------------------------------------------------------ ixcham oylik kalendar */
+const CAL_MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+const CAL_WEEK = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+
+/**
+ * Sanalar ro'yxatini bitta ixcham oy panjarasida ko'rsatadi (‹ › bilan oy almashadi).
+ * `days` — tanlash mumkin bo'lgan ISO sanalar; `isFree(d)` false bo'lsa kun o'chiq (band);
+ * `onSelect(d)` tanlanganda chaqiriladi. Qaytaradi: { setSelected(d), refresh() }.
+ */
+export function mountCalendar(el, { days, isFree = () => true, selected = "", onSelect = () => {} }) {
+  const inRange = new Set(days);
+  const months = [...new Set(days.map((d) => d.slice(0, 7)))];
+  let sel = selected;
+  let mi = Math.max(0, months.indexOf((sel || days[0] || "").slice(0, 7)));
+  const today = todayIso();
+
+  const paint = () => {
+    const ym = months[mi];
+    if (!ym) { el.innerHTML = ""; return; }
+    const [y, m] = ym.split("-").map(Number);
+    const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7; // dushanbadan boshlanadi
+    const count = new Date(y, m, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push(html`<span></span>`);
+    for (let n = 1; n <= count; n++) {
+      const d = `${ym}-${String(n).padStart(2, "0")}`;
+      if (!inRange.has(d)) { cells.push(html`<span class="h-9 grid place-items-center font-label text-label-sm text-light-outline opacity-35">${n}</span>`); continue; }
+      const free = isFree(d);
+      const on = d === sel;
+      const cls = on ? "grad text-light-on-primary shadow-sm"
+        : free ? `bg-light-surface-container-lowest border ${d === today ? "border-light-primary" : "border-light-outline-variant"}`
+        : "text-light-outline opacity-45 line-through";
+      cells.push(html`<button type="button" data-cal-day="${d}" ${raw(free ? "" : "disabled")} class="pressable h-9 rounded-md grid place-items-center font-title text-[15px] tabular-nums transition-colors duration-150 ${cls}">${n}</button>`);
+    }
+    el.innerHTML = String(html`<div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+      <div class="flex items-center justify-between">
+        <button type="button" data-cal-nav="-1" ${raw(mi > 0 ? "" : "disabled")} class="pressable w-9 h-9 grid place-items-center rounded-full disabled:opacity-30">${icon("chevron_left")}</button>
+        <span class="font-title text-title-sm">${CAL_MONTHS[m - 1]} ${y}</span>
+        <button type="button" data-cal-nav="1" ${raw(mi < months.length - 1 ? "" : "disabled")} class="pressable w-9 h-9 grid place-items-center rounded-full disabled:opacity-30">${icon("chevron_right")}</button>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center font-label text-[12px] text-light-outline">${CAL_WEEK.map((w) => html`<span>${w}</span>`)}</div>
+      <div class="grid grid-cols-7 gap-1">${cells}</div>
+    </div>`);
+    el.querySelectorAll("[data-cal-nav]").forEach((b) => (b.onclick = () => { mi = Math.min(months.length - 1, Math.max(0, mi + Number(b.dataset.calNav))); paint(); }));
+    el.querySelectorAll("[data-cal-day]:not([disabled])").forEach((b) => (b.onclick = () => { sel = b.dataset.calDay; paint(); onSelect(sel); }));
+  };
+  paint();
+  return {
+    setSelected(d) { sel = d; const k = months.indexOf(d.slice(0, 7)); if (k >= 0) mi = k; paint(); },
+    refresh: paint,
+  };
+}

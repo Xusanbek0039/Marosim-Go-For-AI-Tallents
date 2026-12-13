@@ -59,7 +59,7 @@ export async function render(ctx) {
         </div>
       </article>
       <article class="card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
-        ${art("palette", "#881337", "#FD8A42")}
+        ${art("palette", "#1D4ED8", "#FD8A42")}
         <div class="p-gutter-lg flex flex-col gap-gutter-sm">
           <header class="flex items-center justify-between gap-gutter-sm"><h2 class="font-title text-title-md">Zal bezagi generatori</h2>${icon("auto_awesome", "text-brand-pink")}</header>
           <p class="font-body text-body-md text-light-on-surface-variant">Tanlangan to'yxona suratini yuklang va sun'iy intellekt yordamida bezak uslubini ko'ring.</p>

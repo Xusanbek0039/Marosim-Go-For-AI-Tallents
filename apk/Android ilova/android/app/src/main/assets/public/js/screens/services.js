@@ -1,7 +1,7 @@
 /** Xizmatlar: kortej, kelin-kuyov uyi dekoratsiyasi, tug'ilgan kun dekoratsiyasi — katalog, tafsilot va buyurtma. */
 import { auth, services } from "../api.js";
 import {
-  addDaysIso, busy, emptyState, errorState, field, formatMoney, formatPhone, html, icon, img, normalizePhone, raw, sheet,
+  addDaysIso, busy, emptyState, errorState, field, formatMoney, formatPhone, html, icon, img, mountCalendar, normalizePhone, raw, sheet,
   showFieldErrors, skeletonCards, stagger, toast, todayIso,
 } from "../ui.js";
 import { REGIONS } from "./catalog.js";
@@ -25,7 +25,6 @@ export const SERVICE_EVENTS = {
   WEDDING: "Nikoh to'yi", ENGAGEMENT: "Fotiha / unashtiruv", KELIN_SALOM: "Kelin salom", BIRTHDAY: "Tug'ilgan kun",
   ANNIVERSARY: "Yubiley", OTHER: "Boshqa",
 };
-const WD = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
 const MON = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
 const inputCls = "w-full px-gutter-md py-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pink/30";
 
@@ -132,17 +131,7 @@ export async function detail(ctx) {
 
     <section class="flex flex-col gap-gutter-sm">
       <div><h2 class="font-title text-title-md">Sana</h2><p class="font-body text-body-sm text-light-outline">Yaqin 60 kun ichida bo'sh kunlar</p></div>
-      <div id="dates" class="flex gap-gutter-xs overflow-x-auto no-scrollbar -mx-page-margin px-page-margin pb-gutter-xs">
-        ${Object.entries(days).map(([d, info]) => {
-          const dt = new Date(`${d}T00:00:00`);
-          const free = info.remaining > 0;
-          return html`<button data-date="${d}" ${raw(free ? "" : "disabled")} class="date pressable shrink-0 w-16 py-gutter-sm rounded-lg border-2 flex flex-col items-center ${free ? "border-light-outline-variant bg-light-surface-container-lowest" : "border-transparent bg-light-surface-container opacity-45 line-through"}">
-            <span class="font-label text-[11px] text-light-outline">${WD[dt.getDay()]}</span>
-            <span class="font-headline text-title-lg leading-6">${dt.getDate()}</span>
-            <span class="font-label text-[11px] text-light-outline">${MON[dt.getMonth()]}</span>
-          </button>`;
-        })}
-      </div>
+      <div id="dates"></div>
     </section>
     <div class="h-20"></div>
     <div class="fixed left-0 right-0 bottom-0 z-30 safe-bottom bg-light-surface-container-lowest/95 backdrop-blur border-t border-light-outline-variant">
@@ -168,10 +157,6 @@ export async function detail(ctx) {
       mark(el, sel.cars.has(el.dataset.car));
     });
     view.querySelectorAll("[data-pkg]").forEach((el) => mark(el, el.dataset.pkg === sel.pkg));
-    view.querySelectorAll("[data-date]").forEach((el) => {
-      const on = el.dataset.date === sel.date;
-      if (!el.disabled) { el.classList.toggle("border-brand-pink", on); el.classList.toggle("border-light-outline-variant", !on); }
-    });
     const label = view.querySelector("#sum-label");
     const sum = view.querySelector("#sum");
     if (!sel.pkg && !sel.cars.size) { label.textContent = `Tanlang: ${cars.length ? "mashina yoki paket" : "paket"} va sana`; sum.textContent = `${formatMoney(p.base_price)} dan`; return; }
@@ -189,7 +174,7 @@ export async function detail(ctx) {
     refresh();
   }));
   view.querySelectorAll("[data-pkg]").forEach((el) => (el.onclick = () => { sel.pkg = sel.pkg === el.dataset.pkg ? "" : el.dataset.pkg; refresh(); }));
-  view.querySelectorAll("[data-date]").forEach((el) => (el.onclick = () => { sel.date = el.dataset.date; refresh(); }));
+  mountCalendar(view.querySelector("#dates"), { days: Object.keys(days).sort(), isFree: (d) => days[d].remaining > 0, onSelect: (d) => { sel.date = d; refresh(); } });
   view.querySelector("#book").onclick = () => {
     if (!sel.pkg && !sel.cars.size) { toast(cars.length ? "Mashina yoki paket tanlang" : "Paket tanlang", "error"); return; }
     if (!sel.date) { toast("Sanani tanlang", "error"); view.querySelector("#dates").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
