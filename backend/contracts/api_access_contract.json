@@ -1229,7 +1229,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_list",
-      "schema_fingerprint": "45452bcda84e619b"
+      "schema_fingerprint": "7f1e12af145c012a"
     },
     "GET /api/v1/admin/services/{id}/calendar/": {
       "allowed_roles": [
@@ -1250,7 +1250,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_calendar_retrieve",
-      "schema_fingerprint": "14158d63069054ff"
+      "schema_fingerprint": "d1cbdebfe811c8b8"
     },
     "GET /api/v1/admin/services/{id}/cars/": {
       "allowed_roles": [
@@ -1271,7 +1271,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_cars_list",
-      "schema_fingerprint": "c11cf27d50880253"
+      "schema_fingerprint": "5d077ab5c0947063"
     },
     "GET /api/v1/admin/services/{id}/images/": {
       "allowed_roles": [
@@ -2671,7 +2671,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "me_service_bookings_list",
-      "schema_fingerprint": "744921b44ee7dee2"
+      "schema_fingerprint": "b3b27848ae695714"
     },
     "GET /api/v1/me/service-bookings/{id}/": {
       "allowed_roles": [
@@ -2685,7 +2685,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "me_service_bookings_retrieve",
-      "schema_fingerprint": "bcc952dcdc52c4f0"
+      "schema_fingerprint": "4ffe00f748095544"
     },
     "GET /api/v1/me/studio-chats/": {
       "allowed_roles": [
@@ -2970,6 +2970,20 @@
       "operation_id": "public_studios_reviews_retrieve",
       "schema_fingerprint": "5b436cd893f83719"
     },
+    "GET /api/v1/service-provider/notifications/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'z bildirishnomalari; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_notifications_list",
+      "schema_fingerprint": "7c4e4fea04a76a5e"
+    },
     "GET /api/v1/service-provider/providers/": {
       "allowed_roles": [
         "SERVICE_PROVIDER"
@@ -3010,7 +3024,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_list",
-      "schema_fingerprint": "45452bcda84e619b"
+      "schema_fingerprint": "7f1e12af145c012a"
     },
     "GET /api/v1/service-provider/providers/{id}/calendar/": {
       "allowed_roles": [
@@ -3027,7 +3041,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_calendar_retrieve",
-      "schema_fingerprint": "14158d63069054ff"
+      "schema_fingerprint": "d1cbdebfe811c8b8"
     },
     "GET /api/v1/service-provider/providers/{id}/cars/": {
       "allowed_roles": [
@@ -3041,7 +3055,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_cars_list",
-      "schema_fingerprint": "c11cf27d50880253"
+      "schema_fingerprint": "5d077ab5c0947063"
     },
     "GET /api/v1/service-provider/providers/{id}/images/": {
       "allowed_roles": [
@@ -3120,7 +3134,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "services_retrieve",
-      "schema_fingerprint": "51e1ad6df16caea3"
+      "schema_fingerprint": "8fd86706671cb58a"
     },
     "GET /api/v1/services/{id}/availability/": {
       "allowed_roles": [
@@ -4073,7 +4087,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_partial_update",
-      "schema_fingerprint": "5918923e6b0a8f25"
+      "schema_fingerprint": "cc794a29a9ce6114"
     },
     "PATCH /api/v1/admin/services/{id}/cars/{car_id}/": {
       "allowed_roles": [
@@ -4094,7 +4108,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_cars_partial_update",
-      "schema_fingerprint": "9429643f950f9ff1"
+      "schema_fingerprint": "89812f6314eb17d6"
     },
     "PATCH /api/v1/admin/services/{id}/packages/{package_id}/": {
       "allowed_roles": [
@@ -4465,7 +4479,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_partial_update",
-      "schema_fingerprint": "5918923e6b0a8f25"
+      "schema_fingerprint": "cc794a29a9ce6114"
     },
     "PATCH /api/v1/service-provider/providers/{id}/cars/{car_id}/": {
       "allowed_roles": [
@@ -4482,7 +4496,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_cars_partial_update",
-      "schema_fingerprint": "9429643f950f9ff1"
+      "schema_fingerprint": "89812f6314eb17d6"
     },
     "PATCH /api/v1/service-provider/providers/{id}/members/{membership_id}/": {
       "allowed_roles": [
@@ -4990,7 +5004,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_create",
-      "schema_fingerprint": "b2a76090747e0453"
+      "schema_fingerprint": "1f8fba54ab99a348"
     },
     "POST /api/v1/admin/services/{id}/bookings/{booking_id}/cancel/": {
       "allowed_roles": [
@@ -5011,7 +5025,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_cancel_create",
-      "schema_fingerprint": "e48748baa6cd5acf"
+      "schema_fingerprint": "e471f7ae244101c0"
     },
     "POST /api/v1/admin/services/{id}/bookings/{booking_id}/confirm/": {
       "allowed_roles": [
@@ -5032,7 +5046,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_confirm_create",
-      "schema_fingerprint": "e48748baa6cd5acf"
+      "schema_fingerprint": "e471f7ae244101c0"
     },
     "POST /api/v1/admin/services/{id}/bookings/{booking_id}/reject/": {
       "allowed_roles": [
@@ -5053,7 +5067,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_reject_create",
-      "schema_fingerprint": "e48748baa6cd5acf"
+      "schema_fingerprint": "e471f7ae244101c0"
     },
     "POST /api/v1/admin/services/{id}/cars/": {
       "allowed_roles": [
@@ -5076,7 +5090,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_cars_create",
-      "schema_fingerprint": "53b7af9649a274cd"
+      "schema_fingerprint": "f1332534af9e88dc"
     },
     "POST /api/v1/admin/services/{id}/images/": {
       "allowed_roles": [
@@ -6271,7 +6285,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "me_service_bookings_create",
-      "schema_fingerprint": "aa8825fd09819ee6"
+      "schema_fingerprint": "067443f69d904440"
     },
     "POST /api/v1/me/service-bookings/{id}/cancel/": {
       "allowed_roles": [
@@ -6285,7 +6299,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "me_service_bookings_cancel_create",
-      "schema_fingerprint": "55d1d50e3a96a3ec"
+      "schema_fingerprint": "ac78c17f0bf75e85"
     },
     "POST /api/v1/me/studio-chats/{studio_id}/": {
       "allowed_roles": [
@@ -6438,6 +6452,34 @@
       "operation_id": "public_studios_like_create",
       "schema_fingerprint": "d2c6136e4a8071b4"
     },
+    "POST /api/v1/service-provider/notifications/read-all/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'z bildirishnomalari; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_notifications_read_all_create",
+      "schema_fingerprint": "da6e4230e2d67358"
+    },
+    "POST /api/v1/service-provider/notifications/{id}/read/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'z bildirishnomalari; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_notifications_read_create",
+      "schema_fingerprint": "12dad6965c91fb44"
+    },
     "POST /api/v1/service-provider/providers/": {
       "allowed_roles": [
         "SERVICE_PROVIDER"
@@ -6472,7 +6514,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_create",
-      "schema_fingerprint": "b2a76090747e0453"
+      "schema_fingerprint": "1f8fba54ab99a348"
     },
     "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/cancel/": {
       "allowed_roles": [
@@ -6489,7 +6531,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_cancel_create",
-      "schema_fingerprint": "e48748baa6cd5acf"
+      "schema_fingerprint": "e471f7ae244101c0"
     },
     "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/confirm/": {
       "allowed_roles": [
@@ -6507,7 +6549,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_confirm_create",
-      "schema_fingerprint": "e48748baa6cd5acf"
+      "schema_fingerprint": "e471f7ae244101c0"
     },
     "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/reject/": {
       "allowed_roles": [
@@ -6524,7 +6566,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_reject_create",
-      "schema_fingerprint": "e48748baa6cd5acf"
+      "schema_fingerprint": "e471f7ae244101c0"
     },
     "POST /api/v1/service-provider/providers/{id}/cars/": {
       "allowed_roles": [
@@ -6542,7 +6584,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_cars_create",
-      "schema_fingerprint": "53b7af9649a274cd"
+      "schema_fingerprint": "f1332534af9e88dc"
     },
     "POST /api/v1/service-provider/providers/{id}/images/": {
       "allowed_roles": [
