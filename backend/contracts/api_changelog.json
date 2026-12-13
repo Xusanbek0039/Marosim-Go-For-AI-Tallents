@@ -2133,7 +2133,7 @@
     {
       "revision": 36,
       "date": "2026-12-13",
-      "note": "",
+      "note": "Kortej mashinalariga imkoniyatlar (features: sirena, migalka...) qo'shildi; xizmat jamoasi a'zolari uchun bildirishnomalar (yangi buyurtma, mijoz bekor qilgani).",
       "added": [
         "GET /api/v1/service-provider/notifications/",
         "POST /api/v1/service-provider/notifications/read-all/",
