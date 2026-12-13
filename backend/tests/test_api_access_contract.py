@@ -469,6 +469,14 @@ OWNERSHIP_TESTS = {
             "bookings_cancel_create",
         )
     },
+    **dict.fromkeys(
+        [
+            "service_provider_notifications_list",
+            "service_provider_notifications_read_create",
+            "service_provider_notifications_read_all_create",
+        ],
+        "ownership_service_team_notifications",
+    ),
     **{
         f"admin_services_{op}": "ownership_admin_services_all"
         for op in (
@@ -740,6 +748,7 @@ ownership_provider_scope_is_own_membership = _service_tests.test_provider_scope_
 ownership_admin_services_all = _service_tests.test_admin_provider_rights_come_only_from_granted_codes
 ownership_panel_service_schedule = _service_tests.test_panel_controls_every_provider_schedule
 ownership_service_booking_scope = _service_tests.test_booking_scope_is_own
+ownership_service_team_notifications = _service_tests.test_every_team_member_is_notified_of_orders
 
 from . import test_subscriptions as _subscription_tests  # noqa: E402
 
