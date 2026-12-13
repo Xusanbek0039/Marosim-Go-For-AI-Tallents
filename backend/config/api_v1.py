@@ -17,7 +17,7 @@ from apps.event_planner import admin_views as planner_admin
 from apps.event_planner import views as planner_views
 from apps.event_services.admin_views import AdminProviderViewSet
 from apps.event_services.public_views import MyServiceBookingViewSet, PublicProviderViewSet
-from apps.event_services.views import ProviderOwnerViewSet
+from apps.event_services.views import ProviderNotificationViewSet, ProviderOwnerViewSet
 from apps.invitation_cards.views import MyInvitationCardViewSet, PublicRsvpView
 from apps.media.admin_views import AdminDeletionRequestViewSet
 from apps.monitoring.health import LiveView, ReadyView
@@ -60,6 +60,7 @@ router.register("venue-owner/venues", VenueOwnerVenueViewSet, basename="venue-ow
 router.register("admin/venues", AdminVenueViewSet, basename="admin-venue")
 router.register("venues", PublicVenueViewSet, basename="venue")
 router.register("service-provider/providers", ProviderOwnerViewSet, basename="service-provider-provider")
+router.register("service-provider/notifications", ProviderNotificationViewSet, basename="service-provider-notification")
 router.register("admin/services", AdminProviderViewSet, basename="admin-service")
 router.register("services", PublicProviderViewSet, basename="service")
 router.register("me/service-bookings", MyServiceBookingViewSet, basename="my-service-booking")

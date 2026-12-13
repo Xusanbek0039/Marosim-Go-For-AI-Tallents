@@ -378,3 +378,75 @@ def test_provider_buys_service_galichka(provider_owner, make_user, make_provider
     assert sa.post(f"/api/v1/admin/subscriptions/{req.data['id']}/approve/", {}).status_code == 200
     assert client.get(f"{CABINET}{provider.pk}/").data["is_verified"] is True
     assert client_for(make_user(Role.USER)).get(f"{CATALOG}{provider.pk}/").data["provider"]["is_verified"] is True
+
+
+# ------------------------------------------------- kortej car features / team notifications
+NOTIFICATIONS = "/api/v1/service-provider/notifications/"
+
+
+@pytest.mark.django_db
+def test_kortej_car_features(provider_owner, make_user, make_provider, client_for):
+    provider = make_provider(provider_owner)
+    client = client_for(provider_owner)
+    car = client.post(
+        f"{CABINET}{provider.pk}/cars/",
+        {"brand": "Chevrolet", "model": "Malibu", "hourly_price": "200000", "features": ["SIREN", "BEACON", "SIREN"]},
+        format="json",
+    )
+    assert car.status_code == 201, car.data
+    assert car.data["features"] == ["SIREN", "BEACON"]  # duplicates dropped
+    bad = client.patch(f"{CABINET}{provider.pk}/cars/{car.data['id']}/", {"features": ["ROCKET"]}, format="json")
+    assert bad.status_code == 400
+    patched = client.patch(
+        f"{CABINET}{provider.pk}/cars/{car.data['id']}/", {"features": ["LED_LIGHTS"]}, format="json"
+    )
+    assert patched.data["features"] == ["LED_LIGHTS"]
+    # couples see the features in the catalog
+    public = client_for(make_user(Role.USER)).get(f"{CATALOG}{provider.pk}/")
+    assert public.data["cars"][0]["features"] == ["LED_LIGHTS"]
+    # a VIEWER partner of the team cannot add cars — the leader does
+    partner = make_user(Role.SERVICE_PROVIDER)
+    services.add_member(None, provider, partner, MembershipRole.VIEWER)
+    denied = client_for(partner).post(
+        f"{CABINET}{provider.pk}/cars/", {"brand": "A", "model": "B", "hourly_price": "1"}, format="json"
+    )
+    assert denied.status_code == 403
+
+
+@pytest.mark.django_db
+def test_every_team_member_is_notified_of_orders(
+    provider_owner, make_user, make_provider, client_for, django_capture_on_commit_callbacks
+):
+    provider = make_provider(provider_owner)
+    car = add_car(provider)
+    partner, gone, stranger = (make_user(Role.SERVICE_PROVIDER) for _ in range(3))
+    services.add_member(None, provider, partner, MembershipRole.VIEWER)
+    left = services.add_member(None, provider, gone, MembershipRole.VIEWER)
+    services.update_member(None, left, is_active=False)
+    couple = client_for(make_user(Role.USER))
+
+    with django_capture_on_commit_callbacks(execute=True):
+        res = couple.post(
+            MINE, {"provider": str(provider.pk), "date": in_days(5), "cars": [str(car.pk)]}, format="json"
+        )
+    assert res.status_code == 201, res.data
+    for member in (provider_owner, partner):
+        rows = client_for(member).get(NOTIFICATIONS).data
+        assert [r["title"] for r in rows] == [f"Yangi buyurtma: {provider.name}"]
+        assert str(provider.pk) in rows[0]["link"]
+    assert client_for(gone).get(NOTIFICATIONS).data == []
+    assert client_for(stranger).get(NOTIFICATIONS).data == []
+
+    with django_capture_on_commit_callbacks(execute=True):
+        assert couple.post(f"{MINE}{res.data['id']}/cancel/").status_code == 200
+    partner_client = client_for(partner)
+    rows = partner_client.get(NOTIFICATIONS).data
+    assert rows[0]["title"] == f"Buyurtma bekor qilindi: {provider.name}"
+
+    # ownership: a member reads only their own notifications
+    assert client_for(stranger).post(f"{NOTIFICATIONS}{rows[0]['id']}/read/").status_code == 404
+    assert partner_client.post(f"{NOTIFICATIONS}{rows[0]['id']}/read/").data["read_at"]
+    assert partner_client.post(f"{NOTIFICATIONS}read-all/").status_code == 204
+    assert all(r["read_at"] for r in partner_client.get(NOTIFICATIONS).data)
+    # couples use their own endpoint, not the team one
+    assert couple.get(NOTIFICATIONS).status_code == 403

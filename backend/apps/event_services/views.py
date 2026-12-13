@@ -10,6 +10,7 @@ with the admin panel (``admin_views``); each side decides access in ``require``.
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
@@ -20,6 +21,8 @@ from rest_framework.throttling import ScopedRateThrottle
 
 from apps.accounts.access import AccessNote
 from apps.audit.services import AuditAction, record
+from apps.backup.models import Notification
+from apps.backup.views import NotificationSerializer
 
 from . import booking as booking_rules
 from . import services
@@ -494,3 +497,41 @@ class ProviderOwnerViewSet(
         serializer.is_valid(raise_exception=True)
         membership = services.update_member(request, membership, **serializer.validated_data)
         return Response(ProviderMemberSerializer(membership).data)
+
+
+# ------------------------------------------------------------- notifications
+@extend_schema_view(list=extend_schema(summary="Bildirishnomalarim (xizmat jamoasi)", tags=["service-provider"]))
+class ProviderNotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """New orders and cancellations of every provider the caller is a member of (``notifications``)."""
+
+    serializer_class = NotificationSerializer
+    permission_classes = [IsServiceProviderAccount]
+    pagination_class = None
+    filter_backends = []
+    queryset = Notification.objects.none()
+    lookup_value_regex = UUID_RE
+    access_notes = {"*": AccessNote(ownership="Faqat o'z bildirishnomalari; boshqasiniki 404.")}
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Notification.objects.none()
+        return Notification.objects.filter(user=self.request.user)[:50]
+
+    @extend_schema(
+        summary="O'qildi deb belgilash", tags=["service-provider"], request=None, responses=NotificationSerializer
+    )
+    @action(detail=True, methods=["post"])
+    def read(self, request, pk=None):
+        row = get_object_or_404(Notification, pk=pk, user=request.user)
+        if row.read_at is None:
+            row.read_at = timezone.now()
+            row.save(update_fields=["read_at", "updated_at"])
+        return Response(NotificationSerializer(row).data)
+
+    @extend_schema(
+        summary="Hammasini o'qildi deb belgilash", tags=["service-provider"], request=None, responses={204: None}
+    )
+    @action(detail=False, methods=["post"], url_path="read-all")
+    def read_all(self, request):
+        Notification.objects.filter(user=request.user, read_at__isnull=True).update(read_at=timezone.now())
+        return Response(status=status.HTTP_204_NO_CONTENT)

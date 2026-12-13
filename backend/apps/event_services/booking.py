@@ -23,6 +23,7 @@ from rest_framework.exceptions import APIException, ValidationError
 
 from apps.audit.services import AuditAction, record
 
+from . import notifications
 from .models import (
     OPEN_STATUSES,
     BookingSource,
@@ -306,6 +307,7 @@ def request_booking(request, user, provider: ServiceProvider, date: datetime.dat
     )
     booking.cars.set(cars)
     record(request, AuditAction.CREATE, booking, changes={"provider": str(provider.pk), "date": date.isoformat()})
+    notifications.booking_requested(booking)
     return booking
 
 
@@ -413,6 +415,8 @@ def cancel(request, booking: ServiceBooking, *, by_requester: bool) -> ServiceBo
     record(
         request, AuditAction.UPDATE, booking, changes={"status": [before, "CANCELLED"], "by_requester": by_requester}
     )
+    if by_requester:
+        notifications.booking_cancelled_by_requester(booking)
     return booking
 
 

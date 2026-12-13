@@ -51,6 +51,7 @@ CAR_AUDITED_FIELDS = [
     "min_hours",
     "with_driver",
     "decoration_included",
+    "features",
     "is_active",
 ]
 MEMBERSHIP_AUDITED_FIELDS = ["provider", "user", "role", "is_active"]

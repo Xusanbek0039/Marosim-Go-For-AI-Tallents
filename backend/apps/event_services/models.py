@@ -9,7 +9,8 @@ Dependency direction: event_services → venues (shared Region / PublicationStat
 * ``ServiceProvider`` — the business shown in the public catalog after admin approval. One provider
   offers one ``category``; a company that does both kortej and decor opens two providers.
 * ``ServicePackage`` — what is sold: a fixed-price package (decor) or an hourly one (kortej).
-* ``KortejCar`` — the cars of a kortej provider, each with its own hourly price.
+* ``KortejCar`` — the cars of a kortej provider, each with its own hourly price and ``features``
+  (sirena, migalka…). The provider's leader (OWNER / MANAGER) adds every car of the group.
 * ``ProviderMembership`` — who works for the provider and what they may do there (``CAPABILITIES``).
 * ``ServiceBooking`` — a couple's request for a date, the provider's own order or a closed day.
   A provider serves at most ``daily_capacity`` orders a day (number of teams); a car can be in only
@@ -148,6 +149,19 @@ class ServicePackage(BaseModel, SoftDeleteModel):
         return f"{self.provider} · {self.name}"
 
 
+class CarFeature(models.TextChoices):
+    """Extras a kortej car carries (``KortejCar.features``)."""
+
+    SIREN = "SIREN", "Sirena"
+    BEACON = "BEACON", "Migalka"
+    LOUDSPEAKER = "LOUDSPEAKER", "Karnay (ovoz kuchaytirgich)"
+    SUNROOF = "SUNROOF", "Lyuk"
+    CONVERTIBLE = "CONVERTIBLE", "Ochiq tom (kabriolet)"
+    LED_LIGHTS = "LED_LIGHTS", "LED chiroqlar"
+    FLAGS = "FLAGS", "Bayroqchalar"
+    CAMERA = "CAMERA", "Videoga olish (kamera)"
+
+
 class KortejCar(BaseModel, SoftDeleteModel):
     """One car of a kortej provider. Booked by the hour (at least ``min_hours``)."""
 
@@ -163,6 +177,8 @@ class KortejCar(BaseModel, SoftDeleteModel):
     min_hours = models.PositiveSmallIntegerField(default=2, validators=[MinValueValidator(1), MaxValueValidator(24)])
     with_driver = models.BooleanField(default=True, help_text="Narxga haydovchi kiradi")
     decoration_included = models.BooleanField(default=False, help_text="Narxga mashina bezagi kiradi")
+    #: ``CarFeature`` codes, e.g. ["SIREN", "BEACON"].
+    features = models.JSONField(default=list, blank=True)
     image = models.ImageField(upload_to=provider_upload_to, null=True, blank=True)
     is_active = models.BooleanField(default=True)
     position = models.PositiveSmallIntegerField(default=0)

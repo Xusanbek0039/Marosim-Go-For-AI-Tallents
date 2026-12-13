@@ -8,6 +8,7 @@ from apps.subscriptions.badges import PaidBadgeSerializer
 from . import services
 from .models import (
     BookingStatus,
+    CarFeature,
     KortejCar,
     MembershipRole,
     ProviderImage,
@@ -83,8 +84,23 @@ class ServicePackageSerializer(serializers.ModelSerializer):
         return services.processed_image(value, max_side=1280) if value else value
 
 
+class CarFeaturesField(serializers.ListField):
+    """``CarFeature`` codes; duplicates are dropped, order kept."""
+
+    def __init__(self, **kwargs):
+        kwargs.setdefault("child", serializers.ChoiceField(choices=CarFeature.choices))
+        kwargs.setdefault("max_length", len(CarFeature.values))
+        kwargs.setdefault("required", False)
+        kwargs.setdefault("help_text", "Mashina imkoniyatlari: " + ", ".join(CarFeature.values))
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        return list(dict.fromkeys(super().to_internal_value(data)))
+
+
 class KortejCarSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(required=False, allow_null=True)
+    features = CarFeaturesField()
 
     class Meta:
         model = KortejCar
@@ -99,6 +115,7 @@ class KortejCarSerializer(serializers.ModelSerializer):
             "min_hours",
             "with_driver",
             "decoration_included",
+            "features",
             "image",
             "is_active",
             "position",
@@ -330,6 +347,7 @@ class _KortejCarBriefSerializer(serializers.Serializer):
     brand = serializers.CharField()
     model = serializers.CharField()
     color = serializers.CharField()
+    features = serializers.ListField(child=serializers.ChoiceField(choices=CarFeature.choices))
 
 
 class _ServiceRequesterSerializer(serializers.Serializer):
@@ -443,6 +461,8 @@ class PublicPackageSerializer(serializers.ModelSerializer):
 
 
 class PublicCarSerializer(serializers.ModelSerializer):
+    features = serializers.ListField(child=serializers.ChoiceField(choices=CarFeature.choices), read_only=True)
+
     class Meta:
         model = KortejCar
         fields = [
@@ -456,6 +476,7 @@ class PublicCarSerializer(serializers.ModelSerializer):
             "min_hours",
             "with_driver",
             "decoration_included",
+            "features",
             "image",
         ]
         read_only_fields = fields
