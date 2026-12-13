@@ -17,6 +17,7 @@ from apps.event_planner import admin_views as planner_admin
 from apps.event_planner import views as planner_views
 from apps.event_services.admin_views import AdminProviderViewSet
 from apps.event_services.public_views import MyServiceBookingViewSet, PublicProviderViewSet
+from apps.event_services.registration import ProviderRegisterView
 from apps.event_services.views import ProviderNotificationViewSet, ProviderOwnerViewSet
 from apps.invitation_cards.views import MyInvitationCardViewSet, PublicRsvpView
 from apps.media.admin_views import AdminDeletionRequestViewSet
@@ -111,6 +112,7 @@ urlpatterns = [
         PlatformPolicyView.as_view({"get": "retrieve", "patch": "partial_update"}),
         name="platform-policy",
     ),
+    path("auth/service-provider/register/", ProviderRegisterView.as_view(), name="auth-service-provider-register"),
     path("auth/", include("apps.accounts.auth_urls")),
     path("dashboard/", include("apps.dashboard.urls")),
     path("monitoring/", include("apps.monitoring.urls")),

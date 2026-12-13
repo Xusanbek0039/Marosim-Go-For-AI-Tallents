@@ -27,6 +27,7 @@ from .models import (
 PROVIDER_AUDITED_FIELDS = [
     "name",
     "category",
+    "extra_category",
     "description",
     "address",
     "region",
@@ -39,7 +40,7 @@ PROVIDER_AUDITED_FIELDS = [
     "is_active",
     "publication_status",
 ]
-PACKAGE_AUDITED_FIELDS = ["provider", "name", "price", "price_unit", "min_hours", "is_active", "position"]
+PACKAGE_AUDITED_FIELDS = ["provider", "name", "price", "price_unit", "min_hours", "is_active", "position", "category"]
 CAR_AUDITED_FIELDS = [
     "provider",
     "brand",
@@ -214,6 +215,9 @@ def _save_audited(request, serializer, fields, **save_kwargs):
 
 
 def save_package(request, serializer, provider: ServiceProvider) -> ServicePackage:
+    category = serializer.validated_data.get("category", "")
+    if category and category not in provider.categories:
+        raise ValidationError({"category": ["Paket turi xizmatning o'z turlaridan biri bo'lishi kerak."]})
     kwargs = {"provider": provider} if serializer.instance is None else {}
     return _save_audited(request, serializer, PACKAGE_AUDITED_FIELDS, **kwargs)
 

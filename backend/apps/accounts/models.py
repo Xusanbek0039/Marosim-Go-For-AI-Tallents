@@ -181,3 +181,27 @@ class User(BaseModel, SoftDeleteModel, AbstractBaseUser):
 
     def has_admin_permission(self, code: str) -> bool:
         return code in self.effective_permissions()
+
+
+class OtpPurpose(models.TextChoices):
+    #: Sign-up of a service provider (kortej / decor) from the mobile app.
+    REGISTER_PROVIDER = "REGISTER_PROVIDER", "Xizmat ko'rsatuvchi ro'yxatdan o'tishi"
+
+
+class PhoneOtp(BaseModel):
+    """One SMS code sent to a phone number (``phone_verification``). Only the code's HMAC is stored."""
+
+    phone_number = models.CharField(max_length=16)
+    purpose = models.CharField(max_length=24, choices=OtpPurpose.choices)
+    code_hash = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    expires_at = models.DateTimeField()
+    #: Set once the code has been used (or burned after too many wrong attempts).
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["phone_number", "purpose", "created_at"])]
+
+    def __str__(self) -> str:
+        return f"OTP {self.purpose} {self.phone_number}"

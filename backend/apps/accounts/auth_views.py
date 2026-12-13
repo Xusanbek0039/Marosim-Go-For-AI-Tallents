@@ -28,7 +28,7 @@ from rest_framework.views import APIView
 from apps.audit.services import AuditAction, diff, record, snapshot
 from apps.core.exceptions import AccountLocked
 
-from . import bot_protection, lockout
+from . import bot_protection, lockout, phone_verification
 from . import phone as phone_utils
 from .access import AccessNote
 from .authentication import enforce_csrf
@@ -38,6 +38,8 @@ from .serializers import (
     LoginSerializer,
     MeSerializer,
     MeUpdateSerializer,
+    PhoneOtpRequestSerializer,
+    PhoneOtpSentSerializer,
     RefreshSerializer,
     RegisterSerializer,
     TokenPairSerializer,
@@ -145,6 +147,47 @@ class RegisterView(PublicAuthView):
         if is_mobile(request):
             payload.update(issue_tokens(user))
         return Response(payload, status=status.HTTP_201_CREATED)
+
+
+class PhoneOtpView(PublicAuthView):
+    """Text a one-time code to a phone number (``phone_verification``)."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp"
+    access_notes = {
+        "*": AccessNote(
+            conditions=(
+                "Bir raqamga kodlar orasida kamida OTP_RESEND_SECONDS, soatiga ko'pi bilan OTP_MAX_PER_HOUR ta kod",
+                "REGISTER_PROVIDER: raqam band bo'lsa kod yuborilmaydi (400)",
+                "SMS provayderi sozlanmagan bo'lsa 503",
+                "Bot himoyasi yoqilgan bo'lsa bot-token sarlavhasi talab qilinadi",
+            )
+        )
+    }
+
+    @extend_schema(
+        summary="Telefonga tasdiqlash kodi (SMS) yuborish",
+        description=(
+            "6 xonali kod SMS orqali yuboriladi va `expires_in` soniya amal qiladi. "
+            "`REGISTER_PROVIDER` — xizmat ko'rsatuvchi (kortej / dekoratsiya) ro'yxatdan o'tishi: "
+            "kod keyin `POST /api/v1/auth/service-provider/register/` ga yuboriladi."
+        ),
+        request=PhoneOtpRequestSerializer,
+        responses={202: PhoneOtpSentSerializer},
+    )
+    def post(self, request):
+        ensure_feature(request, self)
+        bot_protection.verify(request)
+        serializer = PhoneOtpRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        phone_verification.send_code(data["phone_number"], data["purpose"])
+        body = {
+            "detail": "Tasdiqlash kodi yuborildi.",
+            "expires_in": getattr(settings, "OTP_TTL_SECONDS", 300),
+            "resend_in": getattr(settings, "OTP_RESEND_SECONDS", 60),
+        }
+        return Response(body, status=status.HTTP_202_ACCEPTED)
 
 
 class LoginView(PublicAuthView):

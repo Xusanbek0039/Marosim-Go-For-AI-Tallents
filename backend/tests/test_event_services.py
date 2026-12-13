@@ -450,3 +450,47 @@ def test_every_team_member_is_notified_of_orders(
     assert all(r["read_at"] for r in partner_client.get(NOTIFICATIONS).data)
     # couples use their own endpoint, not the team one
     assert couple.get(NOTIFICATIONS).status_code == 403
+
+
+# --------------------------------------------------- decorators offering both decor kinds
+@pytest.mark.django_db
+def test_decorator_offers_wedding_and_birthday_decor(provider_owner, make_user, make_provider, client_for):
+    client = client_for(provider_owner)
+    both = make_provider(provider_owner, category="HOME_DECOR")
+    res = client.patch(f"{CABINET}{both.pk}/", {"extra_category": "BIRTHDAY_DECOR"}, format="json")
+    assert res.status_code == 200, res.data
+    assert res.data["categories"] == ["HOME_DECOR", "BIRTHDAY_DECOR"]
+    # kortej never combines with decor; the second kind must differ from the first
+    kortej = make_provider(provider_owner)
+    assert client.patch(f"{CABINET}{kortej.pk}/", {"extra_category": "HOME_DECOR"}, format="json").status_code == 400
+    assert client.patch(f"{CABINET}{both.pk}/", {"extra_category": "HOME_DECOR"}, format="json").status_code == 400
+
+    # packages name the kind they are for (blank = both)
+    wedding = client.post(
+        f"{CABINET}{both.pk}/packages/", {"name": "Kelin uyi", "price": "2000000", "category": "HOME_DECOR"}
+    )
+    birthday = client.post(
+        f"{CABINET}{both.pk}/packages/", {"name": "Jannatim onam", "price": "800000", "category": "BIRTHDAY_DECOR"}
+    )
+    common = client.post(f"{CABINET}{both.pk}/packages/", {"name": "Sharlar", "price": "300000"})
+    assert {wedding.status_code, birthday.status_code, common.status_code} == {201}
+    only_home = make_provider(provider_owner, category="HOME_DECOR")
+    wrong = client.post(f"{CABINET}{only_home.pk}/packages/", {"name": "X", "price": "1", "category": "BIRTHDAY_DECOR"})
+    assert wrong.status_code == 400
+
+    # the catalog finds the business under both kinds; the detail can show one kind's packages
+    couple = client_for(make_user(Role.USER))
+    for kind in ("HOME_DECOR", "BIRTHDAY_DECOR"):
+        assert str(both.pk) in [row["id"] for row in couple.get(f"{CATALOG}?category={kind}").data]
+    assert str(both.pk) not in [row["id"] for row in couple.get(f"{CATALOG}?category=KORTEJ").data]
+    detail = couple.get(f"{CATALOG}{both.pk}/?category=BIRTHDAY_DECOR").data
+    assert sorted(p["name"] for p in detail["packages"]) == ["Jannatim onam", "Sharlar"]
+    assert detail["provider"]["categories"] == ["HOME_DECOR", "BIRTHDAY_DECOR"]
+
+    # a kind with packages cannot be dropped until the packages move
+    dropped = client.patch(f"{CABINET}{both.pk}/", {"extra_category": ""}, format="json")
+    assert dropped.status_code == 400
+    client.delete(f"{CABINET}{both.pk}/packages/{birthday.data['id']}/")
+    assert client.patch(f"{CABINET}{both.pk}/", {"extra_category": ""}, format="json").data["categories"] == [
+        "HOME_DECOR"
+    ]

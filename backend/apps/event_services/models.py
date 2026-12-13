@@ -7,8 +7,11 @@ them for a date, and the business pays a mandatory monthly fee (``subscriptions`
 Dependency direction: event_services → venues (shared Region / PublicationStatus / money) → accounts.
 
 * ``ServiceProvider`` — the business shown in the public catalog after admin approval. One provider
-  offers one ``category``; a company that does both kortej and decor opens two providers.
-* ``ServicePackage`` — what is sold: a fixed-price package (decor) or an hourly one (kortej).
+  offers one ``category``; a decorator may also offer the other decor kind (``extra_category``:
+  wedding-home decor + birthday decor in one business). Kortej is never combined with decor —
+  a company that does both opens two providers.
+* ``ServicePackage`` — what is sold: a fixed-price package (decor) or an hourly one (kortej). A package
+  of a two-kind decorator may name the kind it is for (``category``; blank = both).
 * ``KortejCar`` — the cars of a kortej provider, each with its own hourly price and ``features``
   (sirena, migalka…). The provider's leader (OWNER / MANAGER) adds every car of the group.
 * ``ProviderMembership`` — who works for the provider and what they may do there (``CAPABILITIES``).
@@ -41,9 +44,16 @@ def provider_upload_to(instance, filename):
     return f"services/{filename}"
 
 
+#: Decor kinds one business may combine (``ServiceProvider.extra_category``).
+DECOR_CATEGORIES = (ServiceCategory.HOME_DECOR, ServiceCategory.BIRTHDAY_DECOR)
+DECOR = ["HOME_DECOR", "BIRTHDAY_DECOR"]
+
+
 class ServiceProvider(BaseModel, SoftDeleteModel):
     name = models.CharField(max_length=150)
     category = models.CharField(max_length=20, choices=ServiceCategory.choices)
+    #: The second decor kind a decorator also offers ("" = none). Only HOME_DECOR + BIRTHDAY_DECOR combine.
+    extra_category = models.CharField(max_length=20, choices=ServiceCategory.choices, blank=True, default="")
     description = models.TextField(max_length=4000, blank=True)
     address = models.CharField(max_length=255, blank=True)
     region = models.CharField(max_length=20, choices=Region.choices)
@@ -77,6 +87,17 @@ class ServiceProvider(BaseModel, SoftDeleteModel):
                 condition=Q(category__in=["KORTEJ", "HOME_DECOR", "BIRTHDAY_DECOR"]),
                 name="event_services_provider_category_valid",
             ),
+            models.CheckConstraint(
+                condition=Q(extra_category="")
+                | (
+                    Q(
+                        category__in=["HOME_DECOR", "BIRTHDAY_DECOR"],
+                        extra_category__in=["HOME_DECOR", "BIRTHDAY_DECOR"],
+                    )
+                    & ~Q(extra_category=models.F("category"))
+                ),
+                name="event_services_provider_extra_category_decor",
+            ),
             models.CheckConstraint(condition=Q(base_price__gte=0), name="event_services_provider_price_non_negative"),
             models.CheckConstraint(condition=Q(currency="UZS"), name="event_services_provider_currency_uzs"),
             models.CheckConstraint(
@@ -92,6 +113,11 @@ class ServiceProvider(BaseModel, SoftDeleteModel):
                 name="event_services_provider_publication_valid",
             ),
         ]
+
+    @property
+    def categories(self) -> list[str]:
+        """Every kind this business offers: ``category`` first, then ``extra_category``."""
+        return [self.category, self.extra_category] if self.extra_category else [self.category]
 
     def __str__(self) -> str:
         return self.name
@@ -131,6 +157,8 @@ class ServicePackage(BaseModel, SoftDeleteModel):
     image = models.ImageField(upload_to=provider_upload_to, null=True, blank=True)
     is_active = models.BooleanField(default=True)
     position = models.PositiveSmallIntegerField(default=0)
+    #: Which of the provider's kinds this package is for ("" = every kind the provider offers).
+    category = models.CharField(max_length=20, choices=ServiceCategory.choices, blank=True, default="")
 
     class Meta:
         ordering = ["position", "created_at"]

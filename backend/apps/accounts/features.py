@@ -49,7 +49,9 @@ def feature_of(view):
         return None
     module = parts[1]
     name = type(view).__name__
-    if module == "accounts" and name == "RegisterView":
+    if module == "accounts" and name in ("RegisterView", "PhoneOtpView"):
+        return "registration"
+    if module == "event_services" and name == "ProviderRegisterView":
         return "registration"
     if module == "venues":
         return "bookings" if name == "MyVenueBookingViewSet" else "venues"

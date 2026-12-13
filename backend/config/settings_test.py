@@ -25,6 +25,7 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "user": "10000/min",
     "login": "10000/min",
     "register": "10000/min",
+    "otp": "10000/min",
     "storage_connect": "10000/min",
     "ceremony_invite": "10000/min",
     "invitation_respond": "10000/min",
@@ -60,3 +61,4 @@ PANEL_HOST_SITES = {}  # host-based panel routing is tested explicitly
 
 # Drive backup of finished try-on videos runs inline in tests (a thread would outlive the test DB).
 TRYON_DRIVE_BACKUP_SYNC = True
+SMS_PROVIDER = "apps.accounts.sms.LocmemSmsProvider"

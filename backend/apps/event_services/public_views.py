@@ -62,7 +62,8 @@ class PublicProviderViewSet(viewsets.GenericViewSet):
         params = request.query_params
         providers = self.get_queryset()
         if params.get("category") in ServiceCategory.values:
-            providers = providers.filter(category=params["category"])
+            kind = params["category"]
+            providers = providers.filter(Q(category=kind) | Q(extra_category=kind))
         if params.get("region") in Region.values:
             providers = providers.filter(region=params["region"])
         q = params.get("q", "").strip()
@@ -78,13 +79,25 @@ class PublicProviderViewSet(viewsets.GenericViewSet):
         return Response(PublicProviderSerializer(providers, many=True, context={"request": request}).data)
 
     @extend_schema(
-        summary="Xizmat (ommaviy ma'lumot, paketlar va mashinalar)", responses=PublicProviderDetailSerializer
+        summary="Xizmat (ommaviy ma'lumot, paketlar va mashinalar)",
+        parameters=[
+            OpenApiParameter(
+                "category",
+                str,
+                enum=ServiceCategory.values,
+                description="Faqat shu tur uchun paketlar (umumiy paketlar ham qoladi).",
+            )
+        ],
+        responses=PublicProviderDetailSerializer,
     )
     def retrieve(self, request, pk=None):
         provider = self.get_object()
+        packages = booking_rules.public_packages(provider)
+        if request.query_params.get("category") in ServiceCategory.values:
+            packages = packages.filter(category__in=["", request.query_params["category"]])
         data = {
             "provider": provider,
-            "packages": booking_rules.public_packages(provider),
+            "packages": packages,
             "cars": booking_rules.public_cars(provider),
         }
         return Response(PublicProviderDetailSerializer(data, context={"request": request}).data)

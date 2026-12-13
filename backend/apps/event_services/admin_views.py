@@ -7,7 +7,7 @@ gallery and bookings use the same rules as the provider cabinet (``ProviderResou
 
 import django_filters
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import viewsets
 from rest_framework.exceptions import PermissionDenied
@@ -29,13 +29,16 @@ UPDATE = "services.update"
 
 class ProviderFilter(django_filters.FilterSet):
     is_active = django_filters.BooleanFilter()
-    category = django_filters.ChoiceFilter(choices=ServiceCategory.choices)
+    category = django_filters.ChoiceFilter(choices=ServiceCategory.choices, method="filter_category")
     publication_status = django_filters.ChoiceFilter(choices=PublicationStatus.choices)
     region = django_filters.ChoiceFilter(choices=Region.choices)
 
     class Meta:
         model = ServiceProvider
         fields = ["is_active", "category", "publication_status", "region"]
+
+    def filter_category(self, queryset, name, value):
+        return queryset.filter(Q(category=value) | Q(extra_category=value))
 
 
 @extend_schema(tags=["admin-services"])

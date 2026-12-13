@@ -7,6 +7,7 @@ from apps.subscriptions.badges import PaidBadgeSerializer
 
 from . import services
 from .models import (
+    DECOR_CATEGORIES,
     BookingStatus,
     CarFeature,
     KortejCar,
@@ -60,12 +61,17 @@ class ServicePackageSerializer(serializers.ModelSerializer):
             "image",
             "is_active",
             "position",
+            "category",
             "created_at",
             "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
         extra_kwargs = {
             "description": {"required": False, "allow_blank": True},
+            "category": {
+                "required": False,
+                "help_text": "Paket qaysi tur uchun (xizmatning turlaridan biri); bo'sh — barcha turlar uchun.",
+            },
             "price": {"min_value": 0, "max_value": MAX_PRICE},
             "min_hours": {"min_value": 1, "max_value": 24},
             "position": {"max_value": 1000},
@@ -176,6 +182,11 @@ class OwnerProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
     car_count = serializers.SerializerMethodField()
     membership_role = serializers.SerializerMethodField()
     membership_capabilities = serializers.SerializerMethodField()
+    categories = serializers.ListField(
+        child=serializers.ChoiceField(choices=ServiceCategory.choices),
+        read_only=True,
+        help_text="Xizmatning barcha turlari: category + extra_category.",
+    )
 
     class Meta:
         model = ServiceProvider
@@ -184,6 +195,8 @@ class OwnerProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
             "id",
             "name",
             "category",
+            "extra_category",
+            "categories",
             "description",
             "address",
             "region",
@@ -207,6 +220,13 @@ class OwnerProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
         extra_kwargs = {
             "description": {"required": False, "allow_blank": True},
             "address": {"required": False, "allow_blank": True},
+            "extra_category": {
+                "required": False,
+                "help_text": (
+                    "Dekorator ikkinchi turni ham taklif qilsa: HOME_DECOR + BIRTHDAY_DECOR. "
+                    "Kortej bilan birlashmaydi; bo'sh — faqat bitta tur."
+                ),
+            },
             "base_price": {"min_value": 0, "max_value": MAX_PRICE},
             "daily_capacity": {"min_value": 1, "max_value": 50},
         }
@@ -259,6 +279,34 @@ class OwnerProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
             if self.instance.category == ServiceCategory.KORTEJ and has_cars:
                 raise serializers.ValidationError("Mashinalari bor kortej xizmatining turini o'zgartirib bo'lmaydi.")
         return value
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        instance = self.instance
+        category = attrs.get("category", instance.category if instance else None)
+        extra = attrs.get("extra_category", instance.extra_category if instance else "")
+        if "category" in attrs and category not in DECOR_CATEGORIES and "extra_category" not in attrs:
+            extra = attrs["extra_category"] = ""  # leaving decor drops the second decor kind
+        if extra:
+            if category not in DECOR_CATEGORIES or extra not in DECOR_CATEGORIES:
+                raise serializers.ValidationError(
+                    {"extra_category": ["Faqat uy dekoratsiyasi va tug'ilgan kun dekoratsiyasi birlashadi."]}
+                )
+            if extra == category:
+                raise serializers.ValidationError({"extra_category": ["Asosiy turdan farqli bo'lishi kerak."]})
+        if instance is not None:
+            offered = {category, extra} - {""}
+            orphan = (
+                instance.packages.filter(deleted_at__isnull=True)
+                .exclude(category="")
+                .exclude(category__in=offered)
+                .exists()
+            )
+            if orphan:
+                raise serializers.ValidationError(
+                    {"extra_category": ["Bu turga bog'langan paketlar bor — avval paketlarni o'zgartiring."]}
+                )
+        return attrs
 
 
 # ------------------------------------------------------------- members
@@ -432,6 +480,7 @@ class PublicProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer)
     """What anyone may see about an approved provider — the business, never its customers."""
 
     images = ProviderImageSerializer(many=True, read_only=True)
+    categories = serializers.ListField(child=serializers.ChoiceField(choices=ServiceCategory.choices), read_only=True)
 
     class Meta:
         model = ServiceProvider
@@ -440,6 +489,8 @@ class PublicProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer)
             "id",
             "name",
             "category",
+            "extra_category",
+            "categories",
             "description",
             "address",
             "region",
@@ -456,7 +507,7 @@ class PublicProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer)
 class PublicPackageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ServicePackage
-        fields = ["id", "name", "description", "price", "price_unit", "min_hours", "includes", "image"]
+        fields = ["id", "name", "description", "price", "price_unit", "min_hours", "includes", "image", "category"]
         read_only_fields = fields
 
 

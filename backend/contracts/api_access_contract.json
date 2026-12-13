@@ -1187,7 +1187,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_list",
-      "schema_fingerprint": "a246506554fed7c5"
+      "schema_fingerprint": "7ba26c68001e7eb3"
     },
     "GET /api/v1/admin/services/{id}/": {
       "allowed_roles": [
@@ -1208,7 +1208,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_retrieve",
-      "schema_fingerprint": "c08a1aec3c97146f"
+      "schema_fingerprint": "1407db4e36370e26"
     },
     "GET /api/v1/admin/services/{id}/bookings/": {
       "allowed_roles": [
@@ -1313,7 +1313,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_packages_list",
-      "schema_fingerprint": "7dd4b49e727ea13d"
+      "schema_fingerprint": "ed4f86c8129d490c"
     },
     "GET /api/v1/admin/storage/google/callback/": {
       "allowed_roles": [
@@ -2996,7 +2996,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_list",
-      "schema_fingerprint": "57f592ec2240a08b"
+      "schema_fingerprint": "36a55a93793d5d9d"
     },
     "GET /api/v1/service-provider/providers/{id}/": {
       "allowed_roles": [
@@ -3010,7 +3010,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_retrieve",
-      "schema_fingerprint": "ebe40e00e85eed96"
+      "schema_fingerprint": "cddd8818aee01bc1"
     },
     "GET /api/v1/service-provider/providers/{id}/bookings/": {
       "allowed_roles": [
@@ -3102,7 +3102,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_packages_list",
-      "schema_fingerprint": "7dd4b49e727ea13d"
+      "schema_fingerprint": "ed4f86c8129d490c"
     },
     "GET /api/v1/services/": {
       "allowed_roles": [
@@ -3118,7 +3118,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "services_list",
-      "schema_fingerprint": "a501c76ef9e1bbca"
+      "schema_fingerprint": "33b20e9fbe37d8a5"
     },
     "GET /api/v1/services/{id}/": {
       "allowed_roles": [
@@ -3134,7 +3134,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "services_retrieve",
-      "schema_fingerprint": "8fd86706671cb58a"
+      "schema_fingerprint": "06bfeb2224b28a0d"
     },
     "GET /api/v1/services/{id}/availability/": {
       "allowed_roles": [
@@ -4066,7 +4066,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_partial_update",
-      "schema_fingerprint": "acb76a50ec8df0f7"
+      "schema_fingerprint": "ec72c5275b11d105"
     },
     "PATCH /api/v1/admin/services/{id}/bookings/{booking_id}/": {
       "allowed_roles": [
@@ -4129,7 +4129,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_packages_partial_update",
-      "schema_fingerprint": "fc917bf46c27a800"
+      "schema_fingerprint": "de5da5430930685d"
     },
     "PATCH /api/v1/admin/subscription-plans/{id}/": {
       "allowed_roles": [
@@ -4462,7 +4462,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_partial_update",
-      "schema_fingerprint": "00f2d2e1ea67903f"
+      "schema_fingerprint": "b24018f99dbca002"
     },
     "PATCH /api/v1/service-provider/providers/{id}/bookings/{booking_id}/": {
       "allowed_roles": [
@@ -4531,7 +4531,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_packages_partial_update",
-      "schema_fingerprint": "fc917bf46c27a800"
+      "schema_fingerprint": "de5da5430930685d"
     },
     "PATCH /api/v1/studios/me/{studio_id}/images/{image_id}/": {
       "allowed_roles": [
@@ -4983,7 +4983,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_create",
-      "schema_fingerprint": "ee0a423cb8bb0d1a"
+      "schema_fingerprint": "e4b3a07fb7fc40ec"
     },
     "POST /api/v1/admin/services/{id}/bookings/": {
       "allowed_roles": [
@@ -5134,7 +5134,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_packages_create",
-      "schema_fingerprint": "1be73539c7949ec6"
+      "schema_fingerprint": "7f27b5039a314302"
     },
     "POST /api/v1/admin/storage/google/disconnect/": {
       "allowed_roles": [
@@ -5865,6 +5865,25 @@
       "operation_id": "auth_logout_create",
       "schema_fingerprint": "49507cc9a849f1b3"
     },
+    "POST /api/v1/auth/phone/otp/": {
+      "allowed_roles": [
+        "PUBLIC"
+      ],
+      "auth_type": "NONE",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": null,
+      "conditions": [
+        "Bir raqamga kodlar orasida kamida OTP_RESEND_SECONDS, soatiga ko'pi bilan OTP_MAX_PER_HOUR ta kod",
+        "REGISTER_PROVIDER: raqam band bo'lsa kod yuborilmaydi (400)",
+        "SMS provayderi sozlanmagan bo'lsa 503",
+        "Bot himoyasi yoqilgan bo'lsa bot-token sarlavhasi talab qilinadi"
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "auth_phone_otp_create",
+      "schema_fingerprint": "f7ad65aae95f715c"
+    },
     "POST /api/v1/auth/refresh/": {
       "allowed_roles": [
         "PUBLIC"
@@ -5899,6 +5918,26 @@
       "deprecated": false,
       "operation_id": "auth_register_create",
       "schema_fingerprint": "b985af6472b98e8e"
+    },
+    "POST /api/v1/auth/service-provider/register/": {
+      "allowed_roles": [
+        "PUBLIC"
+      ],
+      "auth_type": "NONE",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": null,
+      "conditions": [
+        "Avval `POST /api/v1/auth/phone/otp/` (purpose=REGISTER_PROVIDER) bilan kod olinadi",
+        "Yaratilgan hisob roli har doim SERVICE_PROVIDER, telefon tasdiqlangan",
+        "Biznes PRIVATE holatda yaratiladi — katalogga admin tasdiqlagach chiqadi",
+        "Tokenlar faqat `X-Client: mobile` uchun qaytariladi",
+        "Bot himoyasi yoqilgan bo'lsa bot-token sarlavhasi talab qilinadi"
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "auth_service_provider_register_create",
+      "schema_fingerprint": "9adbd9ff151d6b75"
     },
     "POST /api/v1/ceremonies/": {
       "allowed_roles": [
@@ -6495,7 +6534,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_create",
-      "schema_fingerprint": "ce9be6fe1efbf14a"
+      "schema_fingerprint": "d0ee01c35c97ca67"
     },
     "POST /api/v1/service-provider/providers/{id}/bookings/": {
       "allowed_roles": [
@@ -6638,7 +6677,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_packages_create",
-      "schema_fingerprint": "1be73539c7949ec6"
+      "schema_fingerprint": "7f27b5039a314302"
     },
     "POST /api/v1/services/{id}/quote/": {
       "allowed_roles": [

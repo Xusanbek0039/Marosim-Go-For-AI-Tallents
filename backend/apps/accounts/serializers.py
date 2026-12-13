@@ -10,7 +10,7 @@ from apps.subscriptions.badges import PaidBadgeSerializer
 from . import permissions_catalog as catalog
 from . import phone as phone_utils
 from . import pinfl as pinfl_utils
-from .models import CLIENT_ROLES, Role, User, normalize_optional_email
+from .models import CLIENT_ROLES, OtpPurpose, Role, User, normalize_optional_email
 
 DUPLICATE_PHONE = "Bu telefon raqam bilan hisob allaqachon mavjud."
 EXAMPLE_PHONE = "+998901234567"
@@ -141,6 +141,22 @@ class MeUpdateSerializer(serializers.ModelSerializer):
 
     def validate_profile_picture(self, value):
         return process_image(value) if value else value
+
+
+class PhoneOtpRequestSerializer(serializers.Serializer):
+    phone_number = PhoneNumberField()
+    purpose = serializers.ChoiceField(choices=OtpPurpose.choices)
+
+    def validate(self, attrs):
+        if attrs["purpose"] == OtpPurpose.REGISTER_PROVIDER:
+            ensure_phone_free(attrs["phone_number"])  # same answer as the sign-up itself; saves an SMS
+        return attrs
+
+
+class PhoneOtpSentSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    expires_in = serializers.IntegerField(help_text="Kod amal qilish muddati (soniya).")
+    resend_in = serializers.IntegerField(help_text="Yangi kodni necha soniyadan keyin so'rash mumkin.")
 
 
 @extend_schema_serializer(

@@ -2245,6 +2245,85 @@
         "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/reject/",
         "POST /api/v1/service-provider/providers/{id}/cars/"
       ]
+    },
+    {
+      "revision": 37,
+      "date": "2026-12-13",
+      "note": "Xizmat ko'rsatuvchi ilovadan bitta SMS kod bilan ro'yxatdan o'tadi (auth/phone/otp + auth/service-provider/register); dekorator ikkala turni (uy + tug'ilgan kun) taklif qila oladi: extra_category, categories, paket category; katalog ikkala tur bo'yicha topadi.",
+      "added": [
+        "POST /api/v1/auth/phone/otp/",
+        "POST /api/v1/auth/service-provider/register/"
+      ],
+      "removed": [],
+      "changed": {
+        "GET /api/v1/admin/services/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/services/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/services/{id}/packages/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/{id}/packages/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/services/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/services/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/services/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/services/{id}/packages/{package_id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/service-provider/providers/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/service-provider/providers/{id}/packages/{package_id}/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/services/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/services/{id}/packages/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/providers/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/providers/{id}/packages/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "GET /api/v1/admin/services/",
+        "GET /api/v1/admin/services/{id}/",
+        "GET /api/v1/admin/services/{id}/packages/",
+        "GET /api/v1/service-provider/providers/",
+        "GET /api/v1/service-provider/providers/{id}/",
+        "GET /api/v1/service-provider/providers/{id}/packages/",
+        "GET /api/v1/services/",
+        "GET /api/v1/services/{id}/",
+        "PATCH /api/v1/admin/services/{id}/",
+        "PATCH /api/v1/admin/services/{id}/packages/{package_id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/packages/{package_id}/",
+        "POST /api/v1/admin/services/",
+        "POST /api/v1/admin/services/{id}/packages/",
+        "POST /api/v1/service-provider/providers/",
+        "POST /api/v1/service-provider/providers/{id}/packages/"
+      ]
     }
   ]
 }

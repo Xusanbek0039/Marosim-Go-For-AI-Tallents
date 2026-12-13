@@ -154,6 +154,7 @@ REST_FRAMEWORK = {
         "user": env.str("THROTTLE_USER", default="600/min"),
         "login": env.str("THROTTLE_LOGIN", default="5/min"),
         "register": env.str("THROTTLE_REGISTER", default="10/hour"),
+        "otp": env.str("THROTTLE_OTP", default="10/hour"),
         "ceremony_invite": env.str("THROTTLE_CEREMONY_INVITE", default="60/hour"),
         "invitation_respond": env.str("THROTTLE_INVITATION_RESPOND", default="30/hour"),
         "media_upload": env.str("THROTTLE_MEDIA_UPLOAD", default="600/hour"),
@@ -383,6 +384,15 @@ SPECTACULAR_SETTINGS = {
         ["rest_framework.permissions.AllowAny"] if DEBUG else ["apps.accounts.permissions.IsSuperAdmin"]
     ),
 }
+
+# ------------------------------------------------------------------ SMS / OTP
+#: Dotted path to an SMS gateway class with ``send(phone_number, text)`` (``apps.accounts.sms``).
+#: Empty: DEBUG logs the message, production answers 503 for anything that needs an SMS.
+SMS_PROVIDER = env.str("SMS_PROVIDER", default="")
+OTP_TTL_SECONDS = env.int("OTP_TTL_SECONDS", default=300)
+OTP_RESEND_SECONDS = env.int("OTP_RESEND_SECONDS", default=60)
+OTP_MAX_PER_HOUR = env.int("OTP_MAX_PER_HOUR", default=5)
+OTP_MAX_ATTEMPTS = env.int("OTP_MAX_ATTEMPTS", default=5)
 
 # -------------------------------------------------------------------- ceremonies
 # Accepting a ceremony invitation proves ownership of the invited phone number only if the
