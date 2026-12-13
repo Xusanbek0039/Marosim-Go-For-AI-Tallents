@@ -22,6 +22,10 @@ if [ -n "$CATALOG_PASSWORD" ]; then
   run python manage.py load_catalog --password "$CATALOG_PASSWORD" || echo "load_catalog failed"
 fi
 
+# Demo kortej teams and decorators (photos, cars, packages). Only adds businesses missing by name; owner
+# accounts get CATALOG_PASSWORD when it is set, otherwise no usable password.
+run python manage.py load_services --password "${CATALOG_PASSWORD:-}" || echo "load_services failed"
+
 # AI try-on sample garments (AI-generated photos, marked "Namuna (AI)"). Only adds missing ones, so staff
 # edits and deletions stay.
 run python manage.py import_ai_garments catalog_assets/garments --approve --only-new || echo "garment import failed"

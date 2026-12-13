@@ -639,3 +639,28 @@ def test_leadership_transfer_and_leaving(provider_owner, make_user, make_provide
     assert leader.post(f"{CABINET}{team.pk}/leave/").status_code == 204
     assert leader.get(f"{CABINET}{team.pk}/").status_code == 404
     assert ProviderMembership.objects.filter(provider=team, role="OWNER", is_active=True).count() == 1
+
+
+@pytest.mark.django_db
+def test_load_services_fills_catalog_once_without_public_phones(anon, settings):
+    import io
+
+    from django.core.management import call_command
+
+    from apps.accounts.models import User
+    from apps.event_services import catalog_data
+
+    call_command("load_services", stdout=io.StringIO())
+    call_command("load_services", stdout=io.StringIO())  # idempotent
+    assert ServiceProvider.objects.count() == len(catalog_data.PROVIDERS)
+    for kind in ("KORTEJ", "HOME_DECOR", "BIRTHDAY_DECOR"):
+        rows = anon.get(f"/api/v1/services/?category={kind}").json()
+        assert rows and all(r["cover_image"] and not r["phone_number"] for r in rows)
+    owner = User.objects.get(phone_number=catalog_data.OWNERS["oq"][0])
+    assert not owner.has_usable_password()  # no --password: nobody can sign in as a demo owner
+    oq = ServiceProvider.objects.get(name="Oq Limuzin Kortej")
+    assert oq.cars.count() == 4 and oq.images.count() == 3 and oq.packages.count() == 1
+
+    settings.DEBUG = True
+    call_command("seed_services", "--password", "Test-pass-1", stdout=io.StringIO())
+    assert oq.memberships.filter(is_active=True).count() == 2 and oq.bookings.count() == 2

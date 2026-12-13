@@ -68,3 +68,12 @@ services/birthday/05.webp  https://live.staticflickr.com/65535/52145591499_f9686
 services/birthday/06.webp  https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxNzA2NS1pbWFnZS1rd3lzYnUxcy5qcGc.jpg  (Birthday Cake Candles)
 services/home/01.webp      https://pd.w.org/2026/11/4126afdd985415455.88088500-1536x2048.jpg  (A decorative wedding arch adorned with white fabrics and flowers)
 Home decor also reuses gallery/07-12 (decorated wedding tables, listed above).
+services/home/02.webp      https://live.staticflickr.com/7645/28922718921_5a3e5cd62f_b.jpg  (Wedding table set; cc0)
+services/home/03.webp      https://live.staticflickr.com/8258/9002090970_59d7f260ff_b.jpg  (Vintage wedding barn reception. Floating Candles ; cc0)
+services/home/04.webp      https://live.staticflickr.com/3746/33383372926_c22a030da6_b.jpg  (Spring table decoration; cc0)
+services/home/05.webp      https://live.staticflickr.com/481/18473912120_5258f46926_b.jpg  (Vase with Red and White Roses; cc0)
+services/home/06.webp      https://cdn.stocksnap.io/img-thumbs/960w/ZD7VQOTJOA.jpg  (Flower Bouquet; cc0)
+services/home/07.webp      https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2ZyYm91cXVldF9yb3Nlc19icmFzc192YXNlLWltYWdlLWt5YmMwMTlnLmpwZw.jpg  (Pink roses background, vintage jug; cc0)
+services/home/08.webp      https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L25zMjA1OTAtaW1hZ2Uta3d2eWE4NDcuanBn.jpg  (Free flower bouquet image; cc0)
+services/home/09.webp      https://cdn.stocksnap.io/img-thumbs/960w/UQ5KYQA82F.jpg  (Candle Flower; cc0)
+services/home/10.webp      https://cdn.stocksnap.io/img-thumbs/960w/XA8WQKJEV9.jpg  (Flower Arrangement; cc0)
