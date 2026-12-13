@@ -172,6 +172,7 @@ const staticLogo = `<?xml version="1.0" encoding="UTF-8"?>\n${logoSvg("mg")}\n`;
 const APKS = [
   { dir: join(repo, "apk", "Android ilova"), subtitle: "", icon: "" },
   { dir: join(repo, "apk", "Toyxona ilova"), subtitle: "To'yxona kabineti", icon: "castle" },
+  { dir: join(repo, "apk", "Xizmat ilova"), subtitle: "Xizmat kabineti", icon: "car" },
 ];
 const PANELS = [
   { name: "frontend", subtitle: "Admin panel", icon: "shield", themeDefault: "dark" },

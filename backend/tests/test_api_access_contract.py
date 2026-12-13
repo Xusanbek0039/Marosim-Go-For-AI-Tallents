@@ -467,8 +467,21 @@ OWNERSHIP_TESTS = {
             "bookings_confirm_create",
             "bookings_reject_create",
             "bookings_cancel_create",
+            "join_requests_list",
+            "join_requests_approve_create",
+            "join_requests_reject_create",
+            "join_code_create",
+            "transfer_ownership_create",
+            "leave_create",
         )
     },
+    **dict.fromkeys(
+        [
+            "service_provider_join_requests_list",
+            "service_provider_join_requests_cancel_create",
+        ],
+        "ownership_team_join_requests",
+    ),
     **dict.fromkeys(
         [
             "service_provider_notifications_list",
@@ -749,6 +762,7 @@ ownership_admin_services_all = _service_tests.test_admin_provider_rights_come_on
 ownership_panel_service_schedule = _service_tests.test_panel_controls_every_provider_schedule
 ownership_service_booking_scope = _service_tests.test_booking_scope_is_own
 ownership_service_team_notifications = _service_tests.test_every_team_member_is_notified_of_orders
+ownership_team_join_requests = _service_tests.test_partner_joins_a_kortej_by_its_id_and_the_leader_decides
 
 from . import test_subscriptions as _subscription_tests  # noqa: E402
 

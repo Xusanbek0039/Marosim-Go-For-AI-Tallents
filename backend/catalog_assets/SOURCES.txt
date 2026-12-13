@@ -51,3 +51,20 @@ garments/kuyov-09-zumrad-pidjak.jpg  Wikimedia Commons (Jwill-jnr), CC BY-SA 3.0
   https://commons.wikimedia.org/wiki/File:The_dunhill_Camdeboo_Blazer.jpg
 garments/kuyov-10-ikki-qatorli-pidjak.jpg  Menswear Market (Flickr), CC BY 2.0; mannequin neck/stand removed onto pure white (#FFFFFF).
   https://www.flickr.com/photos/85546319@N04/13972948504
+
+services/ — event services demo (kortej, decor). Openverse (api.openverse.org), licence CC0 or Public Domain Mark;
+re-encoded to WEBP (no metadata). Photos with watermarks / phone numbers / identifiable people were left out.
+services/kortej/01.webp    https://live.staticflickr.com/8891/28528240206_dd44da6752_b.jpg  (Wedding car)
+services/kortej/02.webp    https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvZnJnZXR0aW5nX21hcnJpZWRfd2VkZGluZ19jYXItaW1hZ2Uta3liYmdndWUuanBn.jpg  (Ribbon tied wedding car)
+services/kortej/03.webp    https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmw3NDk1MDY4MzIyLWltYWdlLWt5Y2lobW40LmpwZw.jpg  (Elegant wedding cars in rain)
+services/kortej/04.webp    https://live.staticflickr.com/7139/7776245062_a8662835e5_b.jpg  (SomeJaguar-29)
+services/kortej/05.webp    https://cdn.stocksnap.io/img-thumbs/960w/0B45312K5M.jpg  (Car Vehicle)
+services/kortej/06.webp    https://cdn.stocksnap.io/img-thumbs/960w/SEXSRO0DFS.jpg  (Auto Window)
+services/birthday/01.webp  https://live.staticflickr.com/65535/52145353631_a682807967_b.jpg  (First Birthday Balloon Decoration Pink & White)
+services/birthday/02.webp  https://live.staticflickr.com/65535/52144330987_4c8f7f4d44_b.jpg  (First Birthday Balloon Decoration Pink & White)
+services/birthday/03.webp  https://live.staticflickr.com/65535/52145840085_a32d4a4b49_b.jpg  (First Birthday Balloon Decoration Pink & White)
+services/birthday/04.webp  https://live.staticflickr.com/65535/52145839945_814d262931_b.jpg  (First Birthday Balloon Decoration Pink & White)
+services/birthday/05.webp  https://live.staticflickr.com/65535/52145591499_f96866af09_b.jpg  (First Birthday Balloon Decoration Pink & White)
+services/birthday/06.webp  https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxNzA2NS1pbWFnZS1rd3lzYnUxcy5qcGc.jpg  (Birthday Cake Candles)
+services/home/01.webp      https://pd.w.org/2026/11/4126afdd985415455.88088500-1536x2048.jpg  (A decorative wedding arch adorned with white fabrics and flowers)
+Home decor also reuses gallery/07-12 (decorated wedding tables, listed above).

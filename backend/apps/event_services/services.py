@@ -6,7 +6,10 @@ provider are decided by the membership's capabilities (``models.CAPABILITIES``).
 by an admin (``is_active=False``) stays readable for its members but cannot be changed by them.
 """
 
-from django.db import transaction
+import secrets
+
+from django.db import IntegrityError, transaction
+from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import Role
@@ -15,9 +18,11 @@ from apps.core.uploads import process_image
 
 from .models import (
     Capability,
+    JoinRequestStatus,
     KortejCar,
     MembershipRole,
     ProviderImage,
+    ProviderJoinRequest,
     ProviderMembership,
     ServiceCategory,
     ServicePackage,
@@ -111,6 +116,7 @@ def create_provider(request, owner, **data) -> ServiceProvider:
     data.pop("publication_status", None)  # only the publication workflow changes it
     data.pop("is_active", None)  # only admins block / unblock
     provider = ServiceProvider.objects.create(**data)
+    assign_join_code(provider)
     ProviderMembership.objects.create(provider=provider, user=owner, role=MembershipRole.OWNER)
     record(request, AuditAction.CREATE, provider, changes=snapshot(provider, PROVIDER_AUDITED_FIELDS))
     return provider
@@ -282,3 +288,146 @@ def delete_gallery_image(request, image: ProviderImage) -> None:
         target_label=f"ProviderImage {image_id}",
     )
     transaction.on_commit(lambda: file.delete(save=False))
+
+
+# --------------------------------------------------- team ID (join code) and join requests
+#: 900 000 codes (100000–999999): no leading zero, so the ID reads and types the same everywhere.
+JOIN_CODE_MIN, JOIN_CODE_MAX = 100_000, 999_999
+JOIN_CODE_TRIES = 20
+#: One account may have this many open requests at a time (and is throttled per hour on top).
+MAX_PENDING_JOIN_REQUESTS = 3
+JOIN_CODE_NOT_FOUND = "Bu ID bo'yicha faol guruh topilmadi."
+
+
+def _random_join_code() -> str:
+    return str(JOIN_CODE_MIN + secrets.randbelow(JOIN_CODE_MAX - JOIN_CODE_MIN + 1))
+
+
+def assign_join_code(provider: ServiceProvider) -> str:
+    """Give ``provider`` a fresh unique 6-digit code. A clash (already taken / concurrent) retries."""
+    for _ in range(JOIN_CODE_TRIES):
+        code = _random_join_code()
+        if code == provider.join_code or ServiceProvider.objects.filter(join_code=code).exists():
+            continue
+        try:
+            with transaction.atomic():  # savepoint: a lost race on the unique index just retries
+                ServiceProvider.objects.filter(pk=provider.pk).update(join_code=code)
+        except IntegrityError:
+            continue
+        provider.join_code = code
+        return code
+    raise RuntimeError("Bo'sh guruh ID topilmadi.")  # practically unreachable (see JOIN_CODE_* above)
+
+
+@transaction.atomic
+def regenerate_join_code(request, provider: ServiceProvider) -> str:
+    provider = _lock(provider)
+    old = provider.join_code
+    code = assign_join_code(provider)
+    record(request, AuditAction.UPDATE, provider, changes={"join_code": ["***", "***"], "regenerated": bool(old)})
+    return code
+
+
+def _pending(qs):
+    return qs.filter(status=JoinRequestStatus.PENDING)
+
+
+@transaction.atomic
+def create_join_request(request, user, code: str) -> ProviderJoinRequest:
+    """``user`` asks to join the team with ``code``. Unknown / deleted / blocked teams: one generic error."""
+    from . import notifications
+
+    provider = ServiceProvider.objects.filter(join_code=code, deleted_at__isnull=True, is_active=True).first()
+    if provider is None:
+        raise ValidationError({"code": [JOIN_CODE_NOT_FOUND]})
+    provider = _lock(provider)
+    if ProviderMembership.objects.filter(provider=provider, user=user, is_active=True).exists():
+        raise ValidationError({"code": ["Siz bu guruhga allaqachon a'zosiz."]})
+    mine = ProviderJoinRequest.objects.filter(user=user)
+    if _pending(mine).filter(provider=provider).exists():
+        raise ValidationError({"code": ["Bu guruhga so'rovingiz allaqachon yuborilgan."]})
+    if _pending(mine).count() >= MAX_PENDING_JOIN_REQUESTS:
+        raise ValidationError({"code": [f"Bir vaqtda ko'pi bilan {MAX_PENDING_JOIN_REQUESTS} ta ochiq so'rov."]})
+    join = ProviderJoinRequest.objects.create(provider=provider, user=user)
+    record(request, AuditAction.CREATE, join, changes={"provider": str(provider.pk)})
+    notifications.join_requested(join)
+    return join
+
+
+def _lock_request(join: ProviderJoinRequest) -> ProviderJoinRequest:
+    join = ProviderJoinRequest.objects.select_for_update().select_related("provider", "user").get(pk=join.pk)
+    if join.status != JoinRequestStatus.PENDING:
+        raise ValidationError({"status": ["Bu so'rov allaqachon ko'rib chiqilgan."]})
+    return join
+
+
+@transaction.atomic
+def cancel_join_request(request, join: ProviderJoinRequest) -> ProviderJoinRequest:
+    join = _lock_request(join)
+    join.status, join.decided_at = JoinRequestStatus.CANCELLED, timezone.now()
+    join.save(update_fields=["status", "decided_at", "updated_at"])
+    record(request, AuditAction.UPDATE, join, changes={"status": ["PENDING", "CANCELLED"]})
+    return join
+
+
+@transaction.atomic
+def decide_join_request(request, join: ProviderJoinRequest, *, approve: bool, role: str = "") -> ProviderJoinRequest:
+    """An OWNER approves (the account becomes a member with ``role``) or rejects a request."""
+    from . import notifications
+
+    _lock(join.provider)
+    join = _lock_request(join)
+    if approve:
+        role = role or MembershipRole.VIEWER
+        if role not in MembershipRole.values:
+            raise ValidationError({"role": ["Noma'lum a'zolik roli."]})
+        if role == MembershipRole.OWNER:
+            raise ValidationError({"role": ["Boshqaruvni o'tkazish uchun alohida amal bor (transfer-ownership)."]})
+        add_member(request, join.provider, join.user, role)  # refuses deleted / non-provider accounts
+        join.role = role
+    join.status = JoinRequestStatus.APPROVED if approve else JoinRequestStatus.REJECTED
+    join.decided_by, join.decided_at = request.user, timezone.now()
+    join.save(update_fields=["status", "role", "decided_by", "decided_at", "updated_at"])
+    record(request, AuditAction.UPDATE, join, changes={"status": ["PENDING", join.status]})
+    notifications.join_decided(join)
+    return join
+
+
+# ------------------------------------------------------------ leadership
+@transaction.atomic
+def transfer_ownership(request, provider: ServiceProvider, target: ProviderMembership, new_role: str) -> None:
+    """The caller (an active OWNER) hands the team to ``target`` and becomes ``new_role`` (MANAGER/VIEWER)."""
+    from . import notifications
+
+    provider = _lock(provider)
+    mine = (
+        ProviderMembership.objects.select_for_update()
+        .filter(provider=provider, user=request.user, is_active=True, role=MembershipRole.OWNER)
+        .first()
+    )
+    if mine is None:
+        raise PermissionDenied("Boshqaruvni faqat guruh egasi (OWNER) o'tkaza oladi.")
+    target = ProviderMembership.objects.select_for_update().select_related("user").get(pk=target.pk)
+    if target.provider_id != provider.pk or not target.is_active:
+        raise ValidationError({"membership_id": ["Boshqaruv faqat guruhning faol a'zosiga o'tkaziladi."]})
+    if target.pk == mine.pk:
+        raise ValidationError({"membership_id": ["Boshqaruv allaqachon sizda."]})
+    if not _alive(target.user) or target.user.role != Role.SERVICE_PROVIDER:
+        raise ValidationError({"membership_id": ["Bu a'zoning hisobi faol emas."]})
+    if new_role not in (MembershipRole.MANAGER, MembershipRole.VIEWER):
+        raise ValidationError({"my_new_role": ["Faqat MANAGER yoki VIEWER."]})
+    # New OWNER first, so the provider never has zero active owners (update_member checks it).
+    update_member(request, target, role=MembershipRole.OWNER)
+    update_member(request, mine, role=new_role)
+    notifications.ownership_transferred(provider, target.user)
+
+
+@transaction.atomic
+def leave_provider(request, provider: ServiceProvider) -> None:
+    """A member leaves the team. The last OWNER must hand the team over first."""
+    membership = ProviderMembership.objects.filter(provider=provider, user=request.user, is_active=True).first()
+    if membership is None:
+        raise ValidationError({"detail": ["Siz bu guruh a'zosi emassiz."]})
+    if membership.role == MembershipRole.OWNER and _active_owner_count(provider, exclude_pk=membership.pk) == 0:
+        raise ValidationError({"detail": ["Avval boshqaruvni boshqa a'zoga o'tkazing."]})
+    update_member(request, membership, is_active=False)

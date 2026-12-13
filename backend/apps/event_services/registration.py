@@ -1,18 +1,20 @@
-"""Self sign-up of a service provider from the mobile app: one SMS code, then account + business.
+"""Self sign-up of a service provider from the mobile app (kortej / decor).
 
-User decision 2026-12-13: one app for kortej and decor. On sign-up the person picks the direction
-(KORTEJ / HOME_DECOR / BIRTHDAY_DECOR, a decorator may take both decor kinds), confirms the phone
-with one SMS code (``POST /api/v1/auth/phone/otp/`` purpose ``REGISTER_PROVIDER``) and gets at once
+User decisions 2026-12-13: one app for kortej and decor; the phone is confirmed with one SMS code
+(``POST /api/v1/auth/phone/otp/`` purpose ``REGISTER_PROVIDER``). Until an SMS gateway is wired the
+code is switched off (``settings.PROVIDER_SIGNUP_SMS_REQUIRED = False``): the account is created
+without it and its phone stays unverified. Turning the setting on needs no other change.
 
-* a SERVICE_PROVIDER account with a verified phone, and
-* their business (``ServiceProvider``) as its OWNER — PRIVATE until an admin approves it for the
-  catalog (the existing publication workflow), so nobody reaches couples without that review.
-
-The app then opens the sections of ``provider.categories``.
+The sign-up creates a SERVICE_PROVIDER account and, when ``business_name`` is sent, their business
+(``ServiceProvider``, they are its OWNER) — PRIVATE until an admin approves it for the catalog.
+Without a business the account is a kortej partner-to-be: it joins a team from the profile with the
+team's 6-digit ID (``/api/v1/service-provider/join-requests/``), the team's OWNER approves.
+The app opens the sections of ``provider.categories``.
 """
 
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
@@ -41,13 +43,25 @@ from .models import DECOR_CATEGORIES, Region, ServiceCategory, ServiceProvider
 
 class ProviderRegisterSerializer(serializers.Serializer):
     phone_number = PhoneNumberField()
-    code = serializers.RegexField(r"^\d{6}$", help_text="SMS orqali kelgan 6 xonali kod.")
+    code = serializers.RegexField(
+        r"^\d{6}$",
+        required=False,
+        help_text="SMS orqali kelgan 6 xonali kod (PROVIDER_SIGNUP_SMS_REQUIRED yoqilganda majburiy).",
+    )
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
     password_confirm = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
     first_name = serializers.CharField(max_length=100)
     last_name = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
-    business_name = serializers.CharField(max_length=150, help_text="Biznes nomi (katalogda ko'rinadi).")
-    category = serializers.ChoiceField(choices=ServiceCategory.choices, help_text="Asosiy yo'nalish.")
+    business_name = serializers.CharField(
+        max_length=150,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Biznes nomi. Bo'sh — faqat hisob (keyin guruhga ID orqali qo'shiladi).",
+    )
+    category = serializers.ChoiceField(
+        choices=ServiceCategory.choices, required=False, help_text="Asosiy yo'nalish (biznes ochilsa majburiy)."
+    )
     extra_category = serializers.ChoiceField(
         choices=ServiceCategory.choices,
         required=False,
@@ -55,25 +69,28 @@ class ProviderRegisterSerializer(serializers.Serializer):
         default="",
         help_text="Dekorator ikkinchi turni ham qilsa (HOME_DECOR + BIRTHDAY_DECOR).",
     )
-    region = serializers.ChoiceField(choices=Region.choices)
+    region = serializers.ChoiceField(choices=Region.choices, required=False, help_text="Biznes ochilsa majburiy.")
     district = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
 
     def validate_phone_number(self, value):
         return ensure_phone_free(value)
 
     def validate_business_name(self, value):
-        value = " ".join(value.split())
-        if not value:
-            raise serializers.ValidationError("Biznes nomi kiritilishi shart.")
-        return value
+        return " ".join(value.split())
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
             raise serializers.ValidationError({"password_confirm": ["Parollar mos kelmadi."]})
         run_password_validators(attrs["password"], User(phone_number=attrs["phone_number"]))
+        if settings.PROVIDER_SIGNUP_SMS_REQUIRED and not attrs.get("code"):
+            raise serializers.ValidationError({"code": ["SMS kodni kiriting."]})
+        if attrs["business_name"]:
+            missing = {f: ["Biznes ochish uchun majburiy."] for f in ("category", "region") if not attrs.get(f)}
+            if missing:
+                raise serializers.ValidationError(missing)
         extra = attrs.get("extra_category") or ""
         if extra and (
-            attrs["category"] not in DECOR_CATEGORIES or extra not in DECOR_CATEGORIES or extra == attrs["category"]
+            attrs.get("category") not in DECOR_CATEGORIES or extra not in DECOR_CATEGORIES or extra == attrs["category"]
         ):
             raise serializers.ValidationError(
                 {"extra_category": ["Faqat uy dekoratsiyasi va tug'ilgan kun dekoratsiyasi birlashadi."]}
@@ -92,7 +109,7 @@ class RegisteredProviderSerializer(serializers.ModelSerializer):
 
 
 class ProviderRegisteredSerializer(TokenPairSerializer):
-    provider = RegisteredProviderSerializer()
+    provider = RegisteredProviderSerializer(allow_null=True, help_text="Biznes ochilmagan bo'lsa null.")
 
 
 class ProviderRegisterView(PublicAuthView):
@@ -101,9 +118,9 @@ class ProviderRegisterView(PublicAuthView):
     access_notes = {
         "*": AccessNote(
             conditions=(
-                "Avval `POST /api/v1/auth/phone/otp/` (purpose=REGISTER_PROVIDER) bilan kod olinadi",
-                "Yaratilgan hisob roli har doim SERVICE_PROVIDER, telefon tasdiqlangan",
-                "Biznes PRIVATE holatda yaratiladi — katalogga admin tasdiqlagach chiqadi",
+                "PROVIDER_SIGNUP_SMS_REQUIRED yoqilganda: avval `POST /api/v1/auth/phone/otp/` bilan kod olinadi",
+                "Yaratilgan hisob roli har doim SERVICE_PROVIDER",
+                "business_name yuborilsa biznes PRIVATE holatda yaratiladi — katalogga admin tasdiqlagach chiqadi",
                 "Tokenlar faqat `X-Client: mobile` uchun qaytariladi",
                 "Bot himoyasi yoqilgan bo'lsa bot-token sarlavhasi talab qilinadi",
             )
@@ -114,9 +131,10 @@ class ProviderRegisterView(PublicAuthView):
         tags=["auth"],
         summary="Xizmat ko'rsatuvchi ro'yxatdan o'tishi (SMS kod bilan)",
         description=(
-            "Kortej / uy dekoratsiyasi / tug'ilgan kun dekoratsiyasi ilovasi uchun. Bitta SMS kod bilan "
-            "SERVICE_PROVIDER hisobi va uning biznesi (yo'nalishi bilan) yaratiladi. Biznes admin "
-            "tasdiqlaguncha katalogda ko'rinmaydi. Ilova bo'limlarni `provider.categories` bo'yicha ochadi."
+            "Kortej / uy dekoratsiyasi / tug'ilgan kun dekoratsiyasi ilovasi uchun. SERVICE_PROVIDER hisobi "
+            "va (`business_name` yuborilsa) uning biznesi yaratiladi; biznes admin tasdiqlaguncha katalogda "
+            "ko'rinmaydi. Biznessiz hisob keyin guruhga 6 xonali ID orqali qo'shiladi. SMS kod hozircha "
+            "o'chirilgan (`PROVIDER_SIGNUP_SMS_REQUIRED`)."
         ),
         parameters=[X_CLIENT],
         request=ProviderRegisterSerializer,
@@ -128,11 +146,15 @@ class ProviderRegisterView(PublicAuthView):
         serializer = ProviderRegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        # Outside the transaction: a wrong code's attempt counter must stay counted.
-        challenge = phone_verification.check_code(data["phone_number"], OtpPurpose.REGISTER_PROVIDER, data["code"])
+        sms_required = settings.PROVIDER_SIGNUP_SMS_REQUIRED
+        challenge = None
+        if sms_required:  # outside the transaction: a wrong code's attempt counter must stay counted
+            challenge = phone_verification.check_code(data["phone_number"], OtpPurpose.REGISTER_PROVIDER, data["code"])
+        provider = None
         try:
             with transaction.atomic():
-                phone_verification.consume(challenge)
+                if challenge is not None:
+                    phone_verification.consume(challenge)
                 user = User.objects.create_user(
                     phone_number=data["phone_number"],
                     password=data["password"],
@@ -140,25 +162,27 @@ class ProviderRegisterView(PublicAuthView):
                     first_name=data["first_name"].strip(),
                     last_name=data["last_name"].strip(),
                 )
-                phone_verification.mark_verified(user)
+                if challenge is not None:
+                    phone_verification.mark_verified(user)
                 record(request, AuditAction.REGISTER, user, actor=user)
-                request.user = user  # the provider's audit entry is the new owner's
-                provider = services.create_provider(
-                    request,
-                    user,
-                    name=data["business_name"],
-                    category=data["category"],
-                    extra_category=data["extra_category"],
-                    region=data["region"],
-                    district=data["district"].strip(),
-                    phone_number=data["phone_number"],
-                    base_price=Decimal("0"),
-                )
+                if data["business_name"]:
+                    request.user = user  # the provider's audit entry is the new owner's
+                    provider = services.create_provider(
+                        request,
+                        user,
+                        name=data["business_name"],
+                        category=data["category"],
+                        extra_category=data["extra_category"],
+                        region=data["region"],
+                        district=data["district"].strip(),
+                        phone_number=data["phone_number"],
+                        base_price=Decimal("0"),
+                    )
         except IntegrityError:  # lost a race against a concurrent sign-up with the same number
             raise serializers.ValidationError({"phone_number": [DUPLICATE_PHONE]}) from None
         payload = {
             "user": MeSerializer(user, context={"request": request}).data,
-            "provider": RegisteredProviderSerializer(provider).data,
+            "provider": RegisteredProviderSerializer(provider).data if provider else None,
         }
         if is_mobile(request):
             payload.update(issue_tokens(user))

@@ -30,15 +30,21 @@ from .models import (
     OPEN_STATUSES,
     BookingStatus,
     Capability,
+    JoinRequestStatus,
     KortejCar,
     ProviderImage,
+    ProviderJoinRequest,
     ProviderMembership,
     ServicePackage,
     ServiceProvider,
 )
 from .permissions import IsServiceProviderAccount
 from .serializers import (
+    JoinCodeSerializer,
+    JoinRequestApproveSerializer,
+    JoinRequestCreateSerializer,
     KortejCarSerializer,
+    MyJoinRequestSerializer,
     OwnerProviderSerializer,
     ProviderBookingCreateSerializer,
     ProviderBookingSerializer,
@@ -46,11 +52,13 @@ from .serializers import (
     ProviderCalendarSerializer,
     ProviderImageSerializer,
     ProviderImageUploadSerializer,
+    ProviderJoinRequestSerializer,
     ProviderMemberCreateSerializer,
     ProviderMemberSerializer,
     ProviderMemberUpdateSerializer,
     ServiceBookingDecisionSerializer,
     ServicePackageSerializer,
+    TransferOwnershipSerializer,
 )
 
 PROVIDER_SCOPE = "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404."
@@ -429,6 +437,22 @@ class ProviderOwnerViewSet(
         "update_member": AccessNote(
             conditions=(_needs(Capability.MANAGE_MEMBERS), BLOCKED, "Oxirgi faol OWNER olib tashlanmaydi.")
         ),
+        "join_requests": AccessNote(conditions=(_needs(Capability.MANAGE_MEMBERS),)),
+        "approve_join_request": AccessNote(
+            conditions=(_needs(Capability.MANAGE_MEMBERS), BLOCKED, "Rol OWNER bo'lishi mumkin emas.")
+        ),
+        "reject_join_request": AccessNote(conditions=(_needs(Capability.MANAGE_MEMBERS), BLOCKED)),
+        "regenerate_join_code": AccessNote(
+            conditions=(_needs(Capability.MANAGE_MEMBERS), BLOCKED, "Eski ID darhol ishlamay qoladi.")
+        ),
+        "transfer_ownership": AccessNote(
+            conditions=(
+                "Faqat faol OWNER; qabul qiluvchi — guruhning faol a'zosi",
+                BLOCKED,
+                "Chaqiruvchi MANAGER yoki VIEWER bo'lib qoladi; guruh hech qachon egasiz qolmaydi.",
+            )
+        ),
+        "leave": AccessNote(conditions=("Har qanday faol a'zo; oxirgi OWNER avval boshqaruvni o'tkazadi.",)),
     }
 
     def get_queryset(self):
@@ -497,6 +521,142 @@ class ProviderOwnerViewSet(
         serializer.is_valid(raise_exception=True)
         membership = services.update_member(request, membership, **serializer.validated_data)
         return Response(ProviderMemberSerializer(membership).data)
+
+    # ----------------------------------------------------- join requests (owner side)
+    def _join_request(self, provider, request_id):
+        return get_object_or_404(ProviderJoinRequest, pk=request_id, provider=provider)
+
+    @extend_schema(
+        summary="Guruhga qo'shilish so'rovlari",
+        parameters=[OpenApiParameter("status", str, enum=JoinRequestStatus.values, description="Standart: PENDING")],
+        responses=ProviderJoinRequestSerializer(many=True),
+    )
+    @action(detail=True, methods=["get"], url_path="join-requests", pagination_class=None, filter_backends=[])
+    def join_requests(self, request, pk=None):
+        provider = self.get_object()
+        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        wanted = request.query_params.get("status", JoinRequestStatus.PENDING)
+        if wanted not in JoinRequestStatus.values:
+            wanted = JoinRequestStatus.PENDING
+        rows = provider.join_requests.filter(status=wanted).select_related("user")[:200]
+        return Response(ProviderJoinRequestSerializer(rows, many=True).data)
+
+    @extend_schema(
+        summary="So'rovni qabul qilish (a'zo qilish)",
+        request=JoinRequestApproveSerializer,
+        responses=ProviderJoinRequestSerializer,
+    )
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path=rf"join-requests/(?P<request_id>{UUID_RE})/approve",
+        url_name="join-request-approve",
+        filter_backends=[],
+    )
+    def approve_join_request(self, request, pk=None, request_id=None):
+        provider = self.get_object()
+        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        body = JoinRequestApproveSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        join = self._join_request(provider, request_id)
+        join = services.decide_join_request(request, join, approve=True, role=body.validated_data["role"])
+        return Response(ProviderJoinRequestSerializer(join).data)
+
+    @extend_schema(summary="So'rovni rad etish", request=None, responses=ProviderJoinRequestSerializer)
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path=rf"join-requests/(?P<request_id>{UUID_RE})/reject",
+        url_name="join-request-reject",
+        filter_backends=[],
+    )
+    def reject_join_request(self, request, pk=None, request_id=None):
+        provider = self.get_object()
+        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        join = services.decide_join_request(request, self._join_request(provider, request_id), approve=False)
+        return Response(ProviderJoinRequestSerializer(join).data)
+
+    @extend_schema(summary="Guruh ID raqamini yangilash", request=None, responses=JoinCodeSerializer)
+    @action(detail=True, methods=["post"], url_path="join-code", filter_backends=[])
+    def regenerate_join_code(self, request, pk=None):
+        provider = self.get_object()
+        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        return Response({"join_code": services.regenerate_join_code(request, provider)})
+
+    @extend_schema(
+        summary="Boshqaruvni boshqa a'zoga o'tkazish",
+        request=TransferOwnershipSerializer,
+        responses=ProviderMemberSerializer(many=True),
+    )
+    @action(detail=True, methods=["post"], url_path="transfer-ownership", filter_backends=[])
+    def transfer_ownership(self, request, pk=None):
+        provider = self.get_object()
+        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        body = TransferOwnershipSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        target = get_object_or_404(ProviderMembership, pk=body.validated_data["membership_id"], provider=provider)
+        services.transfer_ownership(request, provider, target, body.validated_data["my_new_role"])
+        rows = ProviderMembership.objects.filter(provider=provider).select_related("user")
+        return Response(ProviderMemberSerializer(rows, many=True).data)
+
+    @extend_schema(summary="Guruhdan chiqish", request=None, responses={204: None})
+    @action(detail=True, methods=["post"], filter_backends=[])
+    def leave(self, request, pk=None):
+        services.leave_provider(request, self.get_object())
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ------------------------------------------------- join requests (requester side)
+@extend_schema(tags=["service-provider"])
+@extend_schema_view(
+    list=extend_schema(summary="Mening guruhga qo'shilish so'rovlarim"),
+    create=extend_schema(
+        summary="Guruhga qo'shilish so'rovi (6 xonali ID bilan)",
+        request=JoinRequestCreateSerializer,
+        responses={201: MyJoinRequestSerializer},
+    ),
+)
+class MyJoinRequestViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
+    serializer_class = MyJoinRequestSerializer
+    permission_classes = [IsServiceProviderAccount]
+    pagination_class = None
+    filter_backends = []
+    queryset = ProviderJoinRequest.objects.none()
+    lookup_value_regex = UUID_RE
+    throttle_scope = "provider_join_request"
+    access_notes = {
+        "*": AccessNote(ownership="Faqat o'z so'rovlari; boshqasiniki 404."),
+        "create": AccessNote(
+            ownership="",
+            conditions=(
+                "Noma'lum / o'chirilgan / bloklangan guruh ID — bitta umumiy xato",
+                f"Bir vaqtda ko'pi bilan {services.MAX_PENDING_JOIN_REQUESTS} ta ochiq so'rov",
+                "Throttle: provider_join_request",
+            ),
+        ),
+    }
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ProviderJoinRequest.objects.none()
+        return ProviderJoinRequest.objects.filter(user=self.request.user).select_related("provider")[:100]
+
+    def get_throttles(self):
+        if self.action == "create":
+            return [*super().get_throttles(), ScopedRateThrottle()]
+        return super().get_throttles()
+
+    def create(self, request, *args, **kwargs):
+        body = JoinRequestCreateSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        join = services.create_join_request(request, request.user, body.validated_data["code"])
+        return Response(MyJoinRequestSerializer(join).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(summary="So'rovni bekor qilish", request=None, responses=MyJoinRequestSerializer)
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        join = get_object_or_404(ProviderJoinRequest, pk=pk, user=request.user)
+        return Response(MyJoinRequestSerializer(services.cancel_join_request(request, join)).data)
 
 
 # ------------------------------------------------------------- notifications

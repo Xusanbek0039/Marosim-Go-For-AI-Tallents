@@ -1187,7 +1187,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_list",
-      "schema_fingerprint": "7ba26c68001e7eb3"
+      "schema_fingerprint": "4d20bd633a744294"
     },
     "GET /api/v1/admin/services/{id}/": {
       "allowed_roles": [
@@ -1208,7 +1208,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_retrieve",
-      "schema_fingerprint": "1407db4e36370e26"
+      "schema_fingerprint": "6942c736f9913d19"
     },
     "GET /api/v1/admin/services/{id}/bookings/": {
       "allowed_roles": [
@@ -2970,6 +2970,20 @@
       "operation_id": "public_studios_reviews_retrieve",
       "schema_fingerprint": "5b436cd893f83719"
     },
+    "GET /api/v1/service-provider/join-requests/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'z so'rovlari; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_join_requests_list",
+      "schema_fingerprint": "f24ba607dbb323cb"
+    },
     "GET /api/v1/service-provider/notifications/": {
       "allowed_roles": [
         "SERVICE_PROVIDER"
@@ -2996,7 +3010,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_list",
-      "schema_fingerprint": "36a55a93793d5d9d"
+      "schema_fingerprint": "f864de21237363be"
     },
     "GET /api/v1/service-provider/providers/{id}/": {
       "allowed_roles": [
@@ -3010,7 +3024,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_retrieve",
-      "schema_fingerprint": "cddd8818aee01bc1"
+      "schema_fingerprint": "0256575cc1be30cf"
     },
     "GET /api/v1/service-provider/providers/{id}/bookings/": {
       "allowed_roles": [
@@ -3070,6 +3084,22 @@
       "deprecated": false,
       "operation_id": "service_provider_providers_images_list",
       "schema_fingerprint": "bf2a7667a816575c"
+    },
+    "GET /api/v1/service-provider/providers/{id}/join-requests/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
+      "conditions": [
+        "A'zolik roli `MANAGE_MEMBERS` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER)."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_providers_join_requests_list",
+      "schema_fingerprint": "da6da3ad1ecc789a"
     },
     "GET /api/v1/service-provider/providers/{id}/members/": {
       "allowed_roles": [
@@ -4066,7 +4096,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_partial_update",
-      "schema_fingerprint": "ec72c5275b11d105"
+      "schema_fingerprint": "4dee55863c83c408"
     },
     "PATCH /api/v1/admin/services/{id}/bookings/{booking_id}/": {
       "allowed_roles": [
@@ -4462,7 +4492,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_partial_update",
-      "schema_fingerprint": "b24018f99dbca002"
+      "schema_fingerprint": "bb09392b57410ced"
     },
     "PATCH /api/v1/service-provider/providers/{id}/bookings/{booking_id}/": {
       "allowed_roles": [
@@ -4983,7 +5013,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_create",
-      "schema_fingerprint": "e4b3a07fb7fc40ec"
+      "schema_fingerprint": "dd6ad745dfcfb4de"
     },
     "POST /api/v1/admin/services/{id}/bookings/": {
       "allowed_roles": [
@@ -5928,16 +5958,16 @@
       "role_requirements": {},
       "ownership_scope": null,
       "conditions": [
-        "Avval `POST /api/v1/auth/phone/otp/` (purpose=REGISTER_PROVIDER) bilan kod olinadi",
-        "Yaratilgan hisob roli har doim SERVICE_PROVIDER, telefon tasdiqlangan",
-        "Biznes PRIVATE holatda yaratiladi — katalogga admin tasdiqlagach chiqadi",
+        "PROVIDER_SIGNUP_SMS_REQUIRED yoqilganda: avval `POST /api/v1/auth/phone/otp/` bilan kod olinadi",
+        "Yaratilgan hisob roli har doim SERVICE_PROVIDER",
+        "business_name yuborilsa biznes PRIVATE holatda yaratiladi — katalogga admin tasdiqlagach chiqadi",
         "Tokenlar faqat `X-Client: mobile` uchun qaytariladi",
         "Bot himoyasi yoqilgan bo'lsa bot-token sarlavhasi talab qilinadi"
       ],
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "auth_service_provider_register_create",
-      "schema_fingerprint": "9adbd9ff151d6b75"
+      "schema_fingerprint": "192175a4e3a50432"
     },
     "POST /api/v1/ceremonies/": {
       "allowed_roles": [
@@ -6491,6 +6521,38 @@
       "operation_id": "public_studios_like_create",
       "schema_fingerprint": "d2c6136e4a8071b4"
     },
+    "POST /api/v1/service-provider/join-requests/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": null,
+      "conditions": [
+        "Noma'lum / o'chirilgan / bloklangan guruh ID — bitta umumiy xato",
+        "Bir vaqtda ko'pi bilan 3 ta ochiq so'rov",
+        "Throttle: provider_join_request"
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_join_requests_create",
+      "schema_fingerprint": "2309d971051e3286"
+    },
+    "POST /api/v1/service-provider/join-requests/{id}/cancel/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat o'z so'rovlari; boshqasiniki 404.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_join_requests_cancel_create",
+      "schema_fingerprint": "6cf838e082951c35"
+    },
     "POST /api/v1/service-provider/notifications/read-all/": {
       "allowed_roles": [
         "SERVICE_PROVIDER"
@@ -6534,7 +6596,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_create",
-      "schema_fingerprint": "d0ee01c35c97ca67"
+      "schema_fingerprint": "65fde6616fa2f36d"
     },
     "POST /api/v1/service-provider/providers/{id}/bookings/": {
       "allowed_roles": [
@@ -6643,6 +6705,75 @@
       "operation_id": "service_provider_providers_images_create",
       "schema_fingerprint": "c15ad530f9d00403"
     },
+    "POST /api/v1/service-provider/providers/{id}/join-code/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
+      "conditions": [
+        "A'zolik roli `MANAGE_MEMBERS` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
+        "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
+        "Eski ID darhol ishlamay qoladi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_providers_join_code_create",
+      "schema_fingerprint": "c90eddb254562780"
+    },
+    "POST /api/v1/service-provider/providers/{id}/join-requests/{request_id}/approve/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
+      "conditions": [
+        "A'zolik roli `MANAGE_MEMBERS` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
+        "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
+        "Rol OWNER bo'lishi mumkin emas."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_providers_join_requests_approve_create",
+      "schema_fingerprint": "20cf00e3c25b019b"
+    },
+    "POST /api/v1/service-provider/providers/{id}/join-requests/{request_id}/reject/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
+      "conditions": [
+        "A'zolik roli `MANAGE_MEMBERS` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
+        "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_providers_join_requests_reject_create",
+      "schema_fingerprint": "8e7267a52550356a"
+    },
+    "POST /api/v1/service-provider/providers/{id}/leave/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
+      "conditions": [
+        "Har qanday faol a'zo; oxirgi OWNER avval boshqaruvni o'tkazadi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_providers_leave_create",
+      "schema_fingerprint": "478a59a6830ee2bf"
+    },
     "POST /api/v1/service-provider/providers/{id}/members/": {
       "allowed_roles": [
         "SERVICE_PROVIDER"
@@ -6678,6 +6809,24 @@
       "deprecated": false,
       "operation_id": "service_provider_providers_packages_create",
       "schema_fingerprint": "7f27b5039a314302"
+    },
+    "POST /api/v1/service-provider/providers/{id}/transfer-ownership/": {
+      "allowed_roles": [
+        "SERVICE_PROVIDER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
+      "conditions": [
+        "Faqat faol OWNER; qabul qiluvchi — guruhning faol a'zosi",
+        "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
+        "Chaqiruvchi MANAGER yoki VIEWER bo'lib qoladi; guruh hech qachon egasiz qolmaydi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "service_provider_providers_transfer_ownership_create",
+      "schema_fingerprint": "28465922f5ca021f"
     },
     "POST /api/v1/services/{id}/quote/": {
       "allowed_roles": [

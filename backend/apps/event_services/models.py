@@ -15,6 +15,8 @@ Dependency direction: event_services → venues (shared Region / PublicationStat
 * ``KortejCar`` — the cars of a kortej provider, each with its own hourly price and ``features``
   (sirena, migalka…). The provider's leader (OWNER / MANAGER) adds every car of the group.
 * ``ProviderMembership`` — who works for the provider and what they may do there (``CAPABILITIES``).
+* ``ProviderJoinRequest`` — a SERVICE_PROVIDER account asks to join a team by its 6-digit
+  ``ServiceProvider.join_code``; an OWNER approves or rejects it.
 * ``ServiceBooking`` — a couple's request for a date, the provider's own order or a closed day.
   A provider serves at most ``daily_capacity`` orders a day (number of teams); a car can be in only
   one confirmed kortej a day.
@@ -74,6 +76,9 @@ class ServiceProvider(BaseModel, SoftDeleteModel):
     publication_status = models.CharField(
         max_length=20, choices=PublicationStatus.choices, default=PublicationStatus.PRIVATE
     )
+    #: The team's 6-digit ID (100000–999999) partners type in to ask to join. Random, unique; the OWNER
+    #: can issue a new one. Knowing it only lets one *ask* — an OWNER still has to approve.
+    join_code = models.CharField(max_length=6, unique=True, null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -373,3 +378,42 @@ class ServiceBooking(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.provider} · {self.date} ({self.status})"
+
+
+class JoinRequestStatus(models.TextChoices):
+    PENDING = "PENDING", "Kutilmoqda"
+    APPROVED = "APPROVED", "Qabul qilindi"
+    REJECTED = "REJECTED", "Rad etildi"
+    CANCELLED = "CANCELLED", "Bekor qilindi"
+
+
+class ProviderJoinRequest(BaseModel):
+    """A SERVICE_PROVIDER account asks to join a provider's team (by ``join_code``)."""
+
+    provider = models.ForeignKey(ServiceProvider, on_delete=models.CASCADE, related_name="join_requests")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="provider_join_requests")
+    status = models.CharField(max_length=10, choices=JoinRequestStatus.choices, default=JoinRequestStatus.PENDING)
+    #: The role given on approval (set by the approving OWNER).
+    role = models.CharField(max_length=20, choices=MembershipRole.choices, blank=True, default="")
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["provider", "status"]), models.Index(fields=["user", "status"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["provider", "user"],
+                condition=Q(status="PENDING"),
+                name="event_services_join_request_one_pending",
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=["PENDING", "APPROVED", "REJECTED", "CANCELLED"]),
+                name="event_services_join_request_status_valid",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} → {self.provider} ({self.status})"

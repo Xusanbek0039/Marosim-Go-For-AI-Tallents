@@ -1,0 +1,307 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  --brand-pink: #881337;
+  --brand-orange: #9b4500;
+  --brand-verified: #0369a1;
+  --brand-gold: #b45309;
+  --primary: #640023;
+  --on-primary: #ffffff;
+  --secondary: #9b4500;
+  --tertiary: #00603a;
+  --error: #ba1a1a;
+  --background: #fbf9f6;
+  --surface: #fbf9f6;
+  --sc-lowest: #ffffff;
+  --sc-low: #f5f3f0;
+  --sc: #efeeeb;
+  --sc-high: #eae8e5;
+  --sc-highest: #e4e2df;
+  --on-surface: #1b1c1a;
+  --on-surface-variant: #574144;
+  --outline: #6e585b;
+  --outline-variant: #debfc2;
+  --shimmer: rgba(255, 255, 255, 0.6);
+  color-scheme: light;
+}
+.dark {
+  --brand-pink: #ffb2bd;
+  --brand-orange: #ffb68e;
+  --brand-verified: #7cc4f5;
+  --brand-gold: #f5b65a;
+  --primary: #8a1538;
+  --on-primary: #ffffff;
+  --secondary: #b95a10;
+  --tertiary: #91d5ac;
+  --error: #ffb4ab;
+  --background: #141513;
+  --surface: #1b1c1a;
+  --sc-lowest: #141513;
+  --sc-low: #222321;
+  --sc: #272826;
+  --sc-high: #323330;
+  --sc-highest: #3d3e3b;
+  --on-surface: #e4e2df;
+  --on-surface-variant: #debfc2;
+  --outline: #a58a8d;
+  --outline-variant: #574144;
+  --shimmer: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+html, body { height: 100%; background: var(--background); overscroll-behavior: none; }
+body { -webkit-tap-highlight-color: transparent; user-select: none; }
+input, textarea, select { user-select: text; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.fill-icon { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+.grad { background-image: linear-gradient(90deg, var(--primary), var(--secondary)); }
+.grad-br { background-image: linear-gradient(135deg, var(--primary), var(--secondary)); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+
+/* ------------------------------------------------------------ animations */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .5; } }
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes sparkle { 0%, 100% { opacity: .2; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
+@keyframes logoIn { 0% { opacity: 0; transform: scale(.4) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.08) rotate(2deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes wordIn { from { opacity: 0; letter-spacing: .4em; } to { opacity: 1; letter-spacing: 0; } }
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -20px) scale(.95); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes toastOut { to { opacity: 0; transform: translate(-50%, -20px) scale(.95); } }
+@keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+@keyframes gradientMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+.anim-fade-up { animation: fadeUp .42s cubic-bezier(.2, 0, 0, 1) both; }
+.anim-fade-in { animation: fadeIn .3s ease-out both; }
+.anim-scale-in { animation: scaleIn .35s cubic-bezier(.2, 0, 0, 1) both; }
+.anim-pop { animation: pop .35s ease-out; }
+.anim-shake { animation: shake .45s ease-in-out; }
+.anim-float { animation: float 3.2s ease-in-out infinite; }
+.anim-spin { animation: spin .8s linear infinite; }
+.pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+
+/* page transitions */
+.page { min-height: 100%; }
+.page-enter-forward { animation: slideInRight .32s cubic-bezier(.2, 0, 0, 1) both; }
+.page-enter-back { animation: slideInLeft .32s cubic-bezier(.2, 0, 0, 1) both; }
+.page-enter-tab { animation: fadeUp .3s cubic-bezier(.2, 0, 0, 1) both; }
+.page-enter-tab-right { animation: tabInRight .34s cubic-bezier(.2, 0, 0, 1) both; }
+.page-enter-tab-left { animation: tabInLeft .34s cubic-bezier(.2, 0, 0, 1) both; }
+@keyframes tabInRight { from { opacity: 0; transform: translateX(18px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes tabInLeft { from { opacity: 0; transform: translateX(-18px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* staggered list entrance: child elements get --i */
+.stagger > * { animation: fadeUp .45s cubic-bezier(.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* skeleton */
+.skeleton {
+  background: linear-gradient(90deg, var(--sc) 25%, var(--shimmer) 37%, var(--sc) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: 12px;
+}
+
+/* press feedback + ripple */
+.pressable { position: relative; overflow: hidden; transition: transform 120ms ease-out, background-color 120ms ease-out, color 120ms; }
+.pressable:active { transform: scale(.97); }
+.ripple-ink { position: absolute; border-radius: 9999px; transform: scale(0); background: currentColor; opacity: .18; animation: ripple .55s ease-out forwards; pointer-events: none; }
+
+/* cards */
+.card { transition: transform 200ms cubic-bezier(.2, 0, 0, 1), box-shadow 200ms; }
+.card:active { transform: scale(.985); }
+.img-zoom { transition: transform 600ms cubic-bezier(.2, 0, 0, 1); }
+.card:active .img-zoom { transform: scale(1.04); }
+img.lazy { opacity: 0; transition: opacity .4s ease-out; }
+img.lazy.loaded { opacity: 1; }
+
+/* bottom nav: iOS 26 "Liquid Glass" — suzuvchi tiniq shisha panel + prujinali linza (www/js/glassnav.js).
+   Rang yo'q: shisha orqasidagi kontentni ko'rsatadi, faqat yorug'lik qirralari va yengil xiralik. */
+.glass-dock {
+  position: fixed; left: 50%; bottom: 0; z-index: 30; width: 100%; max-width: 28rem;
+  transform: translateX(-50%);
+  padding: 0 14px calc(12px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.glass-bar {
+  --nav-ink: rgba(27, 28, 26, .62);
+  --nav-ink-on: #111210;
+  --glass-tint: rgba(255, 255, 255, .16);
+  --rim-hi: rgba(255, 255, 255, .95);
+  --rim-lo: rgba(255, 255, 255, .35);
+  position: relative; isolation: isolate; pointer-events: auto; touch-action: none;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  padding: 5px; border-radius: 9999px;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(5px) saturate(190%) brightness(1.06);
+  backdrop-filter: blur(5px) saturate(190%) brightness(1.06);
+  box-shadow:
+    0 14px 36px -14px rgba(0, 0, 0, .35),
+    0 2px 8px -3px rgba(0, 0, 0, .16),
+    inset 0 0 0 .5px rgba(255, 255, 255, .35),
+    inset 1.5px 1.5px 1px -1px var(--rim-hi),
+    inset -1.5px -1.5px 1px -1px var(--rim-lo),
+    inset 0 0 18px rgba(255, 255, 255, .08);
+}
+/* shishaning qirrasidagi sinish (refraction): yuqori-chap va pastki-o'ng qirralar yorishadi */
+.glass-bar::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .08) 35%, rgba(255, 255, 255, .04) 65%, rgba(255, 255, 255, .55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* yuqoridan tushadigan yengil yaltirash */
+.glass-bar::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .08) 100%);
+}
+.dark .glass-bar {
+  --nav-ink: rgba(255, 255, 255, .66);
+  --nav-ink-on: #ffffff;
+  --glass-tint: rgba(18, 18, 18, .16);
+  --rim-hi: rgba(255, 255, 255, .55);
+  --rim-lo: rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(5px) saturate(180%) brightness(.92);
+  backdrop-filter: blur(5px) saturate(180%) brightness(.92);
+  box-shadow:
+    0 16px 38px -14px rgba(0, 0, 0, .75),
+    0 2px 8px -3px rgba(0, 0, 0, .45),
+    inset 0 0 0 .5px rgba(255, 255, 255, .14),
+    inset 1.5px 1.5px 1px -1px var(--rim-hi),
+    inset -1.5px -1.5px 1px -1px var(--rim-lo),
+    inset 0 0 18px rgba(255, 255, 255, .05);
+}
+.dark .glass-bar::before { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .05) 35%, rgba(255, 255, 255, .03) 65%, rgba(255, 255, 255, .3)); }
+.dark .glass-bar::after { background: linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 45%); }
+
+/* linza: tanlangan tab ostidagi tiniq shisha tomchi (rangsiz) */
+.glass-lens {
+  position: absolute; top: 5px; bottom: 5px; left: 0; z-index: 0; border-radius: 9999px;
+  transform-origin: center; will-change: transform;
+  background: rgba(118, 118, 128, .14);
+  -webkit-backdrop-filter: blur(2px) saturate(160%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(160%) brightness(1.1);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .55),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .95),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .45),
+    inset 0 0 10px rgba(255, 255, 255, .18),
+    0 4px 14px -6px rgba(0, 0, 0, .28);
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+.dark .glass-lens {
+  background: rgba(255, 255, 255, .13);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .22),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .6),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .22),
+    inset 0 0 10px rgba(255, 255, 255, .08),
+    0 4px 16px -6px rgba(0, 0, 0, .6);
+}
+/* bosib turilganda / harakatda: linza ko'tarilib, deyarli shaffof lupa bo'ladi */
+.glass-lens.lifted, .glass-lens.moving {
+  background: rgba(118, 118, 128, .08);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .6),
+    inset 2px 2px 1px -1px rgba(255, 255, 255, 1),
+    inset -2px -2px 1px -1px rgba(255, 255, 255, .55),
+    inset 0 0 14px rgba(255, 255, 255, .22),
+    0 10px 26px -8px rgba(0, 0, 0, .35);
+}
+.dark .glass-lens.lifted, .dark .glass-lens.moving {
+  background: rgba(255, 255, 255, .07);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .3),
+    inset 2px 2px 1px -1px rgba(255, 255, 255, .75),
+    inset -2px -2px 1px -1px rgba(255, 255, 255, .3),
+    inset 0 0 14px rgba(255, 255, 255, .12),
+    0 10px 28px -8px rgba(0, 0, 0, .7);
+}
+
+.nav-btn { position: relative; z-index: 1; color: var(--nav-ink); transition: color 200ms ease; text-shadow: 0 0 8px rgba(0, 0, 0, .0); }
+.dark .nav-btn { text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.nav-btn .nav-ic { transition: transform 380ms cubic-bezier(.34, 1.56, .64, 1); }
+.nav-btn .nav-label { transition: opacity 200ms ease; }
+.nav-btn.is-active, .nav-btn.under-lens { color: var(--nav-ink-on); }
+.nav-btn.is-active .nav-label, .nav-btn.under-lens .nav-label { font-weight: 600; }
+/* linza yo'lda: faqat uning ostidagi tab yorishadi */
+.glass-bar.tracking .nav-btn, .glass-bar.tracking .nav-label { transition: none; }
+.glass-bar.tracking .nav-btn.is-active:not(.under-lens) { color: var(--nav-ink); }
+.glass-bar.tracking .nav-btn.is-active:not(.under-lens) .nav-label { font-weight: inherit; }
+.glass-bar.pressing .nav-btn.under-lens .nav-ic { transform: scale(1.14); }
+.nav-btn.nav-pop .nav-ic { animation: navIconPop 520ms cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes navIconPop { 0% { transform: scale(.94); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* header'dagi dumaloq tugmalar: kichik shisha tugmalar, bosilganda iOS 26 kabi kattalashib "ko'tariladi" */
+.glass-btn {
+  position: relative; isolation: isolate;
+  background: rgba(255, 255, 255, .28);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .5),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .95),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .4),
+    0 4px 12px -6px rgba(0, 0, 0, .25);
+  transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1), background 200ms ease, box-shadow 200ms ease;
+}
+.dark .glass-btn {
+  background: rgba(255, 255, 255, .08);
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .16),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .5),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .18),
+    0 4px 14px -6px rgba(0, 0, 0, .6);
+}
+.glass-btn:active { transform: scale(1.14); transition-duration: 180ms; background: rgba(255, 255, 255, .16); }
+.dark .glass-btn:active { background: rgba(255, 255, 255, .14); }
+
+/* segmented tabs sliding indicator */
+.seg { position: relative; }
+.seg-indicator { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px); border-radius: 12px; transition: transform 300ms cubic-bezier(.3, 1.2, .5, 1); }
+.seg[data-active="1"] .seg-indicator { transform: translateX(calc(100% + 4px)); }
+.seg button { position: relative; z-index: 1; transition: color 200ms; }
+
+/* bottom sheet */
+.sheet-backdrop { transition: opacity 240ms ease-out; opacity: 0; }
+.sheet-backdrop.open { opacity: 1; }
+.sheet { transform: translateY(100%); transition: transform 320ms cubic-bezier(.2, 0, 0, 1); }
+.sheet-backdrop.open .sheet { transform: none; }
+
+/* toast */
+.toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); z-index: 100; animation: toastIn .3s cubic-bezier(.2, 0, 0, 1) both; }
+.toast.out { animation: toastOut .25s ease-in forwards; }
+
+/* progress bar */
+.bar-fill { transform-origin: left; animation: barGrow .9s cubic-bezier(.2, 0, 0, 1) both; animation-delay: .2s; }
+
+/* splash: styles live inline in www/index.html (critical CSS, paints before app.css) */
+.sparkle { position: absolute; animation: sparkle 2.4s ease-in-out infinite; color: var(--brand-orange); }
+
+/* animated gradient hero */
+.hero-grad { background: linear-gradient(120deg, var(--primary), var(--secondary), var(--brand-pink), var(--primary)); background-size: 300% 300%; animation: gradientMove 8s ease infinite; }
+
+/* chat bubbles */
+.bubble-in { animation: scaleIn .28s cubic-bezier(.2, 0, 0, 1) both; transform-origin: bottom left; }
+.bubble-out { animation: scaleIn .28s cubic-bezier(.2, 0, 0, 1) both; transform-origin: bottom right; }
+
+/* pull to refresh */
+.ptr { height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; transition: height 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

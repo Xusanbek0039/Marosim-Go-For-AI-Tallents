@@ -15,7 +15,9 @@ PHONE = "+998935551122"
 
 
 @pytest.fixture(autouse=True)
-def outbox():
+def outbox(settings):
+    # The SMS step is switched off until a gateway is wired; these tests cover it switched on.
+    settings.PROVIDER_SIGNUP_SMS_REQUIRED = True
     LocmemSmsProvider.outbox.clear()
     yield LocmemSmsProvider.outbox
     LocmemSmsProvider.outbox.clear()
@@ -116,3 +118,23 @@ def test_no_sms_gateway_in_production_answers_503(anon, outbox):
     assert res.status_code == 503
     assert outbox == []
     assert not PhoneOtp.objects.exists()
+
+
+@pytest.mark.django_db
+def test_without_sms_the_account_opens_with_or_without_a_business(anon, outbox, settings):
+    settings.PROVIDER_SIGNUP_SMS_REQUIRED = False  # the current default
+    partner = anon.post(REGISTER, {k: v for k, v in body("").items() if k not in ("code", "business_name")})
+    assert partner.status_code == 201, partner.data
+    assert partner.data["provider"] is None  # joins a team later with its 6-digit ID
+    user = User.objects.get(phone_number=PHONE)
+    assert user.role == Role.SERVICE_PROVIDER and not user.is_phone_verified
+    assert not ServiceProvider.objects.exists()
+    assert outbox == []
+
+    leader = anon.post(REGISTER, {**body("123456"), "phone_number": "+998935551133"})
+    assert leader.status_code == 201, leader.data
+    provider = ServiceProvider.objects.get(pk=leader.data["provider"]["id"])
+    assert len(provider.join_code) == 6 and 100000 <= int(provider.join_code) <= 999999
+    # a business needs its direction and region
+    incomplete = anon.post(REGISTER, {**body("123456"), "phone_number": "+998935551144", "category": "", "region": ""})
+    assert incomplete.status_code == 400

@@ -160,6 +160,7 @@ REST_FRAMEWORK = {
         "media_upload": env.str("THROTTLE_MEDIA_UPLOAD", default="600/hour"),
         "venue_member_add": env.str("THROTTLE_VENUE_MEMBER_ADD", default="30/hour"),
         "provider_member_add": env.str("THROTTLE_PROVIDER_MEMBER_ADD", default="30/hour"),
+        "provider_join_request": env.str("THROTTLE_PROVIDER_JOIN_REQUEST", default="20/hour"),
         "storage_connect": env.str("THROTTLE_STORAGE_CONNECT", default="20/hour"),
         "storage_callback": env.str("THROTTLE_STORAGE_CALLBACK", default="30/hour"),
         "token_refresh": env.str("THROTTLE_REFRESH", default="30/min"),
@@ -393,6 +394,9 @@ OTP_TTL_SECONDS = env.int("OTP_TTL_SECONDS", default=300)
 OTP_RESEND_SECONDS = env.int("OTP_RESEND_SECONDS", default=60)
 OTP_MAX_PER_HOUR = env.int("OTP_MAX_PER_HOUR", default=5)
 OTP_MAX_ATTEMPTS = env.int("OTP_MAX_ATTEMPTS", default=5)
+#: Service-provider sign-up asks for the SMS code. Off until an SMS gateway is wired (user decision 2026-12-13):
+#: accounts are then created without it and their phone stays unverified.
+PROVIDER_SIGNUP_SMS_REQUIRED = env.bool("PROVIDER_SIGNUP_SMS_REQUIRED", default=False)
 
 # -------------------------------------------------------------------- ceremonies
 # Accepting a ceremony invitation proves ownership of the invited phone number only if the

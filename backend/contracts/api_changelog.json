@@ -2324,6 +2324,65 @@
         "POST /api/v1/service-provider/providers/",
         "POST /api/v1/service-provider/providers/{id}/packages/"
       ]
+    },
+    {
+      "revision": 38,
+      "date": "2026-12-13",
+      "note": "Kortej guruhlari: har bir xizmatning 6 xonali ID raqami (join_code), ID orqali guruhga qo'shilish so'rovi, egasi qabul / rad etadi, ID yangilash, boshqaruvni o'tkazish, guruhdan chiqish. Ro'yxatdan o'tishda SMS kod vaqtincha o'chirilgan (PROVIDER_SIGNUP_SMS_REQUIRED), biznes ixtiyoriy.",
+      "added": [
+        "GET /api/v1/service-provider/join-requests/",
+        "GET /api/v1/service-provider/providers/{id}/join-requests/",
+        "POST /api/v1/service-provider/join-requests/",
+        "POST /api/v1/service-provider/join-requests/{id}/cancel/",
+        "POST /api/v1/service-provider/providers/{id}/join-code/",
+        "POST /api/v1/service-provider/providers/{id}/join-requests/{request_id}/approve/",
+        "POST /api/v1/service-provider/providers/{id}/join-requests/{request_id}/reject/",
+        "POST /api/v1/service-provider/providers/{id}/leave/",
+        "POST /api/v1/service-provider/providers/{id}/transfer-ownership/"
+      ],
+      "removed": [],
+      "changed": {
+        "GET /api/v1/admin/services/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/services/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/services/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/service-provider/providers/{id}/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/services/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/auth/service-provider/register/": [
+          "conditions",
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/providers/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "GET /api/v1/admin/services/",
+        "GET /api/v1/admin/services/{id}/",
+        "GET /api/v1/service-provider/providers/",
+        "GET /api/v1/service-provider/providers/{id}/",
+        "PATCH /api/v1/admin/services/{id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/",
+        "POST /api/v1/admin/services/",
+        "POST /api/v1/auth/service-provider/register/",
+        "POST /api/v1/service-provider/providers/"
+      ]
     }
   ]
 }

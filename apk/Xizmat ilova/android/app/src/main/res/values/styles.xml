@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+    </style>
+
+
+    <!-- Tizim ekrani (Android 12+ uni o'chirib bo'lmaydi): logosiz, MG loader foni va pulslanuvchi loading nuqtalari. MainActivity uni
+         www/index.html dagi loader birinchi kadrini chizguncha ushlab turadi, shuning uchun ikonka bosilganda
+         ko'zga darhol loading ekrani ko'rinadi. Ranglar tools/mg-loader dagi fon rangi bilan bir xil. -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:windowBackground">@color/mg_loader_bg</item>
+        <item name="windowSplashScreenBackground">@color/mg_loader_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/mgl_dots_light</item>
+        <item name="windowSplashScreenAnimationDuration">1000</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.Dark">
+        <item name="android:windowBackground">@color/mg_loader_bg_dark</item>
+        <item name="windowSplashScreenBackground">@color/mg_loader_bg_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/mgl_dots_dark</item>
+    </style>
+</resources>

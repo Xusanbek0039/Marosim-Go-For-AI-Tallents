@@ -13,6 +13,7 @@ from .models import (
     KortejCar,
     MembershipRole,
     ProviderImage,
+    ProviderJoinRequest,
     ProviderMembership,
     PublicationStatus,
     ServiceBooking,
@@ -197,6 +198,7 @@ class OwnerProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
             "category",
             "extra_category",
             "categories",
+            "join_code",
             "description",
             "address",
             "region",
@@ -216,7 +218,15 @@ class OwnerProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "currency", "is_active", "publication_status", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "join_code",
+            "currency",
+            "is_active",
+            "publication_status",
+            "created_at",
+            "updated_at",
+        ]
         extra_kwargs = {
             "description": {"required": False, "allow_blank": True},
             "address": {"required": False, "allow_blank": True},
@@ -335,6 +345,62 @@ class ProviderMemberCreateSerializer(serializers.Serializer):
 class ProviderMemberUpdateSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=MembershipRole.choices, required=False)
     is_active = serializers.BooleanField(required=False)
+
+
+# ---------------------------------------------------- join requests / leadership
+class JoinRequestCreateSerializer(serializers.Serializer):
+    code = serializers.RegexField(r"^\d{6}$", help_text="Guruhning 6 xonali ID raqami.")
+
+
+class _JoinProviderSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    category = serializers.ChoiceField(choices=ServiceCategory.choices)
+
+
+class MyJoinRequestSerializer(serializers.ModelSerializer):
+    """A request as its author sees it."""
+
+    provider = _JoinProviderSerializer(read_only=True)
+
+    class Meta:
+        model = ProviderJoinRequest
+        fields = ["id", "provider", "status", "role", "decided_at", "created_at"]
+        read_only_fields = fields
+
+
+class ProviderJoinRequestSerializer(serializers.ModelSerializer):
+    """A request as the team's OWNER sees it."""
+
+    user = ProviderMemberUserSerializer(read_only=True)
+
+    class Meta:
+        model = ProviderJoinRequest
+        fields = ["id", "user", "status", "role", "decided_at", "created_at"]
+        read_only_fields = fields
+
+
+class JoinRequestApproveSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(
+        choices=[(r, label) for r, label in MembershipRole.choices if r != MembershipRole.OWNER],
+        required=False,
+        default=MembershipRole.VIEWER,
+        help_text="Qo'shilgan a'zoning roli (standart: VIEWER).",
+    )
+
+
+class JoinCodeSerializer(serializers.Serializer):
+    join_code = serializers.CharField()
+
+
+class TransferOwnershipSerializer(serializers.Serializer):
+    membership_id = serializers.UUIDField(help_text="Boshqaruv o'tkaziladigan faol a'zoning membership id'si.")
+    my_new_role = serializers.ChoiceField(
+        choices=[(MembershipRole.MANAGER, "Menejer"), (MembershipRole.VIEWER, "Kuzatuvchi")],
+        required=False,
+        default=MembershipRole.MANAGER,
+        help_text="O'tkazgandan keyin sizning rolingiz.",
+    )
 
 
 # ------------------------------------------------------------- admin panel

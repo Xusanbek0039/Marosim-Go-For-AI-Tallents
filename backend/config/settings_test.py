@@ -26,6 +26,7 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "login": "10000/min",
     "register": "10000/min",
     "otp": "10000/min",
+    "provider_join_request": "10000/min",
     "storage_connect": "10000/min",
     "ceremony_invite": "10000/min",
     "invitation_respond": "10000/min",

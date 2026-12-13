@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tizim ekranidagi loading nuqtalari (tools/mg-loader dagi .mgl-dots bilan bir xil rang va o'lcham).
+     www/index.html dagi loader shu nuqtalardan davom etadi. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+        <group android:name="d0" android:pivotX="124" android:pivotY="144" android:scaleX="0.7" android:scaleY="0.7">
+            <path android:name="p0" android:fillColor="#640023" android:fillAlpha="0.4"
+                android:pathData="M119.5,144a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0"/>
+        </group>
+        <group android:name="d1" android:pivotX="144" android:pivotY="144" android:scaleX="0.7" android:scaleY="0.7">
+            <path android:name="p1" android:fillColor="#8E2A3A" android:fillAlpha="0.4"
+                android:pathData="M139.5,144a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0"/>
+        </group>
+        <group android:name="d2" android:pivotX="164" android:pivotY="144" android:scaleX="0.7" android:scaleY="0.7">
+            <path android:name="p2" android:fillColor="#9B4500" android:fillAlpha="0.4"
+                android:pathData="M159.5,144a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0"/>
+        </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="d0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.7" android:valueTo="1.15" android:duration="400"
+                    android:startOffset="0" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"/>
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.7" android:valueTo="1.15" android:duration="400"
+                    android:startOffset="0" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="p0">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.4" android:valueTo="1" android:duration="400"
+                android:startOffset="0" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:interpolator="@android:interpolator/accelerate_decelerate"/>
+        </aapt:attr>
+    </target>
+    <target android:name="d1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.7" android:valueTo="1.15" android:duration="400"
+                    android:startOffset="160" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"/>
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.7" android:valueTo="1.15" android:duration="400"
+                    android:startOffset="160" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="p1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.4" android:valueTo="1" android:duration="400"
+                android:startOffset="160" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:interpolator="@android:interpolator/accelerate_decelerate"/>
+        </aapt:attr>
+    </target>
+    <target android:name="d2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.7" android:valueTo="1.15" android:duration="400"
+                    android:startOffset="320" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"/>
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.7" android:valueTo="1.15" android:duration="400"
+                    android:startOffset="320" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="p2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.4" android:valueTo="1" android:duration="400"
+                android:startOffset="320" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:interpolator="@android:interpolator/accelerate_decelerate"/>
+        </aapt:attr>
+    </target>
+</animated-vector>

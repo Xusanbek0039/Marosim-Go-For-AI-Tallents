@@ -11,14 +11,14 @@ from django.db import transaction
 from apps.backup.models import NotificationKind
 from apps.backup.services import notify
 
-from .models import ProviderMembership, ServiceBooking
+from .models import JoinRequestStatus, MembershipRole, ProviderJoinRequest, ProviderMembership, ServiceBooking
 
 
-def _members(provider_id):
+def _members(provider_id, **only):
     return [
         m.user
         for m in ProviderMembership.objects.filter(
-            provider_id=provider_id, is_active=True, user__is_active=True, user__deleted_at__isnull=True
+            provider_id=provider_id, is_active=True, user__is_active=True, user__deleted_at__isnull=True, **only
         ).select_related("user")
     ]
 
@@ -52,5 +52,51 @@ def booking_cancelled_by_requester(booking: ServiceBooking) -> None:
     def run():
         body = f"{booking.contact_name or 'Mijoz'} {_when(booking)} sanasidagi buyurtmani bekor qildi."
         _send(booking, "cancelled", f"Buyurtma bekor qilindi: {booking.provider.name}", body)
+
+    transaction.on_commit(run)
+
+
+# ------------------------------------------------------------- team membership
+def join_requested(join: ProviderJoinRequest) -> None:
+    def run():
+        who = join.user.full_name or join.user.phone_number or "Foydalanuvchi"
+        for owner in _members(join.provider_id, role=MembershipRole.OWNER):
+            notify(
+                owner,
+                NotificationKind.INFO,
+                f"Guruhga qo'shilish so'rovi: {join.provider.name}",
+                f"{who} guruhingizga qo'shilmoqchi.",
+                link=f"/providers/{join.provider_id}?tab=members",
+                key=f"svc-join:{join.pk}:requested",
+            )
+
+    transaction.on_commit(run)
+
+
+def join_decided(join: ProviderJoinRequest) -> None:
+    approved = join.status == JoinRequestStatus.APPROVED
+
+    def run():
+        notify(
+            join.user,
+            NotificationKind.INFO,
+            f"{join.provider.name}: so'rovingiz {'qabul qilindi' if approved else 'rad etildi'}",
+            "Endi guruh buyurtmalarini ko'ra olasiz." if approved else "",
+            link=f"/providers/{join.provider_id}" if approved else "",
+            key=f"svc-join:{join.pk}:decided",
+        )
+
+    transaction.on_commit(run)
+
+
+def ownership_transferred(provider, new_owner) -> None:
+    def run():
+        notify(
+            new_owner,
+            NotificationKind.INFO,
+            f"Siz endi «{provider.name}» guruhining boshqaruvchisisiz",
+            "Guruh boshqaruvi sizga o'tkazildi.",
+            link=f"/providers/{provider.pk}",
+        )
 
     transaction.on_commit(run)

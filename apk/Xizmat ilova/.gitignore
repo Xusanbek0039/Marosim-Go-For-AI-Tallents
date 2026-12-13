@@ -1,0 +1,4 @@
+# Faqat kutubxonalar va maxfiy sozlamalar git ga tushmaydi
+node_modules/
+.env
+.env.*

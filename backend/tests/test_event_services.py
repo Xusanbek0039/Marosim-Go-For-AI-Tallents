@@ -494,3 +494,113 @@ def test_decorator_offers_wedding_and_birthday_decor(provider_owner, make_user, 
     assert client.patch(f"{CABINET}{both.pk}/", {"extra_category": ""}, format="json").data["categories"] == [
         "HOME_DECOR"
     ]
+
+
+# ------------------------------------------------- team ID, join requests, leadership
+JOIN = "/api/v1/service-provider/join-requests/"
+
+
+@pytest.mark.django_db
+def test_join_codes_are_six_digit_unique_and_renewable(provider_owner, make_user, make_provider, client_for):
+    providers = [make_provider(provider_owner) for _ in range(30)]
+    codes = [p.join_code for p in providers]
+    assert len(set(codes)) == 30
+    assert all(len(c) == 6 and c.isdigit() and c[0] != "0" for c in codes)
+    client = client_for(provider_owner)
+    first = providers[0]
+    assert client.get(f"{CABINET}{first.pk}/").data["join_code"] == first.join_code
+    renewed = client.post(f"{CABINET}{first.pk}/join-code/")
+    assert renewed.status_code == 200 and renewed.data["join_code"] != first.join_code
+    # the old ID stops working at once
+    partner = client_for(make_user(Role.SERVICE_PROVIDER))
+    assert partner.post(JOIN, {"code": first.join_code}).status_code == 400
+    assert partner.post(JOIN, {"code": renewed.data["join_code"]}).status_code == 201
+    # a VIEWER cannot renew the ID; strangers do not even see the team
+    viewer = make_user(Role.SERVICE_PROVIDER)
+    services.add_member(None, first, viewer, MembershipRole.VIEWER)
+    assert client_for(viewer).post(f"{CABINET}{first.pk}/join-code/").status_code == 403
+
+
+@pytest.mark.django_db
+def test_partner_joins_a_kortej_by_its_id_and_the_leader_decides(
+    provider_owner, make_user, make_provider, client_for, django_capture_on_commit_callbacks
+):
+    team = make_provider(provider_owner)
+    partner_user = make_user(Role.SERVICE_PROVIDER)
+    partner = client_for(partner_user)
+    leader = client_for(provider_owner)
+
+    for bad in ("000000", "12345", "abcdef"):
+        assert partner.post(JOIN, {"code": bad}).status_code == 400
+    with django_capture_on_commit_callbacks(execute=True):
+        sent = partner.post(JOIN, {"code": team.join_code})
+    assert sent.status_code == 201, sent.data
+    assert sent.data["provider"]["name"] == team.name and sent.data["status"] == "PENDING"
+    assert partner.post(JOIN, {"code": team.join_code}).status_code == 400  # one open request per team
+    assert leader.get(NOTIFICATIONS).data[0]["title"].startswith("Guruhga qo'shilish so'rovi")
+    # the partner does not see the team yet
+    assert partner.get(f"{CABINET}{team.pk}/").status_code == 404
+
+    pending = leader.get(f"{CABINET}{team.pk}/join-requests/").data
+    assert [r["user"]["id"] for r in pending] == [str(partner_user.pk)]
+    owner_only = leader.post(f"{CABINET}{team.pk}/join-requests/{sent.data['id']}/approve/", {"role": "OWNER"})
+    assert owner_only.status_code == 400
+    with django_capture_on_commit_callbacks(execute=True):
+        ok = leader.post(f"{CABINET}{team.pk}/join-requests/{sent.data['id']}/approve/", {})
+    assert ok.status_code == 200 and ok.data["status"] == "APPROVED" and ok.data["role"] == "VIEWER"
+    assert leader.post(f"{CABINET}{team.pk}/join-requests/{sent.data['id']}/approve/", {}).status_code == 400
+    assert partner.get(f"{CABINET}{team.pk}/").data["membership_role"] == "VIEWER"
+    assert "qabul qilindi" in partner.get(NOTIFICATIONS).data[0]["title"]
+    assert partner.post(JOIN, {"code": team.join_code}).status_code == 400  # already a member
+
+    # rejection, cancellation, and the open-request limit
+    other = client_for(make_user(Role.SERVICE_PROVIDER))
+    r1 = other.post(JOIN, {"code": team.join_code}).data
+    assert leader.post(f"{CABINET}{team.pk}/join-requests/{r1['id']}/reject/").data["status"] == "REJECTED"
+    r2 = other.post(JOIN, {"code": team.join_code}).data  # may ask again after a rejection
+    assert other.post(f"{JOIN}{r2['id']}/cancel/").data["status"] == "CANCELLED"
+    extra_teams = [make_provider(make_user(Role.SERVICE_PROVIDER)) for _ in range(4)]
+    answers = [other.post(JOIN, {"code": t.join_code}).status_code for t in extra_teams]
+    assert answers == [201, 201, 201, 400]
+    # scope: nobody else's requests, other teams' requests invisible to this leader
+    assert partner.post(f"{JOIN}{r2['id']}/cancel/").status_code == 404
+    assert leader.post(f"{CABINET}{team.pk}/join-requests/{r2['id']}/approve/", {}).status_code == 400
+    foreign = other.get(JOIN).data[0]["id"]
+    assert leader.post(f"{CABINET}{team.pk}/join-requests/{foreign}/approve/", {}).status_code == 404
+    assert client_for(make_user(Role.USER)).post(JOIN, {"code": team.join_code}).status_code == 403
+
+    # a blocked team accepts no requests
+    team.is_active = False
+    team.save(update_fields=["is_active"])
+    newcomer = client_for(make_user(Role.SERVICE_PROVIDER))
+    assert newcomer.post(JOIN, {"code": team.join_code}).status_code == 400
+
+
+@pytest.mark.django_db
+def test_leadership_transfer_and_leaving(provider_owner, make_user, make_provider, client_for):
+    team = make_provider(provider_owner)
+    partner_user = make_user(Role.SERVICE_PROVIDER)
+    partner_m = services.add_member(None, team, partner_user, MembershipRole.VIEWER)
+    leader, partner = client_for(provider_owner), client_for(partner_user)
+
+    # the last OWNER cannot just leave; a VIEWER cannot hand over the team
+    assert leader.post(f"{CABINET}{team.pk}/leave/").status_code == 400
+    assert (
+        partner.post(f"{CABINET}{team.pk}/transfer-ownership/", {"membership_id": str(partner_m.pk)}).status_code == 403
+    )
+    stranger_team = make_provider(make_user(Role.SERVICE_PROVIDER))
+    stranger_m = stranger_team.memberships.get()
+    foreign = leader.post(f"{CABINET}{team.pk}/transfer-ownership/", {"membership_id": str(stranger_m.pk)})
+    assert foreign.status_code == 404
+
+    moved = leader.post(
+        f"{CABINET}{team.pk}/transfer-ownership/", {"membership_id": str(partner_m.pk), "my_new_role": "VIEWER"}
+    )
+    assert moved.status_code == 200, moved.data
+    roles = {row["user"]["id"]: row["role"] for row in moved.data}
+    assert roles == {str(partner_user.pk): "OWNER", str(provider_owner.pk): "VIEWER"}
+    assert partner.get(f"{CABINET}{team.pk}/").data["membership_role"] == "OWNER"
+    # the old leader may now leave; the team keeps its owner
+    assert leader.post(f"{CABINET}{team.pk}/leave/").status_code == 204
+    assert leader.get(f"{CABINET}{team.pk}/").status_code == 404
+    assert ProviderMembership.objects.filter(provider=team, role="OWNER", is_active=True).count() == 1
