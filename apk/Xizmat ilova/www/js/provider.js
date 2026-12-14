@@ -143,6 +143,8 @@ export const bookingPhone = (b) => b.contact_phone || b.requester?.phone_number 
 export function bookingWhat(b) {
   const parts = [];
   if (b.package) parts.push(b.package.name);
+  if (b.cars_needed) parts.push(`${b.cars_needed} ta mashina`);
+  if (b.required_features?.length) parts.push(b.required_features.map((f) => FEATURES[f]?.[0] || f).join(", "));
   if (b.cars?.length) parts.push(b.cars.map((c) => `${c.brand} ${c.model}`).join(", "));
   return parts.join(" · ") || "Xizmat";
 }

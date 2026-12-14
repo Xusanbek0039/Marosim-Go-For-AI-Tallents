@@ -30,6 +30,8 @@ export async function render(ctx) {
   if (!kortej) tab = "packages";
   else tab = tab || "cars";
   const manage = can(p, "MANAGE_PACKAGES");
+  // Kortejda har bir a'zo o'z mashinasini qo'shadi; paketlarni faqat boshliq boshqaradi.
+  const canAdd = () => (tab === "cars" ? can(p, "VIEW") && p.is_active !== false : manage);
 
   const draw = async () => {
     let rows;
@@ -48,9 +50,9 @@ export async function render(ctx) {
       <div class="flex items-end justify-between gap-gutter-sm">
         <div class="flex flex-col gap-gutter-xs">
           <h1 class="font-headline text-headline-lg">${tab === "cars" ? "Mashinalar" : "Paketlar"}</h1>
-          <p class="font-body text-body-sm text-light-outline">${tab === "cars" ? "Har bir mashina va undagi imkoniyatlar (sirena, migalka…)" : "Mijozlar tanlaydigan tayyor to'plamlar"}</p>
+          <p class="font-body text-body-sm text-light-outline">${tab === "cars" ? "Har bir a'zo o'z mashinasini qo'shadi: rusumi, rasmi va imkoniyatlari (sirena, migalka…)" : "Mijozlar tanlaydigan tayyor to'plamlar"}</p>
         </div>
-        ${manage ? html`<button id="add" class="pressable w-11 h-11 rounded-full grad text-light-on-primary inline-flex items-center justify-center shadow-lg" aria-label="Qo'shish">${icon("add", "text-title-lg")}</button>` : ""}
+        ${canAdd() ? html`<button id="add" class="pressable w-11 h-11 rounded-full grad text-light-on-primary inline-flex items-center justify-center shadow-lg" aria-label="Qo'shish">${icon("add", "text-title-lg")}</button>` : ""}
       </div>
       ${kortej ? html`<div class="grid grid-cols-2 gap-gutter-xs p-1 rounded-lg bg-light-surface-container">
         ${[["cars", "Mashinalar", "directions_car"], ["packages", "Paketlar", "redeem"]].map(([k, l, ic]) => html`<button data-tab="${k}" class="pressable py-gutter-sm rounded-md font-label text-label-lg flex items-center justify-center gap-1 ${k === tab ? "bg-light-surface-container-lowest shadow" : "text-light-outline"}">${icon(ic, "text-title-sm", k === tab)} ${l}</button>`)}
@@ -59,9 +61,9 @@ export async function render(ctx) {
         ${[["", "Hammasi"], ...p.categories.map((c) => [c, CATEGORIES[c].label])].map(([k, l]) => html`<button data-kind="${k}" class="pressable shrink-0 px-gutter-md py-gutter-xs rounded-full border font-label text-label-lg ${k === kindFilter ? "bg-light-on-surface text-light-surface border-light-on-surface" : "bg-light-surface-container-lowest border-light-outline-variant"}">${l}</button>`)}
       </div>` : ""}
       <div id="list">${shown.length
-        ? html`<div class="flex flex-col gap-gutter-md">${shown.map((x) => (tab === "cars" ? carCard(x, manage) : packageCard(x, p, manage)))}</div>`
+        ? html`<div class="flex flex-col gap-gutter-md">${shown.map((x) => (tab === "cars" ? carCard(x) : packageCard(x, p, manage)))}</div>`
         : emptyState(tab === "cars" ? "directions_car" : "redeem", tab === "cars" ? "Mashina qo'shilmagan" : "Paket yo'q",
-          tab === "cars" ? "Guruhdagi har bir mashinani qo'shing: mijoz aynan qaysi mashinalarni xohlashini tanlaydi." : "Paket qo'shing: nomi, narxi va ichiga nimalar kirishi.")}</div>`);
+          tab === "cars" ? "O'z mashinangizni qo'shing: mijoz nechta mashina va qanday imkoniyatlar kerakligini belgilaydi, guruh esa qaysi mashinalar chiqishini hal qiladi." : "Paket qo'shing: nomi, narxi va ichiga nimalar kirishi.")}</div>`);
     stagger(view.querySelector("#list > div"));
     view.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; draw(); }));
     view.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => { kindFilter = b.dataset.kind; draw(); }));
@@ -74,7 +76,8 @@ export async function render(ctx) {
   draw();
 }
 
-function carCard(c, manage) {
+function carCard(c) {
+  const manage = c.can_edit;
   return html`<article class="card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden ${c.is_active ? "" : "opacity-60"}">
     <div class="relative h-40 bg-light-surface-container">${img(c.image, `${c.brand} ${c.model}`, "w-full h-full object-cover img-zoom")}
       <span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-[2px] rounded-full bg-black/55 text-white font-label text-label-sm">${formatMoney(c.hourly_price)} / soat</span>
@@ -83,7 +86,8 @@ function carCard(c, manage) {
     <div class="p-gutter-md flex flex-col gap-gutter-xs">
       <div class="flex items-start justify-between gap-gutter-sm">
         <div class="min-w-0"><p class="font-title text-title-md truncate">${c.brand} ${c.model}</p>
-          <p class="font-body text-body-sm text-light-outline">${[c.color, c.year, c.seats ? `${c.seats} o'rin` : "", `kamida ${c.min_hours} soat`, c.with_driver ? "haydovchi bilan" : ""].filter(Boolean).join(" · ")}</p></div>
+          <p class="font-body text-body-sm text-light-outline">${[c.color, c.year, c.seats ? `${c.seats} o'rin` : "", `kamida ${c.min_hours} soat`, c.with_driver ? "haydovchi bilan" : ""].filter(Boolean).join(" · ")}</p>
+          ${c.owner_name ? html`<p class="font-label text-[12px] text-light-on-surface-variant flex items-center gap-1">${icon("person", "text-[14px]")} ${c.owner_name}</p>` : ""}</div>
         ${manage ? html`<button data-edit="${c.id}" aria-label="Tahrirlash" class="pressable w-9 h-9 rounded-full bg-light-surface-container border border-light-outline-variant flex items-center justify-center shrink-0">${icon("edit", "text-title-sm")}</button>` : ""}
       </div>
       ${featureChips(c.features, false)}
@@ -131,7 +135,7 @@ function editCar(p, c, done) {
     ${fileField("Mashina rasmi", c?.image)}
     <div class="grid grid-cols-2 gap-gutter-sm">
       ${field("brand", "Marka", 'placeholder="Chevrolet"', c?.brand || "")}
-      ${field("model", "Model", 'placeholder="Malibu 2"', c?.model || "")}
+      ${field("model", "Rusum (model)", 'placeholder="Malibu 2"', c?.model || "")}
       ${field("color", "Rangi", 'placeholder="Oq"', c?.color || "")}
       ${field("year", "Yili", 'type="number" inputmode="numeric" placeholder="2023"', c?.year || "")}
       ${field("seats", "O'rinlar", 'type="number" inputmode="numeric"', c?.seats || 4)}

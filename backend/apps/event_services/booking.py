@@ -28,6 +28,7 @@ from .models import (
     OPEN_STATUSES,
     BookingSource,
     BookingStatus,
+    CarFeature,
     PriceUnit,
     PublicationStatus,
     ServiceBooking,
@@ -216,6 +217,38 @@ def resolve_items(provider: ServiceProvider, package_id, car_ids, *, public: boo
     return package, cars
 
 
+def kortej_need(provider: ServiceProvider, cars_needed, required_features) -> list:
+    """Check a kortej order given as "N cars with these extras"; return the cars the quote is estimated on.
+
+    The couple does not pick cars: the group decides which of its cars ride. The group must have at
+    least ``cars_needed`` active cars, and every wanted extra must be on at least one of them.
+    """
+    features = list(dict.fromkeys(required_features or []))
+    if not cars_needed:
+        if features:
+            raise ValidationError({"cars_needed": ["Nechta mashina kerakligini kiriting."]})
+        return []
+    if provider.category != ServiceCategory.KORTEJ:
+        raise ValidationError({"cars_needed": ["Mashina soni faqat kortej xizmatida beriladi."]})
+    pool = list(public_cars(provider))
+    if cars_needed > len(pool):
+        raise ValidationError({"cars_needed": [f"Bu kortejda hozir {len(pool)} ta mashina bor."]})
+    have = {f for car in pool for f in (car.features or [])}
+    missing = [f for f in features if f not in have]
+    if missing:
+        labels = ", ".join(str(CarFeature(f).label) for f in missing)
+        raise ValidationError({"required_features": [f"Bu kortej mashinalarida yo'q: {labels}."]})
+    wanted = set(features)
+    pool.sort(key=lambda car: (-len(wanted & set(car.features or [])), car.hourly_price))
+    return pool[:cars_needed]
+
+
+def priced_cars(provider: ServiceProvider, cars, details) -> list:
+    """Cars a quote is counted on: the chosen ones, else the estimate for ``cars_needed``."""
+    estimate = kortej_need(provider, details.get("cars_needed"), details.get("required_features"))
+    return cars or estimate
+
+
 # ------------------------------------------------------------------ writes
 def _lock(provider: ServiceProvider) -> ServiceProvider:
     return ServiceProvider.objects.select_for_update().get(pk=provider.pk)
@@ -276,7 +309,8 @@ def request_booking(request, user, provider: ServiceProvider, date: datetime.dat
         raise ValidationError({"provider": ["Bu xizmat hozir buyurtma qabul qilmaydi."]})
     _check_date(date)
     package, cars = resolve_items(provider, details.get("package"), details.get("cars"), public=True)
-    _require_items(provider, package, cars)
+    counted = priced_cars(provider, cars, details)
+    _require_items(provider, package, counted)
     provider = _lock(provider)
     _ensure_capacity(provider, date, cars)
     if ServiceBooking.objects.filter(
@@ -288,10 +322,12 @@ def request_booking(request, user, provider: ServiceProvider, date: datetime.dat
     ).count()
     if open_count >= MAX_OPEN_REQUESTS_PER_USER:
         raise ValidationError({"date": [f"Bir vaqtda ko'pi bilan {MAX_OPEN_REQUESTS_PER_USER} ta ochiq so'rov."]})
-    hours = effective_hours(package, cars, details.get("hours"))
+    hours = effective_hours(package, counted, details.get("hours"))
     booking = ServiceBooking.objects.create(
         provider=provider,
         package=package,
+        cars_needed=details.get("cars_needed") or None,
+        required_features=list(dict.fromkeys(details.get("required_features") or [])),
         date=date,
         start_time=details.get("start_time"),
         hours=hours,
@@ -303,7 +339,7 @@ def request_booking(request, user, provider: ServiceProvider, date: datetime.dat
         contact_phone=details.get("contact_phone") or user.phone_number or "",
         address=details.get("address", ""),
         note=details.get("note", ""),
-        quoted_price=quote(package, cars, hours),
+        quoted_price=quote(package, counted, hours),
     )
     booking.cars.set(cars)
     record(request, AuditAction.CREATE, booking, changes={"provider": str(provider.pk), "date": date.isoformat()})
@@ -320,19 +356,24 @@ def provider_create_entry(
         raise ValidationError({"status": ["Faqat CONFIRMED yoki BLOCKED."]})
     _check_date(date, allow_past=True)
     provider = _lock(provider)
-    package, cars = (None, [])
+    package, cars, counted = (None, [], [])
     if status == BookingStatus.CONFIRMED:
         package, cars = resolve_items(provider, details.get("package"), details.get("cars"), public=False)
+        counted = priced_cars(provider, cars, details)
         _ensure_capacity(provider, date, cars)
     else:
         if ServiceBooking.objects.filter(provider=provider, date=date, status=BookingStatus.CONFIRMED).exists():
             raise ValidationError({"date": ["Bu kunda tasdiqlangan buyurtma bor — avval uni bekor qiling."]})
         if ServiceBooking.objects.filter(provider=provider, date=date, status=BookingStatus.BLOCKED).exists():
             raise DayFull("Bu kun allaqachon yopilgan.")
-    hours = effective_hours(package, cars, details.get("hours")) if status == BookingStatus.CONFIRMED else None
+    hours = effective_hours(package, counted, details.get("hours")) if status == BookingStatus.CONFIRMED else None
     booking = ServiceBooking(
         provider=provider,
         package=package,
+        cars_needed=(details.get("cars_needed") or None) if status == BookingStatus.CONFIRMED else None,
+        required_features=(
+            list(dict.fromkeys(details.get("required_features") or [])) if status == BookingStatus.CONFIRMED else []
+        ),
         date=date,
         start_time=details.get("start_time"),
         hours=hours,
@@ -343,7 +384,7 @@ def provider_create_entry(
         contact_phone=details.get("contact_phone", ""),
         address=details.get("address", ""),
         provider_note=details.get("provider_note", ""),
-        quoted_price=quote(package, cars, hours) if status == BookingStatus.CONFIRMED else None,
+        quoted_price=quote(package, counted, hours) if status == BookingStatus.CONFIRMED else None,
         decided_by=getattr(request, "user", None),
         decided_at=timezone.now(),
     )

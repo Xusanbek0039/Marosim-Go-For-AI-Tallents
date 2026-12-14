@@ -48,6 +48,7 @@ PROVIDER_AUDITED_FIELDS = [
 PACKAGE_AUDITED_FIELDS = ["provider", "name", "price", "price_unit", "min_hours", "is_active", "position", "category"]
 CAR_AUDITED_FIELDS = [
     "provider",
+    "owner",
     "brand",
     "model",
     "color",
@@ -105,6 +106,27 @@ def ensure_capability(user, provider: ServiceProvider, capability: str) -> None:
     if not provider.is_active and membership_of(user, provider) is not None:
         raise PermissionDenied("Xizmat administrator tomonidan bloklangan — o'zgartirish mumkin emas.")
     raise PermissionDenied("Bu xizmatdagi rolingiz bu amalga ruxsat bermaydi.")
+
+
+def can_manage_car(user, provider: ServiceProvider, car: KortejCar | None = None) -> bool:
+    """Every kortej group member adds and edits *their own* car; the leader (MANAGE_PACKAGES) — every car.
+
+    ``car=None`` asks whether ``user`` may add a car. A provider blocked by an admin leaves members only VIEW.
+    """
+    caps = capabilities_for(user, provider)
+    if Capability.MANAGE_PACKAGES in caps:
+        return True
+    if not provider.is_active or Capability.VIEW not in caps:
+        return False
+    return car is None or (car.owner_id is not None and car.owner_id == user.pk)
+
+
+def ensure_car_access(user, provider: ServiceProvider, car: KortejCar | None = None) -> None:
+    if can_manage_car(user, provider, car):
+        return
+    if car is not None and Capability.VIEW in capabilities_for(user, provider) and provider.is_active:
+        raise PermissionDenied("Faqat o'zingiz qo'shgan mashinani o'zgartira olasiz.")
+    ensure_capability(user, provider, Capability.MANAGE_PACKAGES)
 
 
 # -------------------------------------------------------------- write paths
@@ -231,7 +253,12 @@ def save_package(request, serializer, provider: ServiceProvider) -> ServicePacka
 def save_car(request, serializer, provider: ServiceProvider) -> KortejCar:
     if provider.category != ServiceCategory.KORTEJ:
         raise ValidationError({"category": ["Mashinalar faqat kortej xizmatlariga qo'shiladi."]})
-    kwargs = {"provider": provider} if serializer.instance is None else {}
+    kwargs = {}
+    if serializer.instance is None:
+        kwargs["provider"] = provider
+        user = getattr(request, "user", None)
+        if user is not None and user.is_authenticated and membership_of(user, provider) is not None:
+            kwargs["owner"] = user  # a member adds their own car; panel admins add an unowned one
     return _save_audited(request, serializer, CAR_AUDITED_FIELDS, **kwargs)
 
 

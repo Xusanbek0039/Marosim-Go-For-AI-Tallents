@@ -108,11 +108,15 @@ class CarFeaturesField(serializers.ListField):
 class KortejCarSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(required=False, allow_null=True)
     features = CarFeaturesField()
+    owner_name = serializers.SerializerMethodField(help_text="Mashina egasi (guruh a'zosi)")
+    can_edit = serializers.SerializerMethodField(help_text="Joriy foydalanuvchi bu mashinani tahrirlay oladimi")
 
     class Meta:
         model = KortejCar
         fields = [
             "id",
+            "owner_name",
+            "can_edit",
             "brand",
             "model",
             "color",
@@ -138,6 +142,14 @@ class KortejCarSerializer(serializers.ModelSerializer):
             "min_hours": {"min_value": 1, "max_value": 24},
             "position": {"max_value": 1000},
         }
+
+    def get_owner_name(self, car) -> str:
+        return car.owner.full_name if car.owner_id and car.owner else ""
+
+    def get_can_edit(self, car) -> bool:
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        return bool(user and user.is_authenticated and services.can_manage_car(user, car.provider, car))
 
     def validate_brand(self, value: str) -> str:
         value = _clean_text(value)
@@ -483,6 +495,8 @@ class ProviderBookingSerializer(serializers.ModelSerializer):
             "id",
             "package",
             "cars",
+            "cars_needed",
+            "required_features",
             "date",
             "start_time",
             "hours",
@@ -513,6 +527,8 @@ class ProviderBookingCreateSerializer(serializers.Serializer):
     )
     package = serializers.UUIDField(required=False, allow_null=True)
     cars = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=30)
+    cars_needed = serializers.IntegerField(min_value=1, max_value=60, required=False, allow_null=True)
+    required_features = CarFeaturesField()
     start_time = serializers.TimeField(required=False, allow_null=True)
     hours = serializers.IntegerField(min_value=1, max_value=24, required=False, allow_null=True)
     event_type = serializers.ChoiceField(choices=ServiceEventType.choices, required=False)
@@ -620,6 +636,8 @@ class ProviderAvailabilitySerializer(serializers.Serializer):
 class QuoteRequestSerializer(serializers.Serializer):
     package = serializers.UUIDField(required=False, allow_null=True)
     cars = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=30)
+    cars_needed = serializers.IntegerField(min_value=1, max_value=60, required=False, allow_null=True)
+    required_features = CarFeaturesField()
     hours = serializers.IntegerField(min_value=1, max_value=24, required=False, allow_null=True)
 
 
@@ -650,6 +668,8 @@ class MyServiceBookingSerializer(serializers.ModelSerializer):
             "provider",
             "package",
             "cars",
+            "cars_needed",
+            "required_features",
             "date",
             "start_time",
             "hours",
@@ -673,6 +693,11 @@ class MyServiceBookingCreateSerializer(serializers.Serializer):
     cars = serializers.ListField(
         child=serializers.UUIDField(), required=False, max_length=30, help_text="Faqat kortej: mashina id'lari."
     )
+    cars_needed = serializers.IntegerField(
+        min_value=1, max_value=60, required=False, allow_null=True,
+        help_text="Faqat kortej: nechta mashina kerak (qaysilari chiqishini guruh hal qiladi).",
+    )
+    required_features = CarFeaturesField(help_text="Faqat kortej: kerakli imkoniyatlar (SIREN, BEACON…).")
     start_time = serializers.TimeField(required=False, allow_null=True)
     hours = serializers.IntegerField(
         min_value=1, max_value=24, required=False, allow_null=True, help_text="Soatbay paket / mashinalar uchun."

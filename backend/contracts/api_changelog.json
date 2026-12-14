@@ -2383,6 +2383,139 @@
         "POST /api/v1/auth/service-provider/register/",
         "POST /api/v1/service-provider/providers/"
       ]
+    },
+    {
+      "revision": 39,
+      "date": "2026-12-14",
+      "note": "",
+      "added": [],
+      "removed": [],
+      "changed": {
+        "DELETE /api/v1/service-provider/providers/{id}/cars/{car_id}/": [
+          "conditions"
+        ],
+        "GET /api/v1/admin/services/{id}/bookings/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/services/{id}/calendar/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/services/{id}/cars/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/me/service-bookings/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/me/service-bookings/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/{id}/bookings/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/{id}/calendar/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/{id}/cars/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/service-provider/providers/{id}/members/": [
+          "conditions"
+        ],
+        "PATCH /api/v1/admin/services/{id}/bookings/{booking_id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/services/{id}/cars/{car_id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/service-provider/providers/{id}/bookings/{booking_id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/service-provider/providers/{id}/cars/{car_id}/": [
+          "conditions",
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/services/{id}/bookings/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/cancel/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/confirm/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/reject/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/services/{id}/cars/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/me/service-bookings/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/me/service-bookings/{id}/cancel/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/join-requests/": [
+          "conditions"
+        ],
+        "POST /api/v1/service-provider/providers/": [
+          "conditions"
+        ],
+        "POST /api/v1/service-provider/providers/{id}/bookings/": [
+          "conditions",
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/cancel/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/confirm/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/reject/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/providers/{id}/cars/": [
+          "conditions",
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/service-provider/providers/{id}/members/": [
+          "conditions"
+        ],
+        "POST /api/v1/service-provider/providers/{id}/transfer-ownership/": [
+          "conditions"
+        ],
+        "POST /api/v1/services/{id}/quote/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "GET /api/v1/admin/services/{id}/bookings/",
+        "GET /api/v1/admin/services/{id}/calendar/",
+        "GET /api/v1/admin/services/{id}/cars/",
+        "GET /api/v1/me/service-bookings/",
+        "GET /api/v1/me/service-bookings/{id}/",
+        "GET /api/v1/service-provider/providers/{id}/bookings/",
+        "GET /api/v1/service-provider/providers/{id}/calendar/",
+        "GET /api/v1/service-provider/providers/{id}/cars/",
+        "PATCH /api/v1/admin/services/{id}/bookings/{booking_id}/",
+        "PATCH /api/v1/admin/services/{id}/cars/{car_id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/bookings/{booking_id}/",
+        "PATCH /api/v1/service-provider/providers/{id}/cars/{car_id}/",
+        "POST /api/v1/admin/services/{id}/bookings/",
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/cancel/",
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/confirm/",
+        "POST /api/v1/admin/services/{id}/bookings/{booking_id}/reject/",
+        "POST /api/v1/admin/services/{id}/cars/",
+        "POST /api/v1/me/service-bookings/",
+        "POST /api/v1/me/service-bookings/{id}/cancel/",
+        "POST /api/v1/service-provider/providers/{id}/bookings/",
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/cancel/",
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/confirm/",
+        "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/reject/",
+        "POST /api/v1/service-provider/providers/{id}/cars/",
+        "POST /api/v1/services/{id}/quote/"
+      ]
     }
   ]
 }

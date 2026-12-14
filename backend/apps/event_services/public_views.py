@@ -129,6 +129,7 @@ class PublicProviderViewSet(viewsets.GenericViewSet):
         body.is_valid(raise_exception=True)
         data = body.validated_data
         package, cars = booking_rules.resolve_items(provider, data.get("package"), data.get("cars"), public=True)
+        cars = booking_rules.priced_cars(provider, cars, data)
         hours = booking_rules.effective_hours(package, cars, data.get("hours"))
         price = booking_rules.quote(package, cars, hours)
         return Response(QuoteSerializer({"hours": hours, "price": price, "currency": provider.currency}).data)

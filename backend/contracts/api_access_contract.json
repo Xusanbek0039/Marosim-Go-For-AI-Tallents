@@ -453,7 +453,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
       "conditions": [
-        "A'zolik roli `MANAGE_PACKAGES` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
+        "O'z mashinasi yoki A'zolik roli `MANAGE_PACKAGES` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
         "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi."
       ],
       "access_status": "DERIVED",
@@ -1229,7 +1229,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_list",
-      "schema_fingerprint": "7f1e12af145c012a"
+      "schema_fingerprint": "e4968b41f916b7e8"
     },
     "GET /api/v1/admin/services/{id}/calendar/": {
       "allowed_roles": [
@@ -1250,7 +1250,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_calendar_retrieve",
-      "schema_fingerprint": "d1cbdebfe811c8b8"
+      "schema_fingerprint": "a4992842cdc201d8"
     },
     "GET /api/v1/admin/services/{id}/cars/": {
       "allowed_roles": [
@@ -1271,7 +1271,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_cars_list",
-      "schema_fingerprint": "5d077ab5c0947063"
+      "schema_fingerprint": "582a2146b24621bb"
     },
     "GET /api/v1/admin/services/{id}/images/": {
       "allowed_roles": [
@@ -2671,7 +2671,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "me_service_bookings_list",
-      "schema_fingerprint": "b3b27848ae695714"
+      "schema_fingerprint": "48e98e0c476ecc41"
     },
     "GET /api/v1/me/service-bookings/{id}/": {
       "allowed_roles": [
@@ -2685,7 +2685,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "me_service_bookings_retrieve",
-      "schema_fingerprint": "4ffe00f748095544"
+      "schema_fingerprint": "d441a409e422f45a"
     },
     "GET /api/v1/me/studio-chats/": {
       "allowed_roles": [
@@ -3038,7 +3038,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_list",
-      "schema_fingerprint": "7f1e12af145c012a"
+      "schema_fingerprint": "e4968b41f916b7e8"
     },
     "GET /api/v1/service-provider/providers/{id}/calendar/": {
       "allowed_roles": [
@@ -3055,7 +3055,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_calendar_retrieve",
-      "schema_fingerprint": "d1cbdebfe811c8b8"
+      "schema_fingerprint": "a4992842cdc201d8"
     },
     "GET /api/v1/service-provider/providers/{id}/cars/": {
       "allowed_roles": [
@@ -3069,7 +3069,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_cars_list",
-      "schema_fingerprint": "5d077ab5c0947063"
+      "schema_fingerprint": "582a2146b24621bb"
     },
     "GET /api/v1/service-provider/providers/{id}/images/": {
       "allowed_roles": [
@@ -3112,7 +3112,7 @@
       "conditions": [
         "A'zolik roli `MANAGE_MEMBERS` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
         "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
-        "POST: faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa — bitta umumiy xato.",
+        "POST: faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa вЂ” bitta umumiy xato.",
         "Throttle: provider_member_add"
       ],
       "access_status": "DERIVED",
@@ -4117,7 +4117,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_partial_update",
-      "schema_fingerprint": "cc794a29a9ce6114"
+      "schema_fingerprint": "9c012c4bf89b22f0"
     },
     "PATCH /api/v1/admin/services/{id}/cars/{car_id}/": {
       "allowed_roles": [
@@ -4138,7 +4138,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_cars_partial_update",
-      "schema_fingerprint": "89812f6314eb17d6"
+      "schema_fingerprint": "b2b2059d56577f02"
     },
     "PATCH /api/v1/admin/services/{id}/packages/{package_id}/": {
       "allowed_roles": [
@@ -4509,7 +4509,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_partial_update",
-      "schema_fingerprint": "cc794a29a9ce6114"
+      "schema_fingerprint": "9c012c4bf89b22f0"
     },
     "PATCH /api/v1/service-provider/providers/{id}/cars/{car_id}/": {
       "allowed_roles": [
@@ -4520,13 +4520,13 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
       "conditions": [
-        "A'zolik roli `MANAGE_PACKAGES` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
+        "O'z mashinasi yoki A'zolik roli `MANAGE_PACKAGES` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
         "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_cars_partial_update",
-      "schema_fingerprint": "89812f6314eb17d6"
+      "schema_fingerprint": "b2b2059d56577f02"
     },
     "PATCH /api/v1/service-provider/providers/{id}/members/{membership_id}/": {
       "allowed_roles": [
@@ -5034,7 +5034,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_create",
-      "schema_fingerprint": "1f8fba54ab99a348"
+      "schema_fingerprint": "6e0f602fa3e7d807"
     },
     "POST /api/v1/admin/services/{id}/bookings/{booking_id}/cancel/": {
       "allowed_roles": [
@@ -5055,7 +5055,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_cancel_create",
-      "schema_fingerprint": "e471f7ae244101c0"
+      "schema_fingerprint": "433f9fbf244982af"
     },
     "POST /api/v1/admin/services/{id}/bookings/{booking_id}/confirm/": {
       "allowed_roles": [
@@ -5076,7 +5076,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_confirm_create",
-      "schema_fingerprint": "e471f7ae244101c0"
+      "schema_fingerprint": "433f9fbf244982af"
     },
     "POST /api/v1/admin/services/{id}/bookings/{booking_id}/reject/": {
       "allowed_roles": [
@@ -5097,7 +5097,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_bookings_reject_create",
-      "schema_fingerprint": "e471f7ae244101c0"
+      "schema_fingerprint": "433f9fbf244982af"
     },
     "POST /api/v1/admin/services/{id}/cars/": {
       "allowed_roles": [
@@ -5120,7 +5120,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_services_cars_create",
-      "schema_fingerprint": "f1332534af9e88dc"
+      "schema_fingerprint": "062b53da2bf77031"
     },
     "POST /api/v1/admin/services/{id}/images/": {
       "allowed_roles": [
@@ -6354,7 +6354,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "me_service_bookings_create",
-      "schema_fingerprint": "067443f69d904440"
+      "schema_fingerprint": "4e707977a996c977"
     },
     "POST /api/v1/me/service-bookings/{id}/cancel/": {
       "allowed_roles": [
@@ -6368,7 +6368,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "me_service_bookings_cancel_create",
-      "schema_fingerprint": "ac78c17f0bf75e85"
+      "schema_fingerprint": "6778eca2416ac645"
     },
     "POST /api/v1/me/studio-chats/{studio_id}/": {
       "allowed_roles": [
@@ -6530,7 +6530,7 @@
       "role_requirements": {},
       "ownership_scope": null,
       "conditions": [
-        "Noma'lum / o'chirilgan / bloklangan guruh ID — bitta umumiy xato",
+        "Noma'lum / o'chirilgan / bloklangan guruh ID вЂ” bitta umumiy xato",
         "Bir vaqtda ko'pi bilan 3 ta ochiq so'rov",
         "Throttle: provider_join_request"
       ],
@@ -6591,7 +6591,7 @@
       "ownership_scope": null,
       "conditions": [
         "Yaratuvchi OWNER a'zo bo'ladi.",
-        "publication_status=PRIVATE, is_active — faqat admin."
+        "publication_status=PRIVATE, is_active вЂ” faqat admin."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -6610,12 +6610,12 @@
         "CONFIRMED: A'zolik roli `MANAGE_BOOKINGS` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
         "BLOCKED: A'zolik roli `MANAGE_SCHEDULE` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
         "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
-        "Kun to'lgan / yopiq yoki mashina band bo'lsa — 409."
+        "Kun to'lgan / yopiq yoki mashina band bo'lsa вЂ” 409."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_create",
-      "schema_fingerprint": "1f8fba54ab99a348"
+      "schema_fingerprint": "6e0f602fa3e7d807"
     },
     "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/cancel/": {
       "allowed_roles": [
@@ -6632,7 +6632,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_cancel_create",
-      "schema_fingerprint": "e471f7ae244101c0"
+      "schema_fingerprint": "433f9fbf244982af"
     },
     "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/confirm/": {
       "allowed_roles": [
@@ -6650,7 +6650,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_confirm_create",
-      "schema_fingerprint": "e471f7ae244101c0"
+      "schema_fingerprint": "433f9fbf244982af"
     },
     "POST /api/v1/service-provider/providers/{id}/bookings/{booking_id}/reject/": {
       "allowed_roles": [
@@ -6667,7 +6667,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_bookings_reject_create",
-      "schema_fingerprint": "e471f7ae244101c0"
+      "schema_fingerprint": "433f9fbf244982af"
     },
     "POST /api/v1/service-provider/providers/{id}/cars/": {
       "allowed_roles": [
@@ -6678,14 +6678,14 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
       "conditions": [
-        "A'zolik roli `MANAGE_PACKAGES` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
+        "Guruhning istalgan a'zosi (o'z mashinasi)",
         "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
         "Faqat KORTEJ turidagi xizmat."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "service_provider_providers_cars_create",
-      "schema_fingerprint": "f1332534af9e88dc"
+      "schema_fingerprint": "062b53da2bf77031"
     },
     "POST /api/v1/service-provider/providers/{id}/images/": {
       "allowed_roles": [
@@ -6785,7 +6785,7 @@
       "conditions": [
         "A'zolik roli `MANAGE_MEMBERS` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
         "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
-        "Faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa — bitta umumiy xato.",
+        "Faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa вЂ” bitta umumiy xato.",
         "Throttle: provider_member_add"
       ],
       "access_status": "DERIVED",
@@ -6819,7 +6819,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
       "conditions": [
-        "Faqat faol OWNER; qabul qiluvchi — guruhning faol a'zosi",
+        "Faqat faol OWNER; qabul qiluvchi вЂ” guruhning faol a'zosi",
         "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
         "Chaqiruvchi MANAGER yoki VIEWER bo'lib qoladi; guruh hech qachon egasiz qolmaydi."
       ],
@@ -6842,7 +6842,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "services_quote_create",
-      "schema_fingerprint": "a3284cc7a7dc83f3"
+      "schema_fingerprint": "67daf4033b428014"
     },
     "POST /api/v1/studios/": {
       "allowed_roles": [

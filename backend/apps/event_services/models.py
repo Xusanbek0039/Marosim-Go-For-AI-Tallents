@@ -18,6 +18,8 @@ Dependency direction: event_services → venues (shared Region / PublicationStat
 * ``ProviderJoinRequest`` — a SERVICE_PROVIDER account asks to join a team by its 6-digit
   ``ServiceProvider.join_code``; an OWNER approves or rejects it.
 * ``ServiceBooking`` — a couple's request for a date, the provider's own order or a closed day.
+  A kortej group serves one order a day (user decision 2026-12-14): the couple says how many cars
+  and which extras (``cars_needed``, ``required_features``); every member adds their own car.
   A provider serves at most ``daily_capacity`` orders a day (number of teams); a car can be in only
   one confirmed kortej a day.
 """
@@ -119,6 +121,12 @@ class ServiceProvider(BaseModel, SoftDeleteModel):
             ),
         ]
 
+    def save(self, *args, **kwargs):
+        # User decision 2026-12-14: a kortej group rides in one order at a time (one order a day).
+        if self.category == ServiceCategory.KORTEJ:
+            self.daily_capacity = 1
+        super().save(*args, **kwargs)
+
     @property
     def categories(self) -> list[str]:
         """Every kind this business offers: ``category`` first, then ``extra_category``."""
@@ -199,6 +207,10 @@ class KortejCar(BaseModel, SoftDeleteModel):
     """One car of a kortej provider. Booked by the hour (at least ``min_hours``)."""
 
     provider = models.ForeignKey(ServiceProvider, on_delete=models.CASCADE, related_name="cars")
+    #: The group member whose car it is (each member adds their own car; the leader may edit all).
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="kortej_cars"
+    )
     brand = models.CharField(max_length=60)
     model = models.CharField(max_length=60)
     color = models.CharField(max_length=40, blank=True)
@@ -325,6 +337,12 @@ class ServiceBooking(BaseModel):
     hours = models.PositiveSmallIntegerField(
         null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(24)]
     )
+    #: Kortej: how many cars the couple needs (the group decides which ones ride) and the extras wanted.
+    cars_needed = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(60)]
+    )
+    #: ``CarFeature`` codes the couple asked for, e.g. ["SIREN", "BEACON"].
+    required_features = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=12, choices=BookingStatus.choices)
     source = models.CharField(max_length=10, choices=BookingSource.choices)
     event_type = models.CharField(max_length=20, choices=ServiceEventType.choices, default=ServiceEventType.WEDDING)

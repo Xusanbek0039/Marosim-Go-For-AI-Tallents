@@ -156,10 +156,15 @@ export function openOrder(p, b, onChange) {
       ${bookingWhen(b) ? row("Vaqt", bookingWhen(b)) : ""}
       ${b.address ? row("Manzil", b.address) : ""}
       ${b.package ? row("Paket", b.package.name) : ""}
-      ${b.quoted_price ? row("Narx", formatMoney(b.quoted_price), true) : ""}
+      ${b.cars_needed ? row("Kerakli mashinalar", `${b.cars_needed} ta`) : ""}
+      ${b.quoted_price ? row(b.cars_needed && !b.cars?.length ? "Taxminiy narx" : "Narx", formatMoney(b.quoted_price), true) : ""}
       ${row("Manba", b.source === "USER" ? "Ilova orqali buyurtma" : "O'zimiz yozganmiz")}
       ${row("Yaratilgan", formatDateTime(b.created_at))}
     </div>
+    ${b.required_features?.length ? html`<div class="flex flex-col gap-gutter-xs">
+      <p class="font-label text-label-sm text-light-outline">MIJOZGA KERAKLI IMKONIYATLAR</p>
+      ${featureChips(b.required_features, false)}
+    </div>` : ""}
     ${b.cars?.length ? html`<div class="flex flex-col gap-gutter-sm">
       <p class="font-label text-label-sm text-light-outline">MASHINALAR</p>
       ${b.cars.map((c) => html`<div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-1">

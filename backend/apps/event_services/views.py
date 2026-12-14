@@ -1,4 +1,4 @@
-"""Provider-side endpoints (``/api/v1/service-provider/providers/…``) — cabinet and mobile REST API.
+"""Provider-side endpoints (``/api/v1/service-provider/providers/вЂ¦``) вЂ” cabinet and mobile REST API.
 
 Row scope lives in ``services.providers_for`` and is applied in ``get_queryset``: a provider without
 an active membership of the caller is a 404, never a 403. Writes additionally need the matching
@@ -82,6 +82,10 @@ class ProviderResourcesMixin:
     def require(self, request, provider: ServiceProvider, capability: str) -> None:  # pragma: no cover
         raise NotImplementedError
 
+    def require_car(self, request, provider: ServiceProvider, car=None) -> None:
+        """Adding / changing a car. Default: the MANAGE_PACKAGES capability (panel: its own rights)."""
+        self.require(request, provider, Capability.MANAGE_PACKAGES)
+
     # ----------------------------------------------------------- packages
     @extend_schema(summary="Xizmat paketlari", responses=ServicePackageSerializer(many=True))
     @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
@@ -137,14 +141,14 @@ class ProviderResourcesMixin:
     @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
     def cars(self, request, pk=None):
         provider = self.get_object()
-        rows = provider.cars.filter(deleted_at__isnull=True)
+        rows = provider.cars.filter(deleted_at__isnull=True).select_related("owner", "provider")
         return Response(KortejCarSerializer(rows, many=True, context={"request": request}).data)
 
     @extend_schema(summary="Mashina qo'shish", request=KortejCarSerializer, responses={201: KortejCarSerializer})
     @cars.mapping.post
     def add_car(self, request, pk=None):
         provider = self.get_object()
-        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        self.require_car(request, provider)
         serializer = KortejCarSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         car = services.save_car(request, serializer, provider)
@@ -164,7 +168,7 @@ class ProviderResourcesMixin:
     def update_car(self, request, pk=None, car_id=None):
         provider = self.get_object()
         car = self._car(provider, car_id)
-        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        self.require_car(request, provider, car)
         serializer = KortejCarSerializer(car, data=request.data, partial=True, context={"request": request})
         serializer.is_valid(raise_exception=True)
         car = services.save_car(request, serializer, provider)
@@ -175,7 +179,7 @@ class ProviderResourcesMixin:
     def delete_car(self, request, pk=None, car_id=None):
         provider = self.get_object()
         car = self._car(provider, car_id)
-        self.require(request, provider, Capability.MANAGE_PACKAGES)
+        self.require_car(request, provider, car)
         services.delete_car(request, car)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -380,17 +384,21 @@ class ProviderOwnerViewSet(
         "*": AccessNote(ownership=PROVIDER_SCOPE),
         "create": AccessNote(
             ownership="",
-            conditions=("Yaratuvchi OWNER a'zo bo'ladi.", "publication_status=PRIVATE, is_active — faqat admin."),
+            conditions=("Yaratuvchi OWNER a'zo bo'ladi.", "publication_status=PRIVATE, is_active вЂ” faqat admin."),
         ),
         "partial_update": AccessNote(conditions=(_needs(Capability.EDIT_PROFILE), BLOCKED)),
         "add_package": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
         "update_package": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
         "delete_package": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
         "add_car": AccessNote(
-            conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED, "Faqat KORTEJ turidagi xizmat.")
+            conditions=("Guruhning istalgan a'zosi (o'z mashinasi)", BLOCKED, "Faqat KORTEJ turidagi xizmat.")
         ),
-        "update_car": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
-        "delete_car": AccessNote(conditions=(_needs(Capability.MANAGE_PACKAGES), BLOCKED)),
+        "update_car": AccessNote(
+            conditions=(f"O'z mashinasi yoki {_needs(Capability.MANAGE_PACKAGES)}", BLOCKED)
+        ),
+        "delete_car": AccessNote(
+            conditions=(f"O'z mashinasi yoki {_needs(Capability.MANAGE_PACKAGES)}", BLOCKED)
+        ),
         "add_image": AccessNote(
             conditions=(
                 _needs(Capability.EDIT_PROFILE),
@@ -405,7 +413,7 @@ class ProviderOwnerViewSet(
                 "CONFIRMED: " + _needs(Capability.MANAGE_BOOKINGS),
                 "BLOCKED: " + _needs(Capability.MANAGE_SCHEDULE),
                 BLOCKED,
-                "Kun to'lgan / yopiq yoki mashina band bo'lsa — 409.",
+                "Kun to'lgan / yopiq yoki mashina band bo'lsa вЂ” 409.",
             )
         ),
         "update_booking": AccessNote(conditions=("BLOCKED: MANAGE_SCHEDULE, boshqalar: MANAGE_BOOKINGS", BLOCKED)),
@@ -422,7 +430,7 @@ class ProviderOwnerViewSet(
             conditions=(
                 _needs(Capability.MANAGE_MEMBERS),
                 BLOCKED,
-                "POST: faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa — bitta umumiy xato.",
+                "POST: faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa вЂ” bitta umumiy xato.",
                 "Throttle: provider_member_add",
             )
         ),
@@ -430,7 +438,7 @@ class ProviderOwnerViewSet(
             conditions=(
                 _needs(Capability.MANAGE_MEMBERS),
                 BLOCKED,
-                "Faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa — bitta umumiy xato.",
+                "Faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa вЂ” bitta umumiy xato.",
                 "Throttle: provider_member_add",
             )
         ),
@@ -447,7 +455,7 @@ class ProviderOwnerViewSet(
         ),
         "transfer_ownership": AccessNote(
             conditions=(
-                "Faqat faol OWNER; qabul qiluvchi — guruhning faol a'zosi",
+                "Faqat faol OWNER; qabul qiluvchi вЂ” guruhning faol a'zosi",
                 BLOCKED,
                 "Chaqiruvchi MANAGER yoki VIEWER bo'lib qoladi; guruh hech qachon egasiz qolmaydi.",
             )
@@ -468,6 +476,9 @@ class ProviderOwnerViewSet(
 
     def require(self, request, provider, capability):
         services.ensure_capability(request.user, provider, capability)
+
+    def require_car(self, request, provider, car=None):
+        services.ensure_car_access(request.user, provider, car)
 
     def perform_create(self, serializer):
         serializer.instance = services.create_provider(self.request, self.request.user, **serializer.validated_data)
@@ -629,7 +640,7 @@ class MyJoinRequestViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, views
         "create": AccessNote(
             ownership="",
             conditions=(
-                "Noma'lum / o'chirilgan / bloklangan guruh ID — bitta umumiy xato",
+                "Noma'lum / o'chirilgan / bloklangan guruh ID вЂ” bitta umumiy xato",
                 f"Bir vaqtda ko'pi bilan {services.MAX_PENDING_JOIN_REQUESTS} ta ochiq so'rov",
                 "Throttle: provider_join_request",
             ),

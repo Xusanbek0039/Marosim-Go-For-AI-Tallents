@@ -311,15 +311,18 @@ def test_kortej_cars_are_quoted_hourly_and_ride_once_a_day(provider_owner, make_
 
     owner = client_for(provider_owner)
     assert owner.post(f"{CABINET}{provider.pk}/bookings/{a.data['id']}/confirm/").status_code == 200
-    # the limo is taken: the request that also wanted it is rejected, the sedan-only one survives
+    # a kortej group rides in one order a day (user decision 2026-12-14): daily_capacity is forced to 1,
+    # so once one order is confirmed the day's other requests are rejected and the day is gone
+    provider.refresh_from_db()
+    assert provider.daily_capacity == 1
     assert ServiceBooking.objects.get(pk=b.data["id"]).status == BookingStatus.REJECTED
-    assert ServiceBooking.objects.get(pk=c.data["id"]).status == BookingStatus.REQUESTED
+    assert ServiceBooking.objects.get(pk=c.data["id"]).status == BookingStatus.REJECTED
     taken = client_for(make_user(Role.USER)).post(
-        MINE, {"provider": str(provider.pk), "date": day, "cars": [str(limo.pk)]}, format="json"
+        MINE, {"provider": str(provider.pk), "date": day, "cars": [str(sedan.pk)]}, format="json"
     )
     assert taken.status_code == 409
     avail = client_for(first).get(f"{CATALOG}{provider.pk}/availability/", {"from": day, "to": day})
-    assert avail.data["days"][day.isoformat()] == {"remaining": 2, "busy_cars": [str(limo.pk)]}
+    assert day.isoformat() not in avail.data["days"]
 
     # nothing selected, or a car of another provider
     empty = client_for(first).post(MINE, {"provider": str(provider.pk), "date": in_days(8)}, format="json")
@@ -404,13 +407,85 @@ def test_kortej_car_features(provider_owner, make_user, make_provider, client_fo
     # couples see the features in the catalog
     public = client_for(make_user(Role.USER)).get(f"{CATALOG}{provider.pk}/")
     assert public.data["cars"][0]["features"] == ["LED_LIGHTS"]
-    # a VIEWER partner of the team cannot add cars — the leader does
+    # every member adds their own car (user decision 2026-12-14); they may change only their own,
+    # the leader may change every car
     partner = make_user(Role.SERVICE_PROVIDER)
     services.add_member(None, provider, partner, MembershipRole.VIEWER)
-    denied = client_for(partner).post(
-        f"{CABINET}{provider.pk}/cars/", {"brand": "A", "model": "B", "hourly_price": "1"}, format="json"
+    pc = client_for(partner)
+    own = pc.post(
+        f"{CABINET}{provider.pk}/cars/",
+        {"brand": "Lexus", "model": "LX", "hourly_price": "1", "features": ["SIREN"]},
+        format="json",
     )
+    assert own.status_code == 201, own.data
+    assert own.data["owner_name"] == partner.full_name and own.data["can_edit"] is True
+    assert KortejCar.objects.get(pk=own.data["id"]).owner == partner
+    mine_url = f"{CABINET}{provider.pk}/cars/{own.data['id']}/"
+    leaders_url = f"{CABINET}{provider.pk}/cars/{car.data['id']}/"
+    assert pc.patch(mine_url, {"color": "Qora"}, format="json").status_code == 200
+    assert pc.patch(leaders_url, {"color": "Oq"}, format="json").status_code == 403
+    assert pc.delete(leaders_url).status_code == 403
+    listed = {c["id"]: c["can_edit"] for c in pc.get(f"{CABINET}{provider.pk}/cars/").data}
+    assert listed == {car.data["id"]: False, own.data["id"]: True}
+    assert client.patch(mine_url, {"seats": 6}, format="json").status_code == 200
+    # a provider blocked by an admin: members only look
+    provider.is_active = False
+    provider.save(update_fields=["is_active"])
+    denied = pc.post(f"{CABINET}{provider.pk}/cars/", {"brand": "A", "model": "B", "hourly_price": "1"}, format="json")
     assert denied.status_code == 403
+
+
+@pytest.mark.django_db
+def test_kortej_is_booked_by_car_count_and_features(provider_owner, make_user, make_provider, client_for):
+    """The couple says how many cars and which extras; the group decides which of its cars ride."""
+    provider = make_provider(provider_owner)
+    add_car(provider, hourly_price=Decimal("500000"), min_hours=3, features=["SIREN", "BEACON"])
+    add_car(provider, hourly_price=Decimal("100000"), min_hours=2)
+    add_car(provider, hourly_price=Decimal("150000"), min_hours=2, features=["FLAGS"])
+    add_car(provider, hourly_price=Decimal("90000"), is_active=False)  # hidden: not counted
+    couple = client_for(make_user(Role.USER))
+    day = in_days(9)
+
+    # estimate: cars carrying the wanted extras first, then the cheapest
+    q = couple.post(
+        f"{CATALOG}{provider.pk}/quote/", {"cars_needed": 2, "required_features": ["SIREN"], "hours": 2}, format="json"
+    )
+    assert q.status_code == 200, q.data
+    assert q.data["hours"] == 3
+    assert Decimal(q.data["price"]) == (Decimal("500000") + Decimal("100000")) * 3
+
+    too_many = couple.post(MINE, {"provider": str(provider.pk), "date": day, "cars_needed": 4}, format="json")
+    assert too_many.status_code == 400 and "cars_needed" in too_many.data["error"]["details"]
+    missing = couple.post(
+        MINE,
+        {"provider": str(provider.pk), "date": day, "cars_needed": 2, "required_features": ["CONVERTIBLE"]},
+        format="json",
+    )
+    assert missing.status_code == 400 and "required_features" in missing.data["error"]["details"]
+    no_count = couple.post(
+        MINE, {"provider": str(provider.pk), "date": day, "required_features": ["SIREN"]}, format="json"
+    )
+    assert no_count.status_code == 400 and "cars_needed" in no_count.data["error"]["details"]
+
+    res = couple.post(
+        MINE,
+        {"provider": str(provider.pk), "date": day, "cars_needed": 3, "required_features": ["SIREN", "FLAGS", "SIREN"]},
+        format="json",
+    )
+    assert res.status_code == 201, res.data
+    assert res.data["cars_needed"] == 3 and res.data["required_features"] == ["SIREN", "FLAGS"]
+    assert res.data["cars"] == []
+    assert res.data["quoted_price"] == str((Decimal("500000") + Decimal("150000") + Decimal("100000")) * 3) + ".00"
+
+    listed = client_for(provider_owner).get(f"{CABINET}{provider.pk}/bookings/").data
+    seen = next(b for b in listed if b["id"] == res.data["id"])
+    assert seen["cars_needed"] == 3 and seen["required_features"] == ["SIREN", "FLAGS"]
+
+    # decor providers take no car count
+    decor = make_provider(make_user(Role.SERVICE_PROVIDER), category="HOME_DECOR")
+    add_package(decor)
+    wrong = couple.post(MINE, {"provider": str(decor.pk), "date": day, "cars_needed": 1}, format="json")
+    assert wrong.status_code == 400
 
 
 @pytest.mark.django_db
