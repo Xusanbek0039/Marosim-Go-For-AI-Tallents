@@ -14,12 +14,12 @@ let lensLift = 1;
 let lensAnim = null;
 let animTarget = null; // ishlab turgan animatsiya qayerga ketyapti
 let releaseVelocity = 0; // surib qo'yib yuborilganda keyingi animatsiya shu tezlikdan boshlanadi
-let dragJustEnded = false;
+let suppressClickUntil = 0; // pointerup'da tanlov qilingach, ortidan keladigan "click" e'tiborsiz qolsin
 let trackFrame = 0;
 
-/** Surish tugagan zahoti keladigan "click" tab tugmasini ikkinchi marta bosmasin. */
+/** Tanlov pointerup'da qilingan bo'lsa, ortidan keladigan "click" tab tugmasini ikkinchi marta bosmasin. */
 export function consumeDragClick() {
-  return dragJustEnded;
+  return performance.now() < suppressClickUntil;
 }
 
 function parts() {
@@ -238,8 +238,7 @@ export function bindLensDrag(onPick) {
     lens.classList.remove("lifted");
     bar.classList.remove("pressing");
     if (wasDragging) {
-      dragJustEnded = true;
-      setTimeout(() => { dragJustEnded = false; }, 0);
+      suppressClickUntil = performance.now() + 500;
       const target = nearest((lensX ?? 0) + lens.offsetWidth / 2);
       releaseVelocity = Math.max(-2500, Math.min(2500, vel));
       if (!target) return;
@@ -247,9 +246,18 @@ export function bindLensDrag(onPick) {
       else onPick(target.dataset.tab);
       return;
     }
-    // oddiy bosish: linza cho'kadi; tanlovni tugmaning click'i qiladi (bekor bo'lsa, joyiga qaytadi)
-    const back = cancelled || !btn ? activeBtn() : btn;
-    if (back) moveLens(back, { animate: true });
+    // oddiy bosish yoki bosib turish: tanlovni shu yerda qilamiz. Android WebView uzoq bosishdan keyin
+    // "click" yubormaydi, shunda linza yangi tabda turib, sahifa eskisida qolib ketardi.
+    const b = bar.getBoundingClientRect();
+    const inside = e && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top - 12 && e.clientY <= b.bottom;
+    if (cancelled || !btn || !inside || btn.getAttribute("aria-current") === "page") {
+      // bekor bo'lsa yoki joriy tab bosilsa: linza joriy tabga qaytadi (joriy tab click'i tepaga suradi)
+      const back = activeBtn();
+      if (back) moveLens(back, { animate: true });
+      return;
+    }
+    suppressClickUntil = performance.now() + 500;
+    onPick(btn.dataset.tab);
   };
   bar.addEventListener("pointerup", (e) => end(e, false));
   bar.addEventListener("pointercancel", (e) => end(e, true));
