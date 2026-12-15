@@ -252,7 +252,7 @@ function AddMemberForm({ providerId }: { providerId: string }) {
   );
 }
 
-function MemberRow({ providerId, member }: { providerId: string; member: ProviderMember }) {
+function MemberRow({ providerId, member, editable }: { providerId: string; member: ProviderMember; editable: boolean }) {
   const update = useUpdateMember(providerId);
   const name = member.user.full_name || formatPhone(member.user.phone_number);
   const [first, last] = name.split(" ");
@@ -266,29 +266,40 @@ function MemberRow({ providerId, member }: { providerId: string; member: Provide
         <p className="truncate font-semibold">{name}</p>
         <p className="text-xs text-muted-foreground tabular-nums">{formatPhone(member.user.phone_number)}</p>
       </div>
-      <Select aria-label="Rol" className="h-9 w-44" value={member.role} disabled={update.isPending} onChange={(e) => change({ role: e.target.value as MembershipRole })}>
-        {(Object.keys(MEMBER_ROLES) as MembershipRole[]).map((r) => (
-          <option key={r} value={r}>
-            {MEMBER_ROLES[r].label}
-          </option>
-        ))}
-      </Select>
-      <Button size="sm" variant={member.is_active ? "ghost" : "outline"} loading={update.isPending && update.variables?.is_active !== undefined} onClick={() => change({ is_active: !member.is_active })}>
-        {member.is_active ? "Chetlatish" : "Qaytarish"}
-      </Button>
+      {editable ? (
+        <>
+          <Select aria-label="Rol" className="h-9 w-44" value={member.role} disabled={update.isPending} onChange={(e) => change({ role: e.target.value as MembershipRole })}>
+            {(Object.keys(MEMBER_ROLES) as MembershipRole[]).map((r) => (
+              <option key={r} value={r}>
+                {MEMBER_ROLES[r].label}
+              </option>
+            ))}
+          </Select>
+          <Button size="sm" variant={member.is_active ? "ghost" : "outline"} loading={update.isPending && update.variables?.is_active !== undefined} onClick={() => change({ is_active: !member.is_active })}>
+            {member.is_active ? "Chetlatish" : "Qaytarish"}
+          </Button>
+        </>
+      ) : (
+        <Badge tone="neutral">{MEMBER_ROLES[member.role].label}</Badge>
+      )}
     </li>
   );
 }
 
 function TeamTab({ provider }: { provider: Provider }) {
   const { data, error, isPending, refetch } = useMembers(provider.id, true);
+  const editable = can(provider, "MANAGE_MEMBERS");
   return (
     <Card className="flex flex-col gap-4">
       <div>
         <h2 className="text-lg font-bold">Jamoa</h2>
-        <p className="text-sm text-muted-foreground">Menejerlar o&apos;z hisobidan kirib, buyurtmalar va kalendarni yuritadi.</p>
+        <p className="text-sm text-muted-foreground">
+          {editable
+            ? "Menejerlar o'z hisobidan kirib, buyurtmalar va kalendarni yuritadi."
+            : "Jamoadoshlaringiz. Jamoani faqat egasi o'zgartira oladi."}
+        </p>
       </div>
-      <AddMemberForm providerId={provider.id} />
+      {editable && <AddMemberForm providerId={provider.id} />}
       {isPending ? (
         <Skeleton className="h-24" />
       ) : error ? (
@@ -296,7 +307,7 @@ function TeamTab({ provider }: { provider: Provider }) {
       ) : (
         <ul className="flex flex-col">
           {data.map((m) => (
-            <MemberRow key={m.id} providerId={provider.id} member={m} />
+            <MemberRow key={m.id} providerId={provider.id} member={m} editable={editable} />
           ))}
         </ul>
       )}
@@ -316,7 +327,7 @@ export function ProviderDetail() {
     { key: "packages", label: "Paketlar", icon: PackageIcon },
     { key: "profile", label: "Profil", icon: SettingsIcon },
     { key: "gallery", label: "Rasmlar", icon: ImagesIcon },
-    ...(can(provider, "MANAGE_MEMBERS") ? [{ key: "team" as const, label: "Jamoa", icon: UsersIcon }] : []),
+    { key: "team", label: "Jamoa", icon: UsersIcon },
   ];
 
   return (

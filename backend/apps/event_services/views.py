@@ -427,12 +427,7 @@ class ProviderOwnerViewSet(
         "reject_booking": AccessNote(conditions=(_needs(Capability.MANAGE_BOOKINGS), BLOCKED)),
         "cancel_booking": AccessNote(conditions=("BLOCKED: MANAGE_SCHEDULE, boshqalar: MANAGE_BOOKINGS", BLOCKED)),
         "members": AccessNote(
-            conditions=(
-                _needs(Capability.MANAGE_MEMBERS),
-                BLOCKED,
-                "POST: faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa вЂ” bitta umumiy xato.",
-                "Throttle: provider_member_add",
-            )
+            conditions=("Har qanday faol a'zo ko'radi; MANAGE_MEMBERS bo'lmasa — faqat faol a'zolar.",)
         ),
         "add_member": AccessNote(
             conditions=(
@@ -492,8 +487,11 @@ class ProviderOwnerViewSet(
     @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
     def members(self, request, pk=None):
         provider = self.get_object()
-        services.ensure_capability(request.user, provider, Capability.MANAGE_MEMBERS)
+        # Every member sees their teammates; only MANAGE_MEMBERS sees removed ones (and may edit — see below).
+        services.ensure_capability(request.user, provider, Capability.VIEW)
         rows = ProviderMembership.objects.filter(provider=provider).select_related("user")
+        if Capability.MANAGE_MEMBERS not in services.capabilities_for(request.user, provider):
+            rows = rows.filter(is_active=True)
         return Response(ProviderMemberSerializer(rows, many=True).data)
 
     @extend_schema(

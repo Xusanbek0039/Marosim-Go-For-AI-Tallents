@@ -108,12 +108,23 @@ def test_membership_capabilities_and_blocked_provider(provider_owner, make_user,
     provider = make_provider(provider_owner)
     viewer = make_user(Role.SERVICE_PROVIDER)
     services.add_member(None, provider, viewer, MembershipRole.VIEWER)
+    removed = services.add_member(None, provider, make_user(Role.SERVICE_PROVIDER), MembershipRole.MANAGER)
+    ProviderMembership.objects.filter(pk=removed.pk).update(is_active=False)
 
     as_viewer = client_for(viewer)
     assert as_viewer.get(f"{CABINET}{provider.pk}/").status_code == 200
     assert as_viewer.patch(f"{CABINET}{provider.pk}/", {"name": "Yangi"}).status_code == 403
     assert as_viewer.post(f"{CABINET}{provider.pk}/packages/", {"name": "A", "price": "1"}).status_code == 403
-    assert as_viewer.get(f"{CABINET}{provider.pk}/members/").status_code == 403
+    team = as_viewer.get(f"{CABINET}{provider.pk}/members/")  # teammates are visible to every member ...
+    assert team.status_code == 200
+    assert str(removed.pk) not in {m["id"] for m in team.json()}  # removed members stay hidden from non-managers
+    viewer_row = next(m for m in team.json() if m["user"]["id"] == str(viewer.pk))
+    # ... but only MANAGE_MEMBERS may change the team
+    edit = as_viewer.patch(f"{CABINET}{provider.pk}/members/{viewer_row['id']}/", {"role": "MANAGER"})
+    assert edit.status_code == 403
+    newcomer = make_user(Role.SERVICE_PROVIDER).phone_number
+    add = as_viewer.post(f"{CABINET}{provider.pk}/members/", {"phone_number": newcomer, "role": "VIEWER"})
+    assert add.status_code == 403
 
     owner = client_for(provider_owner)
     added = owner.post(
