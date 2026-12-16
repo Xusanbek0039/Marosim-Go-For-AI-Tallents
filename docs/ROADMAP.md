@@ -8,9 +8,9 @@
 | B | Drive papkalar: root papka (Picker / ilova yaratgan), `Studio_{uuid}/Ceremony_{uuid}/Videos,Photos`, idempotency, reconciliation | ✅ 2026-11-07 (V4.1-D: ilova yaratgan root + idempotent daraxt; Picker — ochiq) |
 | — | Studios & Ceremonies API (Ceremony, CeremonyParticipant, `/studios/me/`, `/ceremonies/`, takliflar) | ✅ 2026-11-07 |
 | C | Media upload: chunked resumable upload, vaqtinchalik disk, background worker (Celery/Redis qarori) | ✅ 2026-11-07 (V4.1-D: to'g'ridan-to'g'ri Drive resumable sessiya — disk/worker kerak emas) |
-| D | Super Admin: Storage dashboard statistikasi, Upload Queue | ⏳ |
+| D | Super Admin: Storage dashboard statistikasi, Upload Queue | ✅ 2026-12-16 (`/admin/storage/stats/`, `/admin/storage/uploads/`) |
 | E | Test & Security: real Drive integration rejimi, quota/expired/recovery testlari | qisman (A uchun ✅) |
-| — | Media access API (`/me/ceremonies/`, stream, Range) | ⏳ |
+| — | Media access API (`/me/ceremonies/`, stream, Range) | ✅ 2026-11-07 (V4.1-E) |
 | — | Studiya (`frontend-studio/`) va foydalanuvchi (`frontend-user/`) web ilovalari — sodda dizayn | ✅ 2026-11-07 (media sahifalari Phase C dan keyin) |
 
 ## V4.1 — Marosim egaligi, takliflar va shaxsiy media ([CEREMONY_OWNERSHIP.md](CEREMONY_OWNERSHIP.md))
@@ -22,7 +22,7 @@
 | C | Xavfsiz taklif tizimi: telefon/JSHSHIR, qabul/rad, egalar tasdig'i, qayta yuborish, muddat, bekor qilish; v1 endpointlarini ko'chirish | ✅ 2026-11-07 |
 | D | Google Drive media upload (studiya): resumable sessiya, papka daraxti, yakunda Drive'dan tekshiruv | ✅ 2026-11-07 |
 | E | Foydalanuvchi media API (galereya, thumbnail, stream/Range, download — faqat ega), muddatli ulashish (24 soat / 3 kun / 1 hafta / 1 oy, har ega 5 kishigacha), studiya yuklash UI, foydalanuvchi galereyasi | ✅ 2026-11-07 |
-| F | Super Admin: marosimlar monitoringi + API Developer Center (CEREMONY_OWNER / CEREMONY_VIEWER guruhlari) | ⏳ |
+| F | Super Admin: marosimlar monitoringi + API Developer Center (CEREMONY_OWNER / CEREMONY_VIEWER guruhlari) | ✅ 2026-12-16 (`/admin/ceremonies/`, paneldagi "Marosimlar") |
 | G | Xavfsizlik / integratsiya testlari, hujjatlar | ⏳ (B uchun ✅) |
 
 Qarorlar:
@@ -48,12 +48,12 @@ Qarorlar:
 | A | Loyiha auditi va DB arxitekturasi | ✅ 2026-11-07 |
 | B | `VENUE_OWNER` roli, `Venue` / `VenueHall` / `VenueImage` / `VenueMembership`, ruxsat qatlami, `/venue-owner/venues/` (+halls, members) | ✅ 2026-11-07 |
 | B+ | PostgreSQL 17 (dev), `frontend-toyxona/` kabineti (to'yxonalar, zallar, jamoa, jadval to'ri) | ✅ 2026-11-07 |
-| C | Umumiy scheduling engine (Resource, CalendarEntry, ish vaqti, exclusion constraint), StudioResource | ⏳ tasdiq kutilmoqda |
-| D | Dinamik narx (`VenuePricingRule`, snapshot) | ⏳ |
-| E | Public visibility, `venue.*` admin ruxsatlari, approval oqimi | ⏳ |
-| F | Sana bo'yicha qidiruv (venue + studiya) + `frontend-user`: qidiruv, to'yxona/studiya sahifasi, online kalkulyator | ⏳ |
-| G | Bron so'rovlari, hold muddati, concurrency himoyasi | ⏳ |
-| H | Super Admin UI (kalendarlar, bronlar, narxlar, approval) | ⏳ |
+| C | Umumiy scheduling engine (Resource, CalendarEntry, ish vaqti, exclusion constraint), StudioResource | ➖ kerak emas: 2026-11-08 smena modeli bilan almashtirilgan |
+| D | Dinamik narx (`VenuePricingRule`, snapshot) | ✅ 2026-12-16 |
+| E | Public visibility, `venue.*` admin ruxsatlari, approval oqimi | ✅ 2026-12-16 (`publication/request`, qayta tasdiq, tarix) |
+| F | Sana bo'yicha qidiruv (venue + studiya) + `frontend-user`: qidiruv, to'yxona/studiya sahifasi, online kalkulyator | ✅ (kalkulyator: `/venues/{id}/quote/`, 2026-12-16) |
+| G | Bron so'rovlari, hold muddati, concurrency himoyasi | ✅ 2026-11-08 (smena modeli) |
+| H | Super Admin UI (kalendarlar, bronlar, narxlar, approval) | ✅ (narx qoidalari faqat to'yxona kabinetida) |
 | I | API Developer Center (VENUE_OWNER bo'limi) va to'liq testlar | ⏳ |
 
 Qarorlar (V5.0):

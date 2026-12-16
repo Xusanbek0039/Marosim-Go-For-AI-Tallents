@@ -395,9 +395,13 @@ class ProviderJoinRequestSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+#: Roles a member may hold besides OWNER (one named enum in the OpenAPI schema: ``ServiceMemberRoleEnum``).
+NON_OWNER_ROLES = [(r, label) for r, label in MembershipRole.choices if r != MembershipRole.OWNER]
+
+
 class JoinRequestApproveSerializer(serializers.Serializer):
     role = serializers.ChoiceField(
-        choices=[(r, label) for r, label in MembershipRole.choices if r != MembershipRole.OWNER],
+        choices=NON_OWNER_ROLES,
         required=False,
         default=MembershipRole.VIEWER,
         help_text="Qo'shilgan a'zoning roli (standart: VIEWER).",
@@ -411,7 +415,7 @@ class JoinCodeSerializer(serializers.Serializer):
 class TransferOwnershipSerializer(serializers.Serializer):
     membership_id = serializers.UUIDField(help_text="Boshqaruv o'tkaziladigan faol a'zoning membership id'si.")
     my_new_role = serializers.ChoiceField(
-        choices=[(MembershipRole.MANAGER, "Menejer"), (MembershipRole.VIEWER, "Kuzatuvchi")],
+        choices=NON_OWNER_ROLES,
         required=False,
         default=MembershipRole.MANAGER,
         help_text="O'tkazgandan keyin sizning rolingiz.",

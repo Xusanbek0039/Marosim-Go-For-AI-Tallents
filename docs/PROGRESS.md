@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-16 — Dinamik narx, ommaga chiqarish oqimi, xizmat sharhlari, marosimlar monitoringi, storage dashboard ✅
+
+* **Dinamik narx (V5.0-D):** `VenuePricingRule` (maxsus sana > bayram > mavsum > dam olish / ish kunlari, chegirma oxirida; zal / smena bo'yicha aniqlik, ustuvorlik), `apps/venues/pricing.py`. Bron `quoted_price` + `pricing_snapshot` saqlaydi, keyingi qoida o'zgarishi bron narxini o'zgartirmaydi. API: `/venue-owner/venues/{id}/pricing-rules/` (`MANAGE_PRICING`), `/venue-owner/venues/{id}/quote/`, ommaviy `/venues/{id}/quote/`; qidiruvda har smena narxi. To'yxona kabineti: "Narxlar" bo'limi + narx kalkulyatori; foydalanuvchi ilovasi: bron oynasida shu kunning aniq narxi.
+* **Ommaga chiqarish (V5.0-E):** `VenuePublicationRequest`; egasi `publication/request` (telefon, faol zal, rasm shart) va `publication/withdraw`; admin holatni o'zgartirganda izoh (`publication_note`) bilan qaror tarixga yoziladi; APPROVED to'yxonaning ommaviy maydoni (nom, manzil, narx, sig'im, turi, muqova…) o'zgarsa — avtomatik qayta tasdiq.
+* **Xizmat sharhlari:** `reviews` kortej / dekor xizmatlariga kengaytirildi (`/services/{id}/reviews/`, `…/like/`), katalog kartalarida reyting, admin moderatsiyasida "Xizmat" turi.
+* **Marosimlar monitoringi (V4.1-F):** `/admin/ceremonies/` (faqat SUPER_ADMIN): egalar, takliflar, ko'ruvchilar, media va audit tarixi; telefonlar yashirilgan, JSHSHIR qaytmaydi. Admin panelida "Marosimlar" sahifasi. Developer Center: foydalanuvchi rasm/video va studiya media boshqaruvi endi AVAILABLE.
+* **Storage dashboard (Phase D):** `/admin/storage/stats/` (hajm, 14 kunlik yuklashlar, eng katta studiyalar, watermark navbati) va `/admin/storage/uploads/` (yuklash navbati); Google Drive sahifasida ko'rsatiladi.
+* **OpenAPI:** `--fail-on-warn` yana toza (enum nom to'qnashuvlari tuzatildi), kontrakt 441 operatsiya.
+* **Tekshirilmagan:** brauzerda bosib ko'rilmadi; tsc / eslint toza.
+
 ## 2026-12-12 — Xizmatlar: kortej, kelin-kuyov uyi va tug'ilgan kun dekoratsiyasi ✅
 
 * **Backend** (`apps/event_services`, `accounts/0006`, `subscriptions/0007–0008`): yangi `SERVICE_PROVIDER` roli; `ServiceProvider` (yo'nalish: KORTEJ / HOME_DECOR / BIRTHDAY_DECOR, kuniga N ta buyurtma), paketlar (qat'iy yoki soatbay), kortej mashinalari (marka, rang, yil, o'rin, soatlik narx, eng kam soat, haydovchi, bezak), galereya, jamoa (OWNER / MANAGER / VIEWER).

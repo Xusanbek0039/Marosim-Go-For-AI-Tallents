@@ -307,7 +307,7 @@ SPECTACULAR_SETTINGS = {
         "ServiceMembershipRoleEnum": "apps.event_services.models.MembershipRole",
         "CarFeatureEnum": "apps.event_services.models.CarFeature",
         "ServiceJoinRequestStatusEnum": "apps.event_services.models.JoinRequestStatus",
-        "ServiceDemotedRoleEnum": ["MANAGER", "VIEWER"],
+        "ServiceMemberRoleEnum": "apps.event_services.serializers.NON_OWNER_ROLES",
         "SubscriptionAudienceEnum": "apps.subscriptions.models.PlanAudience",
         "RoleEnum": "apps.accounts.models.Role",
         "ClientRoleEnum": ["USER", "STUDIO"],
