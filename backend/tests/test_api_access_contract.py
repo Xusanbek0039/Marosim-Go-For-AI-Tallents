@@ -680,6 +680,36 @@ OWNERSHIP_TESTS = {
         ],
         "ownership_planner_admin_masked_and_audited",
     ),
+    # V5.0-D/E pricing + publication — tests/test_venue_pricing.py
+    **dict.fromkeys(
+        [
+            "venue_owner_venues_pricing_rules_list",
+            "venue_owner_venues_pricing_rules_create",
+            "venue_owner_venues_pricing_rules_partial_update",
+            "venue_owner_venues_pricing_rules_destroy",
+            "venue_owner_venues_quote_retrieve",
+            "venue_owner_venues_publication_requests_list",
+            "venue_owner_venues_publication_request_create",
+            "venue_owner_venues_publication_withdraw_create",
+            "admin_venues_publication_requests_list",
+        ],
+        "ownership_venue_pricing_publication_by_membership",
+    ),
+    # service reviews — tests/test_reviews_and_catalog.py
+    **dict.fromkeys(
+        [
+            "services_like_create",
+            "services_like_destroy",
+            "services_reviews_mine_update",
+            "services_reviews_mine_destroy",
+        ],
+        "ownership_review_scope_is_own",
+    ),
+    # V4.1-F monitoring + storage dashboard — tests/test_admin_ceremonies.py
+    **dict.fromkeys(["admin_ceremonies_list", "admin_ceremonies_retrieve"], "ownership_admin_ceremonies_super_only"),
+    **dict.fromkeys(
+        ["admin_storage_stats_retrieve", "admin_storage_uploads_list"], "ownership_storage_dashboard_super_only"
+    ),
 }
 
 from . import test_ceremonies as _ceremony_tests  # noqa: E402
@@ -804,6 +834,15 @@ ownership_planner_data_is_own = _planner_tests.test_planner_data_is_isolated_per
 ownership_planner_own_account_data = _planner_tests.test_feedback_report_export_and_delete
 ownership_planner_admin_masked_and_audited = _planner_tests.test_admin_rights_come_only_from_ai_codes
 ownership_invitation_cards_are_own = _card_tests.test_cards_are_private_per_owner
+
+from . import test_admin_ceremonies as _monitoring_tests  # noqa: E402
+from . import test_venue_pricing as _pricing_tests  # noqa: E402
+
+ownership_venue_pricing_publication_by_membership = (
+    _pricing_tests.test_pricing_and_publication_routes_are_scoped_to_membership
+)
+ownership_admin_ceremonies_super_only = _monitoring_tests.test_only_super_admin
+ownership_storage_dashboard_super_only = _monitoring_tests.test_storage_dashboard_is_super_admin_only
 
 
 @pytest.mark.parametrize(

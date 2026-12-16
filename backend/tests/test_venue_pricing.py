@@ -198,3 +198,21 @@ def test_only_pricing_capability_edits_rules(venue_owner, make_venue, make_user,
     assert client.post(url, body, format="json").status_code == 403
     outsider = client_for(make_user(Role.VENUE_OWNER))
     assert outsider.get(url).status_code == 404
+
+
+@pytest.mark.django_db
+def test_pricing_and_publication_routes_are_scoped_to_membership(venue_owner, make_venue, make_user, client_for):
+    """Another venue's owner cannot see or change rules, quotes or publication; a code-less ADMIN gets 403."""
+    venue = make_venue(venue_owner)
+    own = rule(venue, T.WEEKEND, "5")
+    outsider = client_for(make_user(Role.VENUE_OWNER))
+    base = f"{OWNER}{venue.pk}"
+    assert outsider.get(f"{base}/quote/", {"hall": hall_of(venue).pk, "date": in_days(5)}).status_code == 404
+    assert outsider.patch(f"{base}/pricing-rules/{own.pk}/", {"amount": "1"}, format="json").status_code == 404
+    assert outsider.delete(f"{base}/pricing-rules/{own.pk}/").status_code == 404
+    assert outsider.get(f"{base}/publication-requests/").status_code == 404
+    assert outsider.post(f"{base}/publication/request/").status_code == 404
+    assert outsider.post(f"{base}/publication/withdraw/").status_code == 404
+    assert VenuePricingRule.objects.get(pk=own.pk).amount == Decimal("5")
+    admin = client_for(make_user(Role.ADMIN))
+    assert admin.get(f"/api/v1/admin/venues/{venue.pk}/publication-requests/").status_code == 403

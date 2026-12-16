@@ -42,14 +42,14 @@ from .serializers import (
     PricingRuleSerializer,
     PublicationRequestCreateSerializer,
     PublicationRequestSerializer,
-    VenueQuoteQuerySerializer,
-    VenueQuoteSerializer,
     VenueHallSerializer,
     VenueImageSerializer,
     VenueImageUploadSerializer,
     VenueMemberCreateSerializer,
     VenueMemberSerializer,
     VenueMemberUpdateSerializer,
+    VenueQuoteQuerySerializer,
+    VenueQuoteSerializer,
 )
 
 VENUE_SCOPE = "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404."

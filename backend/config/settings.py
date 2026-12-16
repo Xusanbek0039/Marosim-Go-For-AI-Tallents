@@ -304,7 +304,6 @@ SPECTACULAR_SETTINGS = {
         "DiscountKindEnum": "apps.venues.models.DiscountKind",
         "PublicationRequestStatusEnum": "apps.venues.models.PublicationRequestStatus",
         "UploadQueueStatusEnum": ["UPLOADING", "FAILED", "EXPIRED"],
-        "ServiceMembershipRoleEnum": "apps.event_services.models.MembershipRole",
         "CarFeatureEnum": "apps.event_services.models.CarFeature",
         "ServiceJoinRequestStatusEnum": "apps.event_services.models.JoinRequestStatus",
         "ServiceMemberRoleEnum": "apps.event_services.serializers.NON_OWNER_ROLES",

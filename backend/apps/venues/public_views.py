@@ -25,9 +25,9 @@ from .serializers import (
     MyBookingSerializer,
     PublicVenueDetailSerializer,
     PublicVenueSerializer,
+    VenueAvailabilitySerializer,
     VenueQuoteQuerySerializer,
     VenueQuoteSerializer,
-    VenueAvailabilitySerializer,
     VenueSearchResultSerializer,
 )
 from .views import UUID_RE
