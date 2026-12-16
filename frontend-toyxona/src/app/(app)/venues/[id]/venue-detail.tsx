@@ -12,6 +12,7 @@ import {
   PhoneIcon,
   PlusIcon,
   SettingsIcon,
+  SendIcon,
   ShieldCheckIcon,
   TagIcon,
   UserPlusIcon,
@@ -40,6 +41,8 @@ import {
   useAddMember,
   useCreateHall,
   useMembers,
+  usePublicationAction,
+  usePublicationRequests,
   useUpdateHall,
   useUpdateMember,
   useUpdateVenue,
@@ -116,11 +119,55 @@ function VenueHeader({ venue }: { venue: Venue }) {
           </span>
         )}
       </div>
-      <p className="border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-        {pub.hint}
-        {venue.publication_status !== "APPROVED" && " Ommaga chiqarish so'rovi va administrator tasdig'i keyingi bosqichda (Phase E) qo'shiladi."}
-      </p>
+      <PublicationBar venue={venue} hint={pub.hint} />
     </Card>
+  );
+}
+
+function PublicationBar({ venue, hint }: { venue: Venue; hint: string }) {
+  const history = usePublicationRequests(venue.id);
+  const act = usePublicationAction(venue.id);
+  const allowed = can(venue, "REQUEST_PUBLICATION");
+  const last = history.data?.[0];
+  const status = venue.publication_status;
+  const onError = (err: unknown) => {
+    if (err instanceof ApiError && err.details && typeof err.details === "object" && "requirements" in err.details) {
+      const list = (err.details as { requirements: string[] }).requirements;
+      toast.error(list.join(" "));
+    } else toast.error(errorText(err, "Bajarib bo'lmadi"));
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
+      <div className="min-w-0 flex-1">
+        <p>{hint}</p>
+        {last?.decision_note && (status === "REJECTED" || status === "SUSPENDED") && (
+          <p className="mt-1 font-medium text-danger">Administrator izohi: {last.decision_note}</p>
+        )}
+        {status === "PENDING_APPROVAL" && last?.changed_fields.length ? (
+          <p className="mt-1">Ommaviy ma&apos;lumot o&apos;zgargani uchun qayta tasdiq kutilmoqda.</p>
+        ) : null}
+      </div>
+      {allowed && (status === "PRIVATE" || status === "REJECTED") && (
+        <Button
+          size="sm"
+          loading={act.isPending}
+          onClick={() => act.mutate({ kind: "request" }, { onSuccess: () => toast.success("Administratorga yuborildi"), onError })}
+        >
+          <SendIcon /> Ommaga chiqarish
+        </Button>
+      )}
+      {allowed && status === "PENDING_APPROVAL" && (
+        <Button
+          size="sm"
+          variant="outline"
+          loading={act.isPending}
+          onClick={() => act.mutate({ kind: "withdraw" }, { onSuccess: () => toast.success("So'rov qaytarib olindi"), onError })}
+        >
+          So&apos;rovni qaytarib olish
+        </Button>
+      )}
+    </div>
   );
 }
 

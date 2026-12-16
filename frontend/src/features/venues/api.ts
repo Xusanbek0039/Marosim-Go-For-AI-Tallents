@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api/client";
 import type { AdminVenue, PublicationStatus, VenueHall, VenueImage, VenueMemberRole, VenueRegion, VenueType } from "@/lib/api/types";
@@ -99,5 +99,33 @@ export function useDeleteImage(venueId: string) {
   return useMutation({
     mutationFn: (imageId: string) => api.delete(`/admin/venues/${venueId}/images/${imageId}/`),
     onSuccess: () => refresh(venueId),
+  });
+}
+
+// ------------------------------------------------------------------ publication history
+export interface PublicationRequest {
+  id: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+  note: string;
+  changed_fields: string[];
+  requested_by: { id: string; full_name: string } | null;
+  decided_by: { id: string; full_name: string } | null;
+  decided_at: string | null;
+  decision_note: string;
+  created_at: string;
+}
+
+export const REQUEST_STATUS_LABELS: Record<PublicationRequest["status"], string> = {
+  PENDING: "Ko'rib chiqilmoqda",
+  APPROVED: "Tasdiqlandi",
+  REJECTED: "Rad etildi",
+  WITHDRAWN: "Qaytarib olindi",
+};
+
+export function usePublicationRequests(venueId: string | null) {
+  return useQuery({
+    queryKey: ["admin/venues", venueId, "publication-requests"] as const,
+    queryFn: () => api.get<PublicationRequest[]>(`/admin/venues/${venueId}/publication-requests/`),
+    enabled: Boolean(venueId),
   });
 }

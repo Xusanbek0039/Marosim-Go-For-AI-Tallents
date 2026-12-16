@@ -65,6 +65,8 @@ export interface SessionBrief {
 
 export interface SearchSlot extends SessionBrief {
   is_free: boolean;
+  /** Price of this session on the searched date (the venue's price rules applied). */
+  price: string;
 }
 
 export interface SearchHall {
@@ -205,6 +207,27 @@ export function useAvailability(id: string, from: string, to: string) {
     queryFn: ({ signal }) => api.get<Availability>(`/venues/${id}/availability/`, { from, to }, signal),
     enabled: Boolean(id),
     placeholderData: keepPreviousData,
+  });
+}
+
+export interface VenueQuote {
+  date: string;
+  hall: string;
+  session: string | null;
+  base_price: string;
+  price: string;
+  currency: "UZS";
+  rules: { id: string; name: string; type: string; amount: string; discount_kind?: "PERCENT" | "AMOUNT" }[];
+}
+
+/** Server-computed price of one session on one date (`/venues/{id}/quote/`). */
+export function useVenueQuote(params: { venueId?: string; hallId?: string; sessionId: string; date: string }) {
+  const { venueId, hallId, sessionId, date } = params;
+  return useQuery({
+    queryKey: ["venues", venueId, "quote", hallId, sessionId, date] as const,
+    queryFn: ({ signal }) => api.get<VenueQuote>(`/venues/${venueId}/quote/`, { hall: hallId, session: sessionId, date }, signal),
+    enabled: Boolean(venueId && hallId && sessionId && date),
+    staleTime: 60_000,
   });
 }
 

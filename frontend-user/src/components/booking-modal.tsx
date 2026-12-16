@@ -7,11 +7,14 @@ import { toast } from "sonner";
 
 import { ApiError } from "@/lib/api";
 import { formatEventDate, formatMoney } from "@/lib/format";
-import { type BookingEventType, EVENT_TYPE_LABELS, hhmm, type SessionBrief, useRequestBooking } from "@/lib/venues";
+import { type BookingEventType, EVENT_TYPE_LABELS, hhmm, type SessionBrief, useRequestBooking, useVenueQuote } from "@/lib/venues";
 
 import { Button, Field, Input, Modal, Select, Textarea } from "./ui";
 
 export interface BookingTarget {
+  /** With venue + hall ids the dialog shows the exact server price for the chosen date. */
+  venueId?: string;
+  hallId?: string;
   venueName: string;
   address: string;
   hallName: string;
@@ -52,6 +55,7 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
   const [note, setNote] = useState(defaults?.note ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
+  const quote = useVenueQuote({ venueId: target.venueId, hallId: target.hallId, sessionId: target.session.id, date: target.date });
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,8 +100,24 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
         <b>{target.session.name}</b> {hhmm(target.session.starts_at)}–{hhmm(target.session.ends_at)}
       </p>
       <p className="text-muted-foreground">
-        Narx: <b className="text-foreground">{formatMoney(target.price)}</b> dan · sig&apos;im {target.capacity} kishi
+        {quote.data ? (
+          <>
+            Shu kun narxi: <b className="text-foreground">{formatMoney(quote.data.price)}</b>
+            {quote.data.price !== quote.data.base_price && (
+              <span className="ml-1.5 line-through">{formatMoney(quote.data.base_price)}</span>
+            )}
+          </>
+        ) : (
+          <>
+            Narx: <b className="text-foreground">{formatMoney(target.price)}</b>
+            {!target.venueId && " dan"}
+          </>
+        )}{" "}
+        · sig&apos;im {target.capacity} kishi
       </p>
+      {quote.data && quote.data.rules.length > 0 && (
+        <p className="text-xs text-muted-foreground">{quote.data.rules.map((r) => r.name).join(" + ")}</p>
+      )}
     </div>
   );
 

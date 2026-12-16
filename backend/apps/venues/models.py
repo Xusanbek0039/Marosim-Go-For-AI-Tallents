@@ -440,3 +440,48 @@ class VenuePricingRule(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.venue} · {self.name} ({self.rule_type})"
+
+
+# --------------------------------------------------------------- publication (Phase E)
+class PublicationRequestStatus(models.TextChoices):
+    PENDING = "PENDING", "Ko'rib chiqilmoqda"
+    APPROVED = "APPROVED", "Tasdiqlandi"
+    REJECTED = "REJECTED", "Rad etildi"
+    WITHDRAWN = "WITHDRAWN", "Qaytarib olindi"
+
+
+class VenuePublicationRequest(BaseModel):
+    """One "show my venue to the public" request and the admin's decision (history is kept)."""
+
+    venue = models.ForeignKey(Venue, on_delete=models.CASCADE, related_name="publication_requests")
+    #: ``None`` = opened automatically (an approved venue changed its public profile).
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    note = models.CharField(max_length=1000, blank=True)
+    #: Public fields that changed, for an automatic re-approval request.
+    changed_fields = models.JSONField(default=list, blank=True)
+    status = models.CharField(
+        max_length=10, choices=PublicationRequestStatus.choices, default=PublicationRequestStatus.PENDING
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.CharField(max_length=1000, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["venue", "status"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["venue"], condition=Q(status="PENDING"), name="venues_one_pending_publication_request"
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=[s.value for s in PublicationRequestStatus]),
+                name="venues_publication_request_status_valid",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.venue} · {self.status}"

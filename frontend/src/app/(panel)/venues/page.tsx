@@ -43,8 +43,10 @@ import {
   MEMBER_ROLE_LABELS,
   PUBLICATION,
   REGION_LABELS,
+  REQUEST_STATUS_LABELS,
   useAddHall,
   useDeleteImage,
+  usePublicationRequests,
   useUpdateHall,
   useUploadImage,
   VENUE_TYPE_LABELS,
@@ -448,6 +450,7 @@ function VenuesContent() {
             <Gallery venue={viewing} editable={can("venues.update")} />
             <VenueSchedule venueId={viewing.id} canManage={can("venues.schedule")} />
             <Halls venue={viewing} editable={can("venues.update")} />
+            <PublicationHistory venueId={viewing.id} />
             <section className="flex flex-col gap-2">
               <h4 className="flex items-center gap-1.5 text-sm font-bold">
                 <UsersIcon className="size-4" aria-hidden /> Jamoa
@@ -496,5 +499,28 @@ export default function VenuesPage() {
         <VenuesContent />
       </PageTransition>
     </RequirePermission>
+  );
+}
+
+function PublicationHistory({ venueId }: { venueId: string }) {
+  const { data } = usePublicationRequests(venueId);
+  if (!data?.length) return null;
+  return (
+    <section className="flex flex-col gap-2">
+      <h4 className="text-sm font-bold">Ommaga chiqarish so&apos;rovlari</h4>
+      {data.slice(0, 8).map((r) => (
+        <div key={r.id} className="flex flex-col gap-0.5 rounded-2xl bg-muted/50 px-3.5 py-2.5 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold">{REQUEST_STATUS_LABELS[r.status]}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">{formatDate(r.created_at)}</span>
+          </div>
+          {r.changed_fields.length > 0 && (
+            <p className="text-xs text-muted-foreground">Avtomatik: o&apos;zgargan maydonlar — {r.changed_fields.join(", ")}</p>
+          )}
+          {r.note && r.changed_fields.length === 0 && <p className="text-xs text-muted-foreground">Egasi: {r.note}</p>}
+          {r.decision_note && <p className="text-xs">Izoh: {r.decision_note}</p>}
+        </div>
+      ))}
+    </section>
   );
 }

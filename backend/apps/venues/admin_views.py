@@ -21,7 +21,7 @@ from apps.accounts.access import AccessNote
 from apps.accounts.permissions import HasAdminPermission
 from apps.audit.services import AuditAction, diff, record, snapshot
 
-from . import scheduling, services
+from . import publication, scheduling, services
 from .models import (
     OPEN_STATUSES,
     BookingStatus,
@@ -35,6 +35,7 @@ from .models import (
 )
 from .serializers import (
     AdminVenueSerializer,
+    PublicationRequestSerializer,
     BookingDecisionSerializer,
     HallSessionSerializer,
     OwnerBookingCreateSerializer,
@@ -82,6 +83,7 @@ class AdminVenueViewSet(viewsets.ModelViewSet):
         # schedule: venues.view sees every venue's calendar, changes need venues.schedule
         "calendar": "venues.view",
         "bookings": "venues.view",
+        "publication_requests": "venues.view",
         "hall_sessions": "venues.view",
         "create_booking": SCHEDULE,
         "update_booking": SCHEDULE,
@@ -123,6 +125,7 @@ class AdminVenueViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         self._ensure_publish(serializer.validated_data)
         data = dict(serializer.validated_data)
+        data.pop("publication_note", None)
         owner = data.pop("owner_id")
         status_value = data.pop("publication_status", None)
         is_active = data.pop("is_active", True)
@@ -141,6 +144,8 @@ class AdminVenueViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         self._ensure_publish(serializer.validated_data)
         serializer.validated_data.pop("owner_id", None)  # ownership changes go through members (owner app)
+        note = serializer.validated_data.pop("publication_note", "")
+        old_status = serializer.instance.publication_status
         before = snapshot(serializer.instance, services.VENUE_AUDITED_FIELDS)
         was_active = serializer.instance.is_active
         venue = serializer.save()
@@ -150,11 +155,31 @@ class AdminVenueViewSet(viewsets.ModelViewSet):
             changes.pop("is_active", None)
         if changes:
             record(self.request, AuditAction.UPDATE, venue, changes=changes)
+        if venue.publication_status != old_status:
+            publication.close_pending(self.request, venue, venue.publication_status, note)
 
     @transaction.atomic
     def perform_destroy(self, instance):
         instance.soft_delete()
         record(self.request, AuditAction.DELETE, instance)
+
+    @extend_schema(
+        summary="Ommaga chiqarish so'rovlari tarixi",
+        tags=["admin-venues"],
+        responses=PublicationRequestSerializer(many=True),
+    )
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="publication-requests",
+        url_name="publication-requests",
+        pagination_class=None,
+        filter_backends=[],
+    )
+    def publication_requests(self, request, pk=None):
+        venue = self.get_object()
+        rows = venue.publication_requests.select_related("requested_by", "decided_by")[:50]
+        return Response(PublicationRequestSerializer(rows, many=True).data)
 
     # ------------------------------------------------------------- halls
     @extend_schema(

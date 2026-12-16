@@ -18,7 +18,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from apps.accounts.access import AccessNote
 from apps.audit.services import AuditAction, diff, record, snapshot
 
-from . import pricing, scheduling, services
+from . import pricing, publication, scheduling, services
 from .models import (
     OPEN_STATUSES,
     BookingStatus,
@@ -40,6 +40,8 @@ from .serializers import (
     OwnerCalendarSerializer,
     OwnerVenueSerializer,
     PricingRuleSerializer,
+    PublicationRequestCreateSerializer,
+    PublicationRequestSerializer,
     QuoteQuerySerializer,
     QuoteSerializer,
     VenueHallSerializer,
@@ -87,10 +89,25 @@ class VenueOwnerVenueViewSet(
             ownership="",
             conditions=(
                 "Yaratuvchi OWNER a'zo bo'ladi; standart 'Asosiy zal' ochiladi.",
-                "publication_status=PRIVATE, is_active — faqat admin o'zgartiradi.",
+                "publication_status=PRIVATE; ommaga chiqarish — publication/request orqali, is_active — faqat admin.",
             ),
         ),
-        "partial_update": AccessNote(conditions=(_needs(Capability.EDIT_PROFILE), BLOCKED)),
+        "partial_update": AccessNote(
+            conditions=(
+                _needs(Capability.EDIT_PROFILE),
+                BLOCKED,
+                "APPROVED to'yxonaning ommaviy maydoni o'zgarsa — holat PENDING_APPROVAL (qayta tasdiq).",
+            )
+        ),
+        "publication_requests": AccessNote(conditions=("Har qanday faol a'zo (VIEW).",)),
+        "request_publication": AccessNote(
+            conditions=(
+                _needs(Capability.REQUEST_PUBLICATION),
+                BLOCKED,
+                "Faqat PRIVATE / REJECTED holatdan; telefon, faol zal va rasm bo'lishi shart.",
+            )
+        ),
+        "withdraw_publication": AccessNote(conditions=(_needs(Capability.REQUEST_PUBLICATION), BLOCKED)),
         "halls": AccessNote(conditions=("POST: " + _needs(Capability.MANAGE_HALLS), BLOCKED)),
         "update_hall": AccessNote(conditions=(_needs(Capability.MANAGE_HALLS), BLOCKED)),
         "members": AccessNote(
@@ -165,6 +182,55 @@ class VenueOwnerVenueViewSet(
         changes = diff(before, snapshot(venue, services.VENUE_AUDITED_FIELDS))
         if changes:
             record(self.request, AuditAction.UPDATE, venue, changes=changes)
+            if publication.reapprove_if_needed(self.request, venue, changes):
+                venue.refresh_from_db()
+
+    # ------------------------------------------------------- publication
+    @extend_schema(
+        summary="Ommaga chiqarish so'rovlari tarixi (admin izohlari bilan)",
+        tags=["venue-owner"],
+        responses=PublicationRequestSerializer(many=True),
+    )
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="publication-requests",
+        url_name="publication-requests",
+        pagination_class=None,
+        filter_backends=[],
+    )
+    def publication_requests(self, request, pk=None):
+        venue = self.get_object()
+        rows = venue.publication_requests.select_related("requested_by", "decided_by")[:50]
+        return Response(PublicationRequestSerializer(rows, many=True).data)
+
+    @extend_schema(
+        summary="Ommaga chiqarish uchun administratorga yuborish",
+        tags=["venue-owner"],
+        request=PublicationRequestCreateSerializer,
+        responses={201: PublicationRequestSerializer},
+    )
+    @action(detail=True, methods=["post"], url_path="publication/request", url_name="request-publication")
+    def request_publication(self, request, pk=None):
+        venue = self.get_object()
+        services.ensure_capability(request.user, venue, Capability.REQUEST_PUBLICATION)
+        body = PublicationRequestCreateSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        row = publication.request(request, request.user, venue, body.validated_data.get("note", ""))
+        return Response(PublicationRequestSerializer(row).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        summary="Ko'rib chiqilayotgan so'rovni qaytarib olish",
+        tags=["venue-owner"],
+        request=None,
+        responses=OwnerVenueSerializer,
+    )
+    @action(detail=True, methods=["post"], url_path="publication/withdraw", url_name="withdraw-publication")
+    def withdraw_publication(self, request, pk=None):
+        venue = self.get_object()
+        services.ensure_capability(request.user, venue, Capability.REQUEST_PUBLICATION)
+        publication.withdraw(request, venue)
+        return Response(self.get_serializer(self.get_queryset().get(pk=venue.pk)).data)
 
     # ------------------------------------------------------------- halls
     @extend_schema(

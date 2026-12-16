@@ -24,6 +24,7 @@ from .models import (
     VenueImage,
     VenueMembership,
     VenuePricingRule,
+    VenuePublicationRequest,
 )
 
 #: Explicit ceiling: without it DRF copies the DB's integer range into the schema
@@ -255,11 +256,18 @@ class AdminVenueSerializer(OwnerVenueSerializer):
         help_text="Yaratishda majburiy: to'yxona egasi (faol VENUE_OWNER hisobi).",
     )
     members = serializers.SerializerMethodField()
+    publication_note = serializers.CharField(
+        max_length=1000,
+        write_only=True,
+        required=False,
+        allow_blank=True,
+        help_text="publication_status o'zgarganda: egasiga ko'rinadigan izoh (masalan, rad etish sababi).",
+    )
 
     class Meta(OwnerVenueSerializer.Meta):
         fields = [
             f for f in OwnerVenueSerializer.Meta.fields if f not in ("membership_role", "membership_capabilities")
-        ] + ["owner_id", "members"]
+        ] + ["owner_id", "members", "publication_note"]
         read_only_fields = ["id", "currency", "created_at", "updated_at"]
 
     @extend_schema_field(VenueOwnerBriefSerializer(many=True))
@@ -277,6 +285,35 @@ class AdminVenueSerializer(OwnerVenueSerializer):
         if self.instance is None and "owner_id" not in attrs:
             raise serializers.ValidationError({"owner_id": ["To'yxona egasini tanlang."]})
         return attrs
+
+
+class _ActorSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    full_name = serializers.CharField()
+
+
+class PublicationRequestSerializer(serializers.ModelSerializer):
+    requested_by = _ActorSerializer(read_only=True, allow_null=True)
+    decided_by = _ActorSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = VenuePublicationRequest
+        fields = [
+            "id",
+            "status",
+            "note",
+            "changed_fields",
+            "requested_by",
+            "decided_by",
+            "decided_at",
+            "decision_note",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
+class PublicationRequestCreateSerializer(serializers.Serializer):
+    note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
 
 
 # ------------------------------------------------------------ schedule

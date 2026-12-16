@@ -44,6 +44,7 @@ function buildSchema(creating: boolean) {
       description: z.string().max(4000),
       is_active: z.boolean(),
       publication_status: z.string(),
+      publication_note: z.string().trim().max(1000),
       cover_image: z.custom<File | null | undefined>(),
     })
     .superRefine((v, ctx) => {
@@ -68,6 +69,7 @@ const blank: Values = {
   description: "",
   is_active: true,
   publication_status: "PRIVATE",
+  publication_note: "",
   cover_image: undefined,
 };
 
@@ -113,6 +115,7 @@ export function VenueFormDialog({
             description: venue.description,
             is_active: venue.is_active,
             publication_status: venue.publication_status,
+            publication_note: "",
             cover_image: undefined,
           }
         : blank,
@@ -138,6 +141,7 @@ export function VenueFormDialog({
       if (creating) payload.owner_id = v.owner_id;
       if (can("venues.publish") && (creating ? v.publication_status !== "PRIVATE" : v.publication_status !== venue?.publication_status))
         payload.publication_status = v.publication_status;
+      if (!creating && payload.publication_status && v.publication_note) payload.publication_note = v.publication_note;
       if (v.cover_image !== undefined) payload.cover_image = v.cover_image;
 
       const done = () => {
@@ -347,6 +351,17 @@ export function VenueFormDialog({
             />
           )}
         </div>
+        {!creating && can("venues.publish") && form.watch("publication_status") !== venue?.publication_status && (
+          <Field label="Egasiga izoh (ixtiyoriy)" htmlFor="venue-publication-note">
+            <Textarea
+              id="venue-publication-note"
+              rows={2}
+              maxLength={1000}
+              placeholder="Masalan: rad etish sababi — muqova rasmi sifatsiz"
+              {...form.register("publication_note")}
+            />
+          </Field>
+        )}
 
         <div className="flex gap-3 pt-1">
           <Button type="button" variant="outline" className="h-11 flex-1" onClick={() => onOpenChange(false)} disabled={pending}>

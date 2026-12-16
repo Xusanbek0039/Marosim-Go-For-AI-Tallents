@@ -157,18 +157,20 @@ function ResultCard({ row, date, onPick }: { row: SearchResult; date: string; on
                       type="button"
                       onClick={() =>
                         onPick({
+                          venueId: venue.id,
+                          hallId: hall.id,
                           venueName: venue.name,
                           address: venue.address,
                           hallName: hall.name,
                           capacity: hall.capacity,
-                          price: hall.price,
+                          price: slot.price,
                           session: slot,
                           date,
                         })
                       }
                       className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
                     >
-                      {slot.name} {hhmm(slot.starts_at)}–{hhmm(slot.ends_at)} · Band qilish
+                      {slot.name} {hhmm(slot.starts_at)}–{hhmm(slot.ends_at)} · {formatMoney(slot.price)}
                     </button>
                   ) : (
                     <span key={slot.id} className="rounded-xl bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground line-through">

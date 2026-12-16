@@ -33,9 +33,13 @@ export const VENUE_TYPE_LABELS: Record<VenueType, string> = {
 
 type Tone = "neutral" | "brand" | "success" | "warning" | "danger";
 export const PUBLICATION: Record<PublicationStatus, { label: string; tone: Tone; hint: string }> = {
-  PRIVATE: { label: "Yopiq", tone: "neutral", hint: "Faqat sizning jamoangizga ko'rinadi." },
+  PRIVATE: { label: "Yopiq", tone: "neutral", hint: "Faqat sizning jamoangizga ko'rinadi. Tayyor bo'lgach, administratorga yuboring." },
   PENDING_APPROVAL: { label: "Tasdiq kutilmoqda", tone: "warning", hint: "Administrator ko'rib chiqmoqda." },
-  APPROVED: { label: "Ommaga ochiq", tone: "success", hint: "Mijozlar qidiruvda ko'radi." },
+  APPROVED: {
+    label: "Ommaga ochiq",
+    tone: "success",
+    hint: "Mijozlar qidiruvda ko'radi. Nom, manzil, narx, sig'im, turi yoki muqova o'zgarsa, qayta tasdiqqa yuboriladi.",
+  },
   REJECTED: { label: "Rad etilgan", tone: "danger", hint: "Tuzatib, qayta yuboring." },
   SUSPENDED: { label: "To'xtatilgan", tone: "danger", hint: "Administrator vaqtincha yopgan." },
 };
@@ -102,6 +106,7 @@ export function useUpdateVenue(id: string) {
     mutationFn: (body: VenueWrite | FormData) => api.patch<Venue>(`/venue-owner/venues/${id}/`, body),
     onSuccess: (venue) => {
       qc.setQueryData(keys.venue(id), venue);
+      qc.invalidateQueries({ queryKey: [...keys.venue(id), "publication"] });
       qc.invalidateQueries({ queryKey: keys.venues, exact: false });
     },
   });
@@ -171,5 +176,40 @@ export function useDeleteImage(venueId: string) {
   return useMutation({
     mutationFn: (imageId: string) => api.delete(`/venue-owner/venues/${venueId}/images/${imageId}/`),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.venue(venueId) }),
+  });
+}
+
+// ------------------------------------------------------------------ publication
+export interface PublicationRequest {
+  id: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+  note: string;
+  changed_fields: string[];
+  requested_by: { id: string; full_name: string } | null;
+  decided_by: { id: string; full_name: string } | null;
+  decided_at: string | null;
+  decision_note: string;
+  created_at: string;
+}
+
+export function usePublicationRequests(venueId: string) {
+  return useQuery({
+    queryKey: [...keys.venue(venueId), "publication"] as const,
+    queryFn: () => api.get<PublicationRequest[]>(`/venue-owner/venues/${venueId}/publication-requests/`),
+    enabled: Boolean(venueId),
+  });
+}
+
+export function usePublicationAction(venueId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (action: { kind: "request"; note?: string } | { kind: "withdraw" }) =>
+      action.kind === "request"
+        ? api.post(`/venue-owner/venues/${venueId}/publication/request/`, { note: action.note ?? "" })
+        : api.post(`/venue-owner/venues/${venueId}/publication/withdraw/`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.venue(venueId) });
+      qc.invalidateQueries({ queryKey: keys.venues, exact: false });
+    },
   });
 }

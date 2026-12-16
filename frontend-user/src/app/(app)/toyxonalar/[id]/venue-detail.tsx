@@ -194,6 +194,8 @@ function VenueDetail() {
                     type="button"
                     onClick={() =>
                       setTarget({
+                        venueId: venue.id,
+                        hallId: hall.id,
                         venueName: venue.name,
                         address: venue.address,
                         hallName: hall.name,
