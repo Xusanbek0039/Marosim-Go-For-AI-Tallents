@@ -13,6 +13,7 @@ import {
   PlusIcon,
   SettingsIcon,
   ShieldCheckIcon,
+  TagIcon,
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
@@ -22,6 +23,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { PhoneInput } from "@/components/phone-input";
+import { PricingTab } from "@/components/pricing-tab";
 import { ScheduleTab } from "@/components/schedule-tab";
 import { GalleryTab } from "@/components/gallery-tab";
 import { Avatar, Badge, Button, Card, cn, EmptyState, ErrorState, Field, Input, Modal, Select, Skeleton } from "@/components/ui";
@@ -45,7 +47,7 @@ import {
   VENUE_TYPE_LABELS,
 } from "@/lib/venues";
 
-type Tab = "schedule" | "profile" | "gallery" | "halls" | "team";
+type Tab = "schedule" | "profile" | "gallery" | "halls" | "pricing" | "team";
 
 const errorText = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback);
 const digits = (s: string) => s.replace(/\D/g, "");
@@ -454,6 +456,7 @@ export function VenueDetail() {
     { key: "profile", label: "Profil", icon: SettingsIcon },
     { key: "gallery", label: "Rasmlar", icon: ImagesIcon },
     { key: "halls", label: "Zallar", icon: LayersIcon },
+    { key: "pricing", label: "Narxlar", icon: TagIcon },
     ...(can(venue, "MANAGE_MEMBERS") ? [{ key: "team" as const, label: "Jamoa", icon: UsersIcon }] : []),
   ];
 
@@ -481,6 +484,7 @@ export function VenueDetail() {
               {tab === "profile" && <ProfileTab venue={venue} />}
               {tab === "gallery" && <GalleryTab venue={venue} />}
               {tab === "halls" && <HallsTab venue={venue} />}
+              {tab === "pricing" && <PricingTab venue={venue} />}
               {tab === "team" && <TeamTab venue={venue} />}
             </motion.div>
           </AnimatePresence>

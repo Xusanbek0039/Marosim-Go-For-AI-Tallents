@@ -18,13 +18,15 @@ from apps.ceremonies.permissions import IsClientUser
 from apps.reviews.models import TargetKind
 from apps.reviews.services import stats_map
 
-from . import scheduling
+from . import pricing, scheduling
 from .models import HallBooking, HallSession, Region, Venue
 from .serializers import (
     MyBookingCreateSerializer,
     MyBookingSerializer,
     PublicVenueDetailSerializer,
     PublicVenueSerializer,
+    QuoteQuerySerializer,
+    QuoteSerializer,
     VenueAvailabilitySerializer,
     VenueSearchResultSerializer,
 )
@@ -75,20 +77,28 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
         region = params.get("region", "")
         region = region if region in Region.values else ""
         rows = []
-        for venue, halls in scheduling.search(date, region=region, guests=guests, q=params.get("q", "").strip()):
-            hall_rows = [
-                {
-                    "id": hall.pk,
-                    "name": hall.name,
-                    "capacity": hall.capacity,
-                    "price": hall.effective_base_price,
-                    "slots": [
-                        {"id": s.pk, "name": s.name, "starts_at": s.starts_at, "ends_at": s.ends_at, "is_free": free}
-                        for s, free in slots
-                    ],
-                }
-                for hall, slots in halls
-            ]
+        found = scheduling.search(date, region=region, guests=guests, q=params.get("q", "").strip())
+        rules = pricing.active_rules([venue.pk for venue, _ in found])
+        for venue, halls in found:
+            hall_rows = []
+            for hall, slots in halls:
+                venue_rules = rules.get(venue.pk, [])
+                slot_rows = [
+                    {
+                        "id": s.pk,
+                        "name": s.name,
+                        "starts_at": s.starts_at,
+                        "ends_at": s.ends_at,
+                        "is_free": free,
+                        "price": pricing.quote(hall, s, date, venue_rules).price,
+                    }
+                    for s, free in slots
+                ]
+                free_prices = [row["price"] for row in slot_rows if row["is_free"]]
+                hall_price = min(free_prices) if free_prices else pricing.quote(hall, None, date, venue_rules).price
+                hall_rows.append(
+                    {"id": hall.pk, "name": hall.name, "capacity": hall.capacity, "price": hall_price, "slots": slot_rows}
+                )
             free = sum(1 for _, slots in halls for _, ok in slots if ok)
             rows.append({"venue": venue, "halls": hall_rows, "free_slots": free})
         rows = rows[:100]
@@ -157,6 +167,23 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
         start, end = scheduling.parse_range(request.query_params)
         free = scheduling.venue_availability(venue, start, end)
         return Response(VenueAvailabilitySerializer({"date_from": start, "date_to": end, "free": free}).data)
+
+    @extend_schema(
+        summary="Narx kalkulyatori: zal, smena va sana bo'yicha server narxi",
+        tags=["venues"],
+        parameters=[QuoteQuerySerializer],
+        responses=QuoteSerializer,
+    )
+    @action(detail=True, methods=["get"])
+    def quote(self, request, pk=None):
+        venue = self.get_object()
+        params = QuoteQuerySerializer(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        hall = get_object_or_404(scheduling.public_halls(venue), pk=params.validated_data["hall"])
+        session_id = params.validated_data.get("session")
+        session = get_object_or_404(HallSession, pk=session_id, hall=hall, is_active=True) if session_id else None
+        q = pricing.quote(hall, session, params.validated_data["date"])
+        return Response(QuoteSerializer(pricing.payload(q)).data)
 
 
 OWN = "Faqat so'rovchining o'z bronlari; boshqasiniki 404."

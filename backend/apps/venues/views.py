@@ -18,7 +18,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from apps.accounts.access import AccessNote
 from apps.audit.services import AuditAction, diff, record, snapshot
 
-from . import scheduling, services
+from . import pricing, scheduling, services
 from .models import (
     OPEN_STATUSES,
     BookingStatus,
@@ -28,6 +28,7 @@ from .models import (
     VenueHall,
     VenueImage,
     VenueMembership,
+    VenuePricingRule,
 )
 from .permissions import IsVenueAccount
 from .serializers import (
@@ -38,6 +39,9 @@ from .serializers import (
     OwnerBookingUpdateSerializer,
     OwnerCalendarSerializer,
     OwnerVenueSerializer,
+    PricingRuleSerializer,
+    QuoteQuerySerializer,
+    QuoteSerializer,
     VenueHallSerializer,
     VenueImageSerializer,
     VenueImageUploadSerializer,
@@ -128,6 +132,11 @@ class VenueOwnerVenueViewSet(
         ),
         "reject_booking": AccessNote(conditions=(_needs(Capability.MANAGE_BOOKINGS), BLOCKED)),
         "cancel_booking": AccessNote(conditions=("BLOCKED: MANAGE_SCHEDULE, boshqalar: MANAGE_BOOKINGS", BLOCKED)),
+        "pricing_rules": AccessNote(conditions=("POST: " + _needs(Capability.MANAGE_PRICING), BLOCKED)),
+        "update_pricing_rule": AccessNote(
+            conditions=(_needs(Capability.MANAGE_PRICING), BLOCKED, "DELETE qoidani butunlay o'chiradi.")
+        ),
+        "quote": AccessNote(conditions=("Har qanday faol a'zo (VIEW). Narxni faqat server hisoblaydi.",)),
         "update_member": AccessNote(
             conditions=(_needs(Capability.MANAGE_MEMBERS), BLOCKED, "Oxirgi faol OWNER olib tashlanmaydi.")
         ),
@@ -506,3 +515,89 @@ class VenueOwnerVenueViewSet(
     )
     def cancel_booking(self, request, pk=None, booking_id=None):
         return self._decide(request, booking_id, lambda b, _note: scheduling.cancel(request, b, by_requester=False))
+
+    # ----------------------------------------------------------- pricing
+    @extend_schema(
+        methods=["GET"],
+        summary="Narx qoidalari",
+        tags=["venue-owner"],
+        responses=PricingRuleSerializer(many=True),
+    )
+    @extend_schema(
+        methods=["POST"],
+        summary="Narx qoidasi qo'shish",
+        tags=["venue-owner"],
+        request=PricingRuleSerializer,
+        responses={201: PricingRuleSerializer},
+    )
+    @action(
+        detail=True,
+        methods=["get", "post"],
+        url_path="pricing-rules",
+        url_name="pricing-rules",
+        pagination_class=None,
+        filter_backends=[],
+    )
+    def pricing_rules(self, request, pk=None):
+        venue = self.get_object()
+        if request.method == "GET":
+            rows = venue.pricing_rules.select_related("hall", "session").order_by("-is_active", "-priority", "-created_at")
+            return Response(PricingRuleSerializer(rows, many=True).data)
+        services.ensure_capability(request.user, venue, Capability.MANAGE_PRICING)
+        serializer = PricingRuleSerializer(data=request.data, context={"venue": venue})
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            rule = serializer.save(venue=venue)
+            record(request, AuditAction.CREATE, rule, changes=dict(PricingRuleSerializer(rule).data))
+        return Response(PricingRuleSerializer(rule).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        methods=["PATCH"],
+        summary="Narx qoidasini tahrirlash / o'chirish-yoqish",
+        tags=["venue-owner"],
+        request=PricingRuleSerializer,
+        responses=PricingRuleSerializer,
+    )
+    @extend_schema(methods=["DELETE"], summary="Narx qoidasini o'chirish", tags=["venue-owner"], responses={204: None})
+    @action(
+        detail=True,
+        methods=["patch", "delete"],
+        url_path=rf"pricing-rules/(?P<rule_id>{UUID_RE})",
+        url_name="update-pricing-rule",
+        filter_backends=[],
+    )
+    def update_pricing_rule(self, request, pk=None, rule_id=None):
+        venue = self.get_object()
+        rule = get_object_or_404(VenuePricingRule, pk=rule_id, venue=venue)
+        services.ensure_capability(request.user, venue, Capability.MANAGE_PRICING)
+        if request.method == "DELETE":
+            with transaction.atomic():
+                record(request, AuditAction.DELETE, rule, changes=dict(PricingRuleSerializer(rule).data))
+                rule.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        serializer = PricingRuleSerializer(rule, data=request.data, partial=True, context={"venue": venue})
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            before = dict(PricingRuleSerializer(rule).data)
+            rule = serializer.save()
+            after = dict(PricingRuleSerializer(rule).data)
+            changes = {k: [before[k], after[k]] for k in after if before.get(k) != after[k]}
+            if changes:
+                record(request, AuditAction.UPDATE, rule, changes=changes)
+        return Response(PricingRuleSerializer(rule).data)
+
+    @extend_schema(
+        summary="Narxni hisoblash (zal, smena, sana) — qoidalarni tekshirish uchun",
+        tags=["venue-owner"],
+        parameters=[QuoteQuerySerializer],
+        responses=QuoteSerializer,
+    )
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
+    def quote(self, request, pk=None):
+        venue = self.get_object()
+        params = QuoteQuerySerializer(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        hall = self._hall(venue, params.validated_data["hall"])
+        session_id = params.validated_data.get("session")
+        session = get_object_or_404(HallSession, pk=session_id, hall=hall) if session_id else None
+        return Response(QuoteSerializer(pricing.payload(pricing.quote(hall, session, params.validated_data["date"]))).data)

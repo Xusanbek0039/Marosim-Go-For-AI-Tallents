@@ -9,18 +9,21 @@ from apps.reviews.serializers import StatsSerializer
 from apps.reviews.services import empty_stats, stats_map
 from apps.subscriptions.badges import PaidBadgeSerializer
 
-from . import scheduling, services
+from . import pricing, scheduling, services
 from .models import (
     BookingEventType,
     BookingStatus,
+    DiscountKind,
     HallBooking,
     HallSession,
     MembershipRole,
+    PricingRuleType,
     PublicationStatus,
     Venue,
     VenueHall,
     VenueImage,
     VenueMembership,
+    VenuePricingRule,
 )
 
 #: Explicit ceiling: without it DRF copies the DB's integer range into the schema
@@ -344,6 +347,7 @@ class OwnerBookingSerializer(serializers.ModelSerializer):
             "note",
             "venue_note",
             "quoted_price",
+            "pricing_snapshot",
             "currency",
             "decided_at",
             "created_at",
@@ -438,13 +442,18 @@ class PublicVenueSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
 
 class PublicSlotSerializer(_SessionBriefSerializer):
     is_free = serializers.BooleanField()
+    price = serializers.DecimalField(
+        max_digits=14, decimal_places=2, help_text="Shu sana va smena narxi (narx qoidalari bilan)."
+    )
 
 
 class PublicHallSlotsSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     capacity = serializers.IntegerField()
-    price = serializers.DecimalField(max_digits=14, decimal_places=2)
+    price = serializers.DecimalField(
+        max_digits=14, decimal_places=2, help_text="Shu sanadagi eng arzon smena narxi."
+    )
     slots = PublicSlotSerializer(many=True)
 
 
@@ -517,3 +526,117 @@ class MyBookingCreateSerializer(serializers.Serializer):
     guest_count = serializers.IntegerField(min_value=1, max_value=MAX_CAPACITY, required=False, allow_null=True)
     contact_phone = PhoneNumberField(required=False, allow_blank=True)
     note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+
+# ------------------------------------------------------------- pricing (Phase D)
+class PricingRuleSerializer(serializers.ModelSerializer):
+    """A venue's price rule. ``context["venue"]`` is required (hall / session must belong to it)."""
+
+    hall = serializers.PrimaryKeyRelatedField(
+        queryset=VenueHall.objects.filter(deleted_at__isnull=True), required=False, allow_null=True
+    )
+    session = serializers.PrimaryKeyRelatedField(
+        queryset=HallSession.objects.all(), required=False, allow_null=True
+    )
+    weekdays = serializers.ListField(
+        child=serializers.IntegerField(min_value=0, max_value=6),
+        required=False,
+        max_length=7,
+        help_text="0 = dushanba … 6 = yakshanba; bo'sh = har kuni. WEEKEND/WEEKDAY uchun majburiy.",
+    )
+    amount = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        min_value=0,
+        max_value=999_999_999_999,
+        help_text="Narx (so'm). DISCOUNT uchun: foiz (0–100) yoki ayiriladigan summa.",
+    )
+    priority = serializers.IntegerField(min_value=-100, max_value=100, required=False)
+
+    class Meta:
+        model = VenuePricingRule
+        fields = [
+            "id",
+            "name",
+            "rule_type",
+            "hall",
+            "session",
+            "start_date",
+            "end_date",
+            "weekdays",
+            "amount",
+            "discount_kind",
+            "priority",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+    def validate_name(self, value: str) -> str:
+        value = " ".join(value.split())
+        if not value:
+            raise serializers.ValidationError("Qoida nomi kiritilishi shart.")
+        return value
+
+    def validate_weekdays(self, value):
+        return sorted(set(value))
+
+    def validate(self, attrs):
+        def get(name, default=None):
+            return attrs[name] if name in attrs else getattr(self.instance, name, default)
+
+        venue = self.context["venue"]
+        rule_type = get("rule_type")
+        hall, session = get("hall"), get("session")
+        start, end = get("start_date"), get("end_date")
+        weekdays = get("weekdays", []) or []
+        kind = get("discount_kind", "") or ""
+        amount = get("amount")
+        errors: dict = {}
+        if hall is not None and hall.venue_id != venue.pk:
+            errors["hall"] = ["Zal bu to'yxonaga tegishli emas."]
+        if session is not None and (hall is None or session.hall_id != hall.pk):
+            errors["session"] = ["Smena tanlangan zalga tegishli bo'lishi shart."]
+        if rule_type in pricing.DATED_TYPES and start is None:
+            errors["start_date"] = ["Bu turdagi qoida uchun boshlanish sanasi shart."]
+        if rule_type in (PricingRuleType.HOLIDAY, PricingRuleType.SEASONAL) and end is None:
+            errors["end_date"] = ["Bu turdagi qoida uchun tugash sanasi shart."]
+        if start and end and end < start:
+            errors["end_date"] = ["Tugash sanasi boshlanishdan oldin bo'lmaydi."]
+        if rule_type in pricing.WEEKDAY_TYPES and not weekdays:
+            errors["weekdays"] = ["Hafta kunlarini tanlang."]
+        if rule_type == PricingRuleType.DISCOUNT:
+            if not kind:
+                errors["discount_kind"] = ["Chegirma turi (PERCENT / AMOUNT) shart."]
+            elif kind == DiscountKind.PERCENT and amount is not None and amount > 100:
+                errors["amount"] = ["Foiz 100 dan oshmaydi."]
+        elif kind:
+            attrs["discount_kind"] = ""
+        if errors:
+            raise serializers.ValidationError(errors)
+        return attrs
+
+
+class PricingRuleSnapshotSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    type = serializers.ChoiceField(choices=PricingRuleType.choices)
+    amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    discount_kind = serializers.ChoiceField(choices=DiscountKind.choices, required=False)
+
+
+class QuoteSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    hall = serializers.UUIDField()
+    session = serializers.UUIDField(allow_null=True)
+    base_price = serializers.DecimalField(max_digits=14, decimal_places=2)
+    price = serializers.DecimalField(max_digits=14, decimal_places=2)
+    currency = serializers.CharField()
+    rules = PricingRuleSnapshotSerializer(many=True)
+
+
+class QuoteQuerySerializer(serializers.Serializer):
+    hall = serializers.UUIDField()
+    session = serializers.UUIDField(required=False, allow_null=True)
+    date = serializers.DateField()

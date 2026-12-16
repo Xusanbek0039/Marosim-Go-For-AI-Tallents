@@ -23,6 +23,8 @@ from rest_framework.exceptions import APIException, ValidationError
 
 from apps.audit.services import AuditAction, record
 
+from . import pricing
+
 from .models import (
     DEFAULT_SESSIONS,
     OCCUPYING_STATUSES,
@@ -231,6 +233,7 @@ def request_booking(request, user, session: HallSession, date: datetime.date, **
     open_count = HallBooking.objects.filter(requester=user, status=BookingStatus.REQUESTED, date__gte=today()).count()
     if open_count >= MAX_OPEN_REQUESTS_PER_USER:
         raise ValidationError({"session": [f"Bir vaqtda ko'pi bilan {MAX_OPEN_REQUESTS_PER_USER} ta ochiq so'rov."]})
+    price = pricing.quote(hall, session, date)
     booking = HallBooking.objects.create(
         hall=hall,
         session=session,
@@ -243,7 +246,8 @@ def request_booking(request, user, session: HallSession, date: datetime.date, **
         event_type=details.get("event_type") or HallBooking._meta.get_field("event_type").default,
         guest_count=guests,
         note=details.get("note", ""),
-        quoted_price=hall.effective_base_price,
+        quoted_price=price.price,
+        pricing_snapshot=price.snapshot,
     )
     record(request, AuditAction.CREATE, booking, changes={"session": str(session.pk), "date": date.isoformat()})
     return booking
@@ -260,6 +264,7 @@ def venue_create_entry(request, session: HallSession, date: datetime.date, *, st
     _lock_hall(session.hall)
     if _slot_is_taken(session, date):
         raise SlotTaken()
+    price = pricing.quote(session.hall, session, date) if status == BookingStatus.CONFIRMED else None
     booking = HallBooking(
         hall=session.hall,
         session=session,
@@ -271,7 +276,8 @@ def venue_create_entry(request, session: HallSession, date: datetime.date, *, st
         contact_name=details.get("contact_name", ""),
         contact_phone=details.get("contact_phone", ""),
         venue_note=details.get("venue_note", ""),
-        quoted_price=session.hall.effective_base_price if status == BookingStatus.CONFIRMED else None,
+        quoted_price=price.price if price else None,
+        pricing_snapshot=price.snapshot if price else {},
         decided_by=getattr(request, "user", None),
         decided_at=timezone.now(),
     )

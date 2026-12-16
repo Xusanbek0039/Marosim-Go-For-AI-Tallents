@@ -332,8 +332,10 @@ class HallBooking(BaseModel):
     note = models.CharField(max_length=1000, blank=True)
     #: Venue-internal; never shown to the requester.
     venue_note = models.CharField(max_length=1000, blank=True)
-    #: Server-side quote at request time (hall price → venue price); later price changes don't move it.
+    #: Server-side quote at request time (``pricing.quote``); later rule changes don't move it.
     quoted_price = models.DecimalField(**MONEY, null=True, blank=True)
+    #: How ``quoted_price`` was reached: base price and the rules applied (ids, types, amounts).
+    pricing_snapshot = models.JSONField(default=dict, blank=True)
     currency = models.CharField(max_length=3, choices=Currency.choices, default=Currency.UZS)
     decided_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
@@ -369,3 +371,72 @@ class HallBooking(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.hall} · {self.date} · {self.session.name} ({self.status})"
+
+
+# --------------------------------------------------------------------- pricing (Phase D)
+# docs/VENUE_AVAILABILITY.md "Dinamik narx". The engine is ``apps/venues/pricing.py``.
+
+
+class PricingRuleType(models.TextChoices):
+    SPECIAL_DATE = "SPECIAL_DATE", "Maxsus sana"
+    HOLIDAY = "HOLIDAY", "Bayram kunlari"
+    SEASONAL = "SEASONAL", "Mavsum"
+    WEEKEND = "WEEKEND", "Dam olish kunlari"
+    WEEKDAY = "WEEKDAY", "Ish kunlari"
+    DISCOUNT = "DISCOUNT", "Chegirma"
+
+
+class DiscountKind(models.TextChoices):
+    PERCENT = "PERCENT", "Foiz"
+    AMOUNT = "AMOUNT", "Summa"
+
+
+class VenuePricingRule(BaseModel):
+    """A price for some dates (and optionally one hall / one session), or a discount on top of it."""
+
+    venue = models.ForeignKey(Venue, on_delete=models.CASCADE, related_name="pricing_rules")
+    #: ``None`` = every hall of the venue.
+    hall = models.ForeignKey(VenueHall, on_delete=models.CASCADE, null=True, blank=True, related_name="pricing_rules")
+    #: ``None`` = every session of the hall(s). Needs ``hall``.
+    session = models.ForeignKey(
+        HallSession, on_delete=models.CASCADE, null=True, blank=True, related_name="pricing_rules"
+    )
+    name = models.CharField(max_length=100)
+    rule_type = models.CharField(max_length=16, choices=PricingRuleType.choices)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    #: Days of the week the rule applies to (0 = Monday … 6 = Sunday); empty = every day.
+    weekdays = models.JSONField(default=list, blank=True)
+    #: The price itself, or for DISCOUNT the percent / sum taken off.
+    amount = models.DecimalField(**MONEY, validators=[MinValueValidator(Decimal("0"))])
+    discount_kind = models.CharField(max_length=8, choices=DiscountKind.choices, blank=True)
+    priority = models.SmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-priority", "-created_at"]
+        indexes = [models.Index(fields=["venue", "is_active"])]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gte=0), name="venues_pricing_amount_non_negative"),
+            models.CheckConstraint(
+                condition=Q(rule_type__in=[t.value for t in PricingRuleType]), name="venues_pricing_type_valid"
+            ),
+            models.CheckConstraint(
+                condition=Q(start_date__isnull=True) | Q(end_date__isnull=True) | Q(end_date__gte=F("start_date")),
+                name="venues_pricing_date_order",
+            ),
+            models.CheckConstraint(
+                condition=Q(session__isnull=True) | Q(hall__isnull=False), name="venues_pricing_session_needs_hall"
+            ),
+            models.CheckConstraint(
+                condition=(Q(rule_type="DISCOUNT") & ~Q(discount_kind=""))
+                | (~Q(rule_type="DISCOUNT") & Q(discount_kind="")),
+                name="venues_pricing_discount_kind",
+            ),
+            models.CheckConstraint(
+                condition=~Q(discount_kind="PERCENT") | Q(amount__lte=100), name="venues_pricing_percent_max"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.venue} · {self.name} ({self.rule_type})"
