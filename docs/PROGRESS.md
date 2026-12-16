@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-16 — Xavfsizlik tekshiruvi (V4.1-G) ✅
+
+* `tests/test_security_hardening.py` (8 test): kontraktdagi har bir anonim GET endpoint shaxsiy ma'lumotlar bilan to'ldirilgan bazada chaqiriladi — telefon, JSHSHIR, email, token yoki `password`/`pinfl`/`refresh` maydonlari chiqmaydi; `/me/` va kabinet yo'llari ommaviy emas; to'yxona/xizmat egasi `publication_status`, `is_active`, `currency` ni o'zi qo'ya olmaydi; mijoz bronni CONFIRMED qila olmaydi va narxini bera olmaydi; taklifnoma `status`/`view_count`/`slug` va yashirilgan sharh `is_hidden` himoyalangan. Hammasi o'tdi — yangi zaiflik topilmadi.
+* `manage.py check --deploy` (production sozlamalari bilan): faqat HSTS (`SECURE_HSTS_SECONDS`) va HTTPS yo'naltirish (`SECURE_SSL_REDIRECT`) ogohlantirishlari. Jonli sayt `http://` da 200 qaytaradi — productionda yoqish kerak (health check yo'li istisno qilinadi).
+* `NUM_PROXIES`: kod `X-Forwarded-For` ni o'ngdan o'qiydi (soxta IP o'tmaydi); Cloudflare → Caddy uchun qiymat 2 bo'lishi kerak — productionda tasdiqlanmagan.
+
+
 ## 2026-12-16 — Dinamik narx, ommaga chiqarish oqimi, xizmat sharhlari, marosimlar monitoringi, storage dashboard ✅
 
 * **Dinamik narx (V5.0-D):** `VenuePricingRule` (maxsus sana > bayram > mavsum > dam olish / ish kunlari, chegirma oxirida; zal / smena bo'yicha aniqlik, ustuvorlik), `apps/venues/pricing.py`. Bron `quoted_price` + `pricing_snapshot` saqlaydi, keyingi qoida o'zgarishi bron narxini o'zgartirmaydi. API: `/venue-owner/venues/{id}/pricing-rules/` (`MANAGE_PRICING`), `/venue-owner/venues/{id}/quote/`, ommaviy `/venues/{id}/quote/`; qidiruvda har smena narxi. To'yxona kabineti: "Narxlar" bo'limi + narx kalkulyatori; foydalanuvchi ilovasi: bron oynasida shu kunning aniq narxi.

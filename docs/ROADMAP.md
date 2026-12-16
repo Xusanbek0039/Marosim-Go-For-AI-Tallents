@@ -23,7 +23,7 @@
 | D | Google Drive media upload (studiya): resumable sessiya, papka daraxti, yakunda Drive'dan tekshiruv | ✅ 2026-11-07 |
 | E | Foydalanuvchi media API (galereya, thumbnail, stream/Range, download — faqat ega), muddatli ulashish (24 soat / 3 kun / 1 hafta / 1 oy, har ega 5 kishigacha), studiya yuklash UI, foydalanuvchi galereyasi | ✅ 2026-11-07 |
 | F | Super Admin: marosimlar monitoringi + API Developer Center (CEREMONY_OWNER / CEREMONY_VIEWER guruhlari) | ✅ 2026-12-16 (`/admin/ceremonies/`, paneldagi "Marosimlar") |
-| G | Xavfsizlik / integratsiya testlari, hujjatlar | ⏳ (B uchun ✅) |
+| G | Xavfsizlik / integratsiya testlari, hujjatlar | ✅ 2026-12-16 (`tests/test_security_hardening.py`: ommaviy endpointlardan shaxsiy ma'lumot chiqmasligi, egalar tomonidan mass-assignment yo'qligi). Production: HSTS / HTTPS yo'naltirish va `NUM_PROXIES` tekshirilishi kerak |
 
 Qarorlar:
 * Studiya/foydalanuvchi uchun alohida sodda web ilovalar quriladi — avval backend API (2026-11-07, foydalanuvchi qarori).
@@ -54,7 +54,7 @@ Qarorlar:
 | F | Sana bo'yicha qidiruv (venue + studiya) + `frontend-user`: qidiruv, to'yxona/studiya sahifasi, online kalkulyator | ✅ (kalkulyator: `/venues/{id}/quote/`, 2026-12-16) |
 | G | Bron so'rovlari, hold muddati, concurrency himoyasi | ✅ 2026-11-08 (smena modeli) |
 | H | Super Admin UI (kalendarlar, bronlar, narxlar, approval) | ✅ (narx qoidalari faqat to'yxona kabinetida) |
-| I | API Developer Center (VENUE_OWNER bo'limi) va to'liq testlar | ⏳ |
+| I | API Developer Center (VENUE_OWNER bo'limi) va to'liq testlar | ✅ (Developer Center `venue-owner` bo'limi; kontrakt testi har endpointga egalik testi talab qiladi, 2026-12-16) |
 
 Qarorlar (V5.0):
 * `User.role` = hisob turi (rol darvozasi); to'yxona ichidagi huquqlar — `VenueMembership` imkoniyatlari (2026-11-07).
