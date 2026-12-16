@@ -2713,6 +2713,62 @@
         "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/confirm/",
         "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/reject/"
       ]
+    },
+    {
+      "revision": 41,
+      "date": "2026-12-16",
+      "note": "",
+      "added": [],
+      "removed": [],
+      "changed": {
+        "GET /api/v1/admin/support/tickets/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/support/tickets/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/support/tickets/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/support/tickets/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venue-owner/venues/{id}/quote/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venues/{id}/quote/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/support/tickets/{id}/close/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/support/tickets/{id}/messages/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/support/tickets/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/support/tickets/{id}/close/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/support/tickets/{id}/messages/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "GET /api/v1/admin/support/tickets/",
+        "GET /api/v1/admin/support/tickets/{id}/",
+        "GET /api/v1/support/tickets/",
+        "GET /api/v1/support/tickets/{id}/",
+        "GET /api/v1/venue-owner/venues/{id}/quote/",
+        "GET /api/v1/venues/{id}/quote/",
+        "POST /api/v1/admin/support/tickets/{id}/close/",
+        "POST /api/v1/admin/support/tickets/{id}/messages/",
+        "POST /api/v1/support/tickets/",
+        "POST /api/v1/support/tickets/{id}/close/",
+        "POST /api/v1/support/tickets/{id}/messages/"
+      ]
     }
   ]
 }

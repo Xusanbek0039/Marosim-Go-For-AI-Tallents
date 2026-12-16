@@ -1660,7 +1660,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_support_tickets_list",
-      "schema_fingerprint": "1270650a90c6eb8d"
+      "schema_fingerprint": "4d1f69d7ac14c98e"
     },
     "GET /api/v1/admin/support/tickets/summary/": {
       "allowed_roles": [
@@ -1702,7 +1702,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_support_tickets_retrieve",
-      "schema_fingerprint": "6038e79f1178644b"
+      "schema_fingerprint": "091bf450818b9903"
     },
     "GET /api/v1/admin/venues/": {
       "allowed_roles": [
@@ -3536,7 +3536,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_list",
-      "schema_fingerprint": "6776be09957f1886"
+      "schema_fingerprint": "f43123c0661bd8bd"
     },
     "GET /api/v1/support/tickets/summary/": {
       "allowed_roles": [
@@ -3572,7 +3572,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_retrieve",
-      "schema_fingerprint": "6038e79f1178644b"
+      "schema_fingerprint": "091bf450818b9903"
     },
     "GET /api/v1/users/": {
       "allowed_roles": [
@@ -3866,7 +3866,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_quote_retrieve",
-      "schema_fingerprint": "f313cdeb0d8fbbee"
+      "schema_fingerprint": "f660e7c63a92208d"
     },
     "GET /api/v1/venues/": {
       "allowed_roles": [
@@ -3946,7 +3946,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venues_quote_retrieve",
-      "schema_fingerprint": "91244d8f1c5989e8"
+      "schema_fingerprint": "c789d2f11e3f5178"
     },
     "GET /api/v1/venues/{target_id}/reviews/": {
       "allowed_roles": [
@@ -5551,7 +5551,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_support_tickets_close_create",
-      "schema_fingerprint": "65e005a72d1e3efd"
+      "schema_fingerprint": "fce0d5dfd97dd822"
     },
     "POST /api/v1/admin/support/tickets/{id}/messages/": {
       "allowed_roles": [
@@ -5574,7 +5574,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_support_tickets_messages_create",
-      "schema_fingerprint": "38e31757e63d334a"
+      "schema_fingerprint": "adbc13f078c8f806"
     },
     "POST /api/v1/admin/venues/": {
       "allowed_roles": [
@@ -7204,7 +7204,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_create",
-      "schema_fingerprint": "6213d487436f41a8"
+      "schema_fingerprint": "3ecfdb70035123f7"
     },
     "POST /api/v1/support/tickets/{id}/close/": {
       "allowed_roles": [
@@ -7222,7 +7222,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_close_create",
-      "schema_fingerprint": "65e005a72d1e3efd"
+      "schema_fingerprint": "fce0d5dfd97dd822"
     },
     "POST /api/v1/support/tickets/{id}/messages/": {
       "allowed_roles": [
@@ -7240,7 +7240,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_messages_create",
-      "schema_fingerprint": "38e31757e63d334a"
+      "schema_fingerprint": "adbc13f078c8f806"
     },
     "POST /api/v1/users/": {
       "allowed_roles": [
