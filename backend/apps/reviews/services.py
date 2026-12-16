@@ -13,8 +13,11 @@ from .models import Like, Review, TargetKind
 PUBLIC_REVIEW_LIMIT = 50
 
 
+_FIELDS = {TargetKind.VENUE: "venue", TargetKind.STUDIO: "studio", TargetKind.SERVICE: "provider"}
+
+
 def _field(kind: str) -> str:
-    return "venue" if kind == TargetKind.VENUE else "studio"
+    return _FIELDS[kind]
 
 
 def visible_reviews(kind: str, target):

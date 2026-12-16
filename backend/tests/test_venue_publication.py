@@ -40,7 +40,9 @@ def test_owner_requests_admin_approves(venue_owner, ready_venue, client_for, sup
     assert owner.post(f"{OWNER}{venue.pk}/publication/request/", {}).status_code == 400
 
     admin = client_for(super_admin)
-    ok = admin.patch(f"{ADMIN}{venue.pk}/", {"publication_status": "APPROVED", "publication_note": "Zo'r"}, format="json")
+    ok = admin.patch(
+        f"{ADMIN}{venue.pk}/", {"publication_status": "APPROVED", "publication_note": "Zo'r"}, format="json"
+    )
     assert ok.status_code == 200 and ok.data["publication_status"] == PS.APPROVED
     history = owner.get(f"{OWNER}{venue.pk}/publication-requests/").data
     assert history[0]["status"] == RS.APPROVED and history[0]["decision_note"] == "Zo'r"
@@ -105,6 +107,8 @@ def test_only_owner_role_may_request(venue_owner, ready_venue, make_user, client
 def test_suspension_without_request_is_kept_in_history(venue_owner, make_venue, client_for, super_admin):
     venue = make_venue(venue_owner)
     admin = client_for(super_admin)
-    admin.patch(f"{ADMIN}{venue.pk}/", {"publication_status": "SUSPENDED", "publication_note": "Shikoyat"}, format="json")
+    admin.patch(
+        f"{ADMIN}{venue.pk}/", {"publication_status": "SUSPENDED", "publication_note": "Shikoyat"}, format="json"
+    )
     rows = admin.get(f"{ADMIN}{venue.pk}/publication-requests/").data
     assert rows[0]["decision_note"] == "Shikoyat"

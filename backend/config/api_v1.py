@@ -21,6 +21,8 @@ from apps.event_services.registration import ProviderRegisterView
 from apps.event_services.views import MyJoinRequestViewSet, ProviderNotificationViewSet, ProviderOwnerViewSet
 from apps.invitation_cards.views import MyInvitationCardViewSet, PublicRsvpView
 from apps.media.admin_views import AdminDeletionRequestViewSet
+from apps.media.ceremony_monitoring import AdminCeremonyViewSet
+from apps.media.storage_stats import StorageStatsView, UploadQueueViewSet
 from apps.monitoring.health import LiveView, ReadyView
 from apps.reviews.models import TargetKind
 from apps.reviews.views import AdminReviewViewSet, LikeView, MyReviewView, TargetReviewsView
@@ -68,6 +70,8 @@ router.register("services", PublicProviderViewSet, basename="service")
 router.register("me/service-bookings", MyServiceBookingViewSet, basename="my-service-booking")
 router.register("public/studios", PublicStudioViewSet, basename="public-studio")
 router.register("admin/reviews", AdminReviewViewSet, basename="admin-review")
+router.register("admin/ceremonies", AdminCeremonyViewSet, basename="admin-ceremony")
+router.register("admin/storage/uploads", UploadQueueViewSet, basename="admin-storage-upload")
 router.register("subscriptions/plans", PlanListViewSet, basename="subscription-plan")
 router.register("me/subscriptions", MySubscriptionViewSet, basename="my-subscription")
 router.register("admin/subscriptions", AdminSubscriptionViewSet, basename="admin-subscription")
@@ -118,6 +122,7 @@ urlpatterns = [
     path("dashboard/", include("apps.dashboard.urls")),
     path("monitoring/", include("apps.monitoring.urls")),
     path("devcenter/", include("apps.devcenter.urls")),
+    path("admin/storage/stats/", StorageStatsView.as_view(), name="admin-storage-stats"),
     path("admin/storage/", include("apps.storage.urls")),
     path("health/live/", LiveView.as_view(), name="health-live"),
     path("virtual-tryon/ai/status/", tryon_views.AiStatusView.as_view(), name="tryon-ai-status"),
@@ -200,10 +205,14 @@ urlpatterns = [
     path("studios/me/<uuid:studio_id>/storage/", studio_views.StudioMeStorageView.as_view(), name="studio-me-storage"),
     path("me/studio-chats/", studio_views.MyStudioChatsView.as_view(), name="my-studio-chats"),
     path("me/studio-chats/<uuid:studio_id>/", studio_views.MyStudioChatView.as_view(), name="my-studio-chat"),
-    # reviews / likes of public venues and studios
+    # reviews / likes of public venues, studios and service providers
     *[
         p
-        for prefix, kind in (("venues", TargetKind.VENUE), ("public/studios", TargetKind.STUDIO))
+        for prefix, kind in (
+            ("venues", TargetKind.VENUE),
+            ("public/studios", TargetKind.STUDIO),
+            ("services", TargetKind.SERVICE),
+        )
         for p in (
             path(f"{prefix}/<uuid:target_id>/reviews/", TargetReviewsView.as_view(kind=kind), name=f"{kind}-reviews"),
             path(f"{prefix}/<uuid:target_id>/reviews/mine/", MyReviewView.as_view(kind=kind), name=f"{kind}-my-review"),

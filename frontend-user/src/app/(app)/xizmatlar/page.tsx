@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useDeferredValue, useState } from "react";
 
 import { PaidBadge } from "@/components/paid-badge";
+import { StatsLine } from "@/components/reviews";
 import { PageTitle } from "@/components/shell";
 import { Card, cn, EmptyState, ErrorState, Field, Input, Select, Skeleton } from "@/components/ui";
 import { formatEventDate, formatMoney } from "@/lib/format";
@@ -151,6 +152,7 @@ function ProviderCard({ provider, date }: { provider: ServiceProvider; date: str
             {provider.district && `, ${provider.district}`}
           </span>
         </p>
+        <StatsLine stats={provider.stats} />
         <div className="mt-auto flex items-center justify-between pt-2 text-sm">
           <span className="font-bold">{formatMoney(provider.base_price)} dan</span>
           <span className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">

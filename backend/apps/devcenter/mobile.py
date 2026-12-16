@@ -46,8 +46,24 @@ USER_APP = MobileApp(
             "Takliflar",
             ("me_invitations_list", "me_invitations_accept_create", "me_invitations_decline_create"),
         ),
-        Feature("photos", "Rasmlar", planned="Marosim rasmlari ro'yxati va yuklab olish API'si"),
-        Feature("videos", "Videolar", planned="Marosim videolari ro'yxati va streaming/yuklab olish API'si"),
+        Feature(
+            "photos",
+            "Rasmlar",
+            (
+                "me_ceremonies_media_list",
+                "me_ceremonies_media_thumbnail_retrieve",
+                "me_ceremonies_media_download_retrieve",
+            ),
+        ),
+        Feature(
+            "videos",
+            "Videolar",
+            (
+                "me_ceremonies_media_list",
+                "me_ceremonies_media_stream_retrieve",
+                "me_ceremonies_media_download_retrieve",
+            ),
+        ),
     ),
 )
 
@@ -80,7 +96,16 @@ STUDIO_APP = MobileApp(
             "Yuklashni davom ettirish / bekor qilish",
             ("ceremonies_media_uploads_retrieve", "ceremonies_media_uploads_cancel_create"),
         ),
-        Feature("media_management", "Media boshqaruvi", planned="Media o'chirish, tartiblash, muqova tanlash API'si"),
+        Feature(
+            "media_management",
+            "Media boshqaruvi (o'chirish so'rovi)",
+            (
+                "ceremonies_media_list",
+                "ceremonies_media_delete_request_create",
+                "ceremonies_media_delete_request_cancel_create",
+                "ceremonies_media_uploads_destroy",
+            ),
+        ),
     ),
 )
 

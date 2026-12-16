@@ -14,6 +14,7 @@ from apps.venues import scheduling
 from apps.venues.models import BookingStatus, HallBooking, HallSession
 
 from .conftest import image_file
+from .test_event_services import make_provider  # noqa: F401  (fixture)
 from .test_venue_bookings import make_venue, venue_owner  # noqa: F401 - fixtures
 
 VENUES = "/api/v1/venues/"
@@ -220,3 +221,26 @@ def test_panel_controls_every_venue_schedule(make_user, client_for, super_admin,
     assert res.status_code == 201
     assert HallBooking.objects.get(pk=booking_id).decided_by is not None
     assert client_for(super_admin).get(f"{url}calendar/", {"from": in_days(0), "to": in_days(30)}).status_code == 200
+
+
+# ------------------------------------------------------ service providers
+@pytest.mark.django_db
+def test_user_reviews_and_likes_a_service_provider(make_user, client_for, anon, super_admin, make_provider):
+    from apps.event_services.models import PublicationStatus as ProviderPublication
+    from apps.event_services.models import ServiceProvider
+
+    provider = make_provider(make_user(Role.SERVICE_PROVIDER))
+    url = f"/api/v1/services/{provider.pk}"
+    user = client_for(make_user(Role.USER))
+    res = user.put(f"{url}/reviews/mine/", {"rating": 4, "text": "Mashinalar toza"}, format="json")
+    assert res.status_code == 200
+    assert user.post(f"{url}/like/").data == {"liked": True, "like_count": 1}
+    page = anon.get(f"{url}/reviews/").data
+    assert page["summary"]["rating_avg"] == 4.0 and page["results"][0]["text"] == "Mashinalar toza"
+    card = next(p for p in anon.get("/api/v1/services/").data if p["id"] == str(provider.pk))
+    assert card["stats"] == {"rating_avg": 4.0, "rating_count": 1, "like_count": 1}
+    listed = client_for(super_admin).get(ADMIN_REVIEWS, {"kind": "service"}).data["results"]
+    assert listed[0]["target"]["kind"] == "service" and listed[0]["target"]["name"] == provider.name
+    # an unpublished provider cannot be reviewed
+    ServiceProvider.objects.filter(pk=provider.pk).update(publication_status=ProviderPublication.PRIVATE)
+    assert anon.get(f"{url}/reviews/").status_code == 404

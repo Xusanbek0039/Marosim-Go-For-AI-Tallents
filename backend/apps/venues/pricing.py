@@ -73,9 +73,7 @@ def _entry(rule: VenuePricingRule) -> dict:
     return entry
 
 
-def quote(
-    hall: VenueHall, session: HallSession | None, date: datetime.date, rules: list | None = None
-) -> Quote:
+def quote(hall: VenueHall, session: HallSession | None, date: datetime.date, rules: list | None = None) -> Quote:
     """Price of ``session`` of ``hall`` on ``date``; ``session=None`` = the hall's price for the day.
 
     ``rules`` = the venue's active rules if the caller already loaded them (``active_rules``).

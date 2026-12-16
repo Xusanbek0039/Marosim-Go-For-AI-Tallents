@@ -3,6 +3,9 @@ from rest_framework import serializers
 
 from apps.accounts.models import Role, User
 from apps.accounts.serializers import PhoneNumberField
+from apps.reviews.models import TargetKind
+from apps.reviews.serializers import StatsSerializer
+from apps.reviews.services import empty_stats, stats_map
 from apps.subscriptions.badges import PaidBadgeSerializer
 
 from . import services
@@ -563,10 +566,12 @@ class PublicProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer)
 
     images = ProviderImageSerializer(many=True, read_only=True)
     categories = serializers.ListField(child=serializers.ChoiceField(choices=ServiceCategory.choices), read_only=True)
+    stats = serializers.SerializerMethodField()
 
     class Meta:
         model = ServiceProvider
         fields = [
+            "stats",
             "is_verified",
             "id",
             "name",
@@ -584,6 +589,14 @@ class PublicProviderSerializer(PaidBadgeSerializer, serializers.ModelSerializer)
             "images",
         ]
         read_only_fields = fields
+
+    @extend_schema_field(StatsSerializer)
+    def get_stats(self, provider) -> dict:
+        """Rating / likes; the list view passes a precomputed ``stats`` map in the context (no N+1)."""
+        stats = self.context.get("stats")
+        if stats is None:
+            stats = stats_map(TargetKind.SERVICE, [provider.pk])
+        return stats.get(provider.pk, empty_stats())
 
 
 class PublicPackageSerializer(serializers.ModelSerializer):
@@ -694,7 +707,10 @@ class MyServiceBookingCreateSerializer(serializers.Serializer):
         child=serializers.UUIDField(), required=False, max_length=30, help_text="Faqat kortej: mashina id'lari."
     )
     cars_needed = serializers.IntegerField(
-        min_value=1, max_value=60, required=False, allow_null=True,
+        min_value=1,
+        max_value=60,
+        required=False,
+        allow_null=True,
         help_text="Faqat kortej: nechta mashina kerak (qaysilari chiqishini guruh hal qiladi).",
     )
     required_features = CarFeaturesField(help_text="Faqat kortej: kerakli imkoniyatlar (SIREN, BEACON…).")

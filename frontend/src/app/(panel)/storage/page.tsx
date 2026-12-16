@@ -31,6 +31,7 @@ import {
   useGoogleDriveStatus,
   useTestGoogleDrive,
 } from "@/features/storage/api";
+import { StorageDashboard, UploadQueue } from "@/features/storage/dashboard";
 import { ApiError } from "@/lib/api/client";
 import type { GoogleDriveTest, StorageStatus } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
@@ -354,6 +355,8 @@ export default function StoragePage() {
           <CallbackNotice />
         </Suspense>
         <StorageContent />
+        <StorageDashboard />
+        <UploadQueue />
       </PageTransition>
     </RequirePermission>
   );

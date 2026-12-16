@@ -25,8 +25,8 @@ from .serializers import (
     MyBookingSerializer,
     PublicVenueDetailSerializer,
     PublicVenueSerializer,
-    QuoteQuerySerializer,
-    QuoteSerializer,
+    VenueQuoteQuerySerializer,
+    VenueQuoteSerializer,
     VenueAvailabilitySerializer,
     VenueSearchResultSerializer,
 )
@@ -97,7 +97,13 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
                 free_prices = [row["price"] for row in slot_rows if row["is_free"]]
                 hall_price = min(free_prices) if free_prices else pricing.quote(hall, None, date, venue_rules).price
                 hall_rows.append(
-                    {"id": hall.pk, "name": hall.name, "capacity": hall.capacity, "price": hall_price, "slots": slot_rows}
+                    {
+                        "id": hall.pk,
+                        "name": hall.name,
+                        "capacity": hall.capacity,
+                        "price": hall_price,
+                        "slots": slot_rows,
+                    }
                 )
             free = sum(1 for _, slots in halls for _, ok in slots if ok)
             rows.append({"venue": venue, "halls": hall_rows, "free_slots": free})
@@ -171,19 +177,19 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
     @extend_schema(
         summary="Narx kalkulyatori: zal, smena va sana bo'yicha server narxi",
         tags=["venues"],
-        parameters=[QuoteQuerySerializer],
-        responses=QuoteSerializer,
+        parameters=[VenueQuoteQuerySerializer],
+        responses=VenueQuoteSerializer,
     )
     @action(detail=True, methods=["get"])
     def quote(self, request, pk=None):
         venue = self.get_object()
-        params = QuoteQuerySerializer(data=request.query_params)
+        params = VenueQuoteQuerySerializer(data=request.query_params)
         params.is_valid(raise_exception=True)
         hall = get_object_or_404(scheduling.public_halls(venue), pk=params.validated_data["hall"])
         session_id = params.validated_data.get("session")
         session = get_object_or_404(HallSession, pk=session_id, hall=hall, is_active=True) if session_id else None
         q = pricing.quote(hall, session, params.validated_data["date"])
-        return Response(QuoteSerializer(pricing.payload(q)).data)
+        return Response(VenueQuoteSerializer(pricing.payload(q)).data)
 
 
 OWN = "Faqat so'rovchining o'z bronlari; boshqasiniki 404."

@@ -1,6 +1,6 @@
 "use client";
 
-import { CastleIcon, EyeIcon, EyeOffIcon, StarIcon, Trash2Icon, VideoIcon } from "lucide-react";
+import { CarFrontIcon, CastleIcon, EyeIcon, EyeOffIcon, StarIcon, Trash2Icon, VideoIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { listContainer, stagger } from "@/motion/tokens";
 
 const FILTERS = [
-  { key: "kind", label: "Turi", options: [{ value: "venue", label: "To'yxona" }, { value: "studio", label: "Studiya" }] },
+  { key: "kind", label: "Turi", options: [{ value: "venue", label: "To'yxona" }, { value: "studio", label: "Studiya" }, { value: "service", label: "Xizmat" }] },
   { key: "is_hidden", label: "Ko'rinish", options: [{ value: "false", label: "Ko'rinadi" }, { value: "true", label: "Yashirilgan" }] },
   { key: "rating", label: "Baho", options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} ★` })) },
 ];
@@ -81,7 +81,7 @@ function ReviewsContent() {
       ) : (
         <motion.ul key={JSON.stringify(list.params)} variants={listContainer(stagger.cards)} initial="initial" animate="animate" className="flex flex-col gap-3">
           {data.results.map((r) => {
-            const Icon = r.target.kind === "venue" ? CastleIcon : VideoIcon;
+            const Icon = r.target.kind === "venue" ? CastleIcon : r.target.kind === "service" ? CarFrontIcon : VideoIcon;
             return (
               <GlassCard key={r.id} className={cn("flex flex-col gap-2 p-4 sm:p-5", r.is_hidden && "opacity-60")}>
                 <div className="flex flex-wrap items-center justify-between gap-2">

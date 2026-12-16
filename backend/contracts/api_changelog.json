@@ -2516,6 +2516,203 @@
         "POST /api/v1/service-provider/providers/{id}/cars/",
         "POST /api/v1/services/{id}/quote/"
       ]
+    },
+    {
+      "revision": 40,
+      "date": "2026-12-16",
+      "note": "",
+      "added": [
+        "DELETE /api/v1/services/{target_id}/like/",
+        "DELETE /api/v1/services/{target_id}/reviews/mine/",
+        "DELETE /api/v1/venue-owner/venues/{id}/pricing-rules/{rule_id}/",
+        "GET /api/v1/admin/ceremonies/",
+        "GET /api/v1/admin/ceremonies/{id}/",
+        "GET /api/v1/admin/storage/stats/",
+        "GET /api/v1/admin/storage/uploads/",
+        "GET /api/v1/admin/venues/{id}/publication-requests/",
+        "GET /api/v1/services/{target_id}/reviews/",
+        "GET /api/v1/venue-owner/venues/{id}/pricing-rules/",
+        "GET /api/v1/venue-owner/venues/{id}/publication-requests/",
+        "GET /api/v1/venue-owner/venues/{id}/quote/",
+        "GET /api/v1/venues/{id}/quote/",
+        "PATCH /api/v1/venue-owner/venues/{id}/pricing-rules/{rule_id}/",
+        "POST /api/v1/services/{target_id}/like/",
+        "POST /api/v1/venue-owner/venues/{id}/pricing-rules/",
+        "POST /api/v1/venue-owner/venues/{id}/publication/request/",
+        "POST /api/v1/venue-owner/venues/{id}/publication/withdraw/",
+        "PUT /api/v1/services/{target_id}/reviews/mine/"
+      ],
+      "removed": [],
+      "changed": {
+        "DELETE /api/v1/admin/reviews/{id}/": [
+          "ownership_scope"
+        ],
+        "DELETE /api/v1/public/studios/{target_id}/like/": [
+          "conditions"
+        ],
+        "DELETE /api/v1/public/studios/{target_id}/reviews/mine/": [
+          "conditions"
+        ],
+        "DELETE /api/v1/venues/{target_id}/like/": [
+          "conditions"
+        ],
+        "DELETE /api/v1/venues/{target_id}/reviews/mine/": [
+          "conditions"
+        ],
+        "GET /api/v1/admin/reviews/": [
+          "ownership_scope",
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/reviews/{id}/": [
+          "ownership_scope"
+        ],
+        "GET /api/v1/admin/support/tickets/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/support/tickets/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/venues/{id}/bookings/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/venues/{id}/calendar/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/public/studios/{target_id}/reviews/": [
+          "conditions"
+        ],
+        "GET /api/v1/service-provider/providers/{id}/members/": [
+          "conditions"
+        ],
+        "GET /api/v1/services/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/services/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/support/tickets/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/support/tickets/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venue-owner/venues/{id}/bookings/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venue-owner/venues/{id}/calendar/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venues/search/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venues/{target_id}/reviews/": [
+          "conditions"
+        ],
+        "PATCH /api/v1/admin/reviews/{id}/": [
+          "ownership_scope"
+        ],
+        "PATCH /api/v1/admin/venues/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/venues/{id}/bookings/{booking_id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/venue-owner/venues/{id}/": [
+          "conditions"
+        ],
+        "PATCH /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/support/tickets/{id}/close/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/support/tickets/{id}/messages/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/venues/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/venues/{id}/bookings/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/cancel/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/confirm/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/reject/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/public/studios/{target_id}/like/": [
+          "conditions"
+        ],
+        "POST /api/v1/support/tickets/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/support/tickets/{id}/close/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/support/tickets/{id}/messages/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/venue-owner/venues/": [
+          "conditions"
+        ],
+        "POST /api/v1/venue-owner/venues/{id}/bookings/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/cancel/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/confirm/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/reject/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/venues/{target_id}/like/": [
+          "conditions"
+        ],
+        "PUT /api/v1/public/studios/{target_id}/reviews/mine/": [
+          "conditions"
+        ],
+        "PUT /api/v1/venues/{target_id}/reviews/mine/": [
+          "conditions"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "GET /api/v1/admin/reviews/",
+        "GET /api/v1/admin/support/tickets/",
+        "GET /api/v1/admin/support/tickets/{id}/",
+        "GET /api/v1/admin/venues/{id}/bookings/",
+        "GET /api/v1/admin/venues/{id}/calendar/",
+        "GET /api/v1/services/",
+        "GET /api/v1/services/{id}/",
+        "GET /api/v1/support/tickets/",
+        "GET /api/v1/support/tickets/{id}/",
+        "GET /api/v1/venue-owner/venues/{id}/bookings/",
+        "GET /api/v1/venue-owner/venues/{id}/calendar/",
+        "GET /api/v1/venues/search/",
+        "PATCH /api/v1/admin/venues/{id}/",
+        "PATCH /api/v1/admin/venues/{id}/bookings/{booking_id}/",
+        "PATCH /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/",
+        "POST /api/v1/admin/support/tickets/{id}/close/",
+        "POST /api/v1/admin/support/tickets/{id}/messages/",
+        "POST /api/v1/admin/venues/",
+        "POST /api/v1/admin/venues/{id}/bookings/",
+        "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/cancel/",
+        "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/confirm/",
+        "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/reject/",
+        "POST /api/v1/support/tickets/",
+        "POST /api/v1/support/tickets/{id}/close/",
+        "POST /api/v1/support/tickets/{id}/messages/",
+        "POST /api/v1/venue-owner/venues/{id}/bookings/",
+        "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/cancel/",
+        "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/confirm/",
+        "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/reject/"
+      ]
     }
   ]
 }

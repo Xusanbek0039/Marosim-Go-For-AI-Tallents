@@ -488,9 +488,7 @@ class PublicHallSlotsSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     capacity = serializers.IntegerField()
-    price = serializers.DecimalField(
-        max_digits=14, decimal_places=2, help_text="Shu sanadagi eng arzon smena narxi."
-    )
+    price = serializers.DecimalField(max_digits=14, decimal_places=2, help_text="Shu sanadagi eng arzon smena narxi.")
     slots = PublicSlotSerializer(many=True)
 
 
@@ -572,9 +570,7 @@ class PricingRuleSerializer(serializers.ModelSerializer):
     hall = serializers.PrimaryKeyRelatedField(
         queryset=VenueHall.objects.filter(deleted_at__isnull=True), required=False, allow_null=True
     )
-    session = serializers.PrimaryKeyRelatedField(
-        queryset=HallSession.objects.all(), required=False, allow_null=True
-    )
+    session = serializers.PrimaryKeyRelatedField(queryset=HallSession.objects.all(), required=False, allow_null=True)
     weekdays = serializers.ListField(
         child=serializers.IntegerField(min_value=0, max_value=6),
         required=False,
@@ -663,7 +659,7 @@ class PricingRuleSnapshotSerializer(serializers.Serializer):
     discount_kind = serializers.ChoiceField(choices=DiscountKind.choices, required=False)
 
 
-class QuoteSerializer(serializers.Serializer):
+class VenueQuoteSerializer(serializers.Serializer):
     date = serializers.DateField()
     hall = serializers.UUIDField()
     session = serializers.UUIDField(allow_null=True)
@@ -673,7 +669,7 @@ class QuoteSerializer(serializers.Serializer):
     rules = PricingRuleSnapshotSerializer(many=True)
 
 
-class QuoteQuerySerializer(serializers.Serializer):
+class VenueQuoteQuerySerializer(serializers.Serializer):
     hall = serializers.UUIDField()
     session = serializers.UUIDField(required=False, allow_null=True)
     date = serializers.DateField()

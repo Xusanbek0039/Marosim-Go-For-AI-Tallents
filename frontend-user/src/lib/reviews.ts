@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, apiRequest } from "./api";
 
-export type ReviewKind = "venue" | "studio";
+export type ReviewKind = "venue" | "studio" | "service";
 
 export interface Stats {
   rating_avg: number | null;
@@ -26,8 +26,11 @@ export interface ReviewPage {
   results: PublicReview[];
 }
 
-/** API base of one business: venues live under /venues/, studios under /public/studios/. */
-const base = (kind: ReviewKind, id: string) => (kind === "venue" ? `/venues/${id}` : `/public/studios/${id}`);
+/** API base of one business: /venues/, /public/studios/ or /services/ (kortej, dekor). */
+const BASES: Record<ReviewKind, string> = { venue: "/venues", studio: "/public/studios", service: "/services" };
+const base = (kind: ReviewKind, id: string) => `${BASES[kind]}/${id}`;
+/** Catalog query roots whose cards show the same rating numbers. */
+const CATALOG_KEYS: Record<ReviewKind, string> = { venue: "venues", studio: "studios", service: "services" };
 const key = (kind: ReviewKind, id: string) => ["reviews", kind, id] as const;
 
 export function useReviews(kind: ReviewKind, id: string) {
@@ -43,7 +46,7 @@ function useRefresh(kind: ReviewKind, id: string) {
   return () => {
     qc.invalidateQueries({ queryKey: key(kind, id) });
     // cards on catalog pages show the same numbers
-    qc.invalidateQueries({ queryKey: [kind === "venue" ? "venues" : "studios"] });
+    qc.invalidateQueries({ queryKey: [CATALOG_KEYS[kind]] });
   };
 }
 

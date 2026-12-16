@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { PaidBadge } from "@/components/paid-badge";
 import { PhoneInput } from "@/components/phone-input";
 import { PhotoGrid } from "@/components/photo-grid";
+import { ReviewsSection, StatsLine } from "@/components/reviews";
 import { Badge, Button, Card, cn, ErrorState, Field, Input, Select, Skeleton, Textarea } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useMe } from "@/lib/auth";
@@ -119,6 +120,7 @@ function ServiceBody({ data, initialDate }: { data: ProviderDetail; initialDate:
           <h1 className="text-2xl font-extrabold tracking-tight">
             {provider.name} <PaidBadge verified={provider.is_verified} />
           </h1>
+          <StatsLine stats={provider.stats} />
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <MapPinIcon className="size-4 shrink-0" aria-hidden />
             {REGION_LABELS[provider.region]}
@@ -272,6 +274,8 @@ function ServiceBody({ data, initialDate }: { data: ProviderDetail; initialDate:
       </Card>
 
       <RequestForm data={data} date={selected} dayFree={Boolean(day)} packageId={packageId} carIds={carIds} hours={hourly && hours ? Number(hours) : null} />
+
+      <ReviewsSection kind="service" id={provider.id} name={provider.name} />
     </>
   );
 }

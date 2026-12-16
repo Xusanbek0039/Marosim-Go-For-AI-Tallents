@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "./api";
+import type { Stats } from "./reviews";
 import type { Region } from "./venues";
 
 // -------------------------------------------------------------------- types
@@ -11,6 +12,7 @@ export type ServiceEventType = "WEDDING" | "ENGAGEMENT" | "KELIN_SALOM" | "BIRTH
 export type ServiceBookingStatus = "REQUESTED" | "CONFIRMED" | "BLOCKED" | "REJECTED" | "CANCELLED";
 
 export interface ServiceProvider {
+  stats: Stats;
   is_verified: boolean;
   id: string;
   name: string;

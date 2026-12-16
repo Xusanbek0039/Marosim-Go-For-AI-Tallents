@@ -553,7 +553,7 @@ export interface StudioCalendarEntry {
 // -------------------------------------------------------------------- reviews
 export interface AdminReview {
   id: string;
-  target: { kind: "venue" | "studio"; id: string; name: string };
+  target: { kind: "venue" | "studio" | "service"; id: string; name: string };
   author: { id: string; full_name: string; phone_number: string | null };
   rating: number;
   text: string;

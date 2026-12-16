@@ -1,6 +1,6 @@
-"""Reviews and likes of venues / studios.
+"""Reviews and likes of venues / studios / event service providers.
 
-Public:   GET  /venues/{id}/reviews/            · /public/studios/{id}/reviews/
+Public:   GET  /venues/{id}/reviews/  · /public/studios/{id}/reviews/  · /services/{id}/reviews/
 USER:     PUT|DELETE  …/reviews/mine/           (one review per account per business, upsert)
           POST|DELETE …/like/
 Panel:    /admin/reviews/  — list, hide / unhide, delete (``reviews.*`` codes).
@@ -31,7 +31,7 @@ from .serializers import (
     ReviewWriteSerializer,
 )
 
-PUBLIC_TARGET = "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+PUBLIC_TARGET = "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
 OWN_REVIEW = "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi."
 
 
@@ -40,6 +40,10 @@ def _target(kind: str, pk):
         from apps.venues.scheduling import public_venues
 
         return get_object_or_404(public_venues(), pk=pk)
+    if kind == TargetKind.SERVICE:
+        from apps.event_services.booking import public_providers
+
+        return get_object_or_404(public_providers(), pk=pk)
     from apps.studios.services import public_studios
 
     return get_object_or_404(public_studios(), pk=pk)
@@ -110,15 +114,17 @@ class AdminReviewFilter(django_filters.FilterSet):
     kind = django_filters.ChoiceFilter(choices=TargetKind.choices, method="filter_kind")
     venue = django_filters.UUIDFilter(field_name="venue_id")
     studio = django_filters.UUIDFilter(field_name="studio_id")
+    provider = django_filters.UUIDFilter(field_name="provider_id")
     is_hidden = django_filters.BooleanFilter()
     rating = django_filters.NumberFilter()
 
     class Meta:
         model = Review
-        fields = ["kind", "venue", "studio", "is_hidden", "rating"]
+        fields = ["kind", "venue", "studio", "provider", "is_hidden", "rating"]
 
     def filter_kind(self, qs, name, value):
-        return qs.filter(venue__isnull=False) if value == TargetKind.VENUE else qs.filter(studio__isnull=False)
+        field = {TargetKind.VENUE: "venue", TargetKind.STUDIO: "studio", TargetKind.SERVICE: "provider"}[value]
+        return qs.filter(**{f"{field}__isnull": False})
 
 
 @extend_schema_view(
@@ -141,13 +147,13 @@ class AdminReviewViewSet(
     action_permissions = {"partial_update": "reviews.moderate", "destroy": "reviews.moderate"}
     http_method_names = ["get", "patch", "delete", "head", "options"]
     filterset_class = AdminReviewFilter
-    search_fields = ["text", "venue__name", "studio__name", "author__first_name", "author__last_name"]
+    search_fields = ["text", "venue__name", "studio__name", "provider__name", "author__first_name", "author__last_name"]
     ordering_fields = ["created_at", "rating"]
     ordering = ["-created_at"]
-    access_notes = {"*": AccessNote(ownership="Barcha to'yxona va studiya sharhlari (yashirilganlari ham).")}
+    access_notes = {"*": AccessNote(ownership="Barcha to'yxona, studiya va xizmat sharhlari (yashirilganlari ham).")}
 
     def get_queryset(self):
-        return Review.objects.select_related("venue", "studio", "author").order_by("-created_at")
+        return Review.objects.select_related("venue", "studio", "provider", "author").order_by("-created_at")
 
     def perform_update(self, serializer):
         is_hidden = serializer.validated_data.get("is_hidden")

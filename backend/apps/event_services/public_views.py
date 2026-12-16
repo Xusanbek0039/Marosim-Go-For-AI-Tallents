@@ -15,6 +15,8 @@ from rest_framework.response import Response
 
 from apps.accounts.access import AccessNote
 from apps.ceremonies.permissions import IsClientUser
+from apps.reviews.models import TargetKind
+from apps.reviews.services import stats_map
 
 from . import booking as booking_rules
 from .models import Region, ServiceBooking, ServiceCategory, ServiceProvider
@@ -76,7 +78,9 @@ class PublicProviderViewSet(viewsets.GenericViewSet):
                 return Response([])
             free = booking_rules.free_on(providers, date)
             providers = [p for p in providers if p.pk in free]
-        return Response(PublicProviderSerializer(providers, many=True, context={"request": request}).data)
+        stats = stats_map(TargetKind.SERVICE, [p.pk for p in providers])
+        context = {"request": request, "stats": stats}
+        return Response(PublicProviderSerializer(providers, many=True, context=context).data)
 
     @extend_schema(
         summary="Xizmat (ommaviy ma'lumot, paketlar va mashinalar)",

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2Icon } from "lucide-react";
 import { motion, useAnimationControls } from "motion/react";
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -95,6 +95,7 @@ export function VenueFormDialog({
   );
 
   const form = useForm<Values>({ resolver: zodResolver(buildSchema(creating)), defaultValues: blank });
+  const chosenStatus = useWatch({ control: form.control, name: "publication_status" });
   const { errors } = form.formState;
 
   useEffect(() => {
@@ -351,7 +352,7 @@ export function VenueFormDialog({
             />
           )}
         </div>
-        {!creating && can("venues.publish") && form.watch("publication_status") !== venue?.publication_status && (
+        {!creating && can("venues.publish") && chosenStatus !== venue?.publication_status && (
           <Field label="Egasiga izoh (ixtiyoriy)" htmlFor="venue-publication-note">
             <Textarea
               id="venue-publication-note"

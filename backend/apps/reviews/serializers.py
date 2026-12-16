@@ -79,5 +79,5 @@ class AdminReviewSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(_TargetSerializer)
     def get_target(self, review) -> dict:
-        obj = review.venue or review.studio
+        obj = review.target
         return _TargetSerializer({"kind": review.kind, "id": obj.pk, "name": obj.name}).data

@@ -35,13 +35,13 @@ from .models import (
 )
 from .serializers import (
     AdminVenueSerializer,
-    PublicationRequestSerializer,
     BookingDecisionSerializer,
     HallSessionSerializer,
     OwnerBookingCreateSerializer,
     OwnerBookingSerializer,
     OwnerBookingUpdateSerializer,
     OwnerCalendarSerializer,
+    PublicationRequestSerializer,
     VenueHallSerializer,
     VenueImageSerializer,
     VenueImageUploadSerializer,

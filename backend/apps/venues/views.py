@@ -42,8 +42,8 @@ from .serializers import (
     PricingRuleSerializer,
     PublicationRequestCreateSerializer,
     PublicationRequestSerializer,
-    QuoteQuerySerializer,
-    QuoteSerializer,
+    VenueQuoteQuerySerializer,
+    VenueQuoteSerializer,
     VenueHallSerializer,
     VenueImageSerializer,
     VenueImageUploadSerializer,
@@ -607,7 +607,9 @@ class VenueOwnerVenueViewSet(
     def pricing_rules(self, request, pk=None):
         venue = self.get_object()
         if request.method == "GET":
-            rows = venue.pricing_rules.select_related("hall", "session").order_by("-is_active", "-priority", "-created_at")
+            rows = venue.pricing_rules.select_related("hall", "session").order_by(
+                "-is_active", "-priority", "-created_at"
+            )
             return Response(PricingRuleSerializer(rows, many=True).data)
         services.ensure_capability(request.user, venue, Capability.MANAGE_PRICING)
         serializer = PricingRuleSerializer(data=request.data, context={"venue": venue})
@@ -655,15 +657,17 @@ class VenueOwnerVenueViewSet(
     @extend_schema(
         summary="Narxni hisoblash (zal, smena, sana) — qoidalarni tekshirish uchun",
         tags=["venue-owner"],
-        parameters=[QuoteQuerySerializer],
-        responses=QuoteSerializer,
+        parameters=[VenueQuoteQuerySerializer],
+        responses=VenueQuoteSerializer,
     )
     @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
     def quote(self, request, pk=None):
         venue = self.get_object()
-        params = QuoteQuerySerializer(data=request.query_params)
+        params = VenueQuoteQuerySerializer(data=request.query_params)
         params.is_valid(raise_exception=True)
         hall = self._hall(venue, params.validated_data["hall"])
         session_id = params.validated_data.get("session")
         session = get_object_or_404(HallSession, pk=session_id, hall=hall) if session_id else None
-        return Response(QuoteSerializer(pricing.payload(pricing.quote(hall, session, params.validated_data["date"]))).data)
+        return Response(
+            VenueQuoteSerializer(pricing.payload(pricing.quote(hall, session, params.validated_data["date"]))).data
+        )

@@ -24,7 +24,6 @@ from rest_framework.exceptions import APIException, ValidationError
 from apps.audit.services import AuditAction, record
 
 from . import pricing
-
 from .models import (
     DEFAULT_SESSIONS,
     OCCUPYING_STATUSES,

@@ -57,7 +57,7 @@
           "reviews.moderate"
         ]
       },
-      "ownership_scope": "Barcha to'yxona va studiya sharhlari (yashirilganlari ham).",
+      "ownership_scope": "Barcha to'yxona, studiya va xizmat sharhlari (yashirilganlari ham).",
       "conditions": [],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -421,7 +421,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -437,7 +437,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -494,6 +494,38 @@
       "deprecated": false,
       "operation_id": "service_provider_providers_packages_destroy",
       "schema_fingerprint": "f36d2f5f6c07bb4d"
+    },
+    "DELETE /api/v1/services/{target_id}/like/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
+      "conditions": [
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "services_like_destroy",
+      "schema_fingerprint": "36ce3056949f0dde"
+    },
+    "DELETE /api/v1/services/{target_id}/reviews/mine/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
+      "conditions": [
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "services_reviews_mine_destroy",
+      "schema_fingerprint": "36ce3056949f0dde"
     },
     "DELETE /api/v1/studios/me/{studio_id}/images/{image_id}/": {
       "allowed_roles": [
@@ -605,6 +637,24 @@
       "operation_id": "venue_owner_venues_images_destroy",
       "schema_fingerprint": "04052fbc8eafde5a"
     },
+    "DELETE /api/v1/venue-owner/venues/{id}/pricing-rules/{rule_id}/": {
+      "allowed_roles": [
+        "VENUE_OWNER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
+      "conditions": [
+        "A'zolik roli `MANAGE_PRICING` imkoniyatiga ega bo'lishi shart (OWNER/MANAGER…, docs/VENUE_AVAILABILITY.md).",
+        "Admin bloklagan to'yxona (is_active=false) a'zolar uchun faqat o'qiladi.",
+        "DELETE qoidani butunlay o'chiradi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venue_owner_venues_pricing_rules_destroy",
+      "schema_fingerprint": "aaffe4adf8c508d8"
+    },
     "DELETE /api/v1/venues/{target_id}/like/": {
       "allowed_roles": [
         "USER"
@@ -614,7 +664,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -630,7 +680,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -998,6 +1048,38 @@
       "operation_id": "admin_backup_retrieve",
       "schema_fingerprint": "9e6b260a256b1bca"
     },
+    "GET /api/v1/admin/ceremonies/": {
+      "allowed_roles": [
+        "SUPER_ADMIN"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Barcha marosimlar.",
+      "conditions": [
+        "Faqat SUPER_ADMIN. Telefon raqamlar yashirilgan, JSHSHIR va media fayllar qaytmaydi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "admin_ceremonies_list",
+      "schema_fingerprint": "2159082e653e9aaf"
+    },
+    "GET /api/v1/admin/ceremonies/{id}/": {
+      "allowed_roles": [
+        "SUPER_ADMIN"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Barcha marosimlar.",
+      "conditions": [
+        "Faqat SUPER_ADMIN. Telefon raqamlar yashirilgan, JSHSHIR va media fayllar qaytmaydi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "admin_ceremonies_retrieve",
+      "schema_fingerprint": "64b0125843290dbc"
+    },
     "GET /api/v1/admin/finance/": {
       "allowed_roles": [
         "ADMIN",
@@ -1140,12 +1222,12 @@
           "reviews.view"
         ]
       },
-      "ownership_scope": "Barcha to'yxona va studiya sharhlari (yashirilganlari ham).",
+      "ownership_scope": "Barcha to'yxona, studiya va xizmat sharhlari (yashirilganlari ham).",
       "conditions": [],
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_reviews_list",
-      "schema_fingerprint": "3e9e9b9b765daf09"
+      "schema_fingerprint": "4536ea6c08648443"
     },
     "GET /api/v1/admin/reviews/{id}/": {
       "allowed_roles": [
@@ -1161,7 +1243,7 @@
           "reviews.view"
         ]
       },
-      "ownership_scope": "Barcha to'yxona va studiya sharhlari (yashirilganlari ham).",
+      "ownership_scope": "Barcha to'yxona, studiya va xizmat sharhlari (yashirilganlari ham).",
       "conditions": [],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -1359,6 +1441,38 @@
       "operation_id": "admin_storage_google_status_retrieve",
       "schema_fingerprint": "c1149b7a9d005d5e"
     },
+    "GET /api/v1/admin/storage/stats/": {
+      "allowed_roles": [
+        "SUPER_ADMIN"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Butun platforma.",
+      "conditions": [
+        "Faqat SUPER_ADMIN. Faqat metama'lumot: fayl, sessiya havolasi va tokenlar qaytmaydi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "admin_storage_stats_retrieve",
+      "schema_fingerprint": "d5c0f4001308f46f"
+    },
+    "GET /api/v1/admin/storage/uploads/": {
+      "allowed_roles": [
+        "SUPER_ADMIN"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Butun platforma.",
+      "conditions": [
+        "Faqat SUPER_ADMIN. Faqat metama'lumot: fayl, sessiya havolasi va tokenlar qaytmaydi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "admin_storage_uploads_list",
+      "schema_fingerprint": "8b528b8a60661745"
+    },
     "GET /api/v1/admin/subscription-plans/": {
       "allowed_roles": [
         "ADMIN",
@@ -1546,7 +1660,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_support_tickets_list",
-      "schema_fingerprint": "4d1f69d7ac14c98e"
+      "schema_fingerprint": "1270650a90c6eb8d"
     },
     "GET /api/v1/admin/support/tickets/summary/": {
       "allowed_roles": [
@@ -1588,7 +1702,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_support_tickets_retrieve",
-      "schema_fingerprint": "091bf450818b9903"
+      "schema_fingerprint": "6038e79f1178644b"
     },
     "GET /api/v1/admin/venues/": {
       "allowed_roles": [
@@ -1651,7 +1765,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_bookings_list",
-      "schema_fingerprint": "2a09be5b12eaa76f"
+      "schema_fingerprint": "d22b06c00cb8c321"
     },
     "GET /api/v1/admin/venues/{id}/calendar/": {
       "allowed_roles": [
@@ -1672,7 +1786,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_calendar_retrieve",
-      "schema_fingerprint": "bf72e10c21f526a5"
+      "schema_fingerprint": "95a2489c4992f49d"
     },
     "GET /api/v1/admin/venues/{id}/halls/{hall_id}/sessions/": {
       "allowed_roles": [
@@ -1694,6 +1808,27 @@
       "deprecated": false,
       "operation_id": "admin_venues_halls_sessions_list",
       "schema_fingerprint": "007bfbcfabd05c23"
+    },
+    "GET /api/v1/admin/venues/{id}/publication-requests/": {
+      "allowed_roles": [
+        "ADMIN",
+        "SUPER_ADMIN"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [
+        "venues.view"
+      ],
+      "role_requirements": {
+        "ADMIN": [
+          "venues.view"
+        ]
+      },
+      "ownership_scope": "Barcha o'chirilmagan to'yxonalar (get_queryset); to'yxona hisoblari bu API'ga kira olmaydi.",
+      "conditions": [],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "admin_venues_publication_requests_list",
+      "schema_fingerprint": "91fd9a1922581a83"
     },
     "GET /api/v1/admin/virtual-tryon/ai-usage/": {
       "allowed_roles": [
@@ -2962,7 +3097,7 @@
       "role_requirements": {},
       "ownership_scope": null,
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404.",
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404.",
         "Yashirilgan sharhlar ko'rinmaydi."
       ],
       "access_status": "DERIVED",
@@ -3110,10 +3245,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchi faol a'zo (ProviderMembership) bo'lgan, o'chirilmagan xizmatlar; boshqalari 404.",
       "conditions": [
-        "A'zolik roli `MANAGE_MEMBERS` imkoniyatiga ega bo'lishi shart (OWNER / MANAGER / VIEWER).",
-        "Admin bloklagan xizmat (is_active=false) a'zolar uchun faqat o'qiladi.",
-        "POST: faqat faol SERVICE_PROVIDER hisobi (telefon bo'yicha); topilmasa вЂ” bitta umumiy xato.",
-        "Throttle: provider_member_add"
+        "Har qanday faol a'zo ko'radi; MANAGE_MEMBERS bo'lmasa — faqat faol a'zolar."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -3148,7 +3280,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "services_list",
-      "schema_fingerprint": "33b20e9fbe37d8a5"
+      "schema_fingerprint": "26adda76aacb1730"
     },
     "GET /api/v1/services/{id}/": {
       "allowed_roles": [
@@ -3164,7 +3296,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "services_retrieve",
-      "schema_fingerprint": "06bfeb2224b28a0d"
+      "schema_fingerprint": "375d90435322d98f"
     },
     "GET /api/v1/services/{id}/availability/": {
       "allowed_roles": [
@@ -3181,6 +3313,23 @@
       "deprecated": false,
       "operation_id": "services_availability_retrieve",
       "schema_fingerprint": "f489ac02a94d8e9a"
+    },
+    "GET /api/v1/services/{target_id}/reviews/": {
+      "allowed_roles": [
+        "PUBLIC"
+      ],
+      "auth_type": "NONE",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": null,
+      "conditions": [
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404.",
+        "Yashirilgan sharhlar ko'rinmaydi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "services_reviews_retrieve",
+      "schema_fingerprint": "5b436cd893f83719"
     },
     "GET /api/v1/studios/": {
       "allowed_roles": [
@@ -3387,7 +3536,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_list",
-      "schema_fingerprint": "f43123c0661bd8bd"
+      "schema_fingerprint": "6776be09957f1886"
     },
     "GET /api/v1/support/tickets/summary/": {
       "allowed_roles": [
@@ -3423,7 +3572,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_retrieve",
-      "schema_fingerprint": "091bf450818b9903"
+      "schema_fingerprint": "6038e79f1178644b"
     },
     "GET /api/v1/users/": {
       "allowed_roles": [
@@ -3580,7 +3729,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_bookings_list",
-      "schema_fingerprint": "2a09be5b12eaa76f"
+      "schema_fingerprint": "d22b06c00cb8c321"
     },
     "GET /api/v1/venue-owner/venues/{id}/calendar/": {
       "allowed_roles": [
@@ -3597,7 +3746,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_calendar_retrieve",
-      "schema_fingerprint": "bf72e10c21f526a5"
+      "schema_fingerprint": "95a2489c4992f49d"
     },
     "GET /api/v1/venue-owner/venues/{id}/halls/": {
       "allowed_roles": [
@@ -3670,6 +3819,55 @@
       "operation_id": "venue_owner_venues_members_list",
       "schema_fingerprint": "ccb0171bb766a678"
     },
+    "GET /api/v1/venue-owner/venues/{id}/pricing-rules/": {
+      "allowed_roles": [
+        "VENUE_OWNER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
+      "conditions": [
+        "POST: A'zolik roli `MANAGE_PRICING` imkoniyatiga ega bo'lishi shart (OWNER/MANAGER…, docs/VENUE_AVAILABILITY.md).",
+        "Admin bloklagan to'yxona (is_active=false) a'zolar uchun faqat o'qiladi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venue_owner_venues_pricing_rules_list",
+      "schema_fingerprint": "bdde253866e81463"
+    },
+    "GET /api/v1/venue-owner/venues/{id}/publication-requests/": {
+      "allowed_roles": [
+        "VENUE_OWNER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
+      "conditions": [
+        "Har qanday faol a'zo (VIEW)."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venue_owner_venues_publication_requests_list",
+      "schema_fingerprint": "91fd9a1922581a83"
+    },
+    "GET /api/v1/venue-owner/venues/{id}/quote/": {
+      "allowed_roles": [
+        "VENUE_OWNER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
+      "conditions": [
+        "Har qanday faol a'zo (VIEW). Narxni faqat server hisoblaydi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venue_owner_venues_quote_retrieve",
+      "schema_fingerprint": "f313cdeb0d8fbbee"
+    },
     "GET /api/v1/venues/": {
       "allowed_roles": [
         "PUBLIC"
@@ -3700,7 +3898,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venues_search_list",
-      "schema_fingerprint": "a53ced42edb5ac9b"
+      "schema_fingerprint": "3a3b940a89ecb435"
     },
     "GET /api/v1/venues/{id}/": {
       "allowed_roles": [
@@ -3734,6 +3932,22 @@
       "operation_id": "venues_availability_retrieve",
       "schema_fingerprint": "7e71e763fd48b169"
     },
+    "GET /api/v1/venues/{id}/quote/": {
+      "allowed_roles": [
+        "PUBLIC"
+      ],
+      "auth_type": "NONE",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": null,
+      "conditions": [
+        "Faqat admin tasdiqlagan (APPROVED) va faol to'yxonalar; mijozlar haqida ma'lumot qaytmaydi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venues_quote_retrieve",
+      "schema_fingerprint": "91244d8f1c5989e8"
+    },
     "GET /api/v1/venues/{target_id}/reviews/": {
       "allowed_roles": [
         "PUBLIC"
@@ -3743,7 +3957,7 @@
       "role_requirements": {},
       "ownership_scope": null,
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404.",
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404.",
         "Yashirilgan sharhlar ko'rinmaydi."
       ],
       "access_status": "DERIVED",
@@ -4068,7 +4282,7 @@
           "reviews.moderate"
         ]
       },
-      "ownership_scope": "Barcha to'yxona va studiya sharhlari (yashirilganlari ham).",
+      "ownership_scope": "Barcha to'yxona, studiya va xizmat sharhlari (yashirilganlari ham).",
       "conditions": [],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -4247,7 +4461,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_partial_update",
-      "schema_fingerprint": "ef88af09c078bc38"
+      "schema_fingerprint": "0ab289d15d12e110"
     },
     "PATCH /api/v1/admin/venues/{id}/bookings/{booking_id}/": {
       "allowed_roles": [
@@ -4268,7 +4482,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_bookings_partial_update",
-      "schema_fingerprint": "a743a737fe0e1a0e"
+      "schema_fingerprint": "7c7d16896773ecb3"
     },
     "PATCH /api/v1/admin/venues/{id}/halls/{hall_id}/": {
       "allowed_roles": [
@@ -4689,7 +4903,8 @@
       "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
       "conditions": [
         "A'zolik roli `EDIT_PROFILE` imkoniyatiga ega bo'lishi shart (OWNER/MANAGER…, docs/VENUE_AVAILABILITY.md).",
-        "Admin bloklagan to'yxona (is_active=false) a'zolar uchun faqat o'qiladi."
+        "Admin bloklagan to'yxona (is_active=false) a'zolar uchun faqat o'qiladi.",
+        "APPROVED to'yxonaning ommaviy maydoni o'zgarsa — holat PENDING_APPROVAL (qayta tasdiq)."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -4711,7 +4926,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_bookings_partial_update",
-      "schema_fingerprint": "a743a737fe0e1a0e"
+      "schema_fingerprint": "7c7d16896773ecb3"
     },
     "PATCH /api/v1/venue-owner/venues/{id}/halls/{hall_id}/": {
       "allowed_roles": [
@@ -4765,6 +4980,24 @@
       "deprecated": false,
       "operation_id": "venue_owner_venues_members_partial_update",
       "schema_fingerprint": "96bd0eb2154a254a"
+    },
+    "PATCH /api/v1/venue-owner/venues/{id}/pricing-rules/{rule_id}/": {
+      "allowed_roles": [
+        "VENUE_OWNER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
+      "conditions": [
+        "A'zolik roli `MANAGE_PRICING` imkoniyatiga ega bo'lishi shart (OWNER/MANAGER…, docs/VENUE_AVAILABILITY.md).",
+        "Admin bloklagan to'yxona (is_active=false) a'zolar uchun faqat o'qiladi.",
+        "DELETE qoidani butunlay o'chiradi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venue_owner_venues_pricing_rules_partial_update",
+      "schema_fingerprint": "b1bfba421e7c1106"
     },
     "POST /api/v1/admin/ai-planner/config/validate/": {
       "allowed_roles": [
@@ -5318,7 +5551,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_support_tickets_close_create",
-      "schema_fingerprint": "fce0d5dfd97dd822"
+      "schema_fingerprint": "65e005a72d1e3efd"
     },
     "POST /api/v1/admin/support/tickets/{id}/messages/": {
       "allowed_roles": [
@@ -5341,7 +5574,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_support_tickets_messages_create",
-      "schema_fingerprint": "adbc13f078c8f806"
+      "schema_fingerprint": "38e31757e63d334a"
     },
     "POST /api/v1/admin/venues/": {
       "allowed_roles": [
@@ -5362,7 +5595,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_create",
-      "schema_fingerprint": "afc0b01c91b546de"
+      "schema_fingerprint": "bc3fd3eed6d6faea"
     },
     "POST /api/v1/admin/venues/{id}/bookings/": {
       "allowed_roles": [
@@ -5383,7 +5616,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_bookings_create",
-      "schema_fingerprint": "d3f5424588d00510"
+      "schema_fingerprint": "55c287ac2615fae1"
     },
     "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/cancel/": {
       "allowed_roles": [
@@ -5404,7 +5637,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_bookings_cancel_create",
-      "schema_fingerprint": "8a51b24cd065ede0"
+      "schema_fingerprint": "694fbea668c30e87"
     },
     "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/confirm/": {
       "allowed_roles": [
@@ -5425,7 +5658,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_bookings_confirm_create",
-      "schema_fingerprint": "8a51b24cd065ede0"
+      "schema_fingerprint": "694fbea668c30e87"
     },
     "POST /api/v1/admin/venues/{id}/bookings/{booking_id}/reject/": {
       "allowed_roles": [
@@ -5446,7 +5679,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_bookings_reject_create",
-      "schema_fingerprint": "8a51b24cd065ede0"
+      "schema_fingerprint": "694fbea668c30e87"
     },
     "POST /api/v1/admin/venues/{id}/halls/": {
       "allowed_roles": [
@@ -6514,7 +6747,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -6844,6 +7077,22 @@
       "operation_id": "services_quote_create",
       "schema_fingerprint": "67daf4033b428014"
     },
+    "POST /api/v1/services/{target_id}/like/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
+      "conditions": [
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "services_like_create",
+      "schema_fingerprint": "d2c6136e4a8071b4"
+    },
     "POST /api/v1/studios/": {
       "allowed_roles": [
         "ADMIN",
@@ -6955,7 +7204,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_create",
-      "schema_fingerprint": "3ecfdb70035123f7"
+      "schema_fingerprint": "6213d487436f41a8"
     },
     "POST /api/v1/support/tickets/{id}/close/": {
       "allowed_roles": [
@@ -6973,7 +7222,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_close_create",
-      "schema_fingerprint": "fce0d5dfd97dd822"
+      "schema_fingerprint": "65e005a72d1e3efd"
     },
     "POST /api/v1/support/tickets/{id}/messages/": {
       "allowed_roles": [
@@ -6991,7 +7240,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "support_tickets_messages_create",
-      "schema_fingerprint": "adbc13f078c8f806"
+      "schema_fingerprint": "38e31757e63d334a"
     },
     "POST /api/v1/users/": {
       "allowed_roles": [
@@ -7045,7 +7294,7 @@
       "ownership_scope": null,
       "conditions": [
         "Yaratuvchi OWNER a'zo bo'ladi; standart 'Asosiy zal' ochiladi.",
-        "publication_status=PRIVATE, is_active — faqat admin o'zgartiradi."
+        "publication_status=PRIVATE; ommaga chiqarish — publication/request orqali, is_active — faqat admin."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -7069,7 +7318,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_bookings_create",
-      "schema_fingerprint": "d3f5424588d00510"
+      "schema_fingerprint": "55c287ac2615fae1"
     },
     "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/cancel/": {
       "allowed_roles": [
@@ -7086,7 +7335,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_bookings_cancel_create",
-      "schema_fingerprint": "8a51b24cd065ede0"
+      "schema_fingerprint": "694fbea668c30e87"
     },
     "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/confirm/": {
       "allowed_roles": [
@@ -7104,7 +7353,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_bookings_confirm_create",
-      "schema_fingerprint": "8a51b24cd065ede0"
+      "schema_fingerprint": "694fbea668c30e87"
     },
     "POST /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/reject/": {
       "allowed_roles": [
@@ -7121,7 +7370,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_bookings_reject_create",
-      "schema_fingerprint": "8a51b24cd065ede0"
+      "schema_fingerprint": "694fbea668c30e87"
     },
     "POST /api/v1/venue-owner/venues/{id}/halls/": {
       "allowed_roles": [
@@ -7194,6 +7443,58 @@
       "operation_id": "venue_owner_venues_members_create",
       "schema_fingerprint": "7d64319faff6c52c"
     },
+    "POST /api/v1/venue-owner/venues/{id}/pricing-rules/": {
+      "allowed_roles": [
+        "VENUE_OWNER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
+      "conditions": [
+        "POST: A'zolik roli `MANAGE_PRICING` imkoniyatiga ega bo'lishi shart (OWNER/MANAGER…, docs/VENUE_AVAILABILITY.md).",
+        "Admin bloklagan to'yxona (is_active=false) a'zolar uchun faqat o'qiladi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venue_owner_venues_pricing_rules_create",
+      "schema_fingerprint": "8b38a89c53260656"
+    },
+    "POST /api/v1/venue-owner/venues/{id}/publication/request/": {
+      "allowed_roles": [
+        "VENUE_OWNER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
+      "conditions": [
+        "A'zolik roli `REQUEST_PUBLICATION` imkoniyatiga ega bo'lishi shart (OWNER/MANAGER…, docs/VENUE_AVAILABILITY.md).",
+        "Admin bloklagan to'yxona (is_active=false) a'zolar uchun faqat o'qiladi.",
+        "Faqat PRIVATE / REJECTED holatdan; telefon, faol zal va rasm bo'lishi shart."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venue_owner_venues_publication_request_create",
+      "schema_fingerprint": "e387c144346ace8a"
+    },
+    "POST /api/v1/venue-owner/venues/{id}/publication/withdraw/": {
+      "allowed_roles": [
+        "VENUE_OWNER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchi faol a'zo (VenueMembership) bo'lgan, o'chirilmagan to'yxonalar; boshqalari 404.",
+      "conditions": [
+        "A'zolik roli `REQUEST_PUBLICATION` imkoniyatiga ega bo'lishi shart (OWNER/MANAGER…, docs/VENUE_AVAILABILITY.md).",
+        "Admin bloklagan to'yxona (is_active=false) a'zolar uchun faqat o'qiladi."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "venue_owner_venues_publication_withdraw_create",
+      "schema_fingerprint": "c24f53303e3f82bd"
+    },
     "POST /api/v1/venues/{target_id}/like/": {
       "allowed_roles": [
         "USER"
@@ -7203,7 +7504,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
@@ -7388,11 +7689,27 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
       ],
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "public_studios_reviews_mine_update",
+      "schema_fingerprint": "3de2e62c1080390d"
+    },
+    "PUT /api/v1/services/{target_id}/reviews/mine/": {
+      "allowed_roles": [
+        "USER"
+      ],
+      "auth_type": "JWT",
+      "required_permissions": [],
+      "role_requirements": {},
+      "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
+      "conditions": [
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
+      ],
+      "access_status": "DERIVED",
+      "deprecated": false,
+      "operation_id": "services_reviews_mine_update",
       "schema_fingerprint": "3de2e62c1080390d"
     },
     "PUT /api/v1/studios/me/{studio_id}/schedule/days/{day}/": {
@@ -7418,7 +7735,7 @@
       "role_requirements": {},
       "ownership_scope": "Faqat so'rovchining o'z sharhi / like'i; boshqalarniki o'zgarmaydi.",
       "conditions": [
-        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya; boshqasi 404."
+        "Faqat ommaga ochiq (faol, tasdiqlangan) to'yxona / faol studiya / xizmat; boshqasi 404."
       ],
       "access_status": "DERIVED",
       "deprecated": false,

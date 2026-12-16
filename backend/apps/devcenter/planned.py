@@ -29,14 +29,5 @@ MEMBER = "USER roli + ACCEPTED ownership yoki viewer access (har so'rovda qayta 
 
 PLANNED_ENDPOINTS: tuple[PlannedEndpoint, ...] = (
     # Phase E (media gallery / stream / download) is live since 2026-11-07: apps/media/viewing.py
-    # ------------------------------------------------------------ Phase F
-    PlannedEndpoint("GET", "/api/v1/admin/ceremonies/", "Barcha marosimlar monitoringi", ("SUPER_ADMIN",), "F"),
-    PlannedEndpoint(
-        "GET",
-        f"/api/v1/admin/ceremonies/{_ID}/",
-        "Marosim: egalar, takliflar, ko'ruvchilar, media, tarix",
-        ("SUPER_ADMIN",),
-        "F",
-        "Maxfiy maydonlar faqat audit qilinadigan alohida amal orqali",
-    ),
+    # Phase F (Super Admin ceremony monitoring) is live since 2026-12-16: apps/media/ceremony_monitoring.py
 )
