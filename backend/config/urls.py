@@ -4,6 +4,7 @@ from django.views.generic import RedirectView
 from django.views.static import serve
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.core.thumbnails import media_thumbnail
 from apps.invitation_cards.page import card_page
 from config.panel import serve_panel
 
@@ -18,6 +19,8 @@ urlpatterns = [
 
 if settings.SERVE_MEDIA:
     urlpatterns += [
+        # Resized catalog images for the mobile app (apps.core.thumbnails) — before the plain file route.
+        re_path(r"^media/_w(?P<width>\d+)/(?P<path>.+)$", media_thumbnail, name="media-thumbnail"),
         re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
     ]
 

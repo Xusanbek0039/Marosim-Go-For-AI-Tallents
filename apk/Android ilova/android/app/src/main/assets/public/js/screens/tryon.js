@@ -72,7 +72,7 @@ export async function render(ctx) {
       grid.innerHTML = String(html`<div id="g" class="grid grid-cols-2 gap-gutter-md">${garments.map((g) => html`
         <article data-g="${g.id}" class="card pressable bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col">
           <div class="relative aspect-[3/4] bg-light-surface-container">
-            ${img(g.cover_image || g.ai_reference_image, g.name, "w-full h-full object-cover")}
+            ${img(g.cover_image || g.ai_reference_image, g.name, "w-full h-full object-cover", 180)}
             <span class="absolute top-2 left-2 font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-black/55 text-white flex items-center gap-1">${icon("auto_awesome", "text-[14px]", true)} AI</span>
           </div>
           <div class="p-gutter-sm flex flex-col gap-0.5">

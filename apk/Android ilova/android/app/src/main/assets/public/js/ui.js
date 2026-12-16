@@ -86,12 +86,56 @@ export function normalizePhone(input) {
 }
 
 // ---------------------------------------------------------------- images
-export function img(src, alt, cls = "") {
-  const url = mediaUrl(src);
-  if (!url) {
-    return raw(`<div class="${esc(cls)} grad-br flex items-center justify-center text-light-on-primary"><span class="material-symbols-outlined" style="font-size:40px;opacity:.7">image</span></div>`);
+// Kartochkalar kichik nusxani oladi: serverning /media/_w<kenglik>/ manzili (apps.core.thumbnails).
+const THUMB_WIDTHS = [320, 480, 720];
+
+/** "/media/venues/a.webp" -> "/media/_w480/venues/a.webp" (faqat serverning ommaviy rasmlari uchun). */
+export function thumbUrl(url, width) {
+  if (!url || !width) return url;
+  const w = THUMB_WIDTHS.find((x) => x >= width) || THUMB_WIDTHS[THUMB_WIDTHS.length - 1];
+  return url.replace(/\/media\/(?!_w\d+\/)/, `/media/_w${w}/`);
+}
+
+const PLACEHOLDER =
+  '<span class="material-symbols-outlined" style="font-size:40px;opacity:.7">image</span>';
+
+/**
+ * Rasm yuklanmasa yashirib qo'ymaymiz: avval qayta urinamiz (sekin mobil internetda birinchi so'rov
+ * uzilib qolishi mumkin), kichik nusxa ishlamasa asl rasmga o'tamiz, oxirida joy belgisini ko'rsatamiz.
+ */
+window.mgImgError = (el) => {
+  const tries = Number(el.dataset.tries || 0) + 1;
+  el.dataset.tries = String(tries);
+  const full = el.dataset.full || el.dataset.src;
+  if (tries === 1 && el.dataset.src !== full) {
+    el.src = full; // kichik nusxa yo'q (masalan eski server) — darhol asl rasm
+    return;
   }
-  return raw(`<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" class="lazy ${esc(cls)}" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded');this.style.visibility='hidden'">`);
+  if (tries <= 3) {
+    // Sekin internet: asl rasmni 1.5 s / 3 s dan keyin yana so'raymiz.
+    setTimeout(() => {
+      if (el.isConnected) el.src = `${full}${full.includes("?") ? "&" : "?"}r=${tries}`;
+    }, tries * 1500);
+    return;
+  }
+  el.classList.add("loaded");
+  const box = document.createElement("div");
+  box.className = `${el.className.replace(/\blazy\b|\bloaded\b/g, "")} grad-br flex items-center justify-center text-light-on-primary`;
+  box.innerHTML = PLACEHOLDER;
+  el.replaceWith(box);
+};
+
+/** `width` — rasm ekranda egallaydigan taxminiy kenglik (CSS px); berilsa kichik nusxa yuklanadi. */
+export function img(src, alt, cls = "", width = 0) {
+  const full = mediaUrl(src);
+  if (!full) {
+    return raw(`<div class="${esc(cls)} grad-br flex items-center justify-center text-light-on-primary">${PLACEHOLDER}</div>`);
+  }
+  // Retina ekran: CSS kenglik × 2 (ko'pi bilan 720).
+  const url = width ? thumbUrl(full, Math.min(width * 2, 720)) : full;
+  return raw(
+    `<img src="${esc(url)}" data-src="${esc(url)}" data-full="${esc(full)}" alt="${esc(alt)}" loading="lazy" decoding="async" class="lazy ${esc(cls)}" onload="this.classList.add('loaded')" onerror="mgImgError(this)">`,
+  );
 }
 
 // --------------------------------------------------------------- loaders

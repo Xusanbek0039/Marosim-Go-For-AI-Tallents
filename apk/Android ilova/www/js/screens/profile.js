@@ -20,7 +20,7 @@ export async function render(ctx) {
       <section class="anim-scale-in bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-md min-w-0">
           <div class="w-14 h-14 rounded-full grad-br flex items-center justify-center shrink-0 overflow-hidden">
-            ${me?.profile_picture ? img(me.profile_picture, name, "w-full h-full object-cover") : html`<span class="font-title text-title-md text-light-on-primary">${initials(me?.first_name, me?.last_name)}</span>`}
+            ${me?.profile_picture ? img(me.profile_picture, name, "w-full h-full object-cover", 64) : html`<span class="font-title text-title-md text-light-on-primary">${initials(me?.first_name, me?.last_name)}</span>`}
           </div>
           <div class="flex flex-col gap-gutter-xs min-w-0">
             <div class="flex items-center gap-gutter-xs">
@@ -120,7 +120,7 @@ export async function chats(ctx) {
     view.innerHTML = list.length
       ? String(html`<div id="list" class="flex flex-col gap-gutter-sm">${list.map((c) => html`
           <button data-chat="${c.studio.id}" class="card pressable w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex items-center gap-gutter-md text-left">
-            <div class="w-12 h-12 rounded-full overflow-hidden shrink-0 grad-br">${img(c.studio.profile_picture, c.studio.name, "w-full h-full object-cover")}</div>
+            <div class="w-12 h-12 rounded-full overflow-hidden shrink-0 grad-br">${img(c.studio.profile_picture, c.studio.name, "w-full h-full object-cover", 48)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-gutter-sm"><p class="font-title text-title-sm truncate">${c.studio.name}</p><span class="font-mono text-mono-sm text-light-outline shrink-0">${formatTime(c.last_message_at)}</span></div>
               <p class="font-body text-body-sm text-light-outline truncate">${c.last_message ? `${c.last_message.from_studio ? "" : "Siz: "}${c.last_message.body}` : "Suhbatni boshlang"}</p>

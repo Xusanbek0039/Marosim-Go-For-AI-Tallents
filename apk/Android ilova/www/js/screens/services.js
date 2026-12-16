@@ -34,7 +34,7 @@ export const featureChips = (features = []) => (features.length
 
 const serviceCard = (p, kind) => html`<article data-service="${p.id}" class="card pressable bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
   <div class="relative overflow-hidden">
-    ${img(p.cover_image || p.images?.[0]?.image, p.name, "img-zoom w-full h-44 object-cover")}
+    ${img(p.cover_image || p.images?.[0]?.image, p.name, "img-zoom w-full h-44 object-cover", 360)}
     <span class="absolute top-3 left-3 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant font-label text-label-sm flex items-center gap-1">${icon(KINDS[kind]?.icon || "storefront", "text-[16px] text-brand-pink", true)}${(p.categories || [p.category]).map((c) => KINDS[c]?.label).filter(Boolean).join(" + ")}</span>
   </div>
   <div class="p-gutter-lg flex flex-col gap-gutter-sm">
@@ -122,7 +122,7 @@ export async function detail(ctx) {
       <details class="rounded-lg bg-light-surface-container-low border border-light-outline-variant">
         <summary class="pressable px-gutter-md py-gutter-sm font-label text-label-lg flex items-center gap-1">${icon("directions_car", "text-title-sm text-brand-pink")} Guruh mashinalari (${cars.length})</summary>
         <div class="flex flex-col gap-gutter-sm p-gutter-sm">${cars.map((c) => html`<div class="card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex">
-          <div class="w-28 shrink-0 bg-light-surface-container">${img(c.image, `${c.brand} ${c.model}`, "w-full h-full object-cover min-h-[100px]")}</div>
+          <div class="w-28 shrink-0 bg-light-surface-container">${img(c.image, `${c.brand} ${c.model}`, "w-full h-full object-cover min-h-[100px]", 112)}</div>
           <div class="p-gutter-md flex-1 min-w-0 flex flex-col gap-1">
             <p class="font-title text-title-sm">${c.brand} ${c.model}</p>
             <p class="font-body text-[12px] text-light-outline">${[c.color, c.year, c.seats ? `${c.seats} o'rin` : "", `kamida ${c.min_hours} soat`].filter(Boolean).join(" В· ")}</p>
@@ -136,7 +136,7 @@ export async function detail(ctx) {
     ${packages.length ? html`<section class="flex flex-col gap-gutter-sm">
       <div><h2 class="font-title text-title-md">Paketlar</h2><p class="font-body text-body-sm text-light-outline">${cars.length ? "Ixtiyoriy: tayyor to'plam" : "Bittasini tanlang"}</p></div>
       <div class="flex flex-col gap-gutter-md">${packages.map((x) => html`<button data-pkg="${x.id}" class="pkg pressable card text-left bg-light-surface-container-lowest border-2 border-light-outline-variant rounded-lg overflow-hidden flex">
-        <div class="w-28 shrink-0 bg-light-surface-container">${img(x.image, x.name, "w-full h-full object-cover min-h-[110px]")}</div>
+        <div class="w-28 shrink-0 bg-light-surface-container">${img(x.image, x.name, "w-full h-full object-cover min-h-[110px]", 112)}</div>
         <div class="p-gutter-md flex-1 min-w-0 flex flex-col gap-1">
           <div class="flex items-start justify-between gap-gutter-xs"><p class="font-title text-title-sm">${x.name}</p><span class="tick hidden">${icon("check_circle", "text-brand-pink", true)}</span></div>
           ${x.description ? html`<p class="font-body text-[12px] text-light-outline">${x.description}</p>` : ""}

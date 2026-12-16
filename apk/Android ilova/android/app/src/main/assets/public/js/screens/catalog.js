@@ -158,7 +158,7 @@ export async function render(ctx) {
 
 const venueCard = (v, i) => html`<article data-venue="${v.id}" class="card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
   <div class="relative overflow-hidden">
-    ${img(v.cover_image || v.images?.[0]?.image, v.name, "img-zoom w-full h-44 object-cover")}
+    ${img(v.cover_image || v.images?.[0]?.image, v.name, "img-zoom w-full h-44 object-cover", 360)}
     ${i === 0 ? html`<span class="absolute top-3 left-3 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm">Top tanlov</span>` : ""}
   </div>
   <div class="p-gutter-lg flex flex-col gap-gutter-sm">
@@ -183,7 +183,7 @@ const venueCard = (v, i) => html`<article data-venue="${v.id}" class="card bg-li
 const studioCard = (s) => {
   const cover = s.images?.[0]?.image || s.profile_picture;
   return html`<article data-studio="${s.id}" class="card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
-    <div class="relative overflow-hidden">${img(cover, s.name, "img-zoom w-full h-36 object-cover")}
+    <div class="relative overflow-hidden">${img(cover, s.name, "img-zoom w-full h-36 object-cover", 360)}
       ${s.reels?.length ? html`<span class="absolute top-3 right-3 px-gutter-sm py-gutter-xs rounded-full bg-black/60 text-white font-label text-label-sm flex items-center gap-gutter-xs">${icon("movie", "text-body-md")} ${s.reels.length} reels</span>` : ""}
     </div>
     <div class="p-gutter-lg flex flex-col gap-gutter-sm">
@@ -402,7 +402,7 @@ export async function studio(ctx) {
   view.innerHTML = String(html`
     <section class="anim-scale-in bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
       <div class="flex items-center gap-gutter-md">
-        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-brand-pink shrink-0">${img(s.profile_picture, s.name, "w-full h-full object-cover")}</div>
+        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-brand-pink shrink-0">${img(s.profile_picture, s.name, "w-full h-full object-cover", 64)}</div>
         <div class="min-w-0">
           <h2 class="font-headline text-headline-md flex items-center gap-gutter-xs">${s.name} ${verified(s.is_verified)}</h2>
           <p class="font-body text-body-sm text-light-outline">${s.address || ""}</p>
@@ -423,7 +423,7 @@ export async function studio(ctx) {
       <h3 class="font-title text-title-md">Portfolio</h3>
       ${items.length ? html`<div id="grid" class="grid grid-cols-2 gap-gutter-sm">${items.map((it) => html`
         <div class="relative rounded-md overflow-hidden bg-light-surface-container ${it.kind === "VIDEO" ? "row-span-2" : ""}">
-          ${img(it.image, it.caption || s.name, `w-full ${it.kind === "VIDEO" ? "h-full min-h-[260px]" : "h-32"} object-cover`)}
+          ${img(it.image, it.caption || s.name, `w-full ${it.kind === "VIDEO" ? "h-full min-h-[260px]" : "h-32"} object-cover`, 180)}
           ${it.kind === "VIDEO" ? html`<span class="absolute top-2 left-2 text-white drop-shadow">${icon("play_circle", "", true)}</span>` : ""}
           <button data-like="${it.id}" data-on="${it.engagement?.my_reaction === "like" ? "1" : "0"}" class="absolute bottom-2 right-2 px-gutter-sm py-gutter-xs rounded-full bg-black/55 text-white flex items-center gap-gutter-xs font-label text-label-sm">
             ${icon("favorite", `text-body-md ${it.engagement?.my_reaction === "like" ? "text-[#FF93A6]" : ""}`, it.engagement?.my_reaction === "like")}<span>${it.engagement?.like_count || 0}</span>
