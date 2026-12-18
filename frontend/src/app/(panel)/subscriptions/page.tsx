@@ -346,7 +346,7 @@ function SubscriptionsTab() {
         ) : (
           <ul className="divide-y divide-border/70">
             {data.results.map((s) => (
-              <motion.li key={s.id} layout className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
+              <motion.li key={s.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
                 <div className="min-w-48 flex-1">
                   <p className="font-semibold">{s.user.full_name || "—"}</p>
                   <p className="text-sm text-muted-foreground tabular-nums">{formatPhone(s.user.phone_number)}</p>

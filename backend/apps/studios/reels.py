@@ -19,7 +19,7 @@ from django.conf import settings
 from django.core.files import File
 from rest_framework.exceptions import ValidationError
 
-from apps.core.uploads import process_image
+from apps.core.uploads import process_image, video_container
 
 ALLOWED_EXTENSIONS = {".mp4", ".mov", ".m4v", ".webm"}
 MIN_PORTRAIT_RATIO = 1.5
@@ -106,19 +106,11 @@ def _poster_from_video(path: str, at: float):
         out.unlink(missing_ok=True)
 
 
-#: Leading bytes of the accepted containers, used when ffprobe is not installed. ISO BMFF (MP4, M4V,
-#: MOV) has a box type at offset 4 (``ftyp`` normally; old QuickTime files may start with another
-#: top-level box); WebM is EBML (``1A 45 DF A3``).
-_BMFF_BOXES = {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip", b"pnot"}
-_EBML_MAGIC = b"\x1a\x45\xdf\xa3"
-
-
 def _check_signature(path: str, ext: str) -> None:
-    """Without ffprobe the content is otherwise unchecked: at least require a video container."""
+    """Require a real video container before ffprobe / ffmpeg opens the file (``video_container``)."""
     with open(path, "rb") as fh:
         head = fh.read(12)
-    ok = head.startswith(_EBML_MAGIC) if ext == ".webm" else len(head) >= 8 and head[4:8] in _BMFF_BOXES
-    if not ok:
+    if video_container(head) != (".webm" if ext == ".webm" else ".mp4"):
         raise _error("Fayl yaroqli video emas.")
 
 
@@ -136,10 +128,9 @@ def prepare(video, poster=None) -> dict:
         raise _error(f"Video hajmi {max_bytes() // (1024 * 1024)} MB dan oshmasligi kerak.")
 
     with _local_path(video) as path:
+        _check_signature(path, ext)
         info = _probe(path)
-        if info is None:
-            _check_signature(path, ext)
-        else:
+        if info is not None:
             _check_portrait(info.width, info.height)
             if info.duration and not (MIN_SECONDS <= info.duration <= MAX_SECONDS):
                 raise _error(f"Video {MIN_SECONDS}–{MAX_SECONDS} soniya bo'lishi kerak.")

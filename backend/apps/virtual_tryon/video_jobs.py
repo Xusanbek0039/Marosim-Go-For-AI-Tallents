@@ -33,6 +33,8 @@ from django.core.files.base import ContentFile
 from django.utils import timezone
 from PIL import Image
 
+from apps.core.uploads import save_video_upload
+
 from . import drive_sync, fal_tryon, motion_caption, openai_tryon, quota, video_tryon
 from .models import AiRenderLog, RenderLogStatus, SavedLook, VideoJobStatus, VideoTryOnJob
 
@@ -72,11 +74,7 @@ def start(*, user, video_upload, garment) -> VideoTryOnJob:
     pipeline = fal_tryon.video_pipeline()
     with tempfile.TemporaryDirectory(prefix="tryon-vid-") as tmp:
         work = Path(tmp)
-        suffix = Path(video_upload.name or "clip.webm").suffix or ".webm"
-        src = work / f"input{suffix}"
-        with open(src, "wb") as fh:
-            for chunk in video_upload.chunks():
-                fh.write(chunk)
+        src = save_video_upload(video_upload, work)
         motion = ""
         if pipeline == "fast":
             # describe the user's real movements while the photo stage is uploaded and submitted

@@ -150,7 +150,7 @@ function RequestsContent() {
             {data.results.map((r) => {
               const Icon = r.media.kind === "VIDEO" ? FileVideoIcon : FileImageIcon;
               return (
-                <motion.li key={r.id} layout className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
+                <motion.li key={r.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
                   <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                   <div className="min-w-48 flex-1">
                     <p className="truncate font-semibold">{r.media.original_name}</p>

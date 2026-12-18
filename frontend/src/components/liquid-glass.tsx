@@ -114,15 +114,22 @@ export function LiquidLens({ axis = "x", drag = true }: { axis?: "x" | "y"; drag
 
     const untrack = () => {
       cancelAnimationFrame(trackRaf);
+      centers = null;
       bar.classList.remove("lg-tracking");
       bar.querySelectorAll(".lg-under").forEach((el) => el.classList.remove("lg-under"));
     };
+    /** Bandlar markazlari. Linza yurganda bir marta o'lchanadi: har kadrda getBoundingClientRect
+     *  (linza balandligi o'zgargani uchun) majburiy layout qilib, animatsiyani qotirardi. */
+    let centers: { el: HTMLElement; c: number }[] | null = null;
+    const measure = () => items().map((el) => {
+      const s = slot(el);
+      return { el, c: s.p + s.s / 2 };
+    });
     const nearest = (center: number) => {
       let best: HTMLElement | null = null;
       let d = Infinity;
-      for (const el of items()) {
-        const s = slot(el);
-        const dd = Math.abs(s.p + s.s / 2 - center);
+      for (const { el, c } of centers ?? measure()) {
+        const dd = Math.abs(c - center);
         if (dd < d) {
           d = dd;
           best = el;
@@ -134,11 +141,16 @@ export function LiquidLens({ axis = "x", drag = true }: { axis?: "x" | "y"; drag
     const track = (live: () => boolean) => {
       cancelAnimationFrame(trackRaf);
       bar.classList.add("lg-tracking");
+      centers = measure();
+      let prev: HTMLElement | null = null;
       const step = () => {
         const v = visible();
         if (v.p !== null) {
           const under = nearest(v.p + v.s / 2);
-          items().forEach((el) => el.classList.toggle("lg-under", el === under));
+          if (under !== prev) {
+            centers?.forEach(({ el }) => el.classList.toggle("lg-under", el === under));
+            prev = under;
+          }
         }
         if (live()) trackRaf = requestAnimationFrame(step);
       };

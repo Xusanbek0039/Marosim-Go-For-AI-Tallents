@@ -154,10 +154,17 @@
   body {
     @apply bg-background text-foreground antialiased;
     min-height: 100dvh;
+  }
+  /* Aurora fon alohida qatlamda: `background-attachment: fixed` har skrollda butun sahifani qayta bo'yardi. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       radial-gradient(900px 520px at 88% -10%, var(--aurora-1), transparent 60%),
       radial-gradient(760px 460px at 0% 110%, var(--aurora-2), transparent 60%);
-    background-attachment: fixed;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -173,16 +180,14 @@
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
-  backdrop-filter: blur(20px) saturate(145%);
+  /* backdrop-filter yo'q: fon 84% shaffof emas, blur deyarli ko'rinmasdi, lekin har kartani har kadrda qayta
+     xiralashtirib animatsiyani qotirardi. */
 }
 
 @utility glass-strong {
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(28px) saturate(155%);
-  backdrop-filter: blur(28px) saturate(155%);
 }
 
 @utility brand-gradient {
@@ -421,6 +426,16 @@
   }
 }
 
+/* yon menyu ochilganda yozuvlar yengil paydo bo'ladi (faqat opacity — kompozitorda) */
+.lg-label-in {
+  animation: lg-label-in 180ms 60ms ease-out both;
+}
+@keyframes lg-label-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* kichik shisha tugma / varaqdagi band */
 .lg-chip {
   position: relative;
@@ -469,7 +484,8 @@
   .lg-chip {
     transition: none;
   }
-  .lg-item.lg-pop .lg-ic {
+  .lg-item.lg-pop .lg-ic,
+  .lg-label-in {
     animation: none;
   }
 }

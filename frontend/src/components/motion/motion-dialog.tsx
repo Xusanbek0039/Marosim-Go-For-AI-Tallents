@@ -21,7 +21,7 @@ function Overlay() {
   return (
     <DialogPrimitive.Overlay asChild forceMount>
       <motion.div
-        className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-sm"
+        className="fixed inset-0 z-50 bg-slate-950/55"
         variants={overlayVariants}
         initial="initial"
         animate="animate"

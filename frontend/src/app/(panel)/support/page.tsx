@@ -223,7 +223,7 @@ function InboxTab({ seesAdmins }: { seesAdmins: boolean }) {
         ) : (
           <ul className="divide-y divide-border/70">
             {data.results.map((t) => (
-              <motion.li key={t.id} layout>
+              <motion.li key={t.id}>
                 <button type="button" onClick={() => setOpen(t.id)} className="flex w-full flex-wrap items-center gap-x-5 gap-y-1 px-5 py-4 text-left transition hover:bg-muted/50">
                   <div className="min-w-56 flex-1">
                     <p className="truncate font-semibold">{t.subject}</p>

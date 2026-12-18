@@ -20,6 +20,7 @@ from rest_framework.exceptions import ValidationError
 logger = logging.getLogger("apps.virtual_tryon.openai")
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
+MAX_PHOTO_PIXELS = 50_000_000  # 48 MP phone cameras pass
 MAX_SIDE = 1024
 ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP")
 
@@ -66,10 +67,13 @@ def prepare_user_photo(upload) -> bytes:
         img = Image.open(upload)
         if img.format not in ALLOWED_FORMATS:
             raise ValidationError("Faqat JPG, PNG yoki WEBP rasm qabul qilinadi.")
+        # Before decoding: a 20 KB PNG can unpack to hundreds of MB and take the server down.
+        if img.width * img.height > MAX_PHOTO_PIXELS:
+            raise ValidationError("Rasm o'lchami juda katta (ko'pi bilan 50 megapiksel).")
         img = ImageOps.exif_transpose(img).convert("RGB")
     except ValidationError:
         raise
-    except (UnidentifiedImageError, OSError, SyntaxError):
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError):
         raise ValidationError("Fayl yaroqli rasm emas.") from None
     img.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
     buf = io.BytesIO()

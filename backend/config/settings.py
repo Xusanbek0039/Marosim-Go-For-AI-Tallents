@@ -217,9 +217,11 @@ PHONE_ALLOWED_REGIONS = tuple(env.list("PHONE_ALLOWED_REGIONS", default=["UZ"]))
 # Optional challenge verifier for public sign-up: dotted path to ``guard(request) -> bool``.
 BOT_PROTECTION = {"GUARD": env.str("BOT_PROTECTION_GUARD", default="") or None}
 
-# Brute-force protection (per phone number), on top of IP-based throttling.
+# Brute-force protection (apps.accounts.lockout), on top of IP-based throttling: MAX_FAILURES per phone
+# from one network, MAX_FAILURES_GLOBAL per phone from all networks together.
 LOGIN_LOCKOUT = {
     "MAX_FAILURES": env.int("LOGIN_MAX_FAILURES", default=5),
+    "MAX_FAILURES_GLOBAL": env.int("LOGIN_MAX_FAILURES_GLOBAL", default=50),
     "WINDOW_SECONDS": env.int("LOGIN_FAILURE_WINDOW", default=15 * 60),
     "LOCK_SECONDS": env.int("LOGIN_LOCK_SECONDS", default=15 * 60),
 }
@@ -246,9 +248,6 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
-SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
-SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)
-SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 # Behind the Next.js proxy: build absolute URLs (pagination, media) with the panel's host.
 USE_X_FORWARDED_HOST = env.bool("USE_X_FORWARDED_HOST", default=False)
 if env.bool("USE_X_FORWARDED_PROTO", default=False):
@@ -258,6 +257,15 @@ if env.bool("USE_X_FORWARDED_PROTO", default=False):
 if _proxy_ssl := env.str("PROXY_SSL_HEADER", default=""):
     _name, _, _value = _proxy_ssl.partition("=")
     SECURE_PROXY_SSL_HEADER = (_name.strip(), _value.strip())
+# http:// → https:// and HSTS are on by default in production once a proxy header tells Django the
+# visitor's scheme (without one every request looks like http and the redirect would loop).
+_knows_scheme = not DEBUG and "SECURE_PROXY_SSL_HEADER" in globals()
+SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=_knows_scheme)
+# The host's health check calls the container over plain http: it must get 200, not a redirect.
+SECURE_REDIRECT_EXEMPT = [r"^api/v1/health/"]
+# One day: short enough to undo. Raise it (e.g. 31536000) after https has proven stable.
+SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=86400 if SECURE_SSL_REDIRECT else 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 
 # ------------------------------------------------------------------ uploads/media
 MEDIA_URL = "/media/"

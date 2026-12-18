@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <DialogPrimitive.Portal forceMount>
               <DialogPrimitive.Overlay asChild forceMount>
                 <motion.div
-                  className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm lg:hidden"
+                  className="fixed inset-0 z-50 bg-slate-950/55 lg:hidden"
                   variants={overlayVariants}
                   initial="initial"
                   animate="animate"

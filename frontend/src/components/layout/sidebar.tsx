@@ -14,7 +14,7 @@ import { useRequestsSummary } from "@/features/requests/api";
 import { useApplicationsSummary, useMySummary, useStaffSummary } from "@/features/support/api";
 import { formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { duration, spring } from "@/motion/tokens";
+import { duration, ease } from "@/motion/tokens";
 
 import { NAV_SECTIONS, type NavItem, canSee, isActive } from "./nav";
 
@@ -91,21 +91,11 @@ function NavLink({
         collapsed && "justify-center px-0",
       )}
     >
-      <motion.span className="relative z-10 inline-flex" whileHover={{ scale: 1.12, rotate: -4 }} transition={spring.pop}>
+      <span className="relative z-10 inline-flex transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-110">
         <Icon className={cn("lg-ic", compact ? "size-[18px]" : "size-5")} aria-hidden />
-      </motion.span>
-      <AnimatePresence initial={false}>
-        {!collapsed && (
-          <motion.span
-            className="relative z-10 whitespace-nowrap"
-            initial={{ opacity: 0, x: -6 }}
-            animate={{ opacity: 1, x: 0, transition: { delay: 0.06, duration: duration.base } }}
-            exit={{ opacity: 0, x: -6, transition: { duration: duration.fast } }}
-          >
-            {item.label}
-          </motion.span>
-        )}
-      </AnimatePresence>
+      </span>
+      {/* Yozuv CSS bilan so'nadi (har band uchun alohida JS animatsiya yo'q) */}
+      {!collapsed && <span className="lg-label-in relative z-10 whitespace-nowrap">{item.label}</span>}
       {item.badge === "requests" && <RequestsCount collapsed={collapsed} />}
       {item.badge === "support" && <SupportCount collapsed={collapsed} />}
     </Link>
@@ -158,9 +148,9 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
                   className="flex items-center justify-between rounded-lg px-3.5 pb-1 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-4 focus-visible:ring-brand/25 disabled:cursor-default disabled:hover:text-muted-foreground"
                 >
                   {section.title}
-                  <motion.span animate={{ rotate: open ? 0 : -90 }} transition={spring.sidebar} className="inline-flex">
+                  <span className={cn("inline-flex transition-transform duration-200", !open && "-rotate-90")}>
                     <ChevronDownIcon className="size-3.5" aria-hidden />
-                  </motion.span>
+                  </span>
                 </button>
               ) : (
                 <p className="px-3.5 pb-1 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
@@ -175,7 +165,7 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={spring.sidebar}
+                  transition={{ duration: duration.base, ease: ease.standard }}
                   className="flex flex-col gap-1.5 overflow-hidden"
                 >
                   {section.items.map((item) => (
@@ -225,22 +215,20 @@ function ProfileChip({ collapsed }: { collapsed: boolean }) {
 
 export function DesktopSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   return (
-    <motion.aside
-      initial={false}
-      animate={{ width: collapsed ? SIDEBAR_WIDTH.collapsed : SIDEBAR_WIDTH.expanded }}
-      transition={spring.sidebar}
-      className="lg-panel lg-rail sticky top-4 hidden h-[calc(100dvh-2rem)] shrink-0 flex-col gap-6 overflow-hidden rounded-[28px] px-3 py-5 lg:flex"
+    // Kenglik qisqa CSS o'tish bilan o'zgaradi: avvalgi prujina ~0.7s davomida har kadrda butun sahifani
+    // qayta joylashtirardi (jadval, grafiklar) — qotishning asosiy sababi shu edi.
+    <aside
+      style={{ width: collapsed ? SIDEBAR_WIDTH.collapsed : SIDEBAR_WIDTH.expanded }}
+      className="lg-panel lg-rail sticky top-4 hidden h-[calc(100dvh-2rem)] shrink-0 flex-col gap-6 overflow-hidden rounded-[28px] px-3 py-5 transition-[width] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none lg:flex"
     >
       <div className={cn("flex items-center gap-2.5 px-1.5", collapsed ? "flex-col" : "justify-between")}>
         <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5" aria-label="MarosimGo — Dashboard">
           <LogoMark className="h-9" />
-          <AnimatePresence initial={false}>
-            {!collapsed && (
-              <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="h-[22px]">
-                <Wordmark className="h-full" />
-              </motion.span>
-            )}
-          </AnimatePresence>
+          {!collapsed && (
+            <span className="lg-label-in h-[22px]">
+              <Wordmark className="h-full" />
+            </span>
+          )}
         </Link>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -251,9 +239,9 @@ export function DesktopSidebar({ collapsed, onToggle }: { collapsed: boolean; on
               aria-expanded={!collapsed}
               className="lg-chip inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground active:scale-95"
             >
-              <motion.span animate={{ rotate: collapsed ? 180 : 0 }} transition={spring.sidebar} className="inline-flex">
+              <span className={cn("inline-flex transition-transform duration-200", collapsed && "rotate-180")}>
                 <ChevronsLeftIcon className="size-4" />
-              </motion.span>
+              </span>
             </button>
           </TooltipTrigger>
           <TooltipContent side="right">{collapsed ? "Ochish" : "Yig'ish"}</TooltipContent>
@@ -263,7 +251,7 @@ export function DesktopSidebar({ collapsed, onToggle }: { collapsed: boolean; on
       <div className="mt-auto">
         <ProfileChip collapsed={collapsed} />
       </div>
-    </motion.aside>
+    </aside>
   );
 }
 

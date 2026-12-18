@@ -27,6 +27,7 @@ from rest_framework.views import APIView
 
 from apps.audit.services import AuditAction, diff, record, snapshot
 from apps.core.exceptions import AccountLocked
+from apps.core.net import client_ip
 
 from . import bot_protection, lockout, phone_verification
 from . import phone as phone_utils
@@ -222,8 +223,9 @@ class LoginView(PublicAuthView):
         password = serializer.validated_data["password"]
         phone = phone_utils.try_normalize(raw_phone)
         lock_key = phone or raw_phone.strip()
+        ip = client_ip(request)
 
-        if lockout.is_locked(lock_key):
+        if lockout.is_locked(lock_key, ip):
             raise AccountLocked(LOCKED)
 
         if phone is None:
@@ -233,7 +235,7 @@ class LoginView(PublicAuthView):
             user = authenticate(request, phone_number=phone, password=password)
 
         if user is None or user.is_deleted:
-            locked_now = lockout.register_failure(lock_key)
+            locked_now = lockout.register_failure(lock_key, ip)
             target = User.objects.filter(phone_number=phone).first() if phone else None
             label = phone or "invalid-phone"
             record(request, AuditAction.LOGIN_FAILED, target, target_label=label)
@@ -241,7 +243,7 @@ class LoginView(PublicAuthView):
                 record(request, AuditAction.LOGIN_LOCKED, target, target_label=label)
             raise AuthenticationFailed(INVALID_CREDENTIALS, code="invalid_credentials")
 
-        lockout.reset(lock_key)
+        lockout.reset(lock_key, ip)
         user.last_login = timezone.now()
         user.save(update_fields=["last_login"])
         record(request, AuditAction.LOGIN, user, actor=user)

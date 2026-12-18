@@ -29,12 +29,13 @@ export const stagger = { list: 0.04, cards: 0.06 } as const;
 
 // ------------------------------------------------------------------ variants
 export const pageVariants: Variants = {
-  initial: { opacity: 0, y: 10, filter: "blur(4px)" },
+  // Only opacity + transform: both run on the compositor. A `filter: blur()` here re-rasterised the
+  // whole page (and every glass card inside it) on each frame — the main source of jank.
+  initial: { opacity: 0, y: 6 },
   animate: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: duration.slow, ease: ease.emphasized },
+    transition: { duration: duration.base, ease: ease.emphasized },
   },
 };
 

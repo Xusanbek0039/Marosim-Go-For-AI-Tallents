@@ -8,11 +8,43 @@ under a random file name. The original bytes are never stored.
 import io
 import uuid
 import warnings
+from pathlib import Path
 
 from django.conf import settings
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 from rest_framework.exceptions import ValidationError
+
+
+#: Leading bytes of the accepted video containers. ISO BMFF (MP4, M4V, MOV) has a box type at offset 4
+#: (``ftyp`` normally; old QuickTime files may start with another top-level box); WebM is EBML.
+_BMFF_BOXES = {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip", b"pnot"}
+_EBML_MAGIC = b"\x1a\x45\xdf\xa3"
+
+
+def video_container(head: bytes) -> str | None:
+    """``".webm"`` / ``".mp4"`` from a file's first 12 bytes, else None.
+
+    Check this before ffmpeg / ffprobe opens an upload: they pick the format from the *content*, and a
+    playlist (HLS ``#EXTM3U``, ``ffconcat``) named ``clip.mp4`` would make them read other files.
+    """
+    if head.startswith(_EBML_MAGIC):
+        return ".webm"
+    return ".mp4" if len(head) >= 8 and head[4:8] in _BMFF_BOXES else None
+
+
+def save_video_upload(upload, folder: Path) -> Path:
+    """Write an uploaded clip to ``folder/input.<ext>``; the extension comes from its content."""
+    upload.seek(0)
+    suffix = video_container(upload.read(12))
+    if suffix is None:
+        raise ValidationError("Fayl yaroqli video emas.")
+    target = folder / f"input{suffix}"
+    upload.seek(0)
+    with open(target, "wb") as out:
+        for chunk in upload.chunks():
+            out.write(chunk)
+    return target
 
 
 def process_image(upload, max_side: int | None = None) -> ContentFile:

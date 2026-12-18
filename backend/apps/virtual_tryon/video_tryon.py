@@ -29,6 +29,8 @@ from django.conf import settings
 from PIL import Image
 from rest_framework.exceptions import ValidationError
 
+from apps.core.uploads import save_video_upload
+
 from . import openai_tryon
 
 logger = logging.getLogger("apps.virtual_tryon.video")
@@ -323,11 +325,7 @@ def render_video_tryon(*, video_upload, garment) -> VideoTryOnResult:
 
     with tempfile.TemporaryDirectory(prefix="tryon-vid-") as tmp:
         work = Path(tmp)
-        suffix = Path(video_upload.name or "clip.webm").suffix or ".webm"
-        src = work / f"input{suffix}"
-        with open(src, "wb") as fh:
-            for chunk in video_upload.chunks():
-                fh.write(chunk)
+        src = save_video_upload(video_upload, work)
 
         if is_replicate_configured():
             try:

@@ -173,7 +173,7 @@ function AdminsContent() {
         >
           <AnimatePresence>
             {data.results.map((admin) => (
-              <GlassCard key={admin.id} interactive layout className="flex flex-col gap-4">
+              <GlassCard key={admin.id} interactive className="flex flex-col gap-4">
                 <div className="flex items-start gap-3">
                   <button type="button" onClick={() => setViewing(admin)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                     <UserAvatar

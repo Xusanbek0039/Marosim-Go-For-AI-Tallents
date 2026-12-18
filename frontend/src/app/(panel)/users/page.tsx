@@ -171,7 +171,6 @@ function UsersContent() {
                   {data.results.map((user, i) => (
                     <motion.tr
                       key={user.id}
-                      layout
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0, transition: { ...spring.soft, delay: i * 0.025 } }}
                       exit={{ opacity: 0 }}
