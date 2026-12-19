@@ -56,6 +56,7 @@ class VenueHallSerializer(serializers.ModelSerializer):
             "min_guests",
             "pricing_mode",
             "base_price",
+            "price_guests",
             "effective_base_price",
             "price_per_guest",
             "rental_fee",
@@ -71,8 +72,16 @@ class VenueHallSerializer(serializers.ModelSerializer):
                 "max_value": MAX_CAPACITY,
                 "help_text": "Zalni band qilish uchun kamida necha mehmon kerak; 0 = cheklovsiz.",
             },
-            "pricing_mode": {"help_text": "FIXED — butun zal uchun narx; PER_GUEST — kishi boshiga narx."},
+            "pricing_mode": {
+                "help_text": "FIXED — N kishi uchun paket narx (mehmonlar soniga mutanosib); PER_GUEST — kishi boshiga narx."
+            },
             "base_price": {"help_text": "FIXED uchun. Bo'sh (null) bo'lsa to'yxonaning base_price narxi ishlatiladi."},
+            "price_guests": {
+                "min_value": 1,
+                "max_value": MAX_CAPACITY,
+                "help_text": "FIXED uchun: narx necha kishi uchun (masalan 400 kishiga 13 mln). Bo'sh = zal sig'imi. "
+                "Mijoz narxi = narx × mehmonlar / shu son.",
+            },
             "price_per_guest": {
                 "min_value": 0,
                 "max_value": 999_999_999_999,
@@ -548,8 +557,12 @@ class PublicHallSlotsSerializer(serializers.Serializer):
     min_guests = serializers.IntegerField()
     pricing_mode = serializers.ChoiceField(choices=HallPricingMode.choices)
     price_per_guest = serializers.DecimalField(
-        max_digits=14, decimal_places=2, allow_null=True, help_text="PER_GUEST: bir mehmon narxi (shu sana uchun)."
+        max_digits=14,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Bir mehmon narxi (shu sana uchun); FIXED: paket narxi ÷ price_guests.",
     )
+    price_guests = serializers.IntegerField(help_text="FIXED: narx necha kishi uchun (bo'sh bo'lsa zal sig'imi).")
     rental_fee = serializers.DecimalField(max_digits=14, decimal_places=2, help_text="PER_GUEST: zal ijarasi.")
     price = serializers.DecimalField(max_digits=14, decimal_places=2, help_text="Shu sanadagi eng arzon smena narxi.")
     slots = PublicSlotSerializer(many=True)
@@ -568,8 +581,12 @@ class PublicHallSerializer(serializers.Serializer):
     min_guests = serializers.IntegerField()
     pricing_mode = serializers.ChoiceField(choices=HallPricingMode.choices)
     price_per_guest = serializers.DecimalField(
-        max_digits=14, decimal_places=2, allow_null=True, help_text="PER_GUEST: bir mehmon narxi (shu sana uchun)."
+        max_digits=14,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Bir mehmon narxi (shu sana uchun); FIXED: paket narxi ÷ price_guests.",
     )
+    price_guests = serializers.IntegerField(help_text="FIXED: narx necha kishi uchun (bo'sh bo'lsa zal sig'imi).")
     rental_fee = serializers.DecimalField(max_digits=14, decimal_places=2, help_text="PER_GUEST: zal ijarasi.")
     price = serializers.DecimalField(max_digits=14, decimal_places=2)
     sessions = _SessionBriefSerializer(many=True)
@@ -736,13 +753,21 @@ class VenueQuoteSerializer(serializers.Serializer):
     base_price = serializers.DecimalField(max_digits=14, decimal_places=2)
     price = serializers.DecimalField(max_digits=14, decimal_places=2)
     price_per_guest = serializers.DecimalField(
-        max_digits=14, decimal_places=2, allow_null=True, help_text="PER_GUEST: qoidalardan keyingi bir mehmon narxi."
+        max_digits=14,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Qoidalardan keyingi bir mehmon narxi; FIXED: paket narxi ÷ price_guests.",
     )
     rental_fee = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
     guests = serializers.IntegerField(allow_null=True, required=False)
     min_guests = serializers.IntegerField(required=False)
+    price_guests = serializers.IntegerField(required=False, help_text="FIXED: paket narxi necha kishi uchun.")
+    package_price = serializers.DecimalField(
+        max_digits=14, decimal_places=2, required=False, help_text="FIXED: qoidalardan keyingi paket narxi."
+    )
     billable_guests = serializers.IntegerField(
-        allow_null=True, help_text="PER_GUEST: hisoblangan mehmonlar = max(guests, min_guests)."
+        allow_null=True,
+        help_text="Hisoblangan mehmonlar = max(guests, min_guests); FIXED, guests berilmasa — price_guests.",
     )
     currency = serializers.CharField()
     rules = PricingRuleSnapshotSerializer(many=True)
@@ -757,5 +782,5 @@ class VenueQuoteQuerySerializer(serializers.Serializer):
         allow_null=True,
         min_value=1,
         max_value=MAX_CAPACITY,
-        help_text="Kishi boshiga narxli zal uchun.",
+        help_text="Mehmonlar soni: narx shunga qarab hisoblanadi (FIXED — paketga mutanosib).",
     )

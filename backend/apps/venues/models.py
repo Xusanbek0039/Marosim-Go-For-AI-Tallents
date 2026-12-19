@@ -168,8 +168,9 @@ class HallPricingMode(models.TextChoices):
 class VenueHall(BaseModel, SoftDeleteModel):
     """A bookable banquet hall. Scheduling (Phase C) attaches calendar entries to halls, not venues.
 
-    Pricing: FIXED = one price for the hall (``base_price``, else the venue's). PER_GUEST =
-    ``rental_fee + price_per_guest × max(guests, min_guests)``. ``min_guests`` is also the smallest
+    Pricing: FIXED = a package price (``base_price``, else the venue's) for ``price_guests`` people (empty =
+    ``capacity``); a party of N pays ``package × max(N, min_guests) / price_guests`` ("400 kishiga 13 mln" →
+    300 kishi = 9,75 mln). PER_GUEST = ``rental_fee + price_per_guest × max(guests, min_guests)``. ``min_guests`` is also the smallest
     party a couple may request the hall for, in both modes.
     """
 
@@ -179,6 +180,8 @@ class VenueHall(BaseModel, SoftDeleteModel):
     #: Smallest guest count the hall can be booked for; 0 = no minimum.
     min_guests = models.PositiveIntegerField(default=0)
     pricing_mode = models.CharField(max_length=10, choices=HallPricingMode.choices, default=HallPricingMode.FIXED)
+    #: FIXED only: how many guests ``base_price`` is for; ``None`` = the hall's ``capacity``.
+    price_guests = models.PositiveIntegerField(null=True, blank=True)
     #: FIXED only. ``None`` = use the venue's ``base_price`` (the pricing engine resolves it, Phase D).
     base_price = models.DecimalField(**MONEY, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))])
     #: PER_GUEST only: price per guest (menu + service); required in that mode.
@@ -215,6 +218,9 @@ class VenueHall(BaseModel, SoftDeleteModel):
                 name="venues_hall_price_per_guest_non_negative",
             ),
             models.CheckConstraint(condition=Q(rental_fee__gte=0), name="venues_hall_rental_fee_non_negative"),
+            models.CheckConstraint(
+                condition=Q(price_guests__isnull=True) | Q(price_guests__gte=1), name="venues_hall_price_guests_positive"
+            ),
         ]
 
     def __str__(self) -> str:
@@ -223,6 +229,11 @@ class VenueHall(BaseModel, SoftDeleteModel):
     @property
     def is_per_guest(self) -> bool:
         return self.pricing_mode == HallPricingMode.PER_GUEST
+
+    @property
+    def package_guests(self) -> int:
+        """FIXED: the guest count the hall's price is for (``price_guests``, else ``capacity``)."""
+        return self.price_guests or self.capacity or 1
 
     @property
     def effective_base_price(self) -> Decimal:

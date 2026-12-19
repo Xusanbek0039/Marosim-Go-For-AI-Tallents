@@ -4,6 +4,8 @@ Public endpoints show only approved + active venues (``scheduling.public_venues`
 a slot is free — never who holds it, contact data of customers or internal notes.
 """
 
+from decimal import Decimal
+
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
@@ -198,14 +200,20 @@ OWN = "Faqat so'rovchining o'z bronlari; boshqasiniki 404."
 
 def _hall_pricing(hall, q=None) -> dict:
     """The public face of a hall and how it is priced; ``q`` = a quote for a date (per-guest price after rules)."""
-    per_guest = hall.price_per_guest if q is None else q.price_per_guest
+    if q is not None:
+        per_guest = q.price_per_guest
+    elif hall.is_per_guest:
+        per_guest = hall.price_per_guest
+    else:
+        per_guest = (hall.effective_base_price / hall.package_guests).quantize(Decimal("0.01"))
     return {
         "id": hall.pk,
         "name": hall.name,
         "capacity": hall.capacity,
         "min_guests": hall.min_guests,
         "pricing_mode": hall.pricing_mode,
-        "price_per_guest": per_guest if hall.is_per_guest else None,
+        "price_per_guest": per_guest,
+        "price_guests": hall.package_guests,
         "rental_fee": hall.rental_fee,
     }
 

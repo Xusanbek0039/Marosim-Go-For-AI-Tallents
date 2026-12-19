@@ -12,14 +12,17 @@ Only the server computes a price. For one (hall, session, date, guests):
 
 Two hall modes (``VenueHall.pricing_mode``):
 
-* FIXED — the price is for the whole hall; a rule's ``amount`` replaces it. Guests don't move it.
+* FIXED — a package price for ``hall.package_guests`` people (``price_guests``, else ``capacity``); a
+  rule's ``amount`` replaces the package price. A party of N pays it pro rata:
+  ``package × max(N, min_guests) / package_guests`` — "400 kishiga 13 mln" → 32 500 so'm / kishi →
+  300 kishi = 9 750 000. Without a guest count the quote is the package itself.
 * PER_GUEST — ``rental_fee + per_guest × billable_guests``: a rule's ``amount`` replaces the
   per-guest price, and ``billable_guests = max(guests, hall.min_guests)``. Without a guest count
   the quote is for ``min_guests`` (the smallest party the hall takes).
 
 The result carries a snapshot of what was applied; a booking stores it next to ``quoted_price``,
 so later rule changes never move the price of an existing booking (``requote_for_guests`` re-totals
-a stored per-guest quote when only the guest count changes).
+a stored quote when only the guest count changes).
 """
 
 import datetime
@@ -44,9 +47,9 @@ class Quote:
     base_price: Decimal
     snapshot: dict = field(default_factory=dict)
     pricing_mode: str = HallPricingMode.FIXED
-    #: PER_GUEST: the per-guest price after the rules (before the discount); ``None`` for FIXED.
+    #: The per-guest price after the rules (before the discount); FIXED: package ÷ package guests.
     price_per_guest: Decimal | None = None
-    #: PER_GUEST: the guests charged for; ``None`` for FIXED.
+    #: The guests charged for.
     billable_guests: int | None = None
 
 
@@ -97,12 +100,25 @@ def billable_guests(min_guests: int, guests: int | None) -> int:
     return max(guests or 0, min_guests)
 
 
+def fixed_billable(hall_min: int, package_guests: int, guests: int | None) -> int:
+    """FIXED: guests charged for — the package's own count when none is given, never under the minimum."""
+    return max(guests or package_guests, hall_min)
+
+
+def pro_rata(package: Decimal, billable: int, package_guests: int) -> Decimal:
+    """FIXED: ``package`` (for ``package_guests`` people) scaled to ``billable`` people (not rounded)."""
+    return package * billable / package_guests
+
+
 def list_price(hall: VenueHall, guests: int | None = None) -> Decimal:
-    """Undated price of a hall (no rules): FIXED = its price; PER_GUEST = the total for ``guests``
-    (never fewer than ``min_guests``; without a count = the minimum party's total)."""
+    """Undated price of a hall (no rules) for ``guests`` (never fewer than ``min_guests``).
+
+    PER_GUEST without a count = the minimum party's total; FIXED without a count = the package price.
+    """
     if hall.is_per_guest:
         return _money(hall.rental_fee + hall.price_per_guest * billable_guests(hall.min_guests, guests))
-    return hall.effective_base_price
+    ref = hall.package_guests
+    return _money(pro_rata(hall.effective_base_price, fixed_billable(hall.min_guests, ref, guests), ref))
 
 
 def quote(
@@ -115,7 +131,7 @@ def quote(
     """Price of ``session`` of ``hall`` on ``date``; ``session=None`` = the hall's price for the day.
 
     ``rules`` = the venue's active rules if the caller already loaded them (``active_rules``).
-    ``guests`` matters only for PER_GUEST halls.
+    ``guests`` = the party size; it moves the price in both modes (FIXED pro rata to the package).
     """
     if rules is None:
         rules = active_rules([hall.venue_id]).get(hall.venue_id, [])
@@ -130,12 +146,16 @@ def quote(
         winner = max(setters, key=_rank)
         unit = winner.amount
         applied.append(_entry(winner))
-    billable = billable_guests(hall.min_guests, guests) if per_guest else None
+    ref = hall.package_guests
     if per_guest:
+        billable = billable_guests(hall.min_guests, guests)
         price = hall.rental_fee + unit * billable
         base = hall.rental_fee + base_unit * billable
+        per_head = unit
     else:
-        price, base = unit, base_unit
+        billable = fixed_billable(hall.min_guests, ref, guests)
+        price, base = pro_rata(unit, billable, ref), pro_rata(base_unit, billable, ref)
+        per_head = unit / ref
     if discounts:
         discount = max(discounts, key=_rank)
         price = _discounted(price, discount.discount_kind, discount.amount)
@@ -150,40 +170,50 @@ def quote(
         "price": str(price),
         "rules": applied,
     }
+    snapshot.update(
+        {
+            "guests": guests,
+            "min_guests": hall.min_guests,
+            "billable_guests": billable,
+            "price_per_guest": str(_money(per_head)),
+        }
+    )
     if per_guest:
+        snapshot.update({"base_price_per_guest": str(_money(base_unit)), "rental_fee": str(_money(hall.rental_fee))})
+    else:
         snapshot.update(
-            {
-                "guests": guests,
-                "min_guests": hall.min_guests,
-                "billable_guests": billable,
-                "price_per_guest": str(_money(unit)),
-                "base_price_per_guest": str(_money(base_unit)),
-                "rental_fee": str(_money(hall.rental_fee)),
-            }
+            {"price_guests": ref, "package_price": str(_money(unit)), "base_package_price": str(_money(base_unit))}
         )
     return Quote(
         price=price,
         base_price=_money(base),
         snapshot=snapshot,
         pricing_mode=hall.pricing_mode,
-        price_per_guest=_money(unit) if per_guest else None,
+        price_per_guest=_money(per_head),
         billable_guests=billable,
     )
 
 
 def requote_for_guests(snapshot: dict, guests: int | None) -> tuple[Decimal, dict] | None:
-    """Re-total a stored PER_GUEST quote for a new guest count, with the prices it was made with.
+    """Re-total a stored quote for a new guest count, with the prices it was made with.
 
-    Returns ``(price, snapshot)``, or ``None`` when the snapshot is not a per-guest quote (a FIXED
-    price doesn't depend on guests). Rules changed since the booking never leak in.
+    Returns ``(price, snapshot)``, or ``None`` when the snapshot carries no guest pricing (a FIXED quote
+    made before pro-rata pricing). Rules changed since the booking never leak in.
     """
-    if snapshot.get("pricing_mode") != HallPricingMode.PER_GUEST:
+    hall_min = int(snapshot.get("min_guests") or 0)
+    if snapshot.get("pricing_mode") == HallPricingMode.PER_GUEST:
+        billable = billable_guests(hall_min, guests)
+        unit = Decimal(snapshot["price_per_guest"])
+        base_unit = Decimal(snapshot.get("base_price_per_guest") or snapshot["price_per_guest"])
+        rental = Decimal(snapshot["rental_fee"])
+        price, base = rental + unit * billable, rental + base_unit * billable
+    elif snapshot.get("package_price") and snapshot.get("price_guests"):
+        ref = int(snapshot["price_guests"])
+        billable = fixed_billable(hall_min, ref, guests)
+        price = pro_rata(Decimal(snapshot["package_price"]), billable, ref)
+        base = pro_rata(Decimal(snapshot.get("base_package_price") or snapshot["package_price"]), billable, ref)
+    else:
         return None
-    billable = billable_guests(int(snapshot.get("min_guests") or 0), guests)
-    unit = Decimal(snapshot["price_per_guest"])
-    base_unit = Decimal(snapshot.get("base_price_per_guest") or snapshot["price_per_guest"])
-    rental = Decimal(snapshot["rental_fee"])
-    price = rental + unit * billable
     for entry in snapshot.get("rules", []):
         if entry.get("type") == T.DISCOUNT:
             price = _discounted(price, entry["discount_kind"], Decimal(entry["amount"]))
@@ -192,7 +222,7 @@ def requote_for_guests(snapshot: dict, guests: int | None) -> tuple[Decimal, dic
         **snapshot,
         "guests": guests,
         "billable_guests": billable,
-        "base_price": str(_money(rental + base_unit * billable)),
+        "base_price": str(_money(base)),
         "price": str(price),
     }
     return price, new

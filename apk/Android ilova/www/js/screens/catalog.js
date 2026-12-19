@@ -341,8 +341,18 @@ function bookingSheet(ctx, v, hall, session, date, onDone) {
       )}
       ${field("contact_phone", "Aloqa telefoni", 'type="tel" inputmode="tel"', me?.phone_number || "")}
     </div>
+    <div id="calc" class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs" aria-live="polite">
+      <span class="font-label text-label-sm text-light-outline flex items-center gap-gutter-xs">${icon("calculate", "text-body-md")} Narx hisobi</span>
+      <span id="calc-hint" class="font-body text-body-sm text-light-outline">Mehmonlar sonini kiriting — narx shu yerda hisoblanadi${minGuests ? ` (kamida ${minGuests} kishi)` : ""}.</span>
+      <div id="calc-result" class="hidden flex flex-col gap-gutter-xs">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <span class="font-body text-body-md text-light-on-surface-variant">Jami</span>
+          <span id="calc-total" class="font-mono text-title-md text-light-on-surface tabular-nums"></span>
+        </div>
+        <span id="calc-lines" class="font-body text-body-sm text-light-outline tabular-nums"></span>
+      </div>
+    </div>
     ${field("note", "Izoh (ixtiyoriy)", 'placeholder="Qo\'shimcha istaklar..."')}
-    ${perGuest ? html`<p class="font-body text-body-sm text-light-outline -mt-gutter-xs">Narx mehmonlar soniga qarab hisoblanadi${minGuests ? ` (kamida ${minGuests} kishi)` : ""}.</p>` : ""}
     <p id="form-error" class="hidden font-body text-body-sm text-light-error"></p>
     <button id="submit" class="pressable w-full py-gutter-md rounded-md grad text-light-on-primary font-label text-label-lg">So'rov yuborish</button>
     <p class="font-body text-body-sm text-light-outline text-center">To'yxona so'rovni tasdiqlagach, bron "Bronlarim" bo'limida ko'rinadi.</p>
@@ -358,26 +368,59 @@ function bookingSheet(ctx, v, hall, session, date, onDone) {
   // Shu kun va smenaning aniq narxi serverdan (qoidalar, chegirma, kishi boshiga narx shu yerda hisoblanadi).
   const priceEl = s.el.querySelector("#price"), detailEl = s.el.querySelector("#price-detail");
   const guestsEl = s.el.querySelector("#guest_count");
+  const calcHint = s.el.querySelector("#calc-hint"), calcResult = s.el.querySelector("#calc-result");
+  const calcTotal = s.el.querySelector("#calc-total"), calcLines = s.el.querySelector("#calc-lines");
+  const setHint = (text, error = false) => {
+    calcHint.textContent = text;
+    calcHint.classList.toggle("hidden", !text);
+    calcHint.classList.toggle("text-light-error", error);
+    calcHint.classList.toggle("text-light-outline", !error);
+  };
   let quoteSeq = 0, quoteTimer;
+  /** Narx tafsiloti: "200 000 so'm × 400 kishi + 5 000 000 so'm ijara • Dam olish kuni". */
+  const breakdown = (q, guests) => {
+    const parts = [];
+    if (q.price_per_guest) {
+      parts.push(`${formatMoney(q.price_per_guest)} × ${q.billable_guests} kishi`);
+      if (Number(q.rental_fee) > 0) parts.push(`+ ${formatMoney(q.rental_fee)} ijara`);
+      if (guests && q.billable_guests > guests) parts.push(`(kamida ${q.billable_guests} kishi hisoblanadi)`);
+    } else if (guests) {
+      parts.push(`Zal narxi qat'iy, mehmonlar soniga bog'liq emas • 1 kishiga ≈ ${formatMoney(Number(q.price) / guests)}`);
+    }
+    if (q.rules?.length) parts.push(`• ${q.rules.map((r) => r.name).join(" + ")}`);
+    return parts.join(" ");
+  };
+  // Shu kun va smenaning aniq narxi serverdan (qoidalar, chegirma, kishi boshiga narx shu yerda hisoblanadi).
   const refreshQuote = async () => {
     const my = ++quoteSeq;
-    const guests = perGuest ? Number(guestsEl.value) || undefined : undefined;
+    const guests = Number(guestsEl.value) || 0;
+    if (guests && guests > hall.capacity) {
+      calcResult.classList.add("hidden");
+      return setHint(`Bu zal ko'pi bilan ${hall.capacity} kishiga mo'ljallangan.`, true);
+    }
+    if (guests) setHint("Hisoblanmoqda…");
     try {
-      const q = await venues.quote(v.id, { hall: hall.id, session: session.id, date, guests });
+      const q = await venues.quote(v.id, { hall: hall.id, session: session.id, date, guests: guests || undefined });
       if (my !== quoteSeq) return;
       priceEl.textContent = formatMoney(q.price);
-      const parts = [];
-      if (q.price_per_guest) {
-        parts.push(`${formatMoney(q.price_per_guest)} × ${q.billable_guests} kishi`);
-        if (Number(q.rental_fee) > 0) parts.push(`+ ${formatMoney(q.rental_fee)} ijara`);
-        if (guests && q.billable_guests > guests) parts.push(`(kamida ${q.billable_guests} kishi)`);
+      const lines = breakdown(q, guests);
+      detailEl.textContent = lines;
+      detailEl.classList.toggle("hidden", !lines);
+      if (!guests) {
+        calcResult.classList.add("hidden");
+        return setHint(`Mehmonlar sonini kiriting — narx shu yerda hisoblanadi${minGuests ? ` (kamida ${minGuests} kishi)` : ""}.`);
       }
-      if (q.rules?.length) parts.push(`• ${q.rules.map((r) => r.name).join(" + ")}`);
-      detailEl.textContent = parts.join(" ");
-      detailEl.classList.toggle("hidden", !parts.length);
-    } catch { /* narxni ko'rsatib bo'lmadi — kartadagi narx qoladi */ }
+      calcTotal.textContent = formatMoney(q.price);
+      calcLines.textContent = lines;
+      calcResult.classList.remove("hidden");
+      setHint(guests < minGuests ? `Bu zalni kamida ${minGuests} kishiga band qilish mumkin.` : "", guests < minGuests);
+    } catch {
+      if (my !== quoteSeq) return;
+      calcResult.classList.add("hidden");
+      if (guests) setHint("Narxni hisoblab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", true);
+    }
   };
-  if (perGuest) guestsEl.addEventListener("input", () => { clearTimeout(quoteTimer); quoteTimer = setTimeout(refreshQuote, 350); });
+  guestsEl.addEventListener("input", () => { clearTimeout(quoteTimer); quoteTimer = setTimeout(refreshQuote, 300); });
   refreshQuote();
 
   const guestError = (msg) => {

@@ -1,8 +1,8 @@
 """Plan and budget writes. Every rule about prices, sources and double counting lives here.
 
 * Platform services are priced by the server: a hall's price is read from the database
-  (``venues.pricing.list_price``: FIXED hall price → venue price; PER_GUEST = rental + price per guest ×
-  max(plan guests, min_guests), re-read on every guest-count change) and marked VERIFIED with ``price_checked_at``; a studio has no platform price (PENDING
+  (``venues.pricing.list_price`` for the plan's guests: FIXED = package price × guests / package guests;
+  PER_GUEST = rental + price per guest × max(guests, min_guests); re-read on every guest-count change) and marked VERIFIED with ``price_checked_at``; a studio has no platform price (PENDING
   until the user enters one, then ESTIMATED). Clients can never mark a price VERIFIED.
 * A venue item may declare ``package_includes``; any other active item in such a category must be marked
   ``is_included_in_package`` (it then costs 0) — otherwise the write is rejected, so nothing is paid twice.
@@ -21,7 +21,6 @@ from rest_framework import status
 from rest_framework.exceptions import APIException, ValidationError
 
 from apps.venues import pricing
-from apps.venues.models import HallPricingMode
 
 from . import calculator, catalog
 from .models import (
@@ -68,8 +67,8 @@ def user_conversations(user):
 def recalculate(plan: EventPlan) -> None:
     """Re-price every line of ``plan`` (per-guest lines follow the current guest count).
 
-    A per-guest platform hall is one line (quantity 1) whose price is the hall's total for the plan's guests
-    (rental + per guest × max(guests, min_guests)), so it is read again from the database here.
+    A platform hall is one line (quantity 1) whose price is the hall's total for the plan's guests (both
+    pricing modes depend on the guest count), so it is read again from the database here.
     """
     items = list(plan.items.all())
     hall_refs = [
@@ -77,12 +76,10 @@ def recalculate(plan: EventPlan) -> None:
         for i in items
         if i.source_type == SourceType.PLATFORM_SERVICE and i.source_kind == SourceKind.VENUE_HALL
     ]
-    per_guest_halls = {
-        str(h.pk): h for h in catalog.public_halls().filter(pk__in=hall_refs, pricing_mode=HallPricingMode.PER_GUEST)
-    }
+    halls = {str(h.pk): h for h in catalog.public_halls().filter(pk__in=hall_refs)} if hall_refs else {}
     now = timezone.now()
     for item in items:
-        hall = per_guest_halls.get(item.source_reference) if item.source_kind == SourceKind.VENUE_HALL else None
+        hall = halls.get(item.source_reference) if item.source_kind == SourceKind.VENUE_HALL else None
         if hall is not None:
             item.unit_price, item.price_checked_at = pricing.list_price(hall, plan.guest_count), now
         item.total_price, item.total_price_max = calculator.line_totals(calculator.Line.of(item), plan.guest_count)

@@ -2,8 +2,8 @@
 
 Only what customers can already see is used: approved + active venues and their active halls
 (``venues.scheduling``), active studios (``studios.services``), public ratings (``reviews``). Prices come
-from the database (``venues.pricing.list_price``: a FIXED hall's price → venue price; a PER_GUEST hall's
-rental + price per guest × max(plan guests, min_guests)) and are stamped with the time they were read. Availability is
+from the database (``venues.pricing.list_price`` for the plan's guests: a FIXED hall's package price pro rata
+to its package guests; a PER_GUEST hall's rental + price per guest × max(guests, min_guests)) and are stamped with the time they were read. Availability is
 shown only from the server's own calendar data, never guessed:
 
 * hall: free sessions on the plan's date (no CONFIRMED / BLOCKED booking) — a *request* may still be refused;
@@ -68,24 +68,23 @@ def _price_fields(hall: VenueHall, guests: int | None) -> dict:
     """Undated price of a hall for ``guests`` and how it is made (``venues.pricing.list_price``)."""
     price = pricing.list_price(hall, guests)
     if not hall.is_per_guest:
-        return {
-            "price": money(price),
-            "pricing_mode": hall.pricing_mode,
-            "price_per_guest": None,
-            "billable_guests": None,
-            "price_note": "Boshlang'ich narx (bir smena uchun), to'yxona tasdig'igacha o'zgarishi mumkin.",
-        }
-    billable = pricing.billable_guests(hall.min_guests, guests)
-    note = f"Kishi boshiga {money(hall.price_per_guest)} so'm × {billable} kishi"
-    if hall.rental_fee:
-        note += f" + {money(hall.rental_fee)} so'm zal ijarasi"
-    if hall.min_guests and (guests or 0) < hall.min_guests:
+        ref = hall.package_guests
+        billable = pricing.fixed_billable(hall.min_guests, ref, guests)
+        per_head = hall.effective_base_price / ref
+        note = f"{money(hall.effective_base_price)} so'm {ref} kishi uchun → {money(per_head)} so'm × {billable} kishi"
+    else:
+        billable = pricing.billable_guests(hall.min_guests, guests)
+        per_head = hall.price_per_guest
+        note = f"Kishi boshiga {money(per_head)} so'm × {billable} kishi"
+        if hall.rental_fee:
+            note += f" + {money(hall.rental_fee)} so'm zal ijarasi"
+    if hall.min_guests and billable == hall.min_guests and billable != guests:
         note += f" (kamida {hall.min_guests} kishi hisoblanadi)"
     note += ". Boshlang'ich narx, to'yxona tasdig'igacha o'zgarishi mumkin."
     return {
         "price": money(price),
         "pricing_mode": hall.pricing_mode,
-        "price_per_guest": money(hall.price_per_guest),
+        "price_per_guest": money(per_head),
         "billable_guests": billable,
         "price_note": note,
     }
