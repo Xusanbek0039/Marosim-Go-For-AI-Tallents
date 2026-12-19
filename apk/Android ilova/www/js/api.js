@@ -211,6 +211,8 @@ export const venues = {
   search: (params) => api.get("/venues/search/", params),
   detail: (id) => api.get(`/venues/${id}/`),
   availability: (id, from, to) => api.get(`/venues/${id}/availability/`, { from, to }),
+  /** Server narxi: zal + smena + sana (+ kishi boshiga narxli zalda mehmonlar soni). */
+  quote: (id, { hall, session, date, guests }) => api.get(`/venues/${id}/quote/`, { hall, session, date, guests: guests || undefined }),
   myBookings: () => api.get("/me/venue-bookings/"),
   book: (body) => api.post("/me/venue-bookings/", body),
   cancel: (id) => api.post(`/me/venue-bookings/${id}/cancel/`),

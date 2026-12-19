@@ -1,7 +1,8 @@
 """Plan and budget writes. Every rule about prices, sources and double counting lives here.
 
-* Platform services are priced by the server: a hall's price is read from the database (hall price →
-  venue price) and marked VERIFIED with ``price_checked_at``; a studio has no platform price (PENDING
+* Platform services are priced by the server: a hall's price is read from the database
+  (``venues.pricing.list_price``: FIXED hall price → venue price; PER_GUEST = rental + price per guest ×
+  max(plan guests, min_guests), re-read on every guest-count change) and marked VERIFIED with ``price_checked_at``; a studio has no platform price (PENDING
   until the user enters one, then ESTIMATED). Clients can never mark a price VERIFIED.
 * A venue item may declare ``package_includes``; any other active item in such a category must be marked
   ``is_included_in_package`` (it then costs 0) — otherwise the write is rejected, so nothing is paid twice.
@@ -18,6 +19,9 @@ from django.db.models import Q
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import APIException, ValidationError
+
+from apps.venues import pricing
+from apps.venues.models import HallPricingMode
 
 from . import calculator, catalog
 from .models import (
@@ -62,11 +66,27 @@ def user_conversations(user):
 
 # --------------------------------------------------------------------- totals
 def recalculate(plan: EventPlan) -> None:
-    """Re-price every line of ``plan`` (per-guest lines follow the current guest count)."""
+    """Re-price every line of ``plan`` (per-guest lines follow the current guest count).
+
+    A per-guest platform hall is one line (quantity 1) whose price is the hall's total for the plan's guests
+    (rental + per guest × max(guests, min_guests)), so it is read again from the database here.
+    """
     items = list(plan.items.all())
+    hall_refs = [
+        i.source_reference
+        for i in items
+        if i.source_type == SourceType.PLATFORM_SERVICE and i.source_kind == SourceKind.VENUE_HALL
+    ]
+    per_guest_halls = {
+        str(h.pk): h for h in catalog.public_halls().filter(pk__in=hall_refs, pricing_mode=HallPricingMode.PER_GUEST)
+    }
+    now = timezone.now()
     for item in items:
+        hall = per_guest_halls.get(item.source_reference) if item.source_kind == SourceKind.VENUE_HALL else None
+        if hall is not None:
+            item.unit_price, item.price_checked_at = pricing.list_price(hall, plan.guest_count), now
         item.total_price, item.total_price_max = calculator.line_totals(calculator.Line.of(item), plan.guest_count)
-    BudgetItem.objects.bulk_update(items, ["total_price", "total_price_max"])
+    BudgetItem.objects.bulk_update(items, ["unit_price", "price_checked_at", "total_price", "total_price_max"])
 
 
 def summary(plan: EventPlan) -> dict:
@@ -88,7 +108,7 @@ def package_categories(plan: EventPlan, exclude_pk=None) -> set[str]:
 
 
 # ---------------------------------------------------------------------- items
-def _platform_fields(kind: str, reference: str) -> dict:
+def _platform_fields(kind: str, reference: str, guests: int | None = None) -> dict:
     """Server-owned fields of a PLATFORM_SERVICE item (re-checked against the public catalog)."""
     now = timezone.now()
     if kind == SourceKind.VENUE_HALL:
@@ -98,7 +118,7 @@ def _platform_fields(kind: str, reference: str) -> dict:
         return {
             "source_reference": str(hall.pk),
             "default_title": f"{hall.venue.name} · {hall.name}",
-            "unit_price": hall.effective_base_price,
+            "unit_price": pricing.list_price(hall, guests),
             "unit_price_max": None,
             "price_status": PriceStatus.VERIFIED,
             "price_checked_at": now,
@@ -125,7 +145,7 @@ def apply_item(plan: EventPlan, item: BudgetItem, data: dict) -> BudgetItem:
         setattr(item, key, value)
 
     if item.source_type == SourceType.PLATFORM_SERVICE:
-        fields = _platform_fields(item.source_kind, item.source_reference)
+        fields = _platform_fields(item.source_kind, item.source_reference, plan.guest_count)
         item.source_reference = fields["source_reference"]
         item.category = fields["category"]
         item.title = item.title or fields["default_title"]
@@ -250,7 +270,7 @@ def duplicate_plan(plan: EventPlan) -> EventPlan:
                 item.price_status, item.price_checked_at = PriceStatus.PENDING, None
                 item.notes = (item.notes + " · Zal endi platformada ko'rsatilmaydi.").strip(" ·")[:1000]
             else:
-                item.unit_price, item.price_checked_at = hall.effective_base_price, timezone.now()
+                item.unit_price, item.price_checked_at = pricing.list_price(hall, copy.guest_count), timezone.now()
         item.total_price, item.total_price_max = calculator.line_totals(calculator.Line.of(item), copy.guest_count)
         item.save()
     return copy

@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-19 — Zal narxi: kishi boshiga hisoblash (PER_GUEST) ✅
+
+* **Model** (`venues/0006`): `VenueHall.pricing_mode` (FIXED / PER_GUEST), `price_per_guest`, `rental_fee`, `min_guests` (+ DB cheklovlari).
+* **Hisoblash** (`apps/venues/pricing.py`): `rental_fee + price_per_guest × max(mehmonlar, min_guests)`; qoidalar bir mehmon narxini belgilaydi, chegirma jamiga. Snapshot'da birlik narxi, hisoblangan mehmonlar va ijara saqlanadi; to'yxona mehmonlar sonini o'zgartirsa narx eski narxlar bilan qayta hisoblanadi.
+* **API:** qidiruv / katalog / `quote` (`?guests=`) zalning narx usulini, `price_per_guest`, `min_guests`, `billable_guests` qaytaradi; katalog kartasida `price_per_guest_from`. AI rejalashtiruvchi: tavsiyalar va reja bandi kishi boshiga zallarni reja mehmonlari soniga hisoblaydi, mehmonlar o'zgarsa qayta narxlaydi (`compare ?guests=`).
+* **Frontend:** to'yxona kabineti — zal formasi, narx kalkulyatorida mehmonlar, qo'lda bron formasida sig'im/minimal izoh; foydalanuvchi ilovasi — "/ kishi" narxlar, bron oynasida mehmonlar soni majburiy va jonli narx; admin paneli — zal narxi to'g'ri ko'rsatiladi.
+* **Testlar:** `test_venue_per_guest_pricing.py`, `test_event_planner.py` (+2), kontrakt testi yashil. Brauzerda bosib ko'rilmadi. Android ilova (`apk/`) katalogi hali `base_price` ni ko'rsatadi.
+
 ## 2026-12-16 — Xavfsizlik tekshiruvi (V4.1-G) ✅
 
 * `tests/test_security_hardening.py` (8 test): kontraktdagi har bir anonim GET endpoint shaxsiy ma'lumotlar bilan to'ldirilgan bazada chaqiriladi — telefon, JSHSHIR, email, token yoki `password`/`pinfl`/`refresh` maydonlari chiqmaydi; `/me/` va kabinet yo'llari ommaviy emas; to'yxona/xizmat egasi `publication_status`, `is_active`, `currency` ni o'zi qo'ya olmaydi; mijoz bronni CONFIRMED qila olmaydi va narxini bera olmaydi; taklifnoma `status`/`view_count`/`slug` va yashirilgan sharh `is_hidden` himoyalangan. Hammasi o'tdi — yangi zaiflik topilmadi.

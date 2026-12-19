@@ -57,6 +57,10 @@ venues.VenuePublicationRequest (E) ─► venue (tarix + qaror)
 ### Dinamik narx (Phase D)
 * `VenuePricingRule`: venue, hall (null = butun to'yxona), `rule_type`, `start_date`/`end_date`, `weekday`, `starts_time`/`ends_time` (ixtiyoriy), `amount` (Decimal), `priority`, `is_active`.
 * Deterministik tartib: 1) eng aniq turdagi qoida narxni belgilaydi: `SPECIAL_DATE > HOLIDAY > SEASONAL > WEEKEND/WEEKDAY > BASE`. Topilmasa, `hall.base_price` → `venue.base_price`. 2) Bir tur ichida: hall qoidasi > venue qoidasi, so'ng `priority` (katta yutadi), so'ng `created_at`, so'ng `id`. 3) `DISCOUNT` oxirida qo'llanadi (eng yuqori prioritetlisi, foiz yoki summa), narx 0 dan pastga tushmaydi.
+* **Ikki narx usuli** (`VenueHall.pricing_mode`): `FIXED` — butun zal uchun bitta narx, qoidaning `amount`i uni almashtiradi, mehmonlar soni ta'sir qilmaydi. `PER_GUEST` — `rental_fee + price_per_guest × max(mehmonlar, min_guests)`; qoidaning `amount`i bir mehmon narxini almashtiradi, `DISCOUNT` jami summaga qo'llanadi. Mehmonlar soni berilmasa narx `min_guests` uchun hisoblanadi.
+* `min_guests` — ikkala usulda ham zalni band qilish mumkin bo'lgan eng kam mehmonlar soni (qidiruvda `guests < min_guests` bo'lgan zallar chiqmaydi; mijoz so'rovi rad etiladi). `PER_GUEST` zalda mehmonlar soni majburiy.
+* To'yxona tasdiqlangan bronda mehmonlar sonini o'zgartirsa, `PER_GUEST` narx **bron qilingan paytdagi** narxlar bilan qayta hisoblanadi (`pricing.requote_for_guests`) — keyin o'zgargan qoidalar aralashmaydi.
+* AI rejalashtiruvchi (`event_planner`): zal bandi bitta VERIFIED qator; `PER_GUEST` zal narxi = `pricing.list_price(hall, reja mehmonlari)` (qoidasiz boshlang'ich narx), reja mehmonlari o'zgarganda qayta o'qiladi.
 * Narxni faqat server hisoblaydi. Bronda `quoted_price`, `confirmed_price`, `currency`, `pricing_snapshot` (JSON: qo'llangan qoidalar ID/turi/summasi) saqlanadi. Qoidalar keyin o'zgarsa, tasdiqlangan bron narxi o'zgarmaydi.
 
 ### Public visibility va admin ruxsatlari (Phase E)

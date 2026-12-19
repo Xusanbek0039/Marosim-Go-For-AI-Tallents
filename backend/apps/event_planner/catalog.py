@@ -2,7 +2,8 @@
 
 Only what customers can already see is used: approved + active venues and their active halls
 (``venues.scheduling``), active studios (``studios.services``), public ratings (``reviews``). Prices come
-from the database (hall price → venue price) and are stamped with the time they were read. Availability is
+from the database (``venues.pricing.list_price``: a FIXED hall's price → venue price; a PER_GUEST hall's
+rental + price per guest × max(plan guests, min_guests)) and are stamped with the time they were read. Availability is
 shown only from the server's own calendar data, never guessed:
 
 * hall: free sessions on the plan's date (no CONFIRMED / BLOCKED booking) — a *request* may still be refused;
@@ -22,7 +23,7 @@ from apps.reviews.models import TargetKind
 from apps.reviews.services import stats_map
 from apps.studios import services as studio_services
 from apps.studios.models import Studio
-from apps.venues import scheduling
+from apps.venues import pricing, scheduling
 from apps.venues.models import HallSession, Region, VenueHall
 
 from .calculator import money
@@ -63,7 +64,34 @@ def _bookable_date(date: datetime.date | None) -> datetime.date | None:
     return date
 
 
-def _hall_rows(halls: list[VenueHall], date: datetime.date | None) -> list[dict]:
+def _price_fields(hall: VenueHall, guests: int | None) -> dict:
+    """Undated price of a hall for ``guests`` and how it is made (``venues.pricing.list_price``)."""
+    price = pricing.list_price(hall, guests)
+    if not hall.is_per_guest:
+        return {
+            "price": money(price),
+            "pricing_mode": hall.pricing_mode,
+            "price_per_guest": None,
+            "billable_guests": None,
+            "price_note": "Boshlang'ich narx (bir smena uchun), to'yxona tasdig'igacha o'zgarishi mumkin.",
+        }
+    billable = pricing.billable_guests(hall.min_guests, guests)
+    note = f"Kishi boshiga {money(hall.price_per_guest)} so'm × {billable} kishi"
+    if hall.rental_fee:
+        note += f" + {money(hall.rental_fee)} so'm zal ijarasi"
+    if hall.min_guests and (guests or 0) < hall.min_guests:
+        note += f" (kamida {hall.min_guests} kishi hisoblanadi)"
+    note += ". Boshlang'ich narx, to'yxona tasdig'igacha o'zgarishi mumkin."
+    return {
+        "price": money(price),
+        "pricing_mode": hall.pricing_mode,
+        "price_per_guest": money(hall.price_per_guest),
+        "billable_guests": billable,
+        "price_note": note,
+    }
+
+
+def _hall_rows(halls: list[VenueHall], date: datetime.date | None, guests: int | None = None) -> list[dict]:
     checked_at = timezone.now().isoformat()
     venue_ids = list({h.venue_id for h in halls})
     stats = stats_map(TargetKind.VENUE, venue_ids)
@@ -106,8 +134,8 @@ def _hall_rows(halls: list[VenueHall], date: datetime.date | None) -> list[dict]
                 "district": venue.district,
                 "address": venue.address,
                 "capacity": hall.capacity,
-                "price": money(hall.effective_base_price),
-                "price_note": "Boshlang'ich narx (bir smena uchun), to'yxona tasdig'igacha o'zgarishi mumkin.",
+                "min_guests": hall.min_guests,
+                **_price_fields(hall, guests),
                 "price_source": "platform",
                 "price_checked_at": checked_at,
                 "currency": venue.currency,
@@ -134,11 +162,11 @@ def search_halls(
     if region in Region.values:
         halls = halls.filter(venue__region=region)
     if guests:
-        halls = halls.filter(capacity__gte=guests)
+        halls = halls.filter(capacity__gte=guests, min_guests__lte=guests)
     if q:
         halls = halls.filter(Q(venue__name__icontains=q) | Q(venue__district__icontains=q) | Q(name__icontains=q))
     halls = list(halls.order_by("venue__base_price", "created_at")[:200])
-    rows = _hall_rows(halls, date)
+    rows = _hall_rows(halls, date, guests)
     if budget_max is not None:
         rows = [r for r in rows if Decimal(r["price"]) <= Decimal(budget_max)]
     key = {
@@ -205,12 +233,12 @@ def search_studios(*, q: str = "", date: datetime.date | None = None, limit: int
     return rows[:limit]
 
 
-def compare(ids, *, date: datetime.date | None = None) -> list[dict]:
+def compare(ids, *, date: datetime.date | None = None, guests: int | None = None) -> list[dict]:
     """Rows for the given hall / studio ids, in the given order; unknown or hidden ids are left out."""
     wanted = [u for u in (_uuid(i) for i in ids) if u][:6]
     halls = {h.pk: h for h in public_halls().filter(pk__in=wanted)}
     studios = {s.pk: s for s in studio_services.public_studios().filter(pk__in=wanted)}
-    hall_rows = {r["id"]: r for r in _hall_rows(list(halls.values()), date)}
+    hall_rows = {r["id"]: r for r in _hall_rows(list(halls.values()), date, guests)}
     studio_rows = {r["id"]: r for r in _studio_rows(list(studios.values()), date)}
     return [row for pk in wanted if (row := hall_rows.get(str(pk)) or studio_rows.get(str(pk)))]
 

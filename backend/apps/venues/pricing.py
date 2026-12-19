@@ -97,10 +97,11 @@ def billable_guests(min_guests: int, guests: int | None) -> int:
     return max(guests or 0, min_guests)
 
 
-def list_price(hall: VenueHall) -> Decimal:
-    """Undated "from" price of a hall (no rules): FIXED = its price, PER_GUEST = the minimum party's total."""
+def list_price(hall: VenueHall, guests: int | None = None) -> Decimal:
+    """Undated price of a hall (no rules): FIXED = its price; PER_GUEST = the total for ``guests``
+    (never fewer than ``min_guests``; without a count = the minimum party's total)."""
     if hall.is_per_guest:
-        return _money(hall.rental_fee + hall.price_per_guest * hall.min_guests)
+        return _money(hall.rental_fee + hall.price_per_guest * billable_guests(hall.min_guests, guests))
     return hall.effective_base_price
 
 

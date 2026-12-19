@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "./api";
+import type { HallPricingMode } from "./types";
 
 // -------------------------------------------------------------------- types
 export type BookingStatus = "REQUESTED" | "CONFIRMED" | "BLOCKED" | "REJECTED" | "CANCELLED";
@@ -29,6 +30,9 @@ export interface CalendarHall {
   id: string;
   name: string;
   capacity: number;
+  /** Smallest party the hall takes; 0 = no minimum. */
+  min_guests: number;
+  pricing_mode: HallPricingMode;
   is_active: boolean;
   sessions: HallSession[];
 }

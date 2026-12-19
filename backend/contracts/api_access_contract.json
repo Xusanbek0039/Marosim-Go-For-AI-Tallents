@@ -2256,7 +2256,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "ai_planner_services_compare_retrieve",
-      "schema_fingerprint": "8cbda46688d0ffcd"
+      "schema_fingerprint": "dc4eba69cd47e181"
     },
     "GET /api/v1/ai-planner/services/search/": {
       "allowed_roles": [

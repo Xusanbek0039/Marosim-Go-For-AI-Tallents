@@ -637,7 +637,7 @@ function EntryForm({
           <PhoneInput id="e-phone" value={phone} onChange={setPhone} />
         </Field>
       </div>
-      <Field label="Mehmonlar soni" htmlFor="e-guests" error={errors.guest_count} hint={`Zal sig'imi: ${hall.capacity}`}>
+      <Field label="Mehmonlar soni" htmlFor="e-guests" error={errors.guest_count} hint={guestsHint(hall)}>
         <Input id="e-guests" type="number" inputMode="numeric" min={1} value={guests} onChange={(e) => setGuests(e.target.value)} />
       </Field>
       <Field label="Ichki izoh (mijozga ko'rinmaydi)" htmlFor="e-note" error={errors.venue_note}>
@@ -653,6 +653,12 @@ function EntryForm({
       </div>
     </form>
   );
+}
+
+/** "Zal sig'imi: 150–600 · narx shu songa qarab hisoblanadi" (per-guest halls re-price a booking on change). */
+function guestsHint(hall: CalendarHall): string {
+  const range = hall.min_guests > 0 ? `${hall.min_guests}–${hall.capacity}` : String(hall.capacity);
+  return hall.pricing_mode === "PER_GUEST" ? `Zal sig'imi: ${range} · narx shu songa qarab hisoblanadi` : `Zal sig'imi: ${range}`;
 }
 
 // ========================================================= sessions modal

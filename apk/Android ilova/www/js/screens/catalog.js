@@ -17,6 +17,12 @@ export const EVENT_TYPES = {
 
 const rating = (stats) =>
   stats && stats.rating_avg ? html`<span class="font-mono text-mono-sm text-brand-gold tabular-nums shrink-0">${Number(stats.rating_avg).toFixed(1)} ★</span>` : "";
+// Zal narxi: FIXED — butun zal uchun; PER_GUEST — ijara + kishi boshiga × max(mehmonlar, min_guests).
+const isPerGuest = (h) => h.pricing_mode === "PER_GUEST" && h.price_per_guest;
+const hallGuests = (h) => (h.min_guests > 0 ? `${h.min_guests}–${h.capacity} kishi` : `${h.capacity} kishi`);
+const hallPriceShort = (h) =>
+  isPerGuest(h) ? `${formatMoneyShort(h.price_per_guest)} / kishi${Number(h.rental_fee) > 0 ? ` + ${formatMoneyShort(h.rental_fee)}` : ""}` : formatMoneyShort(h.price);
+
 const verified = (v) => (v ? icon("verified", "text-body-md text-brand-verified", true) : "");
 
 const state = { tab: "venues", q: "", region: "", kind: "KORTEJ" };
@@ -172,8 +178,8 @@ const venueCard = (v, i) => html`<article data-venue="${v.id}" class="card bg-li
     <p class="font-body text-body-md text-light-on-surface-variant">${v.capacity_min}–${v.capacity_max} kishi${v.venue_type ? ` • ${v.venue_type}` : ""}</p>
     <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
       <div class="flex flex-col">
-        <span class="font-label text-label-sm text-light-outline">Boshlang'ich narx</span>
-        <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">${formatMoneyShort(v.base_price)}</span>
+        <span class="font-label text-label-sm text-light-outline">${v.price_per_guest_from ? "Kishi boshiga" : "Boshlang'ich narx"}</span>
+        <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">${v.price_per_guest_from ? `${formatMoneyShort(v.price_per_guest_from)} dan` : formatMoneyShort(v.base_price)}</span>
       </div>
       <span class="pressable inline-flex items-center px-gutter-lg py-gutter-sm rounded-md grad text-light-on-primary font-label text-label-lg">Band qilish</span>
     </footer>
@@ -249,7 +255,7 @@ export async function venue(ctx) {
       </div>
       <p class="font-body text-body-sm text-light-outline flex items-center gap-gutter-xs">${icon("location_on", "text-body-md")} ${[REGIONS[v.region], v.district, v.address].filter(Boolean).join(", ")}</p>
       <div class="grid grid-cols-3 gap-gutter-sm mt-gutter-xs">
-        ${[["groups", `${v.capacity_min}–${v.capacity_max}`, "kishi"], ["payments", formatMoneyShort(v.base_price).replace(" so'm", ""), "so'mdan"], ["meeting_room", detail.halls.length, "zal"]].map(([ic, val, lab]) => html`
+        ${[["groups", `${v.capacity_min}–${v.capacity_max}`, "kishi"], ["payments", formatMoneyShort(v.price_per_guest_from || v.base_price).replace(" so'm", ""), v.price_per_guest_from ? "so'm / kishi" : "so'mdan"], ["meeting_room", detail.halls.length, "zal"]].map(([ic, val, lab]) => html`
           <div class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col items-center text-center gap-gutter-xs">
             ${icon(ic, "text-brand-orange")}<span class="font-mono text-mono-sm tabular-nums">${val}</span><span class="font-label text-label-sm text-light-outline">${lab}</span>
           </div>`)}
@@ -286,8 +292,8 @@ export async function venue(ctx) {
       const free = new Set(avail?.free?.[h.id]?.[selected] || []);
       return html`<article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
         <header class="flex items-center justify-between gap-gutter-sm">
-          <div><p class="font-title text-title-sm">${h.name}</p><p class="font-body text-body-sm text-light-outline">${h.capacity} kishi</p></div>
-          <span class="font-mono text-mono-sm tabular-nums">${formatMoneyShort(h.price)}</span>
+          <div><p class="font-title text-title-sm">${h.name}</p><p class="font-body text-body-sm text-light-outline">${hallGuests(h)}</p></div>
+          <span class="font-mono text-mono-sm tabular-nums text-right">${hallPriceShort(h)}</span>
         </header>
         <div class="flex flex-wrap gap-gutter-xs">
           ${h.sessions.length ? h.sessions.map((s) => {
@@ -313,11 +319,14 @@ function bookingSheet(ctx, v, hall, session, date, onDone) {
   const me = auth.cachedMe();
   const types = Object.entries(EVENT_TYPES);
   let type = "WEDDING";
+  const perGuest = isPerGuest(hall);
+  const minGuests = hall.min_guests || 0;
   const s = sheet("Band qilish", html`<div class="flex flex-col gap-gutter-md">
     <div class="rounded-lg hero-grad text-light-on-primary p-gutter-md flex flex-col gap-gutter-xs">
       <span class="font-title text-title-md">${v.name} • ${hall.name}</span>
       <span class="font-body text-body-sm opacity-90">${formatDate(date)} • ${session.name} ${hhmm(session.starts_at)}–${hhmm(session.ends_at)}</span>
-      <span class="font-mono text-mono-sm">${formatMoney(hall.price)}</span>
+      <span id="price" class="font-mono text-mono-sm">${formatMoney(hall.price)}</span>
+      <span id="price-detail" class="font-body text-body-sm opacity-90 hidden"></span>
     </div>
     <div class="flex flex-col gap-gutter-xs">
       <span class="font-label text-label-sm text-light-outline">Tadbir turi</span>
@@ -325,10 +334,15 @@ function bookingSheet(ctx, v, hall, session, date, onDone) {
       <span data-err="event_type" class="hidden font-body text-body-sm text-light-error"></span>
     </div>
     <div class="grid grid-cols-2 gap-gutter-sm">
-      ${field("guest_count", "Mehmonlar soni", `type="number" inputmode="numeric" min="1" max="${hall.capacity}" placeholder="${hall.capacity}"`)}
+      ${field(
+        "guest_count",
+        perGuest ? "Mehmonlar soni *" : "Mehmonlar soni",
+        `type="number" inputmode="numeric" min="${minGuests || 1}" max="${hall.capacity}" placeholder="${minGuests ? `${minGuests}–${hall.capacity}` : hall.capacity}"`,
+      )}
       ${field("contact_phone", "Aloqa telefoni", 'type="tel" inputmode="tel"', me?.phone_number || "")}
     </div>
     ${field("note", "Izoh (ixtiyoriy)", 'placeholder="Qo\'shimcha istaklar..."')}
+    ${perGuest ? html`<p class="font-body text-body-sm text-light-outline -mt-gutter-xs">Narx mehmonlar soniga qarab hisoblanadi${minGuests ? ` (kamida ${minGuests} kishi)` : ""}.</p>` : ""}
     <p id="form-error" class="hidden font-body text-body-sm text-light-error"></p>
     <button id="submit" class="pressable w-full py-gutter-md rounded-md grad text-light-on-primary font-label text-label-lg">So'rov yuborish</button>
     <p class="font-body text-body-sm text-light-outline text-center">To'yxona so'rovni tasdiqlagach, bron "Bronlarim" bo'limida ko'rinadi.</p>
@@ -341,10 +355,47 @@ function bookingSheet(ctx, v, hall, session, date, onDone) {
       x.classList.toggle("text-light-on-surface", on); x.classList.toggle("border-light-outline-variant", !on); x.classList.toggle("text-light-outline", !on);
     });
   }));
+  // Shu kun va smenaning aniq narxi serverdan (qoidalar, chegirma, kishi boshiga narx shu yerda hisoblanadi).
+  const priceEl = s.el.querySelector("#price"), detailEl = s.el.querySelector("#price-detail");
+  const guestsEl = s.el.querySelector("#guest_count");
+  let quoteSeq = 0, quoteTimer;
+  const refreshQuote = async () => {
+    const my = ++quoteSeq;
+    const guests = perGuest ? Number(guestsEl.value) || undefined : undefined;
+    try {
+      const q = await venues.quote(v.id, { hall: hall.id, session: session.id, date, guests });
+      if (my !== quoteSeq) return;
+      priceEl.textContent = formatMoney(q.price);
+      const parts = [];
+      if (q.price_per_guest) {
+        parts.push(`${formatMoney(q.price_per_guest)} × ${q.billable_guests} kishi`);
+        if (Number(q.rental_fee) > 0) parts.push(`+ ${formatMoney(q.rental_fee)} ijara`);
+        if (guests && q.billable_guests > guests) parts.push(`(kamida ${q.billable_guests} kishi)`);
+      }
+      if (q.rules?.length) parts.push(`• ${q.rules.map((r) => r.name).join(" + ")}`);
+      detailEl.textContent = parts.join(" ");
+      detailEl.classList.toggle("hidden", !parts.length);
+    } catch { /* narxni ko'rsatib bo'lmadi — kartadagi narx qoladi */ }
+  };
+  if (perGuest) guestsEl.addEventListener("input", () => { clearTimeout(quoteTimer); quoteTimer = setTimeout(refreshQuote, 350); });
+  refreshQuote();
+
+  const guestError = (msg) => {
+    const box = s.el.querySelector('[data-err="guest_count"]');
+    box.textContent = msg;
+    box.classList.toggle("hidden", !msg);
+    return Boolean(msg);
+  };
   s.el.querySelector("#submit").onclick = async (e) => {
     const val = (id) => s.el.querySelector(`#${id}`).value.trim();
     const body = { session: session.id, date, event_type: type };
-    if (val("guest_count")) body.guest_count = Number(val("guest_count"));
+    const guests = Number(val("guest_count")) || 0;
+    if (guestError(
+      (perGuest || minGuests) && !guests ? "Mehmonlar sonini kiriting: narx shunga qarab hisoblanadi"
+        : guests && guests < minGuests ? `Bu zalni kamida ${minGuests} kishiga band qilish mumkin`
+          : guests > hall.capacity ? `Ko'pi bilan ${hall.capacity} kishi` : "",
+    )) return;
+    if (guests) body.guest_count = guests;
     if (val("contact_phone")) body.contact_phone = normalizePhone(val("contact_phone"));
     if (val("note")) body.note = val("note");
     const done = busy(e.currentTarget);

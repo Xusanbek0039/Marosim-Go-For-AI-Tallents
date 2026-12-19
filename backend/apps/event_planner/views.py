@@ -658,7 +658,7 @@ class ServiceViewSet(viewsets.GenericViewSet):
         parameters=[
             OpenApiParameter("kind", str, enum=[SourceKind.VENUE_HALL, SourceKind.STUDIO]),
             OpenApiParameter("region", str, enum=Region.values),
-            OpenApiParameter("guests", int),
+            OpenApiParameter("guests", int, description="Kishi boshiga narxli zallar narxi shu songa hisoblanadi"),
             OpenApiParameter("date", OpenApiTypes.DATE),
             OpenApiParameter("budget_max", int),
             OpenApiParameter("q", str),
@@ -690,10 +690,13 @@ class ServiceViewSet(viewsets.GenericViewSet):
         parameters=[
             OpenApiParameter("ids", str, required=True, description="Vergul bilan ajratilgan id lar"),
             OpenApiParameter("date", OpenApiTypes.DATE),
+            OpenApiParameter("guests", int, description="Kishi boshiga narxli zallar narxi shu songa hisoblanadi"),
         ],
         responses=OpenApiTypes.OBJECT,
     )
     @action(detail=False, methods=["get"])
     def compare(self, request):
-        ids = [i.strip() for i in request.query_params.get("ids", "").split(",") if i.strip()]
-        return Response({"results": catalog.compare(ids, date=_date_param(request.query_params.get("date")))})
+        p = request.query_params
+        ids = [i.strip() for i in p.get("ids", "").split(",") if i.strip()]
+        rows = catalog.compare(ids, date=_date_param(p.get("date")), guests=_int_param(p.get("guests"), "guests"))
+        return Response({"results": rows})

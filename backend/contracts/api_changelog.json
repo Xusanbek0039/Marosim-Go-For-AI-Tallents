@@ -2865,6 +2865,22 @@
         "POST /api/v1/venue-owner/venues/{id}/halls/",
         "POST /api/v1/venue-owner/venues/{id}/publication/withdraw/"
       ]
+    },
+    {
+      "revision": 43,
+      "date": "2026-12-19",
+      "note": "AI rejalashtiruvchi: kishi boshiga narxli zallar narxi reja mehmonlari soniga hisoblanadi (compare ?guests=)",
+      "added": [],
+      "removed": [],
+      "changed": {
+        "GET /api/v1/ai-planner/services/compare/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "GET /api/v1/ai-planner/services/compare/"
+      ]
     }
   ]
 }

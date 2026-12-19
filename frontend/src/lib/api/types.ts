@@ -364,12 +364,23 @@ export type VenueType = "BANQUET_HALL" | "RESTAURANT" | "CAFE" | "OUTDOOR" | "OT
 export type PublicationStatus = "PRIVATE" | "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "SUSPENDED";
 export type VenueMemberRole = "OWNER" | "MANAGER" | "SCHEDULER" | "VIEWER";
 
+/** FIXED = one price for the whole hall; PER_GUEST = rental_fee + price_per_guest × max(guests, min_guests). */
+export type HallPricingMode = "FIXED" | "PER_GUEST";
+
 export interface VenueHall {
   id: string;
   name: string;
   capacity: number;
+  /** Smallest guest count the hall can be booked for; 0 = no minimum. */
+  min_guests: number;
+  pricing_mode: HallPricingMode;
+  /** FIXED only. null = the venue's base_price applies. */
   base_price: string | null;
   effective_base_price: string;
+  /** PER_GUEST only. */
+  price_per_guest: string | null;
+  /** PER_GUEST only: flat hall fee on top of the per-guest total. */
+  rental_fee: string;
   is_active: boolean;
   created_at: string;
   updated_at: string;

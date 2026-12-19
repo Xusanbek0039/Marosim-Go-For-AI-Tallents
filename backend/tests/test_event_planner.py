@@ -33,7 +33,14 @@ from apps.event_planner.providers.anthropic_provider import AnthropicProvider
 from apps.event_planner.providers.openai_provider import OpenAIProvider
 from apps.venues import scheduling
 from apps.venues import services as venue_services
-from apps.venues.models import BookingSource, BookingStatus, HallBooking, HallSession, PublicationStatus
+from apps.venues.models import (
+    BookingSource,
+    BookingStatus,
+    HallBooking,
+    HallPricingMode,
+    HallSession,
+    PublicationStatus,
+)
 
 from .conftest import bearer_client
 from .test_venues import VENUE_DATA
@@ -344,6 +351,47 @@ def test_platform_hall_is_priced_from_database_and_added_once(couple, client_for
     hidden = make_hall(approved=False)
     body["source_reference"] = str(hidden.pk)
     assert client.post(f"{API}/plans/{plan['id']}/items/", body, format="json").status_code == 400
+
+
+def make_per_guest(hall, price="200000", min_guests=150, rental="5000000"):
+    hall.pricing_mode = HallPricingMode.PER_GUEST
+    hall.price_per_guest, hall.rental_fee, hall.min_guests = D(price), D(rental), min_guests
+    hall.save()
+    return hall
+
+
+@pytest.mark.django_db
+def test_per_guest_hall_line_follows_the_plan_guest_count(couple, client_for, make_hall):
+    client = client_for(couple)
+    plan = new_plan(client, guest_count=200, total_budget="500000000")
+    hall = make_per_guest(make_hall())
+    body = {"source_type": "PLATFORM_SERVICE", "source_kind": "VENUE_HALL", "source_reference": str(hall.pk)}
+    res = client.post(f"{API}/plans/{plan['id']}/items/", body, format="json")
+    assert res.status_code == 201, res.data
+    # 5M rental + 200 × 200k, one VERIFIED line (not a client "per guest" line)
+    assert res.data["unit_price"] == "45000000.00" and res.data["total_price"] == "45000000.00"
+    assert res.data["price_status"] == "VERIFIED" and res.data["per_guest"] is False
+    client.patch(f"{API}/plans/{plan['id']}/", {"guest_count": 300}, format="json")
+    assert BudgetItem.objects.get(pk=res.data["id"]).total_price == D("65000000.00")
+    # under the hall's minimum the minimum party is charged
+    client.patch(f"{API}/plans/{plan['id']}/", {"guest_count": 100}, format="json")
+    assert BudgetItem.objects.get(pk=res.data["id"]).total_price == D("35000000.00")
+    copy = client.post(f"{API}/plans/{plan['id']}/duplicate/").data
+    assert BudgetItem.objects.get(plan_id=copy["id"]).total_price == D("35000000.00")
+
+
+@pytest.mark.django_db
+def test_recommendations_price_per_guest_halls_for_the_plan(couple, client_for, make_hall):
+    client = client_for(couple)
+    plan = new_plan(client, guest_count=400, total_budget="500000000")
+    hall = make_per_guest(make_hall(), min_guests=150)
+    too_big = make_per_guest(make_hall(), min_guests=500)  # the plan's 400 guests are under its minimum
+    rows = {r["id"]: r for r in client.get(f"{API}/plans/{plan['id']}/recommendations/").data["results"]}
+    assert str(too_big.pk) not in rows
+    row = rows[str(hall.pk)]
+    assert row["price"] == "85000000.00" and row["pricing_mode"] == "PER_GUEST"
+    assert row["price_per_guest"] == "200000.00" and row["billable_guests"] == 400 and row["min_guests"] == 150
+    assert "× 400 kishi" in row["price_note"]
 
 
 @pytest.mark.django_db
