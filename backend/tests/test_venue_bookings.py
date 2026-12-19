@@ -172,7 +172,7 @@ def test_full_flow_request_confirm_auto_rejects_rivals(venue_owner, make_venue, 
     a = client_for(couple_a).post(MINE, body)
     b = client_for(couple_b).post(MINE, body)
     assert a.status_code == 201 and b.status_code == 201
-    assert a.data["status"] == "REQUESTED" and a.data["quoted_price"] == "45000000.00"
+    assert a.data["status"] == "REQUESTED" and a.data["quoted_price"] == "22500000.00"  # 45M for 600 → 300 guests
     # a request does not take the slot
     slots = anon.get(SEARCH, {"date": day.isoformat()}).data[0]["halls"][0]["slots"]
     assert all(s["is_free"] for s in slots)

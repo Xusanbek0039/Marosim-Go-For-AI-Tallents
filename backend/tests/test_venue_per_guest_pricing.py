@@ -28,10 +28,42 @@ def per_guest(venue, price="200000", min_guests=0, rental="0"):
 
 # ------------------------------------------------------------------ engine
 @pytest.mark.django_db
-def test_fixed_hall_price_does_not_depend_on_guests(venue_owner, make_venue):
-    hall = hall_of(make_venue(venue_owner))
+def test_fixed_hall_price_is_pro_rata_to_its_package_guests(venue_owner, make_venue):
+    hall = hall_of(make_venue(venue_owner))  # 600 seats, 45 mln
+    hall.base_price, hall.price_guests = Decimal("13000000"), 400  # "400 kishiga 13 mln"
+    hall.save()
     day = in_days(10)
-    assert pricing.quote(hall, None, day, guests=400).price == pricing.quote(hall, None, day, guests=800).price
+    q = pricing.quote(hall, None, day, guests=300)
+    assert q.price == Decimal("9750000.00")  # 13M / 400 = 32 500 × 300
+    assert (q.price_per_guest, q.billable_guests) == (Decimal("32500.00"), 300)
+    assert pricing.quote(hall, None, day).price == Decimal("13000000.00")  # no count = the package itself
+    assert pricing.quote(hall, None, day, guests=500).price == Decimal("16250000.00")
+    # without price_guests the hall's capacity is the package size
+    hall.price_guests = None
+    hall.save()
+    assert pricing.quote(hall, None, day, guests=300).price == Decimal("6500000.00")  # 13M × 300 / 600
+    assert pricing.list_price(hall, 300) == Decimal("6500000.00")
+
+
+@pytest.mark.django_db
+def test_fixed_rules_set_the_package_and_requote_keeps_its_prices(venue_owner, make_venue):
+    venue = make_venue(venue_owner)
+    hall = hall_of(venue)
+    hall.base_price, hall.price_guests = Decimal("13000000"), 400
+    hall.save()
+    day = datetime.date(2030, 6, 8)  # a Saturday
+    VenuePricingRule.objects.create(
+        venue=venue, name="Dam olish", rule_type=PricingRuleType.WEEKEND, weekdays=[5, 6], amount=Decimal("16000000")
+    )
+    q = pricing.quote(hall, None, day, guests=300)
+    assert q.price == Decimal("12000000.00") and q.base_price == Decimal("9750000.00")
+    # later the venue changes prices; the stored quote re-totals with the old ones
+    hall.base_price = Decimal("99000000")
+    hall.save()
+    price, snap = pricing.requote_for_guests(q.snapshot, 200)
+    assert price == Decimal("8000000.00") and snap["billable_guests"] == 200 and snap["price_guests"] == 400
+    # a FIXED snapshot from before pro-rata pricing is left alone
+    assert pricing.requote_for_guests({"pricing_mode": "FIXED", "price": "1"}, 200) is None
 
 
 @pytest.mark.django_db
@@ -115,7 +147,7 @@ def test_fixed_hall_with_minimum_needs_guest_count(venue_owner, make_venue, make
     assert couple.post(MINE, body).status_code == 400
     assert couple.post(MINE, {**body, "guest_count": 199}).status_code == 400
     ok = couple.post(MINE, {**body, "guest_count": 200})
-    assert ok.status_code == 201 and ok.data["quoted_price"] == "45000000.00"
+    assert ok.status_code == 201 and ok.data["quoted_price"] == "15000000.00"  # 45M × 200 / 600
 
 
 @pytest.mark.django_db

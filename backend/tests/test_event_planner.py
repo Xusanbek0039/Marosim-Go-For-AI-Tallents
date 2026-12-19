@@ -345,7 +345,8 @@ def test_platform_hall_is_priced_from_database_and_added_once(couple, client_for
     }
     res = client.post(f"{API}/plans/{plan['id']}/items/", body, format="json")
     assert res.status_code == 201, res.data
-    assert res.data["unit_price"] == "45000000.00" and res.data["price_status"] == "VERIFIED"
+    # 45 mln for the 600-seat hall, the plan's 200 guests pay pro rata: 45M × 200 / 600
+    assert res.data["unit_price"] == "15000000.00" and res.data["price_status"] == "VERIFIED"
     assert res.data["category"] == "VENUE" and res.data["unit"] == "EVENT" and res.data["price_checked_at"]
     assert client.post(f"{API}/plans/{plan['id']}/items/", body, format="json").status_code == 409
     hidden = make_hall(approved=False)
@@ -426,7 +427,7 @@ def test_venue_package_prevents_double_counting(couple, client_for, make_hall):
     )
     assert ok.status_code == 201 and ok.data["total_price"] == "0.00"
     summary = client.get(f"{API}/plans/{plan['id']}/summary/").data
-    assert summary["subtotal_min"] == "45000000.00"
+    assert summary["subtotal_min"] == "15000000.00"  # the hall for 200 of its 600 guests
 
 
 @pytest.mark.django_db
@@ -666,7 +667,7 @@ def test_confirm_plan_needs_user_action_and_never_books(couple, client_for, fake
     items = {i.category: i for i in plan.items.all()}
     assert items["FOOD"].source_type == SourceType.AI_ESTIMATE and items["FOOD"].price_status == PriceStatus.ESTIMATED
     assert items["FOOD"].total_price == D("45000000.00")
-    assert items["VENUE"].price_status == PriceStatus.VERIFIED and items["VENUE"].unit_price == D("40000000.00")
+    assert items["VENUE"].price_status == PriceStatus.VERIFIED and items["VENUE"].unit_price == D("20000000.00")  # 40M × 300 / 600
     assert HallBooking.objects.count() == 0
     assert AuditLog.objects.filter(action="AI_PLAN_CONFIRM", target_id=str(plan.pk)).count() == 1
 
