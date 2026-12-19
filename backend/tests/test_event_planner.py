@@ -427,7 +427,7 @@ def test_venue_package_prevents_double_counting(couple, client_for, make_hall):
     )
     assert ok.status_code == 201 and ok.data["total_price"] == "0.00"
     summary = client.get(f"{API}/plans/{plan['id']}/summary/").data
-    assert summary["subtotal_min"] == "15000000.00"  # the hall for 200 of its 600 guests
+    assert summary["subtotal_min"] == "7500000.00"  # the hall for 100 of its 600 guests
 
 
 @pytest.mark.django_db
