@@ -8,13 +8,14 @@
 """
 
 from django.conf import settings
+from django.core import signing
 from django.db.models import F
 from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
-from rest_framework_simplejwt.tokens import RefreshToken, UntypedToken
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken, UntypedToken
 
 from apps.audit.services import AuditAction, record
 
@@ -121,6 +122,23 @@ def set_auth_cookies(response: HttpResponse, tokens: dict) -> None:
         samesite="Lax",
         **common,
     )
+    user_id = AccessToken(tokens["access"], verify=False).get(jwt["USER_ID_CLAIM"])
+    response.set_cookie(
+        cfg["PANEL_USER"],
+        panel_user_value(user_id),
+        max_age=int(jwt["REFRESH_TOKEN_LIFETIME"].total_seconds()),
+        path="/",
+        samesite="Lax",
+        **common,
+    )
+
+
+PANEL_USER_SALT = "marosimgo.panel-user"
+
+
+def panel_user_value(user_id) -> str:
+    """The signed ``PANEL_USER`` cookie value for ``user_id`` (``config.panel.panel_user`` reads it back)."""
+    return signing.dumps(str(user_id), salt=PANEL_USER_SALT)
 
 
 def clear_auth_cookies(response: HttpResponse) -> None:
@@ -128,3 +146,4 @@ def clear_auth_cookies(response: HttpResponse) -> None:
     response.delete_cookie(cfg["ACCESS"], path="/", domain=cfg["DOMAIN"], samesite="Lax")
     response.delete_cookie(cfg["REFRESH"], path=cfg["REFRESH_PATH"], domain=cfg["DOMAIN"], samesite="Strict")
     response.delete_cookie(cfg["SESSION_HINT"], path="/", domain=cfg["DOMAIN"], samesite="Lax")
+    response.delete_cookie(cfg["PANEL_USER"], path="/", domain=cfg["DOMAIN"], samesite="Lax")

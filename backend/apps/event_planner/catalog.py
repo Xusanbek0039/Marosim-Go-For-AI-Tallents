@@ -3,8 +3,8 @@
 Only what customers can already see is used: approved + active venues and their active halls
 (``venues.scheduling``), active studios (``studios.services``), public ratings (``reviews``). Prices come
 from the database (``venues.pricing.list_price`` for the plan's guests: a FIXED hall's package price pro rata
-to its package guests; a PER_GUEST hall's rental + price per guest × max(guests, min_guests)) and are stamped with the time they were read. Availability is
-shown only from the server's own calendar data, never guessed:
+to its package guests; a PER_GUEST hall's rental + price per guest × max(guests, min_guests)) and are
+stamped with the time they were read. Availability is shown only from the server's own calendar data, never guessed:
 
 * hall: free sessions on the plan's date (no CONFIRMED / BLOCKED booking) — a *request* may still be refused;
 * studio: day marked busy / off, or how many ceremonies it already has that day (studios have no booking flow).

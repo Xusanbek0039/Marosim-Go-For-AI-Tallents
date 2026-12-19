@@ -1,5 +1,5 @@
-:HL["/toyxona/_next/static/chunks/2wwdokpgw9ps7.css","style"]
+:HL["/toyxona/_next/static/chunks/0uegvhq0c4r2q.css","style"]
 :HL["/toyxona/_next/static/media/jakarta_latin-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(app)","h":96,"c":"$Q2"}]]
-0:{"b":"nE_hYAGtLUXAz6GZLx09d","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"VRNFKHQpLJrw8WW6JSVyf","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

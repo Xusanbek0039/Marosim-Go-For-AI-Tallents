@@ -16,3 +16,13 @@ export function currentAppPath(): string {
   const path = BASE_PATH && pathname.startsWith(BASE_PATH) ? pathname.slice(BASE_PATH.length) || "/" : pathname;
   return path + search;
 }
+
+/**
+ * The sign-in page, for a hard navigation. Path mode: the site's single /login (it sends each account to
+ * its own panel; this panel's own /login is 404 for signed-out visitors), with ?next= carrying the prefix.
+ * Own subdomain: this panel's /login.
+ */
+export function signInUrl(next?: string): string {
+  const back = next && next !== "/" ? BASE_PATH + next : "";
+  return "/login" + (back ? `?next=${encodeURIComponent(back)}` : "");
+}

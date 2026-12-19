@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Kirish — MarosimGo</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/site.css"><script>(function(d){d.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t})(document.documentElement)</script>
+<style>
+.signin{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28px;padding:40px 5vw}
+.signin .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px}
+.signin form{width:100%;max-width:400px;display:flex;flex-direction:column;gap:16px;padding:32px;border-radius:24px;background:var(--wine-2);border:1px solid var(--line-d);color:var(--on-dark)}
+.signin h1{font-size:clamp(34px,5vw,44px);line-height:1.05}
+.signin .lead{font-size:15px;color:var(--on-dark-soft)}
+.signin label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--on-dark-soft)}
+.signin input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line-d);background:#ffffff0d;font-size:16px;color:var(--on-dark);outline:none;transition:border-color .2s}
+.signin input:focus{border-color:var(--rose)}
+.signin .pw{position:relative}
+.signin .pw button{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:var(--rose);padding:6px}
+.signin .btn{justify-content:center;width:100%}
+.signin .btn[disabled]{opacity:.6;pointer-events:none}
+.signin .err{font-size:14px;color:#ff9aa8;background:#c0392b26;border-radius:12px;padding:10px 12px}
+.signin .alt{font-size:14px;color:var(--on-dark-soft);text-align:center}
+.signin .alt a{color:var(--rose);font-weight:600}
+:root:not([data-theme=dark]) .signin .err{color:var(--bad)}
+</style></head>
+<body class="dark"><main class="signin">
+<a class="brand" href="/" aria-label="MarosimGo bosh sahifa"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<b>Go</b></span></a>
+<form id="f" novalidate>
+  <div><h1>Kirish</h1><p class="lead">Barcha kabinetlar uchun bitta kirish — tizim sizni o‘z kabinetingizga olib boradi.</p></div>
+  <label>Telefon raqam<input id="phone" name="phone_number" type="tel" inputmode="tel" autocomplete="username" placeholder="+998 90 123 45 67" required></label>
+  <label>Parol<span class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" id="toggle" aria-label="Parolni ko‘rsatish">Ko‘rsatish</button></span></label>
+  <p id="err" class="err" role="alert" hidden></p>
+  <button id="submit" class="btn btn-rose" type="submit">Kirish <span class="arr">→</span></button>
+  <p class="alt">Hisobingiz yo‘qmi? <a href="/userlogin/register">Ro‘yxatdan o‘tish</a></p>
+</form>
+</main>
+<script>
+(function () {
+  // Each role's cabinet (keep in sync with config/panel.py ROLE_HOME).
+  var HOME = { SUPER_ADMIN: "/superadmin", ADMIN: "/admin", STUDIO: "/studio", VENUE_OWNER: "/toyxona", SERVICE_PROVIDER: "/xizmat", USER: "/userlogin" };
+  var form = document.getElementById("f"), err = document.getElementById("err"), btn = document.getElementById("submit");
+  var pw = document.getElementById("password");
+  document.getElementById("toggle").onclick = function () {
+    var show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    this.textContent = show ? "Yashirish" : "Ko‘rsatish";
+  };
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function csrf() {
+    if (cookie("csrftoken")) return Promise.resolve(cookie("csrftoken"));
+    return fetch("/api/v1/auth/csrf/", { credentials: "same-origin" }).then(function () { return cookie("csrftoken"); });
+  }
+  // Where to go: the requested page if it is inside this account's own cabinet, else the cabinet itself.
+  function target(role) {
+    var home = HOME[role];
+    if (!home) return null;
+    var next = new URLSearchParams(location.search).get("next") || "";
+    var safe = next.charAt(0) === "/" && next.charAt(1) !== "/" && next.indexOf("\\") < 0;
+    return safe && (next === home || next.indexOf(home + "/") === 0 || next.indexOf(home + "?") === 0) ? next : home;
+  }
+  function fail(text) {
+    err.textContent = text;
+    err.hidden = false;
+    btn.disabled = false;
+  }
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    err.hidden = true;
+    var phone = document.getElementById("phone").value.trim();
+    if (!phone || !pw.value) return fail("Telefon raqam va parolni kiriting.");
+    btn.disabled = true;
+    csrf().then(function (token) {
+      return fetch("/api/v1/auth/login/", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRFToken": token },
+        body: JSON.stringify({ phone_number: phone, password: pw.value }),
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+    }).then(function (r) {
+      if (!r.ok) {
+        pw.value = "";
+        return fail((r.data && r.data.error && r.data.error.message) || "Kirishda xatolik yuz berdi.");
+      }
+      var to = target(r.data.user && r.data.user.role);
+      if (!to) return fail("Bu hisob uchun kabinet topilmadi.");
+      location.replace(to);
+    }).catch(function () {
+      fail("Server bilan bog‘lanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.");
+    });
+  };
+})();
+</script>
+</body></html>

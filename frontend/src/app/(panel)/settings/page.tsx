@@ -2,13 +2,13 @@
 
 import { LaptopIcon, LogOutIcon, MoonIcon, SunIcon, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { GlassCard, PageHeader, RoleBadge, UserAvatar } from "@/components/common";
 import { useThemeSwitch } from "@/components/layout/theme-toggle";
+import { signInUrl } from "@/lib/base-path";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -38,7 +38,6 @@ export default function SettingsPage() {
   const switchTheme = useThemeSwitch();
   const { userReduced, setUserReduced } = useMotionPreference();
   const logout = useLogout();
-  const router = useRouter();
 
   if (!me) return null;
 
@@ -81,7 +80,7 @@ export default function SettingsPage() {
               logout.mutate(undefined, {
                 onSettled: () => {
                   toast.success("Tizimdan chiqdingiz");
-                  router.replace("/login");
+                  window.location.assign(signInUrl());
                 },
               })
             }

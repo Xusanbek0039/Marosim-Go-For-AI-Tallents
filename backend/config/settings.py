@@ -206,6 +206,9 @@ AUTH_COOKIES = {
     "REFRESH": "mg_refresh",
     # Non-secret marker ("1") so the Next.js proxy can tell a session probably exists.
     "SESSION_HINT": "mg_session",
+    # Signed user id (httpOnly, path /): the panel server reads the role from it to decide who may even
+    # see a panel's pages (config/panel.py). Not a credential: every API call still needs the access token.
+    "PANEL_USER": "mg_pu",
     "REFRESH_PATH": "/api/v1/auth/",
     "SECURE": env.bool("AUTH_COOKIE_SECURE", default=not DEBUG),
     "DOMAIN": env.str("AUTH_COOKIE_DOMAIN", default=None),

@@ -3,7 +3,7 @@
 import { LayoutGridIcon, LogOutIcon, MenuIcon, Settings2Icon, ShieldAlertIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -27,7 +27,7 @@ import { ease, overlayVariants } from "@/motion/tokens";
 import { NAV_ITEMS, canSee, isActive } from "./nav";
 import { DesktopSidebar, MobileNav } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
-import { currentAppPath } from "@/lib/base-path";
+import { currentAppPath, signInUrl } from "@/lib/base-path";
 
 // ------------------------------------------------------- collapsed preference
 const COLLAPSE_KEY = "mg:sidebar-collapsed";
@@ -135,7 +135,6 @@ const DOCK_SHORT: Record<string, string> = {
 
 // ------------------------------------------------------------------- shell
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
   const pathname = usePathname();
   const { data: me, error, isPending } = useMe();
   const logout = useLogout();
@@ -146,9 +145,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   usePrefetchAll(allowed.map((i) => i.href));
 
   const goToLogin = useCallback(() => {
-    const next = encodeURIComponent(currentAppPath());
-    router.replace(`/login?next=${next}`);
-  }, [router]);
+    // Hard navigation: the sign-in page is outside this panel in path mode (backend/config/panel.py).
+    window.location.assign(signInUrl(currentAppPath()));
+  }, []);
 
   useEffect(() => {
     setSessionExpiredHandler(() => {
@@ -165,10 +164,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     logout.mutate(undefined, {
       onSettled: () => {
         toast.success("Tizimdan chiqdingiz");
-        router.replace("/login");
+        window.location.assign(signInUrl());
       },
     });
-  }, [logout, router]);
+  }, [logout]);
 
   if (isPending || (error instanceof ApiError && error.status === 401) || !me) {
     return (

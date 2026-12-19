@@ -28,6 +28,17 @@ is looked up in the host's build:
   placeholder ``_`` and the page reads the real value from the URL
 * anything else           → ``404.html`` with status 404
 
+One sign-in (path mode): ``/login`` (``backend/landing/login.html``) is the only login page. It sends each
+account to its own panel by role (``ROLE_HOME``). A panel's own ``/login`` redirects there, and who may see a
+panel's files is decided on the server from the signed ``mg_pu`` cookie (``panel_user``):
+
+* the right role → the panel;
+* a signed-in account of another role → 404, as if the panel did not exist;
+* nobody signed in → 404 for the Super Admin / Admin panels (``HIDDEN_SITES``); the other panels send their
+  pages to ``/login?next=…`` and keep their public pages (``PUBLIC_PAGES``, e.g. sign-up) and assets.
+
+This only hides the panels; every API call still checks the access token and the role on its own.
+
 ``_next/static`` files have content hashes in their names, so they are cached for a year; HTML and
 RSC payloads are revalidated on every load so a new deploy shows up immediately. All panel responses
 carry the CSP the Next.js servers used to send.
@@ -39,6 +50,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from django.conf import settings
+from django.core import signing
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect
 from django.utils._os import safe_join
 from django.views.decorators.http import require_safe
@@ -55,6 +67,18 @@ PUBLIC_PAGES = {
     "xizmat": ("/login",),
     "userlogin": ("/login", "/register"),
 }
+# One sign-in (path mode): which roles may see each panel, where each role lands, the hidden panels.
+SIGN_IN = "/login"
+SITE_ROLES = {
+    "superadmin": ("SUPER_ADMIN",),
+    "admin": ("ADMIN",),
+    "studio": ("STUDIO",),
+    "toyxona": ("VENUE_OWNER",),
+    "xizmat": ("SERVICE_PROVIDER",),
+    "userlogin": ("USER",),
+}
+ROLE_HOME = {role: f"/{site}" for site, roles in SITE_ROLES.items() for role in roles}
+HIDDEN_SITES = {"superadmin", "admin"}
 # Extra browser connections a site needs: the studio uploads videos straight to Google Drive.
 EXTRA_CONNECT = {
     "studio": " https://www.googleapis.com",
@@ -197,6 +221,64 @@ def _find(root: Path, path: str) -> Path | None:
     return None
 
 
+def _safe_path(value: str | None, default: str = "/") -> str:
+    """A same-site path from a ``next`` parameter (no scheme, host or ``//``), else ``default``."""
+    if not value or not value.startswith("/") or value.startswith("//") or "\\" in value:
+        return default
+    return value
+
+
+def sign_in_url(next_path: str = "") -> str:
+    return SIGN_IN + (f"?next={quote(next_path, safe='')}" if next_path and next_path != "/" else "")
+
+
+def panel_user(request):
+    """The account the signed ``mg_pu`` cookie names (active, not deleted), or None. One query per request."""
+    if hasattr(request, "_panel_user"):
+        return request._panel_user
+    from apps.accounts.models import User
+    from apps.accounts.tokens import PANEL_USER_SALT
+
+    user = None
+    raw = request.COOKIES.get(settings.AUTH_COOKIES["PANEL_USER"])
+    if raw:
+        max_age = settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds()
+        try:
+            user_id = signing.loads(raw, salt=PANEL_USER_SALT, max_age=max_age)
+        except signing.BadSignature:
+            user_id = None
+        if user_id:
+            user = User.objects.filter(pk=user_id, is_active=True, deleted_at__isnull=True).only("id", "role").first()
+    request._panel_user = user
+    return user
+
+
+def _not_found(request):
+    """The landing page's 404 — the same answer as for a path that never existed."""
+    root = Path(settings.PANEL_SITES["landing"])
+    page = _find(root, "404")
+    if page is None:
+        raise Http404
+    return _respond(root, "landing", page, status=404)
+
+
+def _gate(request, site: str, path: str, prefix: str):
+    """Path mode: who may see ``site`` at all (see the module docstring). None = go on serving."""
+    page = "/" + path.strip("/")
+    user = panel_user(request)
+    if user is not None and user.role not in SITE_ROLES.get(site, ()):
+        return _not_found(request)
+    if user is None and site in HIDDEN_SITES:
+        return _not_found(request)
+    first = page[1:].split("/", 1)[0]
+    if first == "login" or first.startswith("login."):
+        # A panel's own sign-in page is gone (its HTML and the RSC payloads a client-side jump fetches): the
+        # one at /login takes over, keeping where to go back to.
+        nxt = _safe_path(request.GET.get("next"))
+        return HttpResponseRedirect(sign_in_url(prefix + nxt if nxt != "/" else prefix))
+    return None
+
+
 def _login_redirect(request, site: str, path: str, prefix: str) -> HttpResponseRedirect | None:
     """A panel page without a session goes straight to the login page.
 
@@ -210,9 +292,13 @@ def _login_redirect(request, site: str, path: str, prefix: str) -> HttpResponseR
     page = "/" + path.strip("/")
     if any(page == p or page.startswith(f"{p}/") for p in public):
         return None
+    query = request.META.get("QUERY_STRING", "")
+    if settings.PANEL_PATHS and prefix:
+        return HttpResponseRedirect(
+            sign_in_url(prefix + (page if page != "/" else "") + (f"?{query}" if query else ""))
+        )
     target = f"{prefix}/login"
     if page != "/":
-        query = request.META.get("QUERY_STRING", "")
         target += "?next=" + quote(page + (f"?{query}" if query else ""), safe="")
     return HttpResponseRedirect(target)
 
@@ -258,6 +344,8 @@ def _serve(request, site: str, path: str, prefix: str = ""):
             content_type="text/plain; charset=utf-8",
             status=404,
         )
+    if settings.PANEL_PATHS and prefix and (gate := _gate(request, site, path, prefix)):
+        return gate
     if path.strip("/") == "" and site in HOME:
         return HttpResponseRedirect(prefix + HOME[site])
     file = _find(root, path)

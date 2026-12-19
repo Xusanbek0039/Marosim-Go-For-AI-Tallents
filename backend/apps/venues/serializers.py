@@ -73,7 +73,8 @@ class VenueHallSerializer(serializers.ModelSerializer):
                 "help_text": "Zalni band qilish uchun kamida necha mehmon kerak; 0 = cheklovsiz.",
             },
             "pricing_mode": {
-                "help_text": "FIXED — N kishi uchun paket narx (mehmonlar soniga mutanosib); PER_GUEST — kishi boshiga narx."
+                "help_text": "FIXED — N kishi uchun paket narx (mehmonlar soniga mutanosib); "
+                "PER_GUEST — kishi boshiga narx."
             },
             "base_price": {"help_text": "FIXED uchun. Bo'sh (null) bo'lsa to'yxonaning base_price narxi ishlatiladi."},
             "price_guests": {

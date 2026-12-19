@@ -2,8 +2,9 @@
 
 * Platform services are priced by the server: a hall's price is read from the database
   (``venues.pricing.list_price`` for the plan's guests: FIXED = package price × guests / package guests;
-  PER_GUEST = rental + price per guest × max(guests, min_guests); re-read on every guest-count change) and marked VERIFIED with ``price_checked_at``; a studio has no platform price (PENDING
-  until the user enters one, then ESTIMATED). Clients can never mark a price VERIFIED.
+  PER_GUEST = rental + price per guest × max(guests, min_guests); re-read on every guest-count change) and
+  marked VERIFIED with ``price_checked_at``; a studio has no platform price (PENDING until the user enters
+  one, then ESTIMATED). Clients can never mark a price VERIFIED.
 * A venue item may declare ``package_includes``; any other active item in such a category must be marked
   ``is_included_in_package`` (it then costs 0) — otherwise the write is rejected, so nothing is paid twice.
 * The same hall / studio can be in a plan only once (DB constraint → 409).

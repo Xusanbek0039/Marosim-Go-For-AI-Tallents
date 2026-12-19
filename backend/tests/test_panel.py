@@ -3,6 +3,8 @@
 import pytest
 from django.test import Client as AnonymousClient
 
+from apps.accounts.models import Role
+
 
 class Client(AnonymousClient):
     """A browser that is signed in (the session hint cookie); test_panel_pages_need_a_session covers one that is not."""
@@ -228,37 +230,134 @@ def test_apk_downloads_as_attachment(build):
     assert res["Content-Disposition"] == 'attachment; filename="App.apk"'
 
 
-def test_path_mode_serves_each_panel_under_its_prefix(build, settings, tmp_path):
-    """One domain (marosim-itc-host.uz): /studio/..., /superadmin/... pick the panel; the rest is the landing."""
+@pytest.fixture
+def one_domain(build, settings, tmp_path):
+    """Path mode on one domain: /studio/..., /superadmin/... pick the panel; the rest is the landing."""
     landing = tmp_path.parent / "landing-paths"
     landing.mkdir(exist_ok=True)
     (landing / "index.html").write_text(
         '<a href="https://studio.marosimgo.uz/">s</a><a href="https://userlogin.marosimgo.uz/obuna">o</a>'
         '<a href="https://marosimgo.uz/">h</a>'
     )
+    (landing / "login.html").write_text("<html>sign in</html>")
+    (landing / "404.html").write_text("<html>landing 404</html>")
+    (build / "login.html").write_text("<html>super admin login</html>")
+    studio = settings.PANEL_SITES["studio"]
+    (studio / "login.html").write_text("<html>studio login</html>")
+    (studio / "login.txt").write_text("studio login rsc")
     settings.PANEL_SITES = {**settings.PANEL_SITES, "landing": landing, "userlogin": landing}
     settings.PANEL_DEFAULT_SITE = "landing"
     settings.PANEL_PATHS = True
     settings.ALLOWED_HOSTS = ["marosim-itc-host.uz"]
-    c = Client(HTTP_HOST="marosim-itc-host.uz")
+    return landing
 
+
+def browser(user=None) -> AnonymousClient:
+    """A browser on the one domain, signed in as ``user`` (the signed mg_pu cookie the login sets)."""
+    from apps.accounts.tokens import panel_user_value
+
+    c = AnonymousClient(HTTP_HOST="marosim-itc-host.uz")
+    if user is not None:
+        c.cookies["mg_session"] = "1"
+        c.cookies["mg_pu"] = panel_user_value(user.pk)
+    return c
+
+
+def body(res) -> bytes:
+    return b"".join(res.streaming_content) if res.streaming else res.content
+
+
+@pytest.mark.django_db
+def test_path_mode_serves_each_panel_under_its_prefix(one_domain, make_user):
+    studio_user, boss = make_user(Role.STUDIO), make_user(Role.SUPER_ADMIN)
+    c = browser(studio_user)
     html = c.get("/").content.decode()
     assert 'href="/studio/"' in html and 'href="/userlogin/obuna"' in html and 'href="/"' in html
 
     for url in ("/studio", "/studio/"):
-        assert b"studio home" in b"".join(c.get(url).streaming_content)
-    assert b"ceremony detail" in b"".join(c.get("/studio/ceremonies/abc").streaming_content)
+        assert b"studio home" in body(c.get(url))
+    assert b"ceremony detail" in body(c.get("/studio/ceremonies/abc"))
     missing = c.get("/studio/nope")
-    assert missing.status_code == 404 and b"studio 404" in b"".join(missing.streaming_content)
-    assert c.get("/superadmin").url == "/superadmin/dashboard"
-    assert b"dashboard" in b"".join(c.get("/superadmin/dashboard").streaming_content)
-    assert c.get("/superadmin/_next/static/chunks/app.js").status_code == 200
+    assert missing.status_code == 404 and b"studio 404" in body(missing)
     assert c.get("/studio/../secret.txt").status_code == 404
+
+    s = browser(boss)
+    assert s.get("/superadmin").url == "/superadmin/dashboard"
+    assert b"dashboard" in body(s.get("/superadmin/dashboard"))
+    assert s.get("/superadmin/_next/static/chunks/app.js").status_code == 200
     assert c.get("/api/v1/health/live/").status_code == 200
 
 
+@pytest.mark.django_db
+def test_one_sign_in_page_replaces_the_panel_logins(one_domain, make_user):
+    anon = browser()
+    assert b"sign in" in body(anon.get("/login"))
+    # a public panel sends its pages to /login, with where to come back to
+    assert anon.get("/studio/").url == "/login?next=%2Fstudio"
+    assert (
+        anon.get("/studio/ceremonies/abc", {"tab": "a b"}).url
+        == "/login?next=%2Fstudio%2Fceremonies%2Fabc%3Ftab%3Da%2Bb"
+    )
+    # its own login page (HTML and the RSC payload a client-side jump fetches) is gone
+    assert anon.get("/studio/login").url == "/login?next=%2Fstudio"
+    assert anon.get("/studio/login.txt").url == "/login?next=%2Fstudio"
+    assert anon.get("/studio/login", {"next": "/ceremonies/x"}).url == "/login?next=%2Fstudio%2Fceremonies%2Fx"
+    assert anon.get("/studio/login", {"next": "//evil.example"}).url == "/login?next=%2Fstudio"
+    # signed in: the panel's old login page still goes to the one sign-in page (never back into the panel)
+    assert browser(make_user(Role.STUDIO)).get("/studio/login").url == "/login?next=%2Fstudio"
+
+
+@pytest.mark.django_db
+def test_admin_panels_do_not_exist_for_strangers(one_domain, make_user):
+    anon = browser()
+    for url in (
+        "/superadmin",
+        "/superadmin/",
+        "/superadmin/login",
+        "/superadmin/dashboard",
+        "/superadmin/dashboard.txt",
+        "/superadmin/_next/static/chunks/app.js",
+    ):
+        res = anon.get(url)
+        assert res.status_code == 404 and b"landing 404" in body(res), url
+    # the same answer as a path that never existed
+    assert body(anon.get("/no-such-page")) == body(anon.get("/superadmin/login"))
+    # an old session hint alone is not enough
+    hinted = browser()
+    hinted.cookies["mg_session"] = "1"
+    assert hinted.get("/superadmin/dashboard").status_code == 404
+
+
+@pytest.mark.django_db
+def test_a_panel_of_another_role_is_404(one_domain, make_user):
+    couple, boss, admin = make_user(Role.USER), make_user(Role.SUPER_ADMIN), make_user(Role.ADMIN)
+    for user, url in (
+        (couple, "/superadmin/dashboard"),
+        (couple, "/studio/"),
+        (admin, "/superadmin/dashboard"),
+        (boss, "/studio/ceremonies/abc"),
+    ):
+        res = browser(user).get(url)
+        assert res.status_code == 404 and b"landing 404" in body(res), (user.role, url)
+
+
+@pytest.mark.django_db
+def test_forged_stale_or_dead_panel_cookies_count_as_signed_out(one_domain, make_user, settings):
+    from django.core import signing
+
+    boss = make_user(Role.SUPER_ADMIN)
+    forged = browser()
+    forged.cookies["mg_pu"] = signing.dumps(str(boss.pk), salt="other-salt")
+    assert forged.get("/superadmin/dashboard").status_code == 404
+    forged.cookies["mg_pu"] = str(boss.pk)
+    assert forged.get("/superadmin/dashboard").status_code == 404
+    boss.is_active = False
+    boss.save(update_fields=["is_active"])
+    assert browser(boss).get("/superadmin/dashboard").status_code == 404
+
+
 def test_panel_pages_need_a_session(build, settings, tmp_path):
-    """No session: a panel page redirects to its login at once instead of opening and bouncing on a 401."""
+    """Own subdomain: a panel page redirects to its own login at once instead of bouncing on a 401."""
     (build / "login.html").write_text("<html>login</html>")
     c = AnonymousClient(HTTP_HOST="superadmin.marosimgo.uz")
     assert c.get("/dashboard", {"tab": "a b"}).url == "/login?next=%2Fdashboard%3Ftab%3Da%2Bb"
@@ -266,15 +365,3 @@ def test_panel_pages_need_a_session(build, settings, tmp_path):
     assert c.get("/_next/static/chunks/app.js").status_code == 200  # assets and RSC payloads are not guarded
     assert c.get("/dashboard.txt").status_code == 200
     assert c.get("/nope").status_code == 404
-
-    landing = tmp_path.parent / "landing-guard"
-    landing.mkdir(exist_ok=True)
-    (landing / "index.html").write_text("<html>landing</html>")
-    settings.PANEL_SITES = {**settings.PANEL_SITES, "landing": landing}
-    settings.PANEL_DEFAULT_SITE = "landing"
-    settings.PANEL_PATHS = True
-    settings.ALLOWED_HOSTS = ["marosim-itc-host.uz"]
-    c = AnonymousClient(HTTP_HOST="marosim-itc-host.uz")
-    assert c.get("/studio/").url == "/studio/login"
-    assert c.get("/studio/ceremonies/abc").url == "/studio/login?next=%2Fceremonies%2Fabc"
-    assert c.get("/").status_code == 200  # the landing page is public

@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-19 — Yagona kirish (`/login`) va yashirin panellar ✅
+
+* **Bitta login:** `www.marosimgo.uz/login` (`backend/landing/login.html`) — telefon + parol; kirgandan so'ng rolga qarab: Super Admin → `/superadmin`, Admin → `/admin`, Studiya → `/studio`, To'yxona → `/toyxona`, Xizmat → `/xizmat`, Mijoz → `/userlogin` (`?next=` faqat o'z kabineti ichida).
+* **Panellar serverda yopiq** (`config/panel.py`, path rejimi): kim ko'rishini imzolangan `mg_pu` cookie (httpOnly, login/refresh'da qo'yiladi, logout'da o'chadi) bo'yicha server hal qiladi. Boshqa rol → 404; kirilmagan bo'lsa `/superadmin`, `/admin` (login sahifasi va fayllari ham) → 404, qolgan panellar → `/login?next=…`. Panellarning eski `/…/login` sahifalari `/login` ga yo'naltiriladi. 404 javobi mavjud bo'lmagan manzil bilan bir xil.
+* Superadmin/Admin paneli logout va sessiya tugaganda to'g'ridan-to'g'ri `/login` ga o'tadi; 4 panel qayta yig'ildi (superadmin, admin, toyxona, user).
+* **Eslatma:** deploy'dan so'ng super admin / admin bir marta `/login` orqali qayta kirishi kerak (eski sessiyada `mg_pu` cookie yo'q). Bu faqat panelni ko'rsatish/yashirish — har bir API so'rovida rol baribir tekshiriladi.
+* **Testlar:** `test_panel.py` (+4 yangi holat), `test_auth.py`; lokal serverda haqiqiy build'lar bilan oxirigacha tekshirildi.
+
 ## 2026-12-19 — Zal narxi: kishi boshiga hisoblash (PER_GUEST) ✅
 
 * **Model** (`venues/0006`): `VenueHall.pricing_mode` (FIXED / PER_GUEST), `price_per_guest`, `rental_fee`, `min_guests` (+ DB cheklovlari).

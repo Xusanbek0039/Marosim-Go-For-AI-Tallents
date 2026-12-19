@@ -667,7 +667,9 @@ def test_confirm_plan_needs_user_action_and_never_books(couple, client_for, fake
     items = {i.category: i for i in plan.items.all()}
     assert items["FOOD"].source_type == SourceType.AI_ESTIMATE and items["FOOD"].price_status == PriceStatus.ESTIMATED
     assert items["FOOD"].total_price == D("45000000.00")
-    assert items["VENUE"].price_status == PriceStatus.VERIFIED and items["VENUE"].unit_price == D("20000000.00")  # 40M × 300 / 600
+    assert items["VENUE"].price_status == PriceStatus.VERIFIED and items["VENUE"].unit_price == D(
+        "20000000.00"
+    )  # 40M × 300 / 600
     assert HallBooking.objects.count() == 0
     assert AuditLog.objects.filter(action="AI_PLAN_CONFIRM", target_id=str(plan.pk)).count() == 1
 

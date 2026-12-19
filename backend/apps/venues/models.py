@@ -170,8 +170,8 @@ class VenueHall(BaseModel, SoftDeleteModel):
 
     Pricing: FIXED = a package price (``base_price``, else the venue's) for ``price_guests`` people (empty =
     ``capacity``); a party of N pays ``package × max(N, min_guests) / price_guests`` ("400 kishiga 13 mln" →
-    300 kishi = 9,75 mln). PER_GUEST = ``rental_fee + price_per_guest × max(guests, min_guests)``. ``min_guests`` is also the smallest
-    party a couple may request the hall for, in both modes.
+    300 kishi = 9,75 mln). PER_GUEST = ``rental_fee + price_per_guest × max(guests, min_guests)``.
+    ``min_guests`` is also the smallest party a couple may request the hall for, in both modes.
     """
 
     venue = models.ForeignKey(Venue, on_delete=models.CASCADE, related_name="halls")
@@ -219,7 +219,8 @@ class VenueHall(BaseModel, SoftDeleteModel):
             ),
             models.CheckConstraint(condition=Q(rental_fee__gte=0), name="venues_hall_rental_fee_non_negative"),
             models.CheckConstraint(
-                condition=Q(price_guests__isnull=True) | Q(price_guests__gte=1), name="venues_hall_price_guests_positive"
+                condition=Q(price_guests__isnull=True) | Q(price_guests__gte=1),
+                name="venues_hall_price_guests_positive",
             ),
         ]
 
