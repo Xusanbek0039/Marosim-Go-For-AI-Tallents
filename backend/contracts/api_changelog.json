@@ -2881,6 +2881,90 @@
       "schema_changed": [
         "GET /api/v1/ai-planner/services/compare/"
       ]
+    },
+    {
+      "revision": 44,
+      "date": "2026-12-19",
+      "note": "Zal narxi: FIXED — N kishi uchun paket narx (price_guests, bo'sh = sig'im), mijoz narxi mehmonlar soniga mutanosib",
+      "added": [],
+      "removed": [],
+      "changed": {
+        "GET /api/v1/admin/venues/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/admin/venues/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venue-owner/venues/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venue-owner/venues/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venue-owner/venues/{id}/halls/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venue-owner/venues/{id}/quote/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venues/search/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venues/{id}/": [
+          "schema_fingerprint"
+        ],
+        "GET /api/v1/venues/{id}/quote/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/venues/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/admin/venues/{id}/halls/{hall_id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/venue-owner/venues/{id}/": [
+          "schema_fingerprint"
+        ],
+        "PATCH /api/v1/venue-owner/venues/{id}/halls/{hall_id}/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/venues/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/admin/venues/{id}/halls/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/venue-owner/venues/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/venue-owner/venues/{id}/halls/": [
+          "schema_fingerprint"
+        ],
+        "POST /api/v1/venue-owner/venues/{id}/publication/withdraw/": [
+          "schema_fingerprint"
+        ]
+      },
+      "breaking": [],
+      "schema_changed": [
+        "GET /api/v1/admin/venues/",
+        "GET /api/v1/admin/venues/{id}/",
+        "GET /api/v1/venue-owner/venues/",
+        "GET /api/v1/venue-owner/venues/{id}/",
+        "GET /api/v1/venue-owner/venues/{id}/halls/",
+        "GET /api/v1/venue-owner/venues/{id}/quote/",
+        "GET /api/v1/venues/search/",
+        "GET /api/v1/venues/{id}/",
+        "GET /api/v1/venues/{id}/quote/",
+        "PATCH /api/v1/admin/venues/{id}/",
+        "PATCH /api/v1/admin/venues/{id}/halls/{hall_id}/",
+        "PATCH /api/v1/venue-owner/venues/{id}/",
+        "PATCH /api/v1/venue-owner/venues/{id}/halls/{hall_id}/",
+        "POST /api/v1/admin/venues/",
+        "POST /api/v1/admin/venues/{id}/halls/",
+        "POST /api/v1/venue-owner/venues/",
+        "POST /api/v1/venue-owner/venues/{id}/halls/",
+        "POST /api/v1/venue-owner/venues/{id}/publication/withdraw/"
+      ]
     }
   ]
 }

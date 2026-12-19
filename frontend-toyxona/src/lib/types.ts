@@ -137,7 +137,7 @@ export type Capability =
   | "REQUEST_PUBLICATION"
   | "MANAGE_MEMBERS";
 
-/** FIXED = one price for the whole hall; PER_GUEST = rental_fee + price_per_guest × max(guests, min_guests). */
+/** FIXED = a package price for price_guests people, pro rata to the guest count; PER_GUEST = rental_fee + price_per_guest × max(guests, min_guests). */
 export type HallPricingMode = "FIXED" | "PER_GUEST";
 
 export interface VenueHall {
@@ -149,6 +149,8 @@ export interface VenueHall {
   pricing_mode: HallPricingMode;
   /** FIXED only. null = the venue's base_price applies. */
   base_price: string | null;
+  /** FIXED only: how many guests base_price is for; null = capacity. A party of N pays price × N / this. */
+  price_guests: number | null;
   effective_base_price: string;
   /** PER_GUEST only. */
   price_per_guest: string | null;

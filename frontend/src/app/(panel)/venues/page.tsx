@@ -191,7 +191,7 @@ function Halls({ venue, editable }: { venue: AdminVenue; editable: boolean }) {
                 {h.capacity} kishi ·{" "}
                 {h.pricing_mode === "PER_GUEST" && h.price_per_guest
                   ? `${formatMoney(h.price_per_guest)} / kishi${Number(h.rental_fee) > 0 ? ` + ${formatMoney(h.rental_fee)} ijara` : ""}`
-                  : formatMoney(h.effective_base_price)}
+                  : `${formatMoney(h.effective_base_price)} — ${h.price_guests ?? h.capacity} kishi uchun`}
               </p>
             </div>
             {editable && (

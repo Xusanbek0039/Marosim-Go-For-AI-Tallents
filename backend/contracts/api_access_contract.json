@@ -1723,7 +1723,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_list",
-      "schema_fingerprint": "956c8ae17ebdde7d"
+      "schema_fingerprint": "90b64bd3a077005f"
     },
     "GET /api/v1/admin/venues/{id}/": {
       "allowed_roles": [
@@ -1744,7 +1744,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_retrieve",
-      "schema_fingerprint": "f63c14cae1b96535"
+      "schema_fingerprint": "d2b4f8cf404571c4"
     },
     "GET /api/v1/admin/venues/{id}/bookings/": {
       "allowed_roles": [
@@ -3696,7 +3696,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_list",
-      "schema_fingerprint": "a28e1b03b1f32b48"
+      "schema_fingerprint": "cdd875021f1f1404"
     },
     "GET /api/v1/venue-owner/venues/{id}/": {
       "allowed_roles": [
@@ -3710,7 +3710,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_retrieve",
-      "schema_fingerprint": "85290374b4a25810"
+      "schema_fingerprint": "ef73a92f014fb4b7"
     },
     "GET /api/v1/venue-owner/venues/{id}/bookings/": {
       "allowed_roles": [
@@ -3763,7 +3763,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_halls_list",
-      "schema_fingerprint": "d1002936e777861e"
+      "schema_fingerprint": "fc0a4b433f750959"
     },
     "GET /api/v1/venue-owner/venues/{id}/halls/{hall_id}/sessions/": {
       "allowed_roles": [
@@ -3866,7 +3866,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_quote_retrieve",
-      "schema_fingerprint": "679318aa6fa69c18"
+      "schema_fingerprint": "8db3114dd5c1044d"
     },
     "GET /api/v1/venues/": {
       "allowed_roles": [
@@ -3898,7 +3898,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venues_search_list",
-      "schema_fingerprint": "b2de23dbff2bfb7b"
+      "schema_fingerprint": "6ac5073dba30bf09"
     },
     "GET /api/v1/venues/{id}/": {
       "allowed_roles": [
@@ -3914,7 +3914,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venues_retrieve",
-      "schema_fingerprint": "edc99ffcabf2d727"
+      "schema_fingerprint": "bcdb50bb0eebcc3e"
     },
     "GET /api/v1/venues/{id}/availability/": {
       "allowed_roles": [
@@ -3946,7 +3946,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venues_quote_retrieve",
-      "schema_fingerprint": "491db5a83941bb98"
+      "schema_fingerprint": "7b90ee643e403a9d"
     },
     "GET /api/v1/venues/{target_id}/reviews/": {
       "allowed_roles": [
@@ -4461,7 +4461,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_partial_update",
-      "schema_fingerprint": "09261ce4eb887afa"
+      "schema_fingerprint": "e9467134609535ea"
     },
     "PATCH /api/v1/admin/venues/{id}/bookings/{booking_id}/": {
       "allowed_roles": [
@@ -4503,7 +4503,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_halls_partial_update",
-      "schema_fingerprint": "6337c3ce4a5e79c0"
+      "schema_fingerprint": "3f50ad66d3e6998d"
     },
     "PATCH /api/v1/admin/venues/{id}/halls/{hall_id}/sessions/{session_id}/": {
       "allowed_roles": [
@@ -4909,7 +4909,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_partial_update",
-      "schema_fingerprint": "1e31fa5eb31e6db5"
+      "schema_fingerprint": "dcde51f9b6e1bfe4"
     },
     "PATCH /api/v1/venue-owner/venues/{id}/bookings/{booking_id}/": {
       "allowed_roles": [
@@ -4943,7 +4943,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_halls_partial_update",
-      "schema_fingerprint": "6337c3ce4a5e79c0"
+      "schema_fingerprint": "3f50ad66d3e6998d"
     },
     "PATCH /api/v1/venue-owner/venues/{id}/halls/{hall_id}/sessions/{session_id}/": {
       "allowed_roles": [
@@ -5595,7 +5595,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_create",
-      "schema_fingerprint": "37e69d24179a6fbb"
+      "schema_fingerprint": "ec69b0fa886ed4eb"
     },
     "POST /api/v1/admin/venues/{id}/bookings/": {
       "allowed_roles": [
@@ -5700,7 +5700,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "admin_venues_halls_create",
-      "schema_fingerprint": "75660ea3cb32bcae"
+      "schema_fingerprint": "8f643c1b6bb48dd1"
     },
     "POST /api/v1/admin/venues/{id}/halls/{hall_id}/sessions/": {
       "allowed_roles": [
@@ -7299,7 +7299,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_create",
-      "schema_fingerprint": "18e5b4f55437b9b8"
+      "schema_fingerprint": "261f9b21f8652fdf"
     },
     "POST /api/v1/venue-owner/venues/{id}/bookings/": {
       "allowed_roles": [
@@ -7387,7 +7387,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_halls_create",
-      "schema_fingerprint": "75660ea3cb32bcae"
+      "schema_fingerprint": "8f643c1b6bb48dd1"
     },
     "POST /api/v1/venue-owner/venues/{id}/halls/{hall_id}/sessions/": {
       "allowed_roles": [
@@ -7493,7 +7493,7 @@
       "access_status": "DERIVED",
       "deprecated": false,
       "operation_id": "venue_owner_venues_publication_withdraw_create",
-      "schema_fingerprint": "6380af139914bacc"
+      "schema_fingerprint": "badb6306b3772bd2"
     },
     "POST /api/v1/venues/{target_id}/like/": {
       "allowed_roles": [

@@ -655,10 +655,10 @@ function EntryForm({
   );
 }
 
-/** "Zal sig'imi: 150–600 · narx shu songa qarab hisoblanadi" (per-guest halls re-price a booking on change). */
+/** "Zal sig'imi: 150–600 · narx shu songa qarab hisoblanadi" (a booking's price follows its guest count). */
 function guestsHint(hall: CalendarHall): string {
   const range = hall.min_guests > 0 ? `${hall.min_guests}–${hall.capacity}` : String(hall.capacity);
-  return hall.pricing_mode === "PER_GUEST" ? `Zal sig'imi: ${range} · narx shu songa qarab hisoblanadi` : `Zal sig'imi: ${range}`;
+  return `Zal sig'imi: ${range} · narx shu songa qarab hisoblanadi`;
 }
 
 // ========================================================= sessions modal

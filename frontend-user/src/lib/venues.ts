@@ -72,7 +72,7 @@ export interface SearchSlot extends SessionBrief {
   price: string;
 }
 
-/** FIXED = one price for the whole hall; PER_GUEST = rental_fee + price_per_guest × max(guests, min_guests). */
+/** FIXED = a package price for price_guests people, pro rata to the guest count; PER_GUEST = rental_fee + price_per_guest × max(guests, min_guests). */
 export type HallPricingMode = "FIXED" | "PER_GUEST";
 
 export interface HallPricing {
@@ -82,8 +82,10 @@ export interface HallPricing {
   /** Smallest party the hall can be booked for; 0 = no minimum. */
   min_guests: number;
   pricing_mode: HallPricingMode;
-  /** PER_GUEST only. */
+  /** Per-guest price; FIXED: package price ÷ price_guests. */
   price_per_guest: string | null;
+  /** FIXED: how many guests the package price is for (the hall's capacity if the venue gave none). */
+  price_guests: number;
   rental_fee: string;
   /** FIXED: the hall's price; PER_GUEST: the total for the searched (or minimum) guest count. */
   price: string;
@@ -233,9 +235,9 @@ export interface VenueQuote {
   pricing_mode: HallPricingMode;
   base_price: string;
   price: string;
-  /** PER_GUEST: per-guest price on that date; null for FIXED. */
+  /** Per-guest price on that date; FIXED: package price ÷ price_guests. */
   price_per_guest: string | null;
-  /** PER_GUEST: guests charged for = max(guests, min_guests). */
+  /** Guests charged for = max(guests, min_guests); FIXED without guests: price_guests. */
   billable_guests: number | null;
   currency: "UZS";
   rules: { id: string; name: string; type: string; amount: string; discount_kind?: "PERCENT" | "AMOUNT" }[];
@@ -291,10 +293,12 @@ export function venueFromPrice(venue: Pick<PublicVenue, "base_price" | "price_pe
   return venue.price_per_guest_from ? `${formatMoney(venue.price_per_guest_from)} / kishi dan` : `${formatMoney(venue.base_price)} dan`;
 }
 
-/** One-line price of a hall: "200 000 so'm / kishi" (+ rental) or its fixed price. */
-export function hallPriceLabel(hall: Pick<HallPricing, "pricing_mode" | "price_per_guest" | "rental_fee" | "price">): string {
-  if (hall.pricing_mode !== "PER_GUEST" || !hall.price_per_guest) return formatMoney(hall.price);
-  const rental = Number(hall.rental_fee) > 0 ? ` + ${formatMoney(hall.rental_fee)} ijara` : "";
+/** One-line price of a hall: "32 500 so'm / kishi" (+ rental for PER_GUEST); every hall is priced per guest. */
+export function hallPriceLabel(
+  hall: Pick<HallPricing, "pricing_mode" | "price_per_guest" | "price_guests" | "rental_fee" | "price">,
+): string {
+  if (!hall.price_per_guest) return formatMoney(hall.price);
+  const rental = hall.pricing_mode === "PER_GUEST" && Number(hall.rental_fee) > 0 ? ` + ${formatMoney(hall.rental_fee)} ijara` : "";
   return `${formatMoney(hall.price_per_guest)} / kishi${rental}`;
 }
 

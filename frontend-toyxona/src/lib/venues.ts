@@ -113,7 +113,7 @@ export function useUpdateVenue(id: string) {
 }
 
 type HallWrite = Partial<
-  Pick<VenueHall, "name" | "capacity" | "min_guests" | "pricing_mode" | "base_price" | "price_per_guest" | "rental_fee" | "is_active">
+  Pick<VenueHall, "name" | "capacity" | "min_guests" | "pricing_mode" | "base_price" | "price_guests" | "price_per_guest" | "rental_fee" | "is_active">
 >;
 
 export function useCreateHall(venueId: string) {

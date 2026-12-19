@@ -6,7 +6,9 @@
 * **Hisoblash** (`apps/venues/pricing.py`): `rental_fee + price_per_guest × max(mehmonlar, min_guests)`; qoidalar bir mehmon narxini belgilaydi, chegirma jamiga. Snapshot'da birlik narxi, hisoblangan mehmonlar va ijara saqlanadi; to'yxona mehmonlar sonini o'zgartirsa narx eski narxlar bilan qayta hisoblanadi.
 * **API:** qidiruv / katalog / `quote` (`?guests=`) zalning narx usulini, `price_per_guest`, `min_guests`, `billable_guests` qaytaradi; katalog kartasida `price_per_guest_from`. AI rejalashtiruvchi: tavsiyalar va reja bandi kishi boshiga zallarni reja mehmonlari soniga hisoblaydi, mehmonlar o'zgarsa qayta narxlaydi (`compare ?guests=`).
 * **Frontend:** to'yxona kabineti — zal formasi, narx kalkulyatorida mehmonlar, qo'lda bron formasida sig'im/minimal izoh; foydalanuvchi ilovasi — "/ kishi" narxlar, bron oynasida mehmonlar soni majburiy va jonli narx; admin paneli — zal narxi to'g'ri ko'rsatiladi.
-* **Testlar:** `test_venue_per_guest_pricing.py`, `test_event_planner.py` (+2), kontrakt testi yashil. Brauzerda bosib ko'rilmadi. Android ilova (`apk/`) katalogi hali `base_price` ni ko'rsatadi.
+* **Mutanosib narx (`venues/0007`):** qat'iy narxli zal ham mehmonlar soniga qarab hisoblanadi: toyxona "N kishi uchun X so'm" kiritadi (`price_guests`, bo'sh = sig'im), mijoz narxi = X ÷ N × mehmonlar (400 kishiga 13 mln → 300 kishi = 9,75 mln). Toyxona zal formasida "Necha kishi uchun" maydoni va hisob ko'rinishi.
+* **Android ilova:** bron oynasida mehmonlar sonini kiritganda "Narx hisobi" (jami + tafsilot) chiqadi.
+* **Testlar:** `test_venue_per_guest_pricing.py`, `test_event_planner.py` (+2), kontrakt testi yashil. Brauzerda bosib ko'rilmadi.
 
 ## 2026-12-16 — Xavfsizlik tekshiruvi (V4.1-G) ✅
 

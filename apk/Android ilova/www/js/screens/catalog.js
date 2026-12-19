@@ -17,11 +17,14 @@ export const EVENT_TYPES = {
 
 const rating = (stats) =>
   stats && stats.rating_avg ? html`<span class="font-mono text-mono-sm text-brand-gold tabular-nums shrink-0">${Number(stats.rating_avg).toFixed(1)} ★</span>` : "";
-// Zal narxi: FIXED — butun zal uchun; PER_GUEST — ijara + kishi boshiga × max(mehmonlar, min_guests).
+// Zal narxi mehmonlar soniga qarab: FIXED — "400 kishiga 13 mln" → 13 mln ÷ 400 × mehmonlar;
+// PER_GUEST — ijara + kishi boshiga × max(mehmonlar, min_guests).
 const isPerGuest = (h) => h.pricing_mode === "PER_GUEST" && h.price_per_guest;
 const hallGuests = (h) => (h.min_guests > 0 ? `${h.min_guests}–${h.capacity} kishi` : `${h.capacity} kishi`);
-const hallPriceShort = (h) =>
-  isPerGuest(h) ? `${formatMoneyShort(h.price_per_guest)} / kishi${Number(h.rental_fee) > 0 ? ` + ${formatMoneyShort(h.rental_fee)}` : ""}` : formatMoneyShort(h.price);
+const hallPriceShort = (h) => {
+  if (isPerGuest(h)) return `${formatMoneyShort(h.price_per_guest)} / kishi${Number(h.rental_fee) > 0 ? ` + ${formatMoneyShort(h.rental_fee)}` : ""}`;
+  return h.price_guests ? `${formatMoneyShort(h.price)} / ${h.price_guests} kishi` : formatMoneyShort(h.price);
+};
 
 const verified = (v) => (v ? icon("verified", "text-body-md text-brand-verified", true) : "");
 
@@ -380,12 +383,11 @@ function bookingSheet(ctx, v, hall, session, date, onDone) {
   /** Narx tafsiloti: "200 000 so'm × 400 kishi + 5 000 000 so'm ijara • Dam olish kuni". */
   const breakdown = (q, guests) => {
     const parts = [];
+    if (q.package_price && q.price_guests) parts.push(`${formatMoney(q.package_price)} ${q.price_guests} kishi uchun →`);
     if (q.price_per_guest) {
       parts.push(`${formatMoney(q.price_per_guest)} × ${q.billable_guests} kishi`);
       if (Number(q.rental_fee) > 0) parts.push(`+ ${formatMoney(q.rental_fee)} ijara`);
       if (guests && q.billable_guests > guests) parts.push(`(kamida ${q.billable_guests} kishi hisoblanadi)`);
-    } else if (guests) {
-      parts.push(`Zal narxi qat'iy, mehmonlar soniga bog'liq emas • 1 kishiga ≈ ${formatMoney(Number(q.price) / guests)}`);
     }
     if (q.rules?.length) parts.push(`• ${q.rules.map((r) => r.name).join(" + ")}`);
     return parts.join(" ");

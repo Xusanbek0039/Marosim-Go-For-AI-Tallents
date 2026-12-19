@@ -67,7 +67,7 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
     hallId: target.hallId,
     sessionId: target.session.id,
     date: target.date,
-    guests: target.perGuest ? guestCount : null,
+    guests: guestCount,
   });
 
   const submit = (e: React.FormEvent) => {
@@ -135,7 +135,7 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
       {quote.data?.price_per_guest && (
         <p className="text-xs text-muted-foreground tabular-nums">
           {formatMoney(quote.data.price_per_guest)} × {quote.data.billable_guests} kishi
-          {quote.data.billable_guests !== guestCount && minGuests > 0 && ` (kamida ${minGuests} kishi hisoblanadi)`}
+          {guestCount && (quote.data.billable_guests ?? 0) > guestCount && ` (kamida ${quote.data.billable_guests} kishi hisoblanadi)`}
         </p>
       )}
       {quote.data && quote.data.rules.length > 0 && (
@@ -177,7 +177,7 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
         </Select>
       </Field>
       <Field
-        label={target.perGuest ? "Mehmonlar soni (narx shunga qarab hisoblanadi)" : "Mehmonlar soni (taxminan)"}
+        label="Mehmonlar soni (narx shunga qarab hisoblanadi)"
         htmlFor="b-guests"
         error={errors.guest_count}
         hint={minGuests ? `Kamida ${minGuests}, ko'pi bilan ${target.capacity} kishi` : `Ko'pi bilan ${target.capacity} kishi`}

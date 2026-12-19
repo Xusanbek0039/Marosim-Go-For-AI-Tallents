@@ -257,6 +257,7 @@ function HallForm({ venue, hall, onDone }: { venue: Venue; hall?: VenueHall; onD
     min_guests: hall?.min_guests ? String(hall.min_guests) : "",
     pricing_mode: hall?.pricing_mode ?? ("FIXED" as HallPricingMode),
     base_price: money(hall?.base_price),
+    price_guests: hall?.price_guests ? String(hall.price_guests) : "",
     price_per_guest: money(hall?.price_per_guest),
     rental_fee: hall && Number(hall.rental_fee) ? money(hall.rental_fee) : "",
   });
@@ -278,6 +279,7 @@ function HallForm({ venue, hall, onDone }: { venue: Venue; hall?: VenueHall; onD
         if (!capacity) local.capacity = "Sig'imni kiriting";
         if (capacity && minGuests > capacity) local.min_guests = "Sig'imdan oshmasin";
         if (perGuest && !digits(values.price_per_guest)) local.price_per_guest = "Kishi boshiga narxni kiriting";
+        if (!perGuest && digits(values.price_guests) && !Number(digits(values.price_guests))) local.price_guests = "Kamida 1 kishi";
         setErrors(local);
         if (Object.keys(local).length) return;
         const body = {
@@ -286,6 +288,7 @@ function HallForm({ venue, hall, onDone }: { venue: Venue; hall?: VenueHall; onD
           min_guests: minGuests,
           pricing_mode: values.pricing_mode,
           base_price: digits(values.base_price) || null,
+          price_guests: Number(digits(values.price_guests)) || null,
           price_per_guest: perGuest ? digits(values.price_per_guest) : digits(values.price_per_guest) || null,
           rental_fee: digits(values.rental_fee) || "0",
         };
@@ -326,7 +329,7 @@ function HallForm({ venue, hall, onDone }: { venue: Venue; hall?: VenueHall; onD
           value={values.pricing_mode}
           onChange={(e) => setValues((v) => ({ ...v, pricing_mode: e.target.value as HallPricingMode }))}
         >
-          <option value="FIXED">Butun zal uchun qat&apos;iy narx</option>
+          <option value="FIXED">N kishi uchun narx (mehmonlar soniga mutanosib)</option>
           <option value="PER_GUEST">Kishi boshiga narx</option>
         </Select>
       </Field>
@@ -352,16 +355,43 @@ function HallForm({ venue, hall, onDone }: { venue: Venue; hall?: VenueHall; onD
           </Field>
         </div>
       ) : (
-        <Field label="Narx (so'm)" htmlFor="hall_price" error={errors.base_price} hint={`Bo'sh qoldirilsa: ${formatMoney(venue.base_price)}`}>
-          <Input
-            id="hall_price"
-            inputMode="numeric"
-            value={group(values.base_price)}
-            onChange={(e) => setValues((v) => ({ ...v, base_price: digits(e.target.value) }))}
-            className="tabular-nums"
-          />
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Narx (so'm)" htmlFor="hall_price" error={errors.base_price} hint={`Bo'sh qoldirilsa: ${formatMoney(venue.base_price)}`}>
+            <Input
+              id="hall_price"
+              inputMode="numeric"
+              value={group(values.base_price)}
+              onChange={(e) => setValues((v) => ({ ...v, base_price: digits(e.target.value) }))}
+              className="tabular-nums"
+            />
+          </Field>
+          <Field
+            label="Necha kishi uchun"
+            htmlFor="hall_price_guests"
+            error={errors.price_guests}
+            hint={`Bo'sh = zal sig'imi${digits(values.capacity) ? ` (${digits(values.capacity)})` : ""}`}
+          >
+            <Input
+              id="hall_price_guests"
+              inputMode="numeric"
+              value={values.price_guests}
+              onChange={(e) => setValues((v) => ({ ...v, price_guests: digits(e.target.value) }))}
+              className="tabular-nums"
+            />
+          </Field>
+        </div>
       )}
+      {!perGuest && (() => {
+        const price = Number(digits(values.base_price) || Math.round(Number(venue.base_price)));
+        const ref = Number(digits(values.price_guests)) || Number(digits(values.capacity));
+        if (!price || !ref) return null;
+        return (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            Hisob: {formatMoney(String(price))} ÷ {ref} kishi = {formatMoney(String(price / ref))} / kishi × mehmonlar soni
+            {Number(digits(values.min_guests)) > 0 && ` (kamida ${digits(values.min_guests)} kishi hisoblanadi)`}
+          </p>
+        );
+      })()}
       {perGuest && digits(values.price_per_guest) && (
         <p className="text-xs text-muted-foreground">
           Hisob: {digits(values.rental_fee) ? `${formatMoney(digits(values.rental_fee))} + ` : ""}
@@ -422,7 +452,7 @@ function HallsTab({ venue }: { venue: Venue }) {
                     ) : (
                       <>
                         {formatMoney(h.effective_base_price)}
-                        {h.base_price === null && " (umumiy)"}
+                        {h.base_price === null && " (umumiy)"} — {h.price_guests ?? h.capacity} kishi uchun
                       </>
                     )}
                   </p>

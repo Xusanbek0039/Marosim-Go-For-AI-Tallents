@@ -228,11 +228,10 @@ function QuotePreview({ venue }: { venue: Venue }) {
   const [session, setSession] = useState("");
   const [date, setDate] = useState(todayIso());
   const [guests, setGuests] = useState("");
-  const perGuest = venue.halls.find((h) => h.id === hall)?.pricing_mode === "PER_GUEST";
   const sessions = useHallSessions(venue.id, hall || null);
   const quote = useQuote(
     venue.id,
-    hall && date ? { hall, session: session || undefined, date, guests: perGuest && Number(guests) ? Number(guests) : undefined } : null,
+    hall && date ? { hall, session: session || undefined, date, guests: Number(guests) || undefined } : null,
   );
 
   return (
@@ -240,7 +239,7 @@ function QuotePreview({ venue }: { venue: Venue }) {
       <p className="flex items-center gap-2 text-sm font-bold">
         <CalculatorIcon className="size-4" aria-hidden /> Narxni tekshirish
       </p>
-      <div className={cn("grid gap-3", perGuest ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
+      <div className={"grid gap-3 sm:grid-cols-4"}>
         <Field label="Zal" htmlFor="q_hall">
           <Select id="q_hall" value={hall} onChange={(e) => (setHall(e.target.value), setSession(""))}>
             {venue.halls.map((h) => (
@@ -263,11 +262,9 @@ function QuotePreview({ venue }: { venue: Venue }) {
         <Field label="Sana" htmlFor="q_date">
           <Input id="q_date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        {perGuest && (
-          <Field label="Mehmonlar" htmlFor="q_guests">
-            <Input id="q_guests" inputMode="numeric" className="tabular-nums" value={guests} onChange={(e) => setGuests(e.target.value.replace(/\D/g, ""))} />
-          </Field>
-        )}
+        <Field label="Mehmonlar" htmlFor="q_guests">
+          <Input id="q_guests" inputMode="numeric" className="tabular-nums" value={guests} onChange={(e) => setGuests(e.target.value.replace(/\D/g, ""))} />
+        </Field>
       </div>
       {quote.isPending && quote.fetchStatus !== "idle" ? (
         <Skeleton className="h-10" />

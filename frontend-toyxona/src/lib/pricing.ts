@@ -35,9 +35,9 @@ export interface Quote {
   pricing_mode: HallPricingMode;
   base_price: string;
   price: string;
-  /** PER_GUEST: per-guest price after the rules; null for FIXED. */
+  /** Per-guest price after the rules; FIXED: package price ÷ price_guests. */
   price_per_guest: string | null;
-  /** PER_GUEST: guests charged for = max(guests, min_guests); null for FIXED. */
+  /** Guests charged for = max(guests, min_guests); FIXED without guests: price_guests. */
   billable_guests: number | null;
   currency: "UZS";
   rules: { id: string; name: string; type: PricingRuleType; amount: string; discount_kind?: DiscountKind }[];
