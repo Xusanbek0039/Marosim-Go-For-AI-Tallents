@@ -46,7 +46,7 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Venue.objects.none()
-        return scheduling.public_venues().prefetch_related("images")
+        return scheduling.with_price_per_guest_from(scheduling.public_venues()).prefetch_related("images")
 
     @staticmethod
     def _sessions_of(halls):
@@ -61,7 +61,12 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
         parameters=[
             OpenApiParameter("date", OpenApiTypes.DATE, required=True, description="Masalan 2026-11-20"),
             OpenApiParameter("region", str, enum=Region.values),
-            OpenApiParameter("guests", int, description="Mehmonlar soni — sig'imi yetadigan zallar"),
+            OpenApiParameter(
+                "guests",
+                int,
+                description="Mehmonlar soni — sig'imi yetadigan va minimal soni undan oshmaydigan zallar; "
+                "kishi boshiga narxli zallar narxi shu songa hisoblanadi",
+            ),
             OpenApiParameter("q", str, description="Nomi / manzili / tumani"),
         ],
         responses=VenueSearchResultSerializer(many=True),
@@ -90,21 +95,19 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
                         "starts_at": s.starts_at,
                         "ends_at": s.ends_at,
                         "is_free": free,
-                        "price": pricing.quote(hall, s, date, venue_rules).price,
+                        "quote": pricing.quote(hall, s, date, venue_rules, guests=guests),
                     }
                     for s, free in slots
                 ]
-                free_prices = [row["price"] for row in slot_rows if row["is_free"]]
-                hall_price = min(free_prices) if free_prices else pricing.quote(hall, None, date, venue_rules).price
-                hall_rows.append(
-                    {
-                        "id": hall.pk,
-                        "name": hall.name,
-                        "capacity": hall.capacity,
-                        "price": hall_price,
-                        "slots": slot_rows,
-                    }
+                free_quotes = [row["quote"] for row in slot_rows if row["is_free"]]
+                cheapest = (
+                    min(free_quotes, key=lambda q: q.price)
+                    if free_quotes
+                    else pricing.quote(hall, None, date, venue_rules, guests=guests)
                 )
+                for row in slot_rows:
+                    row["price"] = row.pop("quote").price
+                hall_rows.append({**_hall_pricing(hall, cheapest), "price": cheapest.price, "slots": slot_rows})
             free = sum(1 for _, slots in halls for _, ok in slots if ok)
             rows.append({"venue": venue, "halls": hall_rows, "free_slots": free})
         rows = rows[:100]
@@ -147,10 +150,8 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
             "venue": venue,
             "halls": [
                 {
-                    "id": h.pk,
-                    "name": h.name,
-                    "capacity": h.capacity,
-                    "price": h.effective_base_price,
+                    **_hall_pricing(h),
+                    "price": pricing.list_price(h),
                     "sessions": sessions.get(h.pk, []),
                 }
                 for h in halls
@@ -188,11 +189,25 @@ class PublicVenueViewSet(viewsets.GenericViewSet):
         hall = get_object_or_404(scheduling.public_halls(venue), pk=params.validated_data["hall"])
         session_id = params.validated_data.get("session")
         session = get_object_or_404(HallSession, pk=session_id, hall=hall, is_active=True) if session_id else None
-        q = pricing.quote(hall, session, params.validated_data["date"])
+        q = pricing.quote(hall, session, params.validated_data["date"], guests=params.validated_data.get("guests"))
         return Response(VenueQuoteSerializer(pricing.payload(q)).data)
 
 
 OWN = "Faqat so'rovchining o'z bronlari; boshqasiniki 404."
+
+
+def _hall_pricing(hall, q=None) -> dict:
+    """The public face of a hall and how it is priced; ``q`` = a quote for a date (per-guest price after rules)."""
+    per_guest = hall.price_per_guest if q is None else q.price_per_guest
+    return {
+        "id": hall.pk,
+        "name": hall.name,
+        "capacity": hall.capacity,
+        "min_guests": hall.min_guests,
+        "pricing_mode": hall.pricing_mode,
+        "price_per_guest": per_guest if hall.is_per_guest else None,
+        "rental_fee": hall.rental_fee,
+    }
 
 
 @extend_schema_view(

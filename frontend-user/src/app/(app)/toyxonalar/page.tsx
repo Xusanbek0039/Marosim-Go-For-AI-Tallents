@@ -11,7 +11,18 @@ import { StatsLine } from "@/components/reviews";
 import { PageTitle } from "@/components/shell";
 import { Card, cn, EmptyState, ErrorState, Field, Input, Select, Skeleton } from "@/components/ui";
 import { formatEventDate, formatMoney, formatPhone } from "@/lib/format";
-import { hhmm, type Region, REGION_LABELS, type SearchResult, todayIso, useVenueCatalog, useVenueSearch } from "@/lib/venues";
+import {
+  hallGuestsLabel,
+  hallPriceLabel,
+  hhmm,
+  type Region,
+  REGION_LABELS,
+  type SearchResult,
+  todayIso,
+  useVenueCatalog,
+  useVenueSearch,
+  venueFromPrice,
+} from "@/lib/venues";
 
 export default function VenueSearchPage() {
   const [date, setDate] = useState(todayIso());
@@ -136,7 +147,7 @@ function ResultCard({ row, date, onPick }: { row: SearchResult; date: string; on
           </div>
           <div className="text-right">
             <p className="text-xs text-muted-foreground">narxi</p>
-            <p className="font-bold">{formatMoney(venue.base_price)} dan</p>
+            <p className="font-bold">{venueFromPrice(venue)}</p>
           </div>
         </div>
 
@@ -146,7 +157,7 @@ function ResultCard({ row, date, onPick }: { row: SearchResult; date: string; on
               <p className="flex items-center gap-2 text-sm font-semibold">
                 {hall.name}
                 <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
-                  <UsersIcon className="size-3.5" aria-hidden /> {hall.capacity} kishi · {formatMoney(hall.price)}
+                  <UsersIcon className="size-3.5" aria-hidden /> {hallGuestsLabel(hall)} · {hallPriceLabel(hall)}
                 </span>
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -163,6 +174,8 @@ function ResultCard({ row, date, onPick }: { row: SearchResult; date: string; on
                           address: venue.address,
                           hallName: hall.name,
                           capacity: hall.capacity,
+                          minGuests: hall.min_guests,
+                          perGuest: hall.pricing_mode === "PER_GUEST",
                           price: slot.price,
                           session: slot,
                           date,

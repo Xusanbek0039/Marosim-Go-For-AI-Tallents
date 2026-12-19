@@ -112,7 +112,9 @@ export function useUpdateVenue(id: string) {
   });
 }
 
-type HallWrite = Partial<Pick<VenueHall, "name" | "capacity" | "base_price" | "is_active">>;
+type HallWrite = Partial<
+  Pick<VenueHall, "name" | "capacity" | "min_guests" | "pricing_mode" | "base_price" | "price_per_guest" | "rental_fee" | "is_active">
+>;
 
 export function useCreateHall(venueId: string) {
   const qc = useQueryClient();

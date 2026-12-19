@@ -7,7 +7,7 @@ import Link from "next/link";
 
 import { formatMoney } from "@/lib/format";
 import { type PublicStudio, studioCover } from "@/lib/studios";
-import { type PublicVenue, REGION_LABELS } from "@/lib/venues";
+import { type PublicVenue, REGION_LABELS, venueFromPrice } from "@/lib/venues";
 
 import { StatsLine } from "./reviews";
 
@@ -89,7 +89,7 @@ export function VenueAdCard({ venue, top }: { venue: PublicVenue; top?: boolean 
           <span className="flex items-center gap-1 text-muted-foreground">
             <UsersIcon className="size-3.5" aria-hidden /> {venue.capacity_max} kishigacha
           </span>
-          <b>{formatMoney(venue.base_price)} dan</b>
+          <b>{venueFromPrice(venue)}</b>
         </p>
         <span className="mt-auto flex items-center gap-1 pt-1 font-semibold text-brand dark:text-cyan-300">
           Grafik va izohlar <ChevronRightIcon className="size-4 transition group-hover:translate-x-0.5" />

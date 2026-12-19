@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "./api";
 import type { HallSession } from "./schedule";
+import type { HallPricingMode } from "./types";
 
 export type PricingRuleType = "SPECIAL_DATE" | "HOLIDAY" | "SEASONAL" | "WEEKEND" | "WEEKDAY" | "DISCOUNT";
 export type DiscountKind = "PERCENT" | "AMOUNT";
@@ -31,8 +32,13 @@ export interface Quote {
   date: string;
   hall: string;
   session: string | null;
+  pricing_mode: HallPricingMode;
   base_price: string;
   price: string;
+  /** PER_GUEST: per-guest price after the rules; null for FIXED. */
+  price_per_guest: string | null;
+  /** PER_GUEST: guests charged for = max(guests, min_guests); null for FIXED. */
+  billable_guests: number | null;
   currency: "UZS";
   rules: { id: string; name: string; type: PricingRuleType; amount: string; discount_kind?: DiscountKind }[];
 }
@@ -88,7 +94,7 @@ export function useDeleteRule(venueId: string) {
   });
 }
 
-export function useQuote(venueId: string, params: { hall: string; session?: string; date: string } | null) {
+export function useQuote(venueId: string, params: { hall: string; session?: string; date: string; guests?: number } | null) {
   return useQuery({
     queryKey: ["venues", venueId, "quote", params],
     queryFn: () => api.get<Quote>(`/venue-owner/venues/${venueId}/quote/`, params ?? undefined),

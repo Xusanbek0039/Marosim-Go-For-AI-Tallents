@@ -19,6 +19,10 @@ export interface BookingTarget {
   address: string;
   hallName: string;
   capacity: number;
+  /** Smallest party the hall takes; 0 / absent = no minimum. */
+  minGuests?: number;
+  /** The price depends on the guest count (rental + per guest × max(guests, minGuests)). */
+  perGuest?: boolean;
   price: string;
   session: SessionBrief;
   date: string;
@@ -55,11 +59,23 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
   const [note, setNote] = useState(defaults?.note ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
-  const quote = useVenueQuote({ venueId: target.venueId, hallId: target.hallId, sessionId: target.session.id, date: target.date });
+  const minGuests = target.minGuests ?? 0;
+  const guestCount = Number(guests) || null;
+  const guestsRequired = Boolean(target.perGuest || minGuests);
+  const quote = useVenueQuote({
+    venueId: target.venueId,
+    hallId: target.hallId,
+    sessionId: target.session.id,
+    date: target.date,
+    guests: target.perGuest ? guestCount : null,
+  });
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
+    if (guestsRequired && !guestCount) return setErrors({ guest_count: "Mehmonlar sonini kiriting" });
+    if (guestCount && guestCount < minGuests) return setErrors({ guest_count: `Bu zalni kamida ${minGuests} kishiga band qilish mumkin` });
+    if (guestCount && guestCount > target.capacity) return setErrors({ guest_count: `Ko'pi bilan ${target.capacity} kishi` });
     request.mutate(
       {
         session: target.session.id,
@@ -113,8 +129,15 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
             {!target.venueId && " dan"}
           </>
         )}{" "}
-        · sig&apos;im {target.capacity} kishi
+        · sig&apos;im {minGuests ? `${minGuests}–` : ""}
+        {target.capacity} kishi
       </p>
+      {quote.data?.price_per_guest && (
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {formatMoney(quote.data.price_per_guest)} × {quote.data.billable_guests} kishi
+          {quote.data.billable_guests !== guestCount && minGuests > 0 && ` (kamida ${minGuests} kishi hisoblanadi)`}
+        </p>
+      )}
       {quote.data && quote.data.rules.length > 0 && (
         <p className="text-xs text-muted-foreground">{quote.data.rules.map((r) => r.name).join(" + ")}</p>
       )}
@@ -153,12 +176,18 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
           ))}
         </Select>
       </Field>
-      <Field label="Mehmonlar soni (taxminan)" htmlFor="b-guests" error={errors.guest_count} hint={`Ko'pi bilan ${target.capacity} kishi`}>
+      <Field
+        label={target.perGuest ? "Mehmonlar soni (narx shunga qarab hisoblanadi)" : "Mehmonlar soni (taxminan)"}
+        htmlFor="b-guests"
+        error={errors.guest_count}
+        hint={minGuests ? `Kamida ${minGuests}, ko'pi bilan ${target.capacity} kishi` : `Ko'pi bilan ${target.capacity} kishi`}
+      >
         <Input
           id="b-guests"
           type="number"
           inputMode="numeric"
-          min={1}
+          required={guestsRequired}
+          min={minGuests || 1}
           max={target.capacity}
           value={guests}
           onChange={(e) => setGuests(e.target.value)}

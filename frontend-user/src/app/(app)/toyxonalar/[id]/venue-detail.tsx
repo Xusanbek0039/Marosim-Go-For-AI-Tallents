@@ -13,7 +13,7 @@ import { ReviewsSection, StatsLine } from "@/components/reviews";
 import { Card, cn, ErrorState, Skeleton } from "@/components/ui";
 import { formatEventDate, formatMoney, formatPhone } from "@/lib/format";
 import { usePathId } from "@/lib/path-id";
-import { hhmm, isoDate, REGION_LABELS, todayIso, useAvailability, usePublicVenue } from "@/lib/venues";
+import { hallGuestsLabel, hallPriceLabel, hhmm, isoDate, REGION_LABELS, todayIso, useAvailability, usePublicVenue, venueFromPrice } from "@/lib/venues";
 
 const WEEKDAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
 const MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
@@ -91,7 +91,7 @@ function VenueDetail() {
               Sig&apos;im: <b>{venue.capacity_min ? `${venue.capacity_min}–` : ""}{venue.capacity_max} kishi</b>
             </span>
             <span>
-              Narx: <b>{formatMoney(venue.base_price)} dan</b>
+              Narx: <b>{venueFromPrice(venue)}</b>
             </span>
             {venue.phone_number && (
               <a href={`tel:${venue.phone_number}`} className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
@@ -183,7 +183,7 @@ function VenueDetail() {
             <p className="font-bold">
               {formatEventDate(selected)} · {hall.name}
               <span className="ml-2 text-sm font-normal text-muted-foreground">
-                <UsersIcon className="inline size-3.5" aria-hidden /> {hall.capacity} kishi · {formatMoney(hall.price)}
+                <UsersIcon className="inline size-3.5" aria-hidden /> {hallGuestsLabel(hall)} · {hallPriceLabel(hall)}
               </span>
             </p>
             <div className="flex flex-wrap gap-2">
@@ -200,6 +200,8 @@ function VenueDetail() {
                         address: venue.address,
                         hallName: hall.name,
                         capacity: hall.capacity,
+                        minGuests: hall.min_guests,
+                        perGuest: hall.pricing_mode === "PER_GUEST",
                         price: hall.price,
                         session: s,
                         date: selected,

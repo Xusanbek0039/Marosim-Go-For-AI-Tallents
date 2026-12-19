@@ -15,6 +15,7 @@ from .models import (
     BookingStatus,
     DiscountKind,
     HallBooking,
+    HallPricingMode,
     HallSession,
     MembershipRole,
     PricingRuleType,
@@ -52,8 +53,12 @@ class VenueHallSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "capacity",
+            "min_guests",
+            "pricing_mode",
             "base_price",
             "effective_base_price",
+            "price_per_guest",
+            "rental_fee",
             "is_active",
             "created_at",
             "updated_at",
@@ -61,8 +66,41 @@ class VenueHallSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at", "updated_at"]
         extra_kwargs = {
             "capacity": {"min_value": 1, "max_value": MAX_CAPACITY},
-            "base_price": {"help_text": "Bo'sh (null) bo'lsa to'yxonaning base_price narxi ishlatiladi."},
+            "min_guests": {
+                "min_value": 0,
+                "max_value": MAX_CAPACITY,
+                "help_text": "Zalni band qilish uchun kamida necha mehmon kerak; 0 = cheklovsiz.",
+            },
+            "pricing_mode": {"help_text": "FIXED — butun zal uchun narx; PER_GUEST — kishi boshiga narx."},
+            "base_price": {"help_text": "FIXED uchun. Bo'sh (null) bo'lsa to'yxonaning base_price narxi ishlatiladi."},
+            "price_per_guest": {
+                "min_value": 0,
+                "max_value": 999_999_999_999,
+                "help_text": "PER_GUEST uchun majburiy: bir mehmon narxi (so'm).",
+            },
+            "rental_fee": {
+                "min_value": 0,
+                "max_value": 999_999_999_999,
+                "help_text": "PER_GUEST uchun: kishi boshiga summa ustiga qo'shiladigan zal ijarasi (0 = yo'q).",
+            },
         }
+
+    def validate(self, attrs):
+        def current(name, default=None):
+            return attrs.get(name, getattr(self.instance, name, default))
+
+        capacity = current("capacity")
+        min_guests = current("min_guests", 0) or 0
+        if capacity is not None and min_guests > capacity:
+            raise serializers.ValidationError(
+                {"min_guests": ["Minimal mehmonlar soni zal sig'imidan oshmasligi kerak."]}
+            )
+        if (
+            current("pricing_mode", HallPricingMode.FIXED) == HallPricingMode.PER_GUEST
+            and current("price_per_guest") is None
+        ):
+            raise serializers.ValidationError({"price_per_guest": ["Kishi boshiga narxni kiriting."]})
+        return attrs
 
     def validate_name(self, value: str) -> str:
         value = " ".join(value.split())
@@ -426,7 +464,7 @@ class OwnerCalendarHallSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = VenueHall
-        fields = ["id", "name", "capacity", "is_active", "sessions"]
+        fields = ["id", "name", "capacity", "min_guests", "pricing_mode", "is_active", "sessions"]
         read_only_fields = fields
 
 
@@ -462,11 +500,30 @@ class PublicVenueSerializer(PaidBadgeSerializer, serializers.ModelSerializer):
             "capacity_min",
             "capacity_max",
             "base_price",
+            "price_per_guest_from",
             "currency",
             "images",
             "stats",
         ]
         read_only_fields = fields
+
+    price_per_guest_from = serializers.SerializerMethodField(
+        help_text="Kishi boshiga narxli zallardagi eng arzon bir mehmon narxi; bunday zal yo'q bo'lsa null."
+    )
+
+    @extend_schema_field(serializers.DecimalField(max_digits=14, decimal_places=2, allow_null=True))
+    def get_price_per_guest_from(self, venue):
+        """List views annotate ``min_price_per_guest`` (``scheduling.with_price_per_guest_from``)."""
+        if hasattr(venue, "min_price_per_guest"):
+            value = venue.min_price_per_guest
+        else:
+            value = (
+                venue.halls.filter(deleted_at__isnull=True, is_active=True, pricing_mode=HallPricingMode.PER_GUEST)
+                .order_by("price_per_guest")
+                .values_list("price_per_guest", flat=True)
+                .first()
+            )
+        return None if value is None else f"{value:.2f}"
 
     @extend_schema_field(StatsSerializer)
     def get_stats(self, venue) -> dict:
@@ -488,6 +545,12 @@ class PublicHallSlotsSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     capacity = serializers.IntegerField()
+    min_guests = serializers.IntegerField()
+    pricing_mode = serializers.ChoiceField(choices=HallPricingMode.choices)
+    price_per_guest = serializers.DecimalField(
+        max_digits=14, decimal_places=2, allow_null=True, help_text="PER_GUEST: bir mehmon narxi (shu sana uchun)."
+    )
+    rental_fee = serializers.DecimalField(max_digits=14, decimal_places=2, help_text="PER_GUEST: zal ijarasi.")
     price = serializers.DecimalField(max_digits=14, decimal_places=2, help_text="Shu sanadagi eng arzon smena narxi.")
     slots = PublicSlotSerializer(many=True)
 
@@ -502,6 +565,12 @@ class PublicHallSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     capacity = serializers.IntegerField()
+    min_guests = serializers.IntegerField()
+    pricing_mode = serializers.ChoiceField(choices=HallPricingMode.choices)
+    price_per_guest = serializers.DecimalField(
+        max_digits=14, decimal_places=2, allow_null=True, help_text="PER_GUEST: bir mehmon narxi (shu sana uchun)."
+    )
+    rental_fee = serializers.DecimalField(max_digits=14, decimal_places=2, help_text="PER_GUEST: zal ijarasi.")
     price = serializers.DecimalField(max_digits=14, decimal_places=2)
     sessions = _SessionBriefSerializer(many=True)
 
@@ -663,8 +732,18 @@ class VenueQuoteSerializer(serializers.Serializer):
     date = serializers.DateField()
     hall = serializers.UUIDField()
     session = serializers.UUIDField(allow_null=True)
+    pricing_mode = serializers.ChoiceField(choices=HallPricingMode.choices)
     base_price = serializers.DecimalField(max_digits=14, decimal_places=2)
     price = serializers.DecimalField(max_digits=14, decimal_places=2)
+    price_per_guest = serializers.DecimalField(
+        max_digits=14, decimal_places=2, allow_null=True, help_text="PER_GUEST: qoidalardan keyingi bir mehmon narxi."
+    )
+    rental_fee = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    guests = serializers.IntegerField(allow_null=True, required=False)
+    min_guests = serializers.IntegerField(required=False)
+    billable_guests = serializers.IntegerField(
+        allow_null=True, help_text="PER_GUEST: hisoblangan mehmonlar = max(guests, min_guests)."
+    )
     currency = serializers.CharField()
     rules = PricingRuleSnapshotSerializer(many=True)
 
@@ -673,3 +752,10 @@ class VenueQuoteQuerySerializer(serializers.Serializer):
     hall = serializers.UUIDField()
     session = serializers.UUIDField(required=False, allow_null=True)
     date = serializers.DateField()
+    guests = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=1,
+        max_value=MAX_CAPACITY,
+        help_text="Kishi boshiga narxli zal uchun.",
+    )

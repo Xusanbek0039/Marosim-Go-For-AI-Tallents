@@ -32,7 +32,7 @@ import { VenueForm, venueToForm } from "@/components/venue-form";
 import { ApiError } from "@/lib/api";
 import { formatDateTime, formatMoney, formatPhone } from "@/lib/format";
 import { usePathId } from "@/lib/path-id";
-import type { MembershipRole, Venue, VenueHall, VenueMember } from "@/lib/types";
+import type { HallPricingMode, MembershipRole, Venue, VenueHall, VenueMember } from "@/lib/types";
 import {
   can,
   MEMBER_ROLES,
@@ -250,11 +250,18 @@ function ProfileTab({ venue }: { venue: Venue }) {
 function HallForm({ venue, hall, onDone }: { venue: Venue; hall?: VenueHall; onDone: () => void }) {
   const create = useCreateHall(venue.id);
   const update = useUpdateHall(venue.id);
+  const money = (v: string | null | undefined) => (v ? String(Math.round(Number(v))) : "");
   const [values, setValues] = useState({
     name: hall?.name ?? "",
     capacity: hall ? String(hall.capacity) : "",
-    base_price: hall?.base_price ? String(Math.round(Number(hall.base_price))) : "",
+    min_guests: hall?.min_guests ? String(hall.min_guests) : "",
+    pricing_mode: hall?.pricing_mode ?? ("FIXED" as HallPricingMode),
+    base_price: money(hall?.base_price),
+    price_per_guest: money(hall?.price_per_guest),
+    rental_fee: hall && Number(hall.rental_fee) ? money(hall.rental_fee) : "",
   });
+  const perGuest = values.pricing_mode === "PER_GUEST";
+  const group = (v: string) => v.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const pending = create.isPending || update.isPending;
 
@@ -266,13 +273,21 @@ function HallForm({ venue, hall, onDone }: { venue: Venue; hall?: VenueHall; onD
         e.preventDefault();
         const local: Record<string, string> = {};
         if (!values.name.trim()) local.name = "Zal nomini kiriting";
-        if (!Number(digits(values.capacity))) local.capacity = "Sig'imni kiriting";
+        const capacity = Number(digits(values.capacity));
+        const minGuests = Number(digits(values.min_guests)) || 0;
+        if (!capacity) local.capacity = "Sig'imni kiriting";
+        if (capacity && minGuests > capacity) local.min_guests = "Sig'imdan oshmasin";
+        if (perGuest && !digits(values.price_per_guest)) local.price_per_guest = "Kishi boshiga narxni kiriting";
         setErrors(local);
         if (Object.keys(local).length) return;
         const body = {
           name: values.name.trim(),
-          capacity: Number(digits(values.capacity)),
+          capacity,
+          min_guests: minGuests,
+          pricing_mode: values.pricing_mode,
           base_price: digits(values.base_price) || null,
+          price_per_guest: perGuest ? digits(values.price_per_guest) : digits(values.price_per_guest) || null,
+          rental_fee: digits(values.rental_fee) || "0",
         };
         const handlers = {
           onSuccess: () => {
@@ -295,16 +310,65 @@ function HallForm({ venue, hall, onDone }: { venue: Venue; hall?: VenueHall; onD
         <Field label="Sig'im (kishi)" htmlFor="hall_capacity" error={errors.capacity}>
           <Input id="hall_capacity" inputMode="numeric" value={values.capacity} onChange={(e) => setValues((v) => ({ ...v, capacity: e.target.value }))} className="tabular-nums" />
         </Field>
-        <Field label="Narx (so'm)" htmlFor="hall_price" error={errors.base_price} hint={`Bo'sh qoldirilsa: ${formatMoney(venue.base_price)}`}>
+        <Field label="Kamida necha kishi" htmlFor="hall_min_guests" error={errors.min_guests} hint="Bo'sh = cheklovsiz">
           <Input
-            id="hall_price"
+            id="hall_min_guests"
             inputMode="numeric"
-            value={values.base_price.replace(/\B(?=(\d{3})+(?!\d))/g, " ")}
-            onChange={(e) => setValues((v) => ({ ...v, base_price: digits(e.target.value) }))}
+            value={values.min_guests}
+            onChange={(e) => setValues((v) => ({ ...v, min_guests: digits(e.target.value) }))}
             className="tabular-nums"
           />
         </Field>
       </div>
+      <Field label="Narx turi" htmlFor="hall_pricing_mode" error={errors.pricing_mode}>
+        <Select
+          id="hall_pricing_mode"
+          value={values.pricing_mode}
+          onChange={(e) => setValues((v) => ({ ...v, pricing_mode: e.target.value as HallPricingMode }))}
+        >
+          <option value="FIXED">Butun zal uchun qat&apos;iy narx</option>
+          <option value="PER_GUEST">Kishi boshiga narx</option>
+        </Select>
+      </Field>
+      {perGuest ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Kishi boshiga (so'm)" htmlFor="hall_per_guest" error={errors.price_per_guest}>
+            <Input
+              id="hall_per_guest"
+              inputMode="numeric"
+              value={group(values.price_per_guest)}
+              onChange={(e) => setValues((v) => ({ ...v, price_per_guest: digits(e.target.value) }))}
+              className="tabular-nums"
+            />
+          </Field>
+          <Field label="Zal ijarasi (so'm)" htmlFor="hall_rental" error={errors.rental_fee} hint="Ixtiyoriy, umumiy summaga qo'shiladi">
+            <Input
+              id="hall_rental"
+              inputMode="numeric"
+              value={group(values.rental_fee)}
+              onChange={(e) => setValues((v) => ({ ...v, rental_fee: digits(e.target.value) }))}
+              className="tabular-nums"
+            />
+          </Field>
+        </div>
+      ) : (
+        <Field label="Narx (so'm)" htmlFor="hall_price" error={errors.base_price} hint={`Bo'sh qoldirilsa: ${formatMoney(venue.base_price)}`}>
+          <Input
+            id="hall_price"
+            inputMode="numeric"
+            value={group(values.base_price)}
+            onChange={(e) => setValues((v) => ({ ...v, base_price: digits(e.target.value) }))}
+            className="tabular-nums"
+          />
+        </Field>
+      )}
+      {perGuest && digits(values.price_per_guest) && (
+        <p className="text-xs text-muted-foreground">
+          Hisob: {digits(values.rental_fee) ? `${formatMoney(digits(values.rental_fee))} + ` : ""}
+          {formatMoney(digits(values.price_per_guest))} × mehmonlar soni
+          {Number(digits(values.min_guests)) > 0 && ` (kamida ${digits(values.min_guests)} kishi hisoblanadi)`}
+        </p>
+      )}
       <Button type="submit" loading={pending}>
         {hall ? "Saqlash" : "Qo'shish"}
       </Button>
@@ -349,8 +413,18 @@ function HallsTab({ venue }: { venue: Venue }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{h.name}</p>
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    {h.capacity} kishi · {formatMoney(h.effective_base_price)}
-                    {h.base_price === null && " (umumiy)"}
+                    {h.min_guests > 0 ? `${h.min_guests}–${h.capacity}` : h.capacity} kishi ·{" "}
+                    {h.pricing_mode === "PER_GUEST" ? (
+                      <>
+                        {formatMoney(h.price_per_guest ?? "0")} / kishi
+                        {Number(h.rental_fee) > 0 && ` + ${formatMoney(h.rental_fee)} ijara`}
+                      </>
+                    ) : (
+                      <>
+                        {formatMoney(h.effective_base_price)}
+                        {h.base_price === null && " (umumiy)"}
+                      </>
+                    )}
                   </p>
                 </div>
                 {manage ? (

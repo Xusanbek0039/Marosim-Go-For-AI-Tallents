@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "./api";
+import { formatMoney } from "./format";
 import type { Stats } from "./reviews";
 
 // -------------------------------------------------------------------- types
@@ -51,6 +52,8 @@ export interface PublicVenue {
   capacity_min: number;
   capacity_max: number;
   base_price: string;
+  /** Cheapest per-guest price among the venue's per-guest halls; null = all halls have one fixed price. */
+  price_per_guest_from: string | null;
   currency: "UZS";
   images: { id: string; image: string; position: number }[];
   stats: Stats;
@@ -69,11 +72,24 @@ export interface SearchSlot extends SessionBrief {
   price: string;
 }
 
-export interface SearchHall {
+/** FIXED = one price for the whole hall; PER_GUEST = rental_fee + price_per_guest × max(guests, min_guests). */
+export type HallPricingMode = "FIXED" | "PER_GUEST";
+
+export interface HallPricing {
   id: string;
   name: string;
   capacity: number;
+  /** Smallest party the hall can be booked for; 0 = no minimum. */
+  min_guests: number;
+  pricing_mode: HallPricingMode;
+  /** PER_GUEST only. */
+  price_per_guest: string | null;
+  rental_fee: string;
+  /** FIXED: the hall's price; PER_GUEST: the total for the searched (or minimum) guest count. */
   price: string;
+}
+
+export interface SearchHall extends HallPricing {
   slots: SearchSlot[];
 }
 
@@ -85,7 +101,7 @@ export interface SearchResult {
 
 export interface PublicVenueDetail {
   venue: PublicVenue;
-  halls: { id: string; name: string; capacity: number; price: string; sessions: SessionBrief[] }[];
+  halls: (HallPricing & { sessions: SessionBrief[] })[];
 }
 
 export interface Availability {
@@ -214,18 +230,25 @@ export interface VenueQuote {
   date: string;
   hall: string;
   session: string | null;
+  pricing_mode: HallPricingMode;
   base_price: string;
   price: string;
+  /** PER_GUEST: per-guest price on that date; null for FIXED. */
+  price_per_guest: string | null;
+  /** PER_GUEST: guests charged for = max(guests, min_guests). */
+  billable_guests: number | null;
   currency: "UZS";
   rules: { id: string; name: string; type: string; amount: string; discount_kind?: "PERCENT" | "AMOUNT" }[];
 }
 
-/** Server-computed price of one session on one date (`/venues/{id}/quote/`). */
-export function useVenueQuote(params: { venueId?: string; hallId?: string; sessionId: string; date: string }) {
-  const { venueId, hallId, sessionId, date } = params;
+/** Server-computed price of one session on one date (`/venues/{id}/quote/`), for `guests` in a per-guest hall. */
+export function useVenueQuote(params: { venueId?: string; hallId?: string; sessionId: string; date: string; guests?: number | null }) {
+  const { venueId, hallId, sessionId, date, guests } = params;
   return useQuery({
-    queryKey: ["venues", venueId, "quote", hallId, sessionId, date] as const,
-    queryFn: ({ signal }) => api.get<VenueQuote>(`/venues/${venueId}/quote/`, { hall: hallId, session: sessionId, date }, signal),
+    queryKey: ["venues", venueId, "quote", hallId, sessionId, date, guests ?? null] as const,
+    queryFn: ({ signal }) =>
+      api.get<VenueQuote>(`/venues/${venueId}/quote/`, { hall: hallId, session: sessionId, date, guests: guests || undefined }, signal),
+    placeholderData: keepPreviousData,
     enabled: Boolean(venueId && hallId && sessionId && date),
     staleTime: 60_000,
   });
@@ -261,4 +284,21 @@ export function useCancelBooking() {
       qc.invalidateQueries({ queryKey: ["venues"] });
     },
   });
+}
+
+/** "200 000 so'm / kishi dan" for venues with per-guest halls, else "45 000 000 so'm dan". */
+export function venueFromPrice(venue: Pick<PublicVenue, "base_price" | "price_per_guest_from">): string {
+  return venue.price_per_guest_from ? `${formatMoney(venue.price_per_guest_from)} / kishi dan` : `${formatMoney(venue.base_price)} dan`;
+}
+
+/** One-line price of a hall: "200 000 so'm / kishi" (+ rental) or its fixed price. */
+export function hallPriceLabel(hall: Pick<HallPricing, "pricing_mode" | "price_per_guest" | "rental_fee" | "price">): string {
+  if (hall.pricing_mode !== "PER_GUEST" || !hall.price_per_guest) return formatMoney(hall.price);
+  const rental = Number(hall.rental_fee) > 0 ? ` + ${formatMoney(hall.rental_fee)} ijara` : "";
+  return `${formatMoney(hall.price_per_guest)} / kishi${rental}`;
+}
+
+/** "150–600 kishi" or "600 kishi". */
+export function hallGuestsLabel(hall: Pick<HallPricing, "min_guests" | "capacity">): string {
+  return hall.min_guests > 0 ? `${hall.min_guests}–${hall.capacity} kishi` : `${hall.capacity} kishi`;
 }

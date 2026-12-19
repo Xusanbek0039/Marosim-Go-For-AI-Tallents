@@ -201,7 +201,12 @@ function RuleForm({ venue, rule, onDone }: { venue: Venue; rule?: PricingRule; o
             </Field>
           </div>
         ) : (
-          <Field label="Narx (so'm)" htmlFor="rule_amount" error={errors.amount}>
+          <Field
+            label="Narx (so'm)"
+            htmlFor="rule_amount"
+            error={errors.amount}
+            hint="Kishi boshiga narxli zallarda — bir mehmon narxi; qat'iy narxli zallarda — butun zal narxi"
+          >
             <Input id="rule_amount" inputMode="numeric" className="tabular-nums" value={spaced(v.amount)} onChange={(e) => set("amount", digits(e.target.value))} />
           </Field>
         )}
@@ -222,15 +227,20 @@ function QuotePreview({ venue }: { venue: Venue }) {
   const [hall, setHall] = useState(venue.halls[0]?.id ?? "");
   const [session, setSession] = useState("");
   const [date, setDate] = useState(todayIso());
+  const [guests, setGuests] = useState("");
+  const perGuest = venue.halls.find((h) => h.id === hall)?.pricing_mode === "PER_GUEST";
   const sessions = useHallSessions(venue.id, hall || null);
-  const quote = useQuote(venue.id, hall && date ? { hall, session: session || undefined, date } : null);
+  const quote = useQuote(
+    venue.id,
+    hall && date ? { hall, session: session || undefined, date, guests: perGuest && Number(guests) ? Number(guests) : undefined } : null,
+  );
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-glass-border bg-muted/40 p-4">
       <p className="flex items-center gap-2 text-sm font-bold">
         <CalculatorIcon className="size-4" aria-hidden /> Narxni tekshirish
       </p>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className={cn("grid gap-3", perGuest ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
         <Field label="Zal" htmlFor="q_hall">
           <Select id="q_hall" value={hall} onChange={(e) => (setHall(e.target.value), setSession(""))}>
             {venue.halls.map((h) => (
@@ -253,6 +263,11 @@ function QuotePreview({ venue }: { venue: Venue }) {
         <Field label="Sana" htmlFor="q_date">
           <Input id="q_date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
+        {perGuest && (
+          <Field label="Mehmonlar" htmlFor="q_guests">
+            <Input id="q_guests" inputMode="numeric" className="tabular-nums" value={guests} onChange={(e) => setGuests(e.target.value.replace(/\D/g, ""))} />
+          </Field>
+        )}
       </div>
       {quote.isPending && quote.fetchStatus !== "idle" ? (
         <Skeleton className="h-10" />
@@ -267,6 +282,11 @@ function QuotePreview({ venue }: { venue: Venue }) {
           <span className="text-xs text-muted-foreground">
             {quote.data.rules.length ? `Qo'llandi: ${quote.data.rules.map((r) => r.name).join(" + ")}` : "Qoida qo'llanmadi — asosiy narx"}
           </span>
+          {quote.data.price_per_guest && (
+            <span className="w-full text-xs text-muted-foreground tabular-nums">
+              {formatMoney(quote.data.price_per_guest)} × {quote.data.billable_guests} kishi
+            </span>
+          )}
         </div>
       ) : null}
     </div>

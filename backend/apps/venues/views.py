@@ -517,6 +517,10 @@ class VenueOwnerVenueViewSet(
         serializer = OwnerBookingUpdateSerializer(booking, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
+            if "guest_count" in serializer.validated_data:
+                # A per-guest booking's price follows the guest count (at the prices it was quoted with);
+                # the serializer's full save() below persists the new quoted_price / pricing_snapshot.
+                scheduling.update_guest_count(booking, serializer.validated_data["guest_count"])
             booking = serializer.save()
             record(request, AuditAction.UPDATE, booking, changes={"fields": sorted(serializer.validated_data)})
         return Response(OwnerBookingSerializer(booking).data)
@@ -668,6 +672,5 @@ class VenueOwnerVenueViewSet(
         hall = self._hall(venue, params.validated_data["hall"])
         session_id = params.validated_data.get("session")
         session = get_object_or_404(HallSession, pk=session_id, hall=hall) if session_id else None
-        return Response(
-            VenueQuoteSerializer(pricing.payload(pricing.quote(hall, session, params.validated_data["date"]))).data
-        )
+        q = pricing.quote(hall, session, params.validated_data["date"], guests=params.validated_data.get("guests"))
+        return Response(VenueQuoteSerializer(pricing.payload(q)).data)

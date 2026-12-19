@@ -16,7 +16,7 @@ sessions that are active — and only *whether* a slot is free, never who holds 
 import datetime
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Min, Q
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import APIException, ValidationError
@@ -31,6 +31,7 @@ from .models import (
     BookingSource,
     BookingStatus,
     HallBooking,
+    HallPricingMode,
     HallSession,
     PublicationStatus,
     Venue,
@@ -115,6 +116,20 @@ def public_venues():
     )
 
 
+def with_price_per_guest_from(venues):
+    """Annotate ``min_price_per_guest`` (cheapest per-guest hall) for ``PublicVenueSerializer`` — no N+1."""
+    return venues.annotate(
+        min_price_per_guest=Min(
+            "halls__price_per_guest",
+            filter=Q(
+                halls__deleted_at__isnull=True,
+                halls__is_active=True,
+                halls__pricing_mode=HallPricingMode.PER_GUEST,
+            ),
+        )
+    )
+
+
 def public_halls(venue: Venue):
     return venue.halls.filter(deleted_at__isnull=True, is_active=True)
 
@@ -132,14 +147,14 @@ def search(date: datetime.date, *, region: str = "", guests: int | None = None, 
 
     Returns a list of ``(venue, [(hall, [(session, is_free)])])``; venues without a free slot are dropped.
     """
-    venues = public_venues().prefetch_related("images")
+    venues = public_venues()
     if region:
         venues = venues.filter(region=region)
     if q:
         venues = venues.filter(Q(name__icontains=q) | Q(address__icontains=q) | Q(district__icontains=q))
     halls = VenueHall.objects.filter(venue__in=venues, deleted_at__isnull=True, is_active=True)
     if guests:
-        halls = halls.filter(capacity__gte=guests)
+        halls = halls.filter(capacity__gte=guests, min_guests__lte=guests)
     halls = list(halls.select_related("venue").order_by("created_at"))
     sessions = HallSession.objects.filter(hall__in=halls, is_active=True).order_by("starts_at")
     by_hall: dict = {}
@@ -151,8 +166,12 @@ def search(date: datetime.date, *, region: str = "", guests: int | None = None, 
     for hall in halls:
         slots = [(s, (s.pk, date) not in taken) for s in by_hall.get(hall.pk, [])]
         if any(free for _, free in slots):
-            result.setdefault(hall.venue_id, (hall.venue, []))[1].append((hall, slots))
-    return sorted(result.values(), key=lambda pair: (pair[0].base_price, pair[0].name))
+            result.setdefault(hall.venue_id, [])
+            result[hall.venue_id].append((hall, slots))
+    # One query for the venue cards (images + cheapest per-guest price), not one per venue.
+    cards = with_price_per_guest_from(Venue.objects.filter(pk__in=list(result))).prefetch_related("images")
+    found = [(venue, result[venue.pk]) for venue in cards]
+    return sorted(found, key=lambda pair: (pair[0].base_price, pair[0].name))
 
 
 def venue_availability(venue: Venue, start: datetime.date, end: datetime.date) -> dict:
@@ -212,6 +231,31 @@ def _reject_competing_requests(request, booking: HallBooking) -> None:
         record(request, AuditAction.UPDATE, rival, changes={"status": ["REQUESTED", "REJECTED"], "auto": True})
 
 
+def check_guest_count(hall: VenueHall, guests: int | None) -> None:
+    """A couple's guest count must fit the hall: at most ``capacity``, at least ``min_guests``.
+
+    It is required when the price depends on it (PER_GUEST) or the hall has a minimum.
+    """
+    if not guests:
+        if hall.is_per_guest or hall.min_guests:
+            raise ValidationError({"guest_count": ["Mehmonlar sonini kiriting: narx shunga qarab hisoblanadi."]})
+        return
+    if guests > hall.capacity:
+        raise ValidationError({"guest_count": [f"Bu zal ko'pi bilan {hall.capacity} kishiga mo'ljallangan."]})
+    if guests < hall.min_guests:
+        raise ValidationError({"guest_count": [f"Bu zalni kamida {hall.min_guests} kishiga band qilish mumkin."]})
+
+
+def update_guest_count(booking: HallBooking, guests: int | None) -> None:
+    """The venue changed the guest count: re-total a per-guest quote with the prices it was made with."""
+    booking.guest_count = guests
+    if booking.quoted_price is None:
+        return
+    requoted = pricing.requote_for_guests(booking.pricing_snapshot or {}, guests)
+    if requoted is not None:
+        booking.quoted_price, booking.pricing_snapshot = requoted
+
+
 @transaction.atomic
 def request_booking(request, user, session: HallSession, date: datetime.date, **details) -> HallBooking:
     """A couple asks for a slot (status REQUESTED). The slot must be free and the venue public."""
@@ -222,8 +266,7 @@ def request_booking(request, user, session: HallSession, date: datetime.date, **
         raise ValidationError({"session": ["Bu smena hozir bron uchun ochiq emas."]})
     _check_date(date)
     guests = details.get("guest_count")
-    if guests and guests > hall.capacity:
-        raise ValidationError({"guest_count": [f"Bu zal ko'pi bilan {hall.capacity} kishiga mo'ljallangan."]})
+    check_guest_count(hall, guests)
     _lock_hall(hall)
     if _slot_is_taken(session, date):
         raise SlotTaken()
@@ -232,7 +275,7 @@ def request_booking(request, user, session: HallSession, date: datetime.date, **
     open_count = HallBooking.objects.filter(requester=user, status=BookingStatus.REQUESTED, date__gte=today()).count()
     if open_count >= MAX_OPEN_REQUESTS_PER_USER:
         raise ValidationError({"session": [f"Bir vaqtda ko'pi bilan {MAX_OPEN_REQUESTS_PER_USER} ta ochiq so'rov."]})
-    price = pricing.quote(hall, session, date)
+    price = pricing.quote(hall, session, date, guests=guests)
     booking = HallBooking.objects.create(
         hall=hall,
         session=session,
@@ -263,7 +306,8 @@ def venue_create_entry(request, session: HallSession, date: datetime.date, *, st
     _lock_hall(session.hall)
     if _slot_is_taken(session, date):
         raise SlotTaken()
-    price = pricing.quote(session.hall, session, date) if status == BookingStatus.CONFIRMED else None
+    guests = details.get("guest_count")
+    price = pricing.quote(session.hall, session, date, guests=guests) if status == BookingStatus.CONFIRMED else None
     booking = HallBooking(
         hall=session.hall,
         session=session,
@@ -271,7 +315,7 @@ def venue_create_entry(request, session: HallSession, date: datetime.date, *, st
         status=status,
         source=BookingSource.VENUE,
         event_type=details.get("event_type") or HallBooking._meta.get_field("event_type").default,
-        guest_count=details.get("guest_count"),
+        guest_count=guests,
         contact_name=details.get("contact_name", ""),
         contact_phone=details.get("contact_phone", ""),
         venue_note=details.get("venue_note", ""),

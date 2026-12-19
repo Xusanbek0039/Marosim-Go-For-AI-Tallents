@@ -182,9 +182,7 @@ class VenueHall(BaseModel, SoftDeleteModel):
     #: FIXED only. ``None`` = use the venue's ``base_price`` (the pricing engine resolves it, Phase D).
     base_price = models.DecimalField(**MONEY, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))])
     #: PER_GUEST only: price per guest (menu + service); required in that mode.
-    price_per_guest = models.DecimalField(
-        **MONEY, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))]
-    )
+    price_per_guest = models.DecimalField(**MONEY, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))])
     #: PER_GUEST only: a flat hall fee added on top of the per-guest total (0 = none).
     rental_fee = models.DecimalField(**MONEY, default=Decimal("0"), validators=[MinValueValidator(Decimal("0"))])
     is_active = models.BooleanField(default=True)
