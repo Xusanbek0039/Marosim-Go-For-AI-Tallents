@@ -158,14 +158,35 @@ class VenueImage(BaseModel):
         return f"{self.venue_id} #{self.position}"
 
 
+class HallPricingMode(models.TextChoices):
+    """How a hall is priced (``apps/venues/pricing.py``)."""
+
+    FIXED = "FIXED", "Butun zal uchun qat'iy narx"
+    PER_GUEST = "PER_GUEST", "Kishi boshiga narx"
+
+
 class VenueHall(BaseModel, SoftDeleteModel):
-    """A bookable banquet hall. Scheduling (Phase C) attaches calendar entries to halls, not venues."""
+    """A bookable banquet hall. Scheduling (Phase C) attaches calendar entries to halls, not venues.
+
+    Pricing: FIXED = one price for the hall (``base_price``, else the venue's). PER_GUEST =
+    ``rental_fee + price_per_guest × max(guests, min_guests)``. ``min_guests`` is also the smallest
+    party a couple may request the hall for, in both modes.
+    """
 
     venue = models.ForeignKey(Venue, on_delete=models.CASCADE, related_name="halls")
     name = models.CharField(max_length=100)
     capacity = models.PositiveIntegerField()
-    #: ``None`` = use the venue's ``base_price`` (the pricing engine resolves it, Phase D).
+    #: Smallest guest count the hall can be booked for; 0 = no minimum.
+    min_guests = models.PositiveIntegerField(default=0)
+    pricing_mode = models.CharField(max_length=10, choices=HallPricingMode.choices, default=HallPricingMode.FIXED)
+    #: FIXED only. ``None`` = use the venue's ``base_price`` (the pricing engine resolves it, Phase D).
     base_price = models.DecimalField(**MONEY, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))])
+    #: PER_GUEST only: price per guest (menu + service); required in that mode.
+    price_per_guest = models.DecimalField(
+        **MONEY, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))]
+    )
+    #: PER_GUEST only: a flat hall fee added on top of the per-guest total (0 = none).
+    rental_fee = models.DecimalField(**MONEY, default=Decimal("0"), validators=[MinValueValidator(Decimal("0"))])
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -181,10 +202,29 @@ class VenueHall(BaseModel, SoftDeleteModel):
             models.CheckConstraint(
                 condition=Q(base_price__isnull=True) | Q(base_price__gte=0), name="venues_hall_base_price_non_negative"
             ),
+            models.CheckConstraint(
+                condition=Q(min_guests__lte=F("capacity")), name="venues_hall_min_guests_within_capacity"
+            ),
+            models.CheckConstraint(
+                condition=Q(pricing_mode__in=["FIXED", "PER_GUEST"]), name="venues_hall_pricing_mode_valid"
+            ),
+            models.CheckConstraint(
+                condition=~Q(pricing_mode="PER_GUEST") | Q(price_per_guest__isnull=False),
+                name="venues_hall_per_guest_needs_price",
+            ),
+            models.CheckConstraint(
+                condition=Q(price_per_guest__isnull=True) | Q(price_per_guest__gte=0),
+                name="venues_hall_price_per_guest_non_negative",
+            ),
+            models.CheckConstraint(condition=Q(rental_fee__gte=0), name="venues_hall_rental_fee_non_negative"),
         ]
 
     def __str__(self) -> str:
         return f"{self.venue} · {self.name}"
+
+    @property
+    def is_per_guest(self) -> bool:
+        return self.pricing_mode == HallPricingMode.PER_GUEST
 
     @property
     def effective_base_price(self) -> Decimal:
