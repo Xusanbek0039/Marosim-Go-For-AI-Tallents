@@ -26,6 +26,11 @@ fi
 # accounts get CATALOG_PASSWORD when it is set, otherwise no usable password.
 run python manage.py load_services --password "${CATALOG_PASSWORD:-}" || echo "load_services failed"
 
+# Demo and test accounts only: one known password while DEMO_PASSWORD is set. Remove the variable afterwards.
+if [ -n "$DEMO_PASSWORD" ]; then
+  run python manage.py reset_demo_passwords || echo "demo password reset failed"
+fi
+
 # AI try-on sample garments (AI-generated photos, marked "Namuna (AI)"). Only adds missing ones, so staff
 # edits and deletions stay.
 run python manage.py import_ai_garments catalog_assets/garments --approve --only-new || echo "garment import failed"
