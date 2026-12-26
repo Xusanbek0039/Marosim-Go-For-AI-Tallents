@@ -81,8 +81,6 @@ export async function render(ctx) {
   if (!ctx.isActive()) return;
   const unread = chats.status === "fulfilled" ? chats.value.reduce((n, c) => n + (c.unread || 0), 0) : 0;
   draw(me.status === "fulfilled" ? me.value : auth.cachedMe(), sub.status === "fulfilled" ? sub.value : null, unread);
-  const dot = document.getElementById("chat-dot");
-  if (dot) dot.classList.toggle("hidden", !unread);
 }
 
 const row = (go, ic, label, extra = "") => html`<button data-go="${go}" class="pressable w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left">

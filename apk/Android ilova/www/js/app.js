@@ -99,9 +99,8 @@ function shell(route) {
             </div>
           </button>
           <div class="flex items-center gap-gutter-sm">
-            <button data-go="chats" aria-label="Xabarlar" class="glass-btn inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface">
+            <button data-go="support" aria-label="Yordam va qo'llab-quvvatlash" class="glass-btn inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface">
               ${icon("chat_bubble_outline", "text-title-md")}
-              <span id="chat-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-pink pulse-dot"></span>
             </button>
           </div>
         </div>
