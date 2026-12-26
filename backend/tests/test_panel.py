@@ -1,5 +1,7 @@
 """The panels' static exports are served by Django, one build per subdomain."""
 
+import re
+
 import pytest
 from django.test import Client as AnonymousClient
 
@@ -153,6 +155,14 @@ def test_root_domain_serves_the_landing_page(settings):
         res = Client(HTTP_HOST=host).get("/")
         assert res.status_code == 200 and b"MarosimGo" in body(res)  # no redirect to /dashboard
     assert Client(HTTP_HOST="marosimgo.uz").get("/fonts/jakarta-latin.woff2").status_code == 200
+    sitemap = Client(HTTP_HOST="marosimgo.uz").get("/sitemap.xml")
+    assert sitemap.status_code == 200 and "xml" in sitemap["Content-Type"]
+    pages = re.findall(r"<loc>https://marosimgo\.uz(/[^<]*)</loc>", body(sitemap).decode())
+    assert "/" in pages
+    for page in pages:  # every listed page exists and may be indexed
+        res = Client(HTTP_HOST="marosimgo.uz").get(page)
+        assert res.status_code == 200 and b'content="noindex"' not in body(res)
+    assert b"Sitemap: https://marosimgo.uz/sitemap.xml" in body(Client(HTTP_HOST="marosimgo.uz").get("/robots.txt"))
     missing = Client(HTTP_HOST="marosimgo.uz").get("/nope")
     assert missing.status_code == 404 and b"Bosh sahifaga" in body(missing)
 

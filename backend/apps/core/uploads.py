@@ -15,7 +15,6 @@ from django.core.files.base import ContentFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 from rest_framework.exceptions import ValidationError
 
-
 #: Leading bytes of the accepted video containers. ISO BMFF (MP4, M4V, MOV) has a box type at offset 4
 #: (``ftyp`` normally; old QuickTime files may start with another top-level box); WebM is EBML.
 _BMFF_BOXES = {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip", b"pnot"}

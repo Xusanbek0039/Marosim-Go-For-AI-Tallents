@@ -14,7 +14,7 @@ import {
   Trash2Icon,
   WalletIcon,
 } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { EmptyState, ErrorState, GlassCard, PageHeader, RowsSkeleton } from "@/components/common";
@@ -466,15 +466,13 @@ function RateEditor({ rate }: { rate: number | string }) {
   );
 }
 
-function FinanceContent() {
-  const [month, setMonth] = useState("");
-  const [maxMonth, setMaxMonth] = useState("");
+const noSubscription = () => () => undefined;
 
-  useEffect(() => {
-    const current = thisMonth();
-    setMaxMonth(current);
-    setMonth((prev) => prev || current);
-  }, []);
+function FinanceContent() {
+  // Empty in the prerendered HTML (its build month would be stale), the real month in the browser.
+  const maxMonth = useSyncExternalStore(noSubscription, thisMonth, () => "");
+  const [picked, setMonth] = useState("");
+  const month = picked || maxMonth;
 
   const report = useFinanceReport(month);
   return (

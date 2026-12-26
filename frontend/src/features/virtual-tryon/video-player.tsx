@@ -54,11 +54,17 @@ export function MarosimVideoPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  useEffect(() => {
+  // A new video starts from a clean state (adjusted during render, not in an effect).
+  const [shownSrc, setShownSrc] = useState(src);
+  if (src !== shownSrc) {
+    setShownSrc(src);
     setError(false);
     setLoading(true);
     setCurrentTime(0);
     setDuration(0);
+  }
+
+  useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
     el.playbackRate = speed;

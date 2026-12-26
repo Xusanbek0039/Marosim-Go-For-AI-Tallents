@@ -5,7 +5,6 @@ import { PaidBadge } from "@/components/paid-badge";
 import { BuildingIcon, CameraIcon, ChevronRightIcon, MapPinIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 
-import { formatMoney } from "@/lib/format";
 import { type PublicStudio, studioCover } from "@/lib/studios";
 import { type PublicVenue, REGION_LABELS, venueFromPrice } from "@/lib/venues";
 

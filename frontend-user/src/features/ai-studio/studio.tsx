@@ -358,17 +358,18 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
   const flightSeq = useRef(0);
 
   // /kiyib-korish?garment=<id> dan kelinsa, o'sha kiyim xonada ochiladi.
-  useEffect(() => {
-    if (selected || typeof window === "undefined") return;
+  // Bir marta, ro'yxat yuklanganda: keyin xona yopilsa, kiyim qayta ochilib qolmaydi.
+  const [preselectDone, setPreselectDone] = useState(false);
+  if (!preselectDone && allAiGarments.data && typeof window !== "undefined") {
+    setPreselectDone(true);
     const preselectedId = new URLSearchParams(window.location.search).get(
       "garment",
     );
-    if (!preselectedId) return;
-    const match = allAiGarments.data?.results.find(
+    const match = allAiGarments.data.results.find(
       (g) => g.id === preselectedId,
     );
-    if (match) setSelected(match);
-  }, [allAiGarments.data, selected]);
+    if (match && !selected) setSelected(match);
+  }
 
   useEffect(
     () => () => camera?.stream.getTracks().forEach((t) => t.stop()),
@@ -1681,9 +1682,13 @@ function Busy({
     [note],
   );
   const [idx, setIdx] = useState(0);
+  const [shownNote, setShownNote] = useState(note);
+  if (note !== shownNote) {
+    setShownNote(note);
+    setIdx(0);
+  }
 
   useEffect(() => {
-    setIdx(0);
     if (notes.length <= 1) return;
     const timer = window.setInterval(() => {
       setIdx((prev) => (prev + 1) % notes.length);

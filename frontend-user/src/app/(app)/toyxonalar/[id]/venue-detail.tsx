@@ -11,7 +11,7 @@ import { type BookingTarget, BookingModal } from "@/components/booking-modal";
 import { PhotoGrid } from "@/components/photo-grid";
 import { ReviewsSection, StatsLine } from "@/components/reviews";
 import { Card, cn, ErrorState, Skeleton } from "@/components/ui";
-import { formatEventDate, formatMoney, formatPhone } from "@/lib/format";
+import { formatEventDate, formatPhone } from "@/lib/format";
 import { usePathId } from "@/lib/path-id";
 import { hallGuestsLabel, hallPriceLabel, hhmm, isoDate, REGION_LABELS, todayIso, useAvailability, usePublicVenue, venueFromPrice } from "@/lib/venues";
 

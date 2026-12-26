@@ -393,12 +393,8 @@ class ProviderOwnerViewSet(
         "add_car": AccessNote(
             conditions=("Guruhning istalgan a'zosi (o'z mashinasi)", BLOCKED, "Faqat KORTEJ turidagi xizmat.")
         ),
-        "update_car": AccessNote(
-            conditions=(f"O'z mashinasi yoki {_needs(Capability.MANAGE_PACKAGES)}", BLOCKED)
-        ),
-        "delete_car": AccessNote(
-            conditions=(f"O'z mashinasi yoki {_needs(Capability.MANAGE_PACKAGES)}", BLOCKED)
-        ),
+        "update_car": AccessNote(conditions=(f"O'z mashinasi yoki {_needs(Capability.MANAGE_PACKAGES)}", BLOCKED)),
+        "delete_car": AccessNote(conditions=(f"O'z mashinasi yoki {_needs(Capability.MANAGE_PACKAGES)}", BLOCKED)),
         "add_image": AccessNote(
             conditions=(
                 _needs(Capability.EDIT_PROFILE),

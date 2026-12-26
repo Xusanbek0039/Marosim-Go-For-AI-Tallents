@@ -17227,6 +17227,11 @@ paths:
           type: string
           format: date
       - in: query
+        name: guests
+        schema:
+          type: integer
+        description: Kishi boshiga narxli zallar narxi shu songa hisoblanadi
+      - in: query
         name: ids
         schema:
           type: string
@@ -17319,6 +17324,7 @@ paths:
         name: guests
         schema:
           type: integer
+        description: Kishi boshiga narxli zallar narxi shu songa hisoblanadi
       - in: query
         name: kind
         schema:
@@ -38841,6 +38847,15 @@ paths:
           format: date
         required: true
       - in: query
+        name: guests
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          nullable: true
+        description: 'Mehmonlar soni: narx shunga qarab hisoblanadi (FIXED — paketga
+          mutanosib).'
+      - in: query
         name: hall
         schema:
           type: string
@@ -39194,6 +39209,15 @@ paths:
           type: string
           format: date
         required: true
+      - in: query
+        name: guests
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          nullable: true
+        description: 'Mehmonlar soni: narx shunga qarab hisoblanadi (FIXED — paketga
+          mutanosib).'
       - in: query
         name: hall
         schema:
@@ -39730,7 +39754,8 @@ paths:
         name: guests
         schema:
           type: integer
-        description: Mehmonlar soni — sig'imi yetadigan zallar
+        description: Mehmonlar soni — sig'imi yetadigan va minimal soni undan oshmaydigan
+          zallar; kishi boshiga narxli zallar narxi shu songa hisoblanadi
       - in: query
         name: q
         schema:
@@ -48412,6 +48437,13 @@ components:
         capacity:
           type: integer
           readOnly: true
+        min_guests:
+          type: integer
+          readOnly: true
+        pricing_mode:
+          allOf:
+          - $ref: '#/components/schemas/PricingModeEnum'
+          readOnly: true
         is_active:
           type: boolean
           readOnly: true
@@ -48424,7 +48456,9 @@ components:
       - capacity
       - id
       - is_active
+      - min_guests
       - name
+      - pricing_mode
       - sessions
     OwnerInvitation:
       type: object
@@ -51201,12 +51235,45 @@ components:
           type: integer
           maximum: 100000
           minimum: 1
+        min_guests:
+          type: integer
+          maximum: 100000
+          minimum: 0
+          description: Zalni band qilish uchun kamida necha mehmon kerak; 0 = cheklovsiz.
+        pricing_mode:
+          allOf:
+          - $ref: '#/components/schemas/PricingModeEnum'
+          description: |-
+            FIXED — N kishi uchun paket narx (mehmonlar soniga mutanosib); PER_GUEST — kishi boshiga narx.
+
+            * `FIXED` - Butun zal uchun qat'iy narx
+            * `PER_GUEST` - Kishi boshiga narx
         base_price:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
           nullable: true
-          description: Bo'sh (null) bo'lsa to'yxonaning base_price narxi ishlatiladi.
+          description: FIXED uchun. Bo'sh (null) bo'lsa to'yxonaning base_price narxi
+            ishlatiladi.
+        price_guests:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          nullable: true
+          description: 'FIXED uchun: narx necha kishi uchun (masalan 400 kishiga 13
+            mln). Bo''sh = zal sig''imi. Mijoz narxi = narx × mehmonlar / shu son.'
+        price_per_guest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'PER_GUEST uchun majburiy: bir mehmon narxi (so''m).'
+        rental_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: 'PER_GUEST uchun: kishi boshiga summa ustiga qo''shiladigan
+            zal ijarasi (0 = yo''q).'
         is_active:
           type: boolean
     PatchedVenueMemberUpdateRequest:
@@ -51868,6 +51935,14 @@ components:
       - quota_bytes
       - storage
       - used_bytes
+    PricingModeEnum:
+      enum:
+      - FIXED
+      - PER_GUEST
+      type: string
+      description: |-
+        * `FIXED` - Butun zal uchun qat'iy narx
+        * `PER_GUEST` - Kishi boshiga narx
     PricingRule:
       type: object
       description: A venue's price rule. ``context["venue"]`` is required (hall /
@@ -52678,6 +52753,24 @@ components:
           type: string
         capacity:
           type: integer
+        min_guests:
+          type: integer
+        pricing_mode:
+          $ref: '#/components/schemas/PricingModeEnum'
+        price_per_guest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Bir mehmon narxi (shu sana uchun); FIXED: paket narxi ÷ price_guests.'
+        price_guests:
+          type: integer
+          description: 'FIXED: narx necha kishi uchun (bo''sh bo''lsa zal sig''imi).'
+        rental_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: 'PER_GUEST: zal ijarasi.'
         price:
           type: string
           format: decimal
@@ -52689,8 +52782,13 @@ components:
       required:
       - capacity
       - id
+      - min_guests
       - name
       - price
+      - price_guests
+      - price_per_guest
+      - pricing_mode
+      - rental_fee
       - sessions
     PublicHallSlots:
       type: object
@@ -52702,6 +52800,24 @@ components:
           type: string
         capacity:
           type: integer
+        min_guests:
+          type: integer
+        pricing_mode:
+          $ref: '#/components/schemas/PricingModeEnum'
+        price_per_guest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Bir mehmon narxi (shu sana uchun); FIXED: paket narxi ÷ price_guests.'
+        price_guests:
+          type: integer
+          description: 'FIXED: narx necha kishi uchun (bo''sh bo''lsa zal sig''imi).'
+        rental_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: 'PER_GUEST: zal ijarasi.'
         price:
           type: string
           format: decimal
@@ -52714,8 +52830,13 @@ components:
       required:
       - capacity
       - id
+      - min_guests
       - name
       - price
+      - price_guests
+      - price_per_guest
+      - pricing_mode
+      - rental_fee
       - slots
     PublicPackage:
       type: object
@@ -53050,6 +53171,14 @@ components:
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
           readOnly: true
+        price_per_guest_from:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: Kishi boshiga narxli zallardagi eng arzon bir mehmon narxi;
+            bunday zal yo'q bo'lsa null.
         currency:
           allOf:
           - $ref: '#/components/schemas/CurrencyEnum'
@@ -53079,6 +53208,7 @@ components:
       - longitude
       - name
       - phone_number
+      - price_per_guest_from
       - region
       - stats
       - venue_type
@@ -55064,17 +55194,50 @@ components:
           type: integer
           maximum: 100000
           minimum: 1
+        min_guests:
+          type: integer
+          maximum: 100000
+          minimum: 0
+          description: Zalni band qilish uchun kamida necha mehmon kerak; 0 = cheklovsiz.
+        pricing_mode:
+          allOf:
+          - $ref: '#/components/schemas/PricingModeEnum'
+          description: |-
+            FIXED — N kishi uchun paket narx (mehmonlar soniga mutanosib); PER_GUEST — kishi boshiga narx.
+
+            * `FIXED` - Butun zal uchun qat'iy narx
+            * `PER_GUEST` - Kishi boshiga narx
         base_price:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
           nullable: true
-          description: Bo'sh (null) bo'lsa to'yxonaning base_price narxi ishlatiladi.
+          description: FIXED uchun. Bo'sh (null) bo'lsa to'yxonaning base_price narxi
+            ishlatiladi.
+        price_guests:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          nullable: true
+          description: 'FIXED uchun: narx necha kishi uchun (masalan 400 kishiga 13
+            mln). Bo''sh = zal sig''imi. Mijoz narxi = narx × mehmonlar / shu son.'
         effective_base_price:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
           readOnly: true
+        price_per_guest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'PER_GUEST uchun majburiy: bir mehmon narxi (so''m).'
+        rental_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: 'PER_GUEST uchun: kishi boshiga summa ustiga qo''shiladigan
+            zal ijarasi (0 = yo''q).'
         is_active:
           type: boolean
         created_at:
@@ -55103,12 +55266,45 @@ components:
           type: integer
           maximum: 100000
           minimum: 1
+        min_guests:
+          type: integer
+          maximum: 100000
+          minimum: 0
+          description: Zalni band qilish uchun kamida necha mehmon kerak; 0 = cheklovsiz.
+        pricing_mode:
+          allOf:
+          - $ref: '#/components/schemas/PricingModeEnum'
+          description: |-
+            FIXED — N kishi uchun paket narx (mehmonlar soniga mutanosib); PER_GUEST — kishi boshiga narx.
+
+            * `FIXED` - Butun zal uchun qat'iy narx
+            * `PER_GUEST` - Kishi boshiga narx
         base_price:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
           nullable: true
-          description: Bo'sh (null) bo'lsa to'yxonaning base_price narxi ishlatiladi.
+          description: FIXED uchun. Bo'sh (null) bo'lsa to'yxonaning base_price narxi
+            ishlatiladi.
+        price_guests:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          nullable: true
+          description: 'FIXED uchun: narx necha kishi uchun (masalan 400 kishiga 13
+            mln). Bo''sh = zal sig''imi. Mijoz narxi = narx × mehmonlar / shu son.'
+        price_per_guest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'PER_GUEST uchun majburiy: bir mehmon narxi (so''m).'
+        rental_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: 'PER_GUEST uchun: kishi boshiga summa ustiga qo''shiladigan
+            zal ijarasi (0 = yo''q).'
         is_active:
           type: boolean
       required:
@@ -55257,6 +55453,8 @@ components:
           type: string
           format: uuid
           nullable: true
+        pricing_mode:
+          $ref: '#/components/schemas/PricingModeEnum'
         base_price:
           type: string
           format: decimal
@@ -55265,6 +55463,35 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        price_per_guest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Qoidalardan keyingi bir mehmon narxi; FIXED: paket narxi ÷
+            price_guests.'
+        rental_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        guests:
+          type: integer
+          nullable: true
+        min_guests:
+          type: integer
+        price_guests:
+          type: integer
+          description: 'FIXED: paket narxi necha kishi uchun.'
+        package_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: 'FIXED: qoidalardan keyingi paket narxi.'
+        billable_guests:
+          type: integer
+          nullable: true
+          description: Hisoblangan mehmonlar = max(guests, min_guests); FIXED, guests
+            berilmasa — price_guests.
         currency:
           type: string
         rules:
@@ -55273,10 +55500,13 @@ components:
             $ref: '#/components/schemas/PricingRuleSnapshot'
       required:
       - base_price
+      - billable_guests
       - currency
       - date
       - hall
       - price
+      - price_per_guest
+      - pricing_mode
       - rules
       - session
     VenueRegionEnum:

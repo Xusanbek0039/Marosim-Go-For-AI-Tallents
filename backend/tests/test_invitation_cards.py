@@ -48,7 +48,9 @@ def test_create_publish_view_and_rsvp_flow(plain_user, client_for, anon):
     page = anon.get(preview_path)
     assert page.status_code == 200
     assert "Ko'rish rejimi" in page.content.decode()
-    assert anon.post(rsvp_url(card["slug"]), {"guest_name": "Ali", "attendance": "YES"}, format="json").status_code == 404
+    assert (
+        anon.post(rsvp_url(card["slug"]), {"guest_name": "Ali", "attendance": "YES"}, format="json").status_code == 404
+    )
 
     published = owner.post(f"{BASE}{card['id']}/publish/").json()
     assert published["status"] == "PUBLISHED" and published["published_at"]
@@ -167,7 +169,9 @@ def test_rsvp_guards(plain_user, client_for, anon, monkeypatch):
     assert anon.post(url, {"guest_name": "A", "attendance": "YES"}, format="json").status_code == 400  # too short
     bot = anon.post(url, {"guest_name": "Bot", "attendance": "YES", "website": "spam"}, format="json")
     assert bot.status_code == 400
-    assert anon.post(url, {"guest_name": "Ali", "attendance": "YES", "guests_count": 50}, format="json").status_code == 400
+    assert (
+        anon.post(url, {"guest_name": "Ali", "attendance": "YES", "guests_count": 50}, format="json").status_code == 400
+    )
 
     monkeypatch.setattr(card_models, "MAX_RSVPS_PER_CARD", 1)
     monkeypatch.setattr("apps.invitation_cards.services.MAX_RSVPS_PER_CARD", 1)
