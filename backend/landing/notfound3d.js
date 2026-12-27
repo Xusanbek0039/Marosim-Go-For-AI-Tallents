@@ -162,7 +162,7 @@ addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') pointer.on
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   view = { h: 2 * 14 * Math.tan(cam.fov * Math.PI / 360) }; view.w = view.h * cam.aspect;
-  if (w < 860) { stage.position.set(0, view.h * 0.2, 0); stage.scale.setScalar(Math.min(view.w / 9, 0.8)); }
+  if (w < 860 || w / h <= 1.55) { stage.position.set(0, view.h * 0.2, 0); stage.scale.setScalar(Math.min(view.w / 9, 0.8)); }
   else { const room = view.w * 0.62; stage.position.set(view.w / 2 - room / 2, 0.1, 0); stage.scale.setScalar(Math.min(room / 9.4, 1.15)); }
   const b = document.querySelector('.text').getBoundingClientRect(), u = view.h / h;
   quiet = { x: (b.left + b.width / 2 - w / 2) * u, y: (h / 2 - b.top - b.height / 2) * u, w: b.width / 2 * u, h: b.height / 2 * u };

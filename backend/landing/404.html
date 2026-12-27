@@ -13,6 +13,10 @@ body.nf{background:#1d0a11 radial-gradient(circle at 69% 48%,#57202f,#2f101b 45%
 .nf h1{font:600 clamp(40px,4.6vw,68px)/1.04 var(--serif);letter-spacing:-.01em}
 .nf h1 em{color:var(--rose);display:block}
 .nf p{font-size:17px;color:#d3bfbb;max-width:38ch;text-wrap:balance}
+@media(max-aspect-ratio:31/20){ /* planshet: sahna tepada, matn pastda (notfound3d.js resize bilan bir xil shart) */
+ .nf .text{margin:auto 0 0}
+ .no3d body.nf{background:linear-gradient(transparent 55%,#1d0a11) right top/115vw 64.7vw no-repeat,url(/img/404-3d.webp) right top/115vw 64.7vw no-repeat,#1d0a11}
+}
 @media(max-width:859px){
  body.nf{background-image:radial-gradient(circle at 50% 30%,#57202f,#2f101b 45%,#1d0a11 80%)}
  .no3d body.nf{background:#1d0a11 url(/img/404-3d-mobile.webp) center top/cover no-repeat}
