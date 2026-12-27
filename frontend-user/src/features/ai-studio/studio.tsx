@@ -650,7 +650,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                   : look
                     ? "bg-emerald-400"
                     : camera
-                      ? "bg-amber-400"
+                      ? "bg-sky-400"
                       : "bg-white/50",
               )}
             />

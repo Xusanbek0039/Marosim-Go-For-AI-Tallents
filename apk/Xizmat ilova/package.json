@@ -1,6 +1,6 @@
 {
   "name": "marosimgo-xizmat-android",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "MarosimGo xizmat ko'rsatuvchilar ilovasi (kortej, uy va tug'ilgan kun dekoratsiyasi) — service-provider API ustida",
   "scripts": {

@@ -1,68 +1,33 @@
 import { auth, DEFAULT_SERVER, getServer, request, setServer } from "../api.js";
-import { busy, field, html, icon, normalizePhone, shake, sheet, showFieldErrors, toast } from "../ui.js";
-
-function frame(title, subtitle, body) {
-  return html`<div class="min-h-screen flex flex-col bg-light-surface safe-top">
-    <div class="hero-grad relative overflow-hidden px-page-margin pt-section pb-[72px] text-light-on-primary">
-      <span class="material-symbols-outlined fill-icon sparkle" style="top:28px;right:36px;font-size:22px;color:#fff">auto_awesome</span>
-      <span class="material-symbols-outlined fill-icon sparkle" style="top:84px;right:92px;font-size:14px;color:#fff;animation-delay:1s">auto_awesome</span>
-      <div class="anim-fade-up flex items-center gap-gutter-sm">
-        <div class="w-12 h-12 rounded-lg bg-white/95 flex items-center justify-center anim-float"><img src="assets/logo.png" alt="" class="w-10 h-10 object-contain" /></div>
-        <div><div class="font-headline text-headline-lg leading-none">Marosim<span class="opacity-80">Go</span></div><div class="font-body text-body-sm opacity-85">To'yxona egalari uchun</div></div>
-      </div>
-      <h1 class="anim-fade-up font-headline text-display-lg mt-gutter-xl" style="animation-delay:.08s">${title}</h1>
-      <p class="anim-fade-up font-body text-body-md opacity-90 mt-gutter-xs" style="animation-delay:.14s">${subtitle}</p>
-    </div>
-    <div class="anim-fade-up -mt-[48px] mx-page-margin bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg shadow-xl flex flex-col gap-gutter-md" style="animation-delay:.18s">
-      ${body}
-    </div>
-    <button id="server-link" class="mx-auto my-gutter-xl flex items-center gap-gutter-xs text-light-outline font-label text-label-sm pressable px-gutter-md py-gutter-xs rounded-full">
-      ${icon("dns", "text-title-sm")} <span>Server: ${getServer().replace(/^https?:\/\//, "")}</span>
-    </button>
-  </div>`;
-}
-
-const phoneAttrs = 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67"';
+import { authFrame, bindAuth, bindPhone, failFields, passwordField, PHONE_SHORT, phoneField } from "../authui.js";
+import { busy, field, html, icon, shake, sheet, showFieldErrors, toast } from "../ui.js";
 
 export async function login({ view, nav }) {
-  view.innerHTML = String(frame("Xush kelibsiz", "Zallar, bronlar va bandlik jadvali — cho'ntagingizda", html`
-    <form id="login-form" class="flex flex-col gap-gutter-md" novalidate>
-      ${field("phone_number", "Telefon raqam", phoneAttrs, "+998 ")}
-      <label class="flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-light-outline">Parol</span>
-        <div class="relative">
-          <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full pl-gutter-md pr-12 py-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder-light-outline font-body text-body-md outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pink/30" />
-          <button type="button" id="toggle-pw" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-light-outline">${icon("visibility", "text-title-md")}</button>
-        </div>
-        <span data-err="password" class="font-body text-body-sm text-light-error hidden"></span>
-      </label>
-      <p id="form-error" class="hidden font-body text-body-sm text-light-error bg-light-surface-container-low rounded-md p-gutter-sm"></p>
-      <button id="submit" class="pressable w-full py-gutter-md rounded-md grad text-light-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs">
-        <span>Kirish</span>${icon("arrow_forward", "text-title-sm")}
-      </button>
+  view.innerHTML = String(authFrame("Xush kelibsiz", "Zallar, bronlar va bandlik jadvali — cho'ntagingizda", html`
+    <form id="login-form" novalidate>
+      ${phoneField()}
+      ${passwordField("password", "Parol", "current-password", "Parolingiz")}
+      <p id="form-error" class="au-err hidden" role="alert"></p>
+      <button id="submit" class="au-go pressable"><span>Kirish</span>${icon("arrow_forward", "text-title-md")}</button>
     </form>
-    <p class="text-center font-body text-body-sm text-light-outline">To'yxonangiz hali ro'yxatda yo'qmi?</p>
-    <button id="to-register" class="pressable w-full py-gutter-md rounded-md bg-light-surface-container-high border border-light-outline-variant text-light-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-xs">${icon("storefront", "text-title-sm")} To'yxonani ro'yxatdan o'tkazish</button>
-  `));
+    <button id="to-register" class="au-alt pressable">To'yxonangiz ro'yxatda yo'qmi? <b>Qo'shish</b></button>
+  `, { tag: "To'yxona egalari uchun" }));
 
-  bindCommon(view, nav);
+  bindAuth(view, nav);
   view.querySelector("#to-register").onclick = () => sheet("Hisob ochish", html`<div class="flex flex-col gap-gutter-md">
     <p class="font-body text-body-md text-light-on-surface-variant">To'yxona hisoblarini MarosimGo administratori ochadi. Telefon raqamingizni yuboring — hisob ochilgach shu raqam va parol bilan kirasiz, to'yxona va zallaringizni ilovaning o'zida qo'shasiz.</p>
     <div class="bg-light-surface-container-low rounded-md p-gutter-md flex items-center gap-gutter-sm">${icon("support_agent", "text-brand-pink", true)}<span class="font-body text-body-sm">Hisob ochish uchun MarosimGo administratoriga murojaat qiling.</span></div>
   </div>`);
   const form = view.querySelector("#login-form");
+  const phoneInput = bindPhone(view.querySelector("#phone_number"));
   form.onsubmit = async (e) => {
     e.preventDefault();
-    const phone = normalizePhone(view.querySelector("#phone_number").value);
+    const phone = phoneInput.full();
     const password = view.querySelector("#password").value;
     const errBox = view.querySelector("#form-error");
     errBox.classList.add("hidden");
-    if (phone.length < 13 || !password) {
-      errBox.textContent = "Telefon raqam va parolni kiriting.";
-      errBox.classList.remove("hidden");
-      shake(form);
-      return;
-    }
+    if (!phoneInput.complete()) { failFields(view, form, { phone_number: PHONE_SHORT }); return; }
+    if (!password) { failFields(view, form, { password: "Parolni kiriting." }); return; }
     const done = busy(view.querySelector("#submit"));
     try {
       const user = await auth.login(phone, password);
@@ -124,15 +89,4 @@ export async function server({ view, nav, back }) {
     back();
   };
   view.querySelector("#reset").onclick = () => { input.value = DEFAULT_SERVER; };
-}
-
-function bindCommon(view, nav) {
-  view.querySelector("#server-link").onclick = () => nav("server");
-  const pw = view.querySelector("#toggle-pw");
-  if (pw) pw.onclick = () => {
-    const input = view.querySelector("#password");
-    const show = input.type === "password";
-    input.type = show ? "text" : "password";
-    pw.innerHTML = String(icon(show ? "visibility_off" : "visibility", "text-title-md anim-pop"));
-  };
 }

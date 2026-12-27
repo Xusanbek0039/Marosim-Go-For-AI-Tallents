@@ -410,7 +410,7 @@ function DayPanel({ provider, date, day, capacity, today }: { provider: Provider
       {day.confirmed.length > 0 && (
         <ul className="flex flex-col gap-2">
           {day.confirmed.map((b) => (
-            <li key={b.id} className="flex flex-wrap items-start gap-3 rounded-2xl bg-info/[0.07] p-3">
+            <li key={b.id} className="flex flex-wrap items-start gap-3 rounded-2xl bg-booked/[0.07] p-3">
               <div className="flex w-16 shrink-0 items-center gap-1.5 pt-0.5 text-sm font-bold tabular-nums">
                 <ClockIcon className="size-4 opacity-60" aria-hidden /> {hhmm(b.start_time) || "—"}
               </div>

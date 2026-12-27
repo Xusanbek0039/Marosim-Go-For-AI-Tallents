@@ -1,10 +1,11 @@
-// MarosimGo loading screen ("MG loader") — one source for every app: both Android APKs and all four web panels.
+// MarosimGo loading screen ("MG loader") — one source for the web panels and the landing page.
+// The Android apps have their own video loader: apk-video.mjs.
 //
 //   node tools/mg-loader/build.mjs
 //
 // Reads tools/mg-loader/logo.json (vector MG logo, made by vectorize/run.py) and writes:
-//   * the full-screen loader (logo draws itself, wordmark, subtitle chip, dots) — inlined into each APK's
-//     www/index.html between <!-- mg-loader:start --> and <!-- mg-loader:end -->, and saved as
+//   * the full-screen loader (logo draws itself, wordmark, subtitle chip, dots) — inlined into
+//     backend/landing/index.html between <!-- mg-loader:start --> and <!-- mg-loader:end -->, and saved as
 //     tools/mg-loader/dist/<panel>.html, which each panel's scripts/build-panel.mjs injects after <body> in
 //     every exported HTML file (so it paints with the first bytes, before any JavaScript runs);
 //   * public/mg-loader/logo.svg + great-vibes.woff2 (+ alata/playfair, kept for older pages) for each panel
@@ -169,11 +170,6 @@ function loaderHtml({ subtitle, icon, themeKey, themeDefault, scriptUrl }) {
 const staticLogo = `<?xml version="1.0" encoding="UTF-8"?>\n${logoSvg("mg")}\n`;
 
 // ---- targets ----------------------------------------------------------------------------------------------
-const APKS = [
-  { dir: join(repo, "apk", "Android ilova"), subtitle: "", icon: "" },
-  { dir: join(repo, "apk", "Toyxona ilova"), subtitle: "To'yxona kabineti", icon: "castle" },
-  { dir: join(repo, "apk", "Xizmat ilova"), subtitle: "Xizmat kabineti", icon: "car" },
-];
 const PANELS = [
   { name: "frontend", subtitle: "Admin panel", icon: "shield", themeDefault: "dark" },
   { name: "frontend-user", subtitle: "", icon: "", themeDefault: "system" },
@@ -183,18 +179,6 @@ const PANELS = [
 ];
 
 const START = "<!-- mg-loader:start -->", END = "<!-- mg-loader:end -->";
-for (const apk of APKS) {
-  const index = join(apk.dir, "www", "index.html");
-  if (!existsSync(index)) { console.log(`skip ${index} (not found)`); continue; }
-  const html = readFileSync(index, "utf8");
-  const a = html.indexOf(START), b = html.indexOf(END);
-  if (a < 0 || b < a) throw new Error(`${index}: markers ${START} … ${END} not found`);
-  const block = loaderHtml({ subtitle: apk.subtitle, icon: apk.icon, themeKey: "mg_theme", themeDefault: "light", scriptUrl: "assets/fonts/great-vibes-400.woff2" });
-  copyFileSync(GREAT_VIBES, join(apk.dir, "www", "assets", "fonts", "great-vibes-400.woff2"));
-  writeFileSync(index, html.slice(0, a + START.length) + "\n" + block + "\n" + html.slice(b));
-  console.log(`apk   ${index}`);
-}
-
 // The hand-written landing page (backend/landing/index.html): same markers, page calls MGLoader.ready() on load.
 {
   const index = join(repo, "backend", "landing", "index.html");

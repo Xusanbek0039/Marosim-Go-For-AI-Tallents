@@ -17,6 +17,15 @@
 .signin .alt{font-size:14px;color:var(--on-dark-soft);text-align:center}
 .signin .alt a{color:var(--rose);font-weight:600}
 :root:not([data-theme=dark]) .signin .err{color:var(--bad)}
+/* Panellar bilan bir xil ranglar (landing ranglari site.css da o'zicha qoladi) */
+.signin{--wine-2:#ffffff;--on-dark:#1b1c1a;--on-dark-soft:#5f5a54;--line-d:#dcd6cf;--rose:#640023;--rose-deep:#9b4500;--bad:#ba1a1a;--g1:#640023;--g2:#9b4500;--field:#fbf9f6;color:var(--on-dark)}
+[data-theme=dark] .signin{--wine-2:#1b1c1a;--on-dark:#e4e2df;--on-dark-soft:#a8a29b;--line-d:#3f3c38;--rose:#ffb68e;--rose-deep:#ffb68e;--g1:#8a1538;--g2:#b95a10;--field:#141513}
+html[data-theme] body.dark{background:#fbf9f6}
+html[data-theme=dark] body.dark{background:#141513}
+.signin .brand b{color:var(--rose-deep)}
+.signin input{background:var(--field)}
+.signin .btn{background:linear-gradient(120deg,var(--g1),var(--g2));color:#fff;box-shadow:0 12px 28px -14px #640023b3}
+.signin .btn:hover{box-shadow:0 16px 34px -14px #640023cc}
 </style></head>
 <body class="dark"><main class="signin">
 <a class="brand" href="/" aria-label="MarosimGo bosh sahifa"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<b>Go</b></span></a>

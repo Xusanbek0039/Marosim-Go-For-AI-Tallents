@@ -31,7 +31,7 @@ import java.io.FileOutputStream;
 import java.io.OutputStream;
 
 /**
- * Ilova ikonkasi bosilganda darhol MG loading ekrani (www/index.html, tools/mg-loader) ko'rinadi.
+ * Ilova ikonkasi bosilganda darhol MG loading ekrani (www/index.html, tools/mg-loader/apk-video.mjs) ko'rinadi.
  * Android 12+ tizim ekranini butunlay o'chirib bo'lmaydi, shuning uchun u logosiz, faqat loader fonida
  * chiqadi va loader birinchi kadrini chizguncha turadi: ko'zga bitta uzluksiz loading bo'lib ko'rinadi.
  */
@@ -51,14 +51,35 @@ public class MainActivity extends BridgeActivity {
 
         super.onCreate(savedInstanceState);
 
-        bridge.getWebView().setBackgroundColor(Color.parseColor(dark ? "#141513" : "#FBF9F6"));
+        bridge.getWebView().setBackgroundColor(Color.parseColor(dark ? "#141513" : "#F3F7FB"));
         bridge.getWebView().addJavascriptInterface(new NativeBridge(), "MGNative");
         // Android 12+ "stretch" overscroll butun WebView'ni (pastki menyu bilan birga) cho'zadi.
         bridge.getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
         // Skroll paytida o'ng chetda chiqadigan tizim skroll chizig'i kerak emas.
         bridge.getWebView().setVerticalScrollBarEnabled(false);
         bridge.getWebView().setHorizontalScrollBarEnabled(false);
+        installKeyboardResize();
         new Handler(Looper.getMainLooper()).postDelayed(() -> loaderShown = true, MAX_HOLD_MS);
+    }
+
+    private volatile boolean keyboardResize = false;
+
+    /** Kirish ekranlari: klaviatura balandligicha pastdan joy qoldiramiz, WebView haqiqatan kichrayadi. */
+    private void installKeyboardResize() {
+        if (Build.VERSION.SDK_INT < 30) return;
+        View content = findViewById(android.R.id.content);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            int ime = androidx.core.view.WindowInsetsCompat.Type.ime();
+            int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars();
+            int bottom = keyboardResize ? insets.getInsets(ime).bottom : 0;
+            v.setPadding(0, 0, 0, bottom);
+            if (bottom == 0) return insets;
+            androidx.core.graphics.Insets b = insets.getInsets(bars);
+            return new androidx.core.view.WindowInsetsCompat.Builder(insets)
+                    .setInsets(ime, androidx.core.graphics.Insets.NONE)
+                    .setInsets(bars, androidx.core.graphics.Insets.of(b.left, b.top, b.right, 0))
+                    .build();
+        });
     }
 
     private boolean isDark() {
@@ -83,6 +104,13 @@ public class MainActivity extends BridgeActivity {
         public void shown(String theme) {
             if (theme != null) saveTheme(theme);
             loaderShown = true;
+        }
+
+        @JavascriptInterface
+        public void setKeyboardResize(boolean on) {
+            if (keyboardResize == on) return;
+            keyboardResize = on;
+            runOnUiThread(() -> androidx.core.view.ViewCompat.requestApplyInsets(findViewById(android.R.id.content)));
         }
 
         @JavascriptInterface

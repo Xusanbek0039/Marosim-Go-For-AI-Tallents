@@ -1,0 +1,48 @@
+.au{--au-bg:#f3f7fb;--au-ink:#0b2265;--au-text:#22304f;--au-mute:#5b6985;--au-line:#d3deec;--au-box:#fff;--au-blue:#155fe0;--au-teal:#04bfd6;--au-link:#155fe0;--au-err:#b3261e;
+ min-height:100vh;display:flex;flex-direction:column;background:var(--au-bg);color:var(--au-text);padding:0 24px;font-family:"Instrument Sans",sans-serif}
+.dark .au{--au-bg:#141513;--au-ink:#eaf1ff;--au-text:#e2e8f3;--au-mute:#a3aec2;--au-line:#3b4453;--au-box:#1d2026;--au-link:#8fb8ff;--au-err:#ffb4ab}
+.au::before{content:"";position:sticky;top:0;z-index:5;flex:none;height:env(safe-area-inset-top);margin:0 -24px;background:var(--au-bg)}
+.au-brand{display:flex;flex-direction:column;align-items:center;padding-top:6vh}
+.au-brand img{width:132px;height:auto}
+.au-word{margin-top:8px;font-size:25px;font-weight:600;letter-spacing:-.3px;color:var(--au-ink)}
+.au-word b{font-weight:600;color:var(--au-blue)}.au-word i{font-style:normal;color:var(--au-teal)}
+.dark .au-word b{color:#5f9bff}
+.au-tag{margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(21,95,224,.1);color:var(--au-ink);font-size:14px;font-weight:600}
+.au-wave{width:158px;height:10px;margin-top:2px}
+.au-wave path{stroke-dasharray:100;animation:au-draw .8s cubic-bezier(.5,0,.2,1) .15s both}
+@keyframes au-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.au h1{margin-top:30px;font-family:"Alata",sans-serif;font-size:32px;line-height:38px;color:var(--au-ink)}
+.au-sub{text-wrap:balance;margin-top:4px;font-size:16px;line-height:23px;color:var(--au-mute)}
+.au form{margin-top:24px;display:flex;flex-direction:column;gap:18px}
+.au-field{display:flex;flex-direction:column;gap:7px}
+.au-label{font-size:14px;font-weight:600;color:var(--au-text)}
+.au-box{display:flex;align-items:center;height:58px;border:1.5px solid var(--au-line);border-radius:16px;background:var(--au-box);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.au-box:focus-within{border-color:var(--au-blue);box-shadow:0 0 0 4px rgba(21,95,224,.16)}
+.au-box.bad{border-color:var(--au-err)}
+.au-box input{flex:1;min-width:0;height:100%;padding:0 16px;background:transparent;border:0;outline:0;font-size:17px;font-weight:500;color:var(--au-ink)}
+.au-box input::placeholder{color:var(--au-mute);opacity:.62;font-weight:400}
+.au-code{display:flex;align-items:center;gap:9px;padding-left:16px;font-size:19px;font-weight:600;color:var(--au-ink);white-space:nowrap}
+.au-code svg{width:27px;height:18px;border-radius:4px;box-shadow:0 0 0 1px rgba(11,34,101,.14)}
+.au-phone input{padding-left:8px;font-size:19px;font-weight:600;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.au-eye{width:52px;height:100%;display:flex;align-items:center;justify-content:center;color:var(--au-mute)}
+.au-err{font-size:14px;line-height:19px;color:var(--au-err)}
+.au-err.hidden{display:none}
+.au-go{margin-top:4px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--primary),var(--secondary))}
+.au-alt{margin:22px auto 0;padding:10px 14px;font-size:16px;color:var(--au-mute)}
+.au-alt b{font-weight:600;color:var(--au-link)}
+.au-server{margin:auto auto calc(env(safe-area-inset-bottom) + 14px);padding:12px 14px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--au-mute)}
+@media (prefers-reduced-motion:reduce){.au-wave path{animation:none}}
+
+/* Uzun ro'yxatdan o'tish shakli (Xizmat) */
+.au-long .au-brand{padding-top:18px}.au-long .au-brand img{width:88px}.au-long .au-wave,.au-long .au-tag{display:none}.au-long h1{margin-top:18px}
+.au-long>.au-kind,.au-long>#kinds{margin-top:18px}
+.au-box select{flex:1;height:100%;padding:0 12px;background:transparent;border:0;outline:0;font-size:17px;font-weight:500;color:var(--au-ink)}
+
+/* Klaviatura ochiq (MainActivity sahifani kichraytiradi): hammasi siljimasdan sig'adi. */
+@media (max-height:600px){
+.au-brand{padding-top:6px}.au-brand img{width:66px}
+.au-word,.au-wave,.au-tag,.au-sub,.au-alt,.au-server{display:none}
+.au h1{margin-top:6px;font-size:26px;line-height:32px}
+.au form{margin-top:10px;gap:12px}.au-field{gap:5px}.au-box,.au-go{height:52px}.au-go{flex:none}
+.au-reg .au-brand{display:none}.au-reg form{margin-top:8px;gap:9px}.au-reg .au-box,.au-reg .au-go{height:48px}.au-reg .au-field{gap:4px}
+}

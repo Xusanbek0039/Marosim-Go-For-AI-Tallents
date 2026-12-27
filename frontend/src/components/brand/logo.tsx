@@ -20,9 +20,9 @@ export function LogoMark({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("relative inline-flex", className)} role="img" aria-label="MarosimGo">
-      <Image src={withBase("/brand/wordmark.png")} alt="" width={1076} height={157} priority className="h-full w-auto dark:hidden" />
+      <Image src={withBase("/brand/wordmark-warm.png")} alt="" width={1076} height={157} priority className="h-full w-auto dark:hidden" />
       <Image
-        src={withBase("/brand/wordmark-light.png")}
+        src={withBase("/brand/wordmark-light-warm.png")}
         alt=""
         width={1076}
         height={157}
