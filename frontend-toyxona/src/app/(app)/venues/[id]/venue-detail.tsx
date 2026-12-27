@@ -86,15 +86,15 @@ function VenueHeader({ venue }: { venue: Venue }) {
         {editable && (
           <>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
-            <Button size="sm" variant="outline" className="absolute top-3 right-3 text-white" loading={update.isPending} onClick={() => file.current?.click()}>
+            <Button size="sm" variant="outline" className="absolute top-3 right-3 text-foreground" loading={update.isPending} onClick={() => file.current?.click()}>
               <ImageUpIcon /> Muqova
             </Button>
           </>
         )}
         <div className="absolute bottom-4 left-5 right-5 text-white">
           <div className="mb-2 flex flex-wrap gap-1.5">
-            <Badge tone={pub.tone}>{pub.label}</Badge>
-            {!venue.is_active && <Badge tone="danger">Administrator bloklagan</Badge>}
+            <Badge onPhoto tone={pub.tone}>{pub.label}</Badge>
+            {!venue.is_active && <Badge onPhoto tone="danger">Administrator bloklagan</Badge>}
           </div>
           <h1 className="truncate text-2xl font-extrabold tracking-tight drop-shadow sm:text-3xl">{venue.name}</h1>
         </div>

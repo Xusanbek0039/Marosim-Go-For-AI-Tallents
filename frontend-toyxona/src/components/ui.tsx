@@ -128,7 +128,8 @@ export function Card({ className, children, ...props }: React.ComponentProps<typ
   );
 }
 
-export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "brand" | "success" | "warning" | "danger"; children: React.ReactNode }) {
+/** `onPhoto`: solid backing, for a badge that sits on a cover image. */
+export function Badge({ tone = "neutral", onPhoto, children }: { tone?: "neutral" | "brand" | "success" | "warning" | "danger"; onPhoto?: boolean; children: React.ReactNode }) {
   const tones = {
     neutral: "bg-stone-500/12 text-stone-700 dark:text-stone-300",
     brand: "bg-brand/12 text-brand",
@@ -136,7 +137,8 @@ export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "bran
     warning: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
     danger: "bg-red-500/14 text-red-700 dark:text-red-300",
   };
-  return <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold", tones[tone])}>{children}</span>;
+  const badge = <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold", tones[tone])}>{children}</span>;
+  return onPhoto ? <span className="inline-flex rounded-full bg-background shadow-sm">{badge}</span> : badge;
 }
 
 export function Avatar({ first, last, src, className }: { first?: string; last?: string; src?: string | null; className?: string }) {

@@ -69,9 +69,9 @@ function ProviderCard({ provider, index }: { provider: Provider; index: number }
             <Icon className="absolute right-4 bottom-3 size-16 text-white/25" aria-hidden />
           )}
           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-            <Badge tone="brand">{cat.short}</Badge>
-            <Badge tone={pub.tone}>{pub.label}</Badge>
-            {!provider.is_active && <Badge tone="danger">Bloklangan</Badge>}
+            <Badge onPhoto tone="brand">{cat.short}</Badge>
+            <Badge onPhoto tone={pub.tone}>{pub.label}</Badge>
+            {!provider.is_active && <Badge onPhoto tone="danger">Bloklangan</Badge>}
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-3 p-5">
