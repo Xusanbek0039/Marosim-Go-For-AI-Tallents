@@ -1,3 +1,32 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sahifa topilmadi — MarosimGo</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/site.css"><script>(function(d){d.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t})(document.documentElement)</script><script src="/site.js" defer></script></head>
-<body class="dark"><main class="not-found wrap"><a class="brand" href="/" aria-label="MarosimGo bosh sahifa"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<b>Go</b></span></a><div class="code" aria-hidden="true" data-anim="zoom">404</div><div class="eyebrow" data-anim="up">Manzil topilmadi</div><h1 class="split">Bu sahifa<br><em>topilmadi.</em></h1><p class="lead" data-anim="up">Manzil noto‘g‘ri yozilgan yoki sahifa ko‘chirilgan bo‘lishi mumkin. Platforma haqida bosh sahifada tanishing.</p><div data-anim="up"><a class="btn btn-rose" href="/">Bosh sahifaga qaytish <span class="arr">→</span></a></div></main></body></html>
+<html lang="uz" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sahifa topilmadi — MarosimGo</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/site.css">
+<style>
+body.nf{background:#1d0a11 radial-gradient(circle at 69% 48%,#57202f,#2f101b 45%,#1d0a11 80%) no-repeat;min-height:100vh;color:var(--on-dark)}
+.nf canvas{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
+.ready .nf canvas{opacity:1}
+.no3d .nf canvas{display:none}
+.no3d body.nf{background:#1d0a11 url(/img/404-3d.webp) right center/cover no-repeat}
+.nf main{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:28px clamp(20px,5vw,80px);pointer-events:none}
+.nf main a{pointer-events:auto}
+.nf .brand{align-self:flex-start}
+.nf .text{margin:auto 0;padding-bottom:32px;max-width:430px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.nf h1{font:600 clamp(40px,4.6vw,68px)/1.04 var(--serif);letter-spacing:-.01em}
+.nf h1 em{color:var(--rose)}
+.nf p{font-size:17px;color:#d3bfbb;max-width:38ch;text-wrap:balance}
+@media(max-width:859px){
+ body.nf{background-image:radial-gradient(circle at 50% 30%,#57202f,#2f101b 45%,#1d0a11 80%)}
+ .no3d body.nf{background:#1d0a11 url(/img/404-3d-mobile.webp) center top/cover no-repeat}
+ .nf main{padding:18px 20px 20px}.nf .text{margin:auto 0 0;gap:12px}.nf p{font-size:16px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script></head>
+<body class="dark nf"><canvas aria-hidden="true"></canvas><main><a class="brand" href="/" aria-label="MarosimGo bosh sahifa"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<b>Go</b></span></a><div class="text"><h1>Bu kadr <em>topilmadi.</em></h1><p>Manzil noto‘g‘ri yozilgan yoki sahifa ko‘chirilgan bo‘lishi mumkin.</p><a class="btn btn-rose" href="/">Bosh sahifaga qaytish <span class="arr" aria-hidden="true">→</span></a></div></main>
+<script>
+// 3D faqat videokarta ishlayotgan, harakat va trafik cheklanmagan qurilmada yuklanadi; qolganlarida tayyor rasm.
+(function(d){var g=null;
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){try{g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true})}catch(e){}}
+if(!g){d.classList.add('no3d');return}
+var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();
+import('/notfound3d.js').catch(function(){d.classList.add('no3d')});
+})(document.documentElement);
+</script></body></html>
