@@ -26,11 +26,12 @@ body.nf{background:#1d0a11 radial-gradient(circle at 69% 48%,#57202f,#2f101b 45%
 <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script></head>
 <body class="dark nf"><canvas aria-hidden="true"></canvas><main><a class="brand" href="/" aria-label="MarosimGo bosh sahifa"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<b>Go</b></span></a><div class="text"><h1>Bu kadr <em>topilmadi.</em></h1><p>Manzil noto‘g‘ri yozilgan yoki sahifa ko‘chirilgan bo‘lishi mumkin.</p><a class="btn btn-rose" href="/">Bosh sahifaga qaytish <span class="arr" aria-hidden="true">→</span></a></div></main>
 <script>
+// notfound3d.js o'zgarsa, ?v= ni oshiring: Cloudflare uni 4 soat keshlaydi.
 // 3D faqat videokarta ishlayotgan, harakat va trafik cheklanmagan qurilmada yuklanadi; qolganlarida tayyor rasm.
 (function(d){var g=null;
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){try{g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true})}catch(e){}}
 if(!g){d.classList.add('no3d');return}
 var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();
-import('/notfound3d.js').catch(function(){d.classList.add('no3d')});
+import('/notfound3d.js?v=2').catch(function(){d.classList.add('no3d')});
 })(document.documentElement);
 </script></body></html>
