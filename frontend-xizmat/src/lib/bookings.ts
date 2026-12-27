@@ -50,9 +50,9 @@ export const EVENT_TYPE_LABELS: Record<ServiceEventType, string> = {
 export const DAY_TONE = {
   FREE: { label: "Bo'sh", className: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300", dot: "bg-emerald-500" },
   REQUESTED: { label: "So'rov bor", className: "bg-amber-500/18 text-amber-800 dark:text-amber-300", dot: "bg-amber-500" },
-  PARTIAL: { label: "Qisman band", className: "bg-cyan-500/18 text-cyan-800 dark:text-cyan-300", dot: "bg-cyan-500" },
-  FULL: { label: "To'lgan", className: "bg-blue-600/18 text-blue-800 dark:text-blue-300", dot: "bg-blue-600" },
-  BLOCKED: { label: "Yopiq", className: "bg-slate-500/20 text-slate-700 dark:text-slate-300", dot: "bg-slate-500" },
+  PARTIAL: { label: "Qisman band", className: "bg-info/18 text-info", dot: "bg-info" },
+  FULL: { label: "To'lgan", className: "bg-booked/18 text-booked dark:text-rose-300", dot: "bg-booked" },
+  BLOCKED: { label: "Yopiq", className: "bg-stone-500/20 text-stone-700 dark:text-stone-300", dot: "bg-stone-500" },
 } as const;
 
 export const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");

@@ -77,7 +77,7 @@ function ProviderHeader({ provider }: { provider: Provider }) {
         ) : (
           <Icon className="absolute right-6 bottom-4 size-24 text-white/20" aria-hidden />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent" />
         {editable && (
           <>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />

@@ -74,13 +74,13 @@ export function LoginForm() {
       </div>
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-blue-600/25 blur-3xl"
+        className="pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-grad-1/20 blur-3xl"
         animate={{ x: [0, 40, 0], y: [0, 30, 0] }}
         transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute -right-32 -bottom-40 size-[460px] rounded-full bg-cyan-500/20 blur-3xl"
+        className="pointer-events-none absolute -right-32 -bottom-40 size-[460px] rounded-full bg-grad-2/15 blur-3xl"
         animate={{ x: [0, -30, 0], y: [0, -40, 0] }}
         transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -93,7 +93,7 @@ export function LoginForm() {
           variants={listContainer(0.07)}
           initial={false}
           animate="animate"
-          className="glass-strong flex flex-col gap-5 rounded-[32px] p-7 shadow-[0_0_90px_-30px_rgb(6_182_212/0.55)] sm:p-9"
+          className="glass-strong flex flex-col gap-5 rounded-[32px] p-7 shadow-[0_0_90px_-30px_rgb(100_0_35/0.55)] sm:p-9"
         >
           <motion.div variants={fadeUp} className="flex flex-col items-center gap-4 pb-2 text-center">
             <LogoMark className="h-16" />

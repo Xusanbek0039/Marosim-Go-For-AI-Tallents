@@ -18,7 +18,7 @@ function StudioAvatar({ studio }: { studio: ChatStudio }) {
     // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
     <img src={studio.profile_picture} alt="" className="size-10 shrink-0 rounded-full object-cover" />
   ) : (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-600/25 to-cyan-500/25 text-cyan-600">
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-grad-2/25 to-amber-600/25 text-brand">
       <CameraIcon className="size-5" aria-hidden />
     </span>
   );
@@ -46,7 +46,7 @@ function Inbox() {
           <EmptyState
             title="Hali suhbat yo'q"
             description="Studiya sahifasidagi “Studiyaga yozish” tugmasi orqali savol bering."
-            action={<Link href="/studiyalar" className="text-sm font-semibold text-brand dark:text-cyan-300">Studiyalarni ko&apos;rish</Link>}
+            action={<Link href="/studiyalar" className="text-sm font-semibold text-brand">Studiyalarni ko&apos;rish</Link>}
           />
         ) : (
           <ul className="flex flex-col overflow-y-auto">

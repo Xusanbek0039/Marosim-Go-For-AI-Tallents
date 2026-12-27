@@ -98,7 +98,7 @@ function UserMenu({ onLogout }: { onLogout: () => void }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 text-sm font-bold text-white ring-2 ring-transparent transition hover:ring-cyan-400/50 focus-visible:ring-cyan-400 focus-visible:outline-none"
+          className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-grad-1 to-grad-2 text-sm font-bold text-white ring-2 ring-transparent transition hover:ring-brand/50 focus-visible:ring-brand focus-visible:outline-none"
           aria-label="Profil menyusi"
         >
           {(me.first_name[0] ?? "") + (me.last_name[0] ?? "")}
@@ -201,7 +201,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <DialogPrimitive.Portal forceMount>
               <DialogPrimitive.Overlay asChild forceMount>
                 <motion.div
-                  className="fixed inset-0 z-50 bg-slate-950/55 lg:hidden"
+                  className="fixed inset-0 z-50 bg-stone-950/55 lg:hidden"
                   variants={overlayVariants}
                   initial="initial"
                   animate="animate"

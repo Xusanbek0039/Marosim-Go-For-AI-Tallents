@@ -21,7 +21,7 @@ function Overlay() {
   return (
     <DialogPrimitive.Overlay asChild forceMount>
       <motion.div
-        className="fixed inset-0 z-50 bg-slate-950/55"
+        className="fixed inset-0 z-50 bg-stone-950/55"
         variants={overlayVariants}
         initial="initial"
         animate="animate"
@@ -70,7 +70,7 @@ export function MotionDialog({
                   animate="animate"
                   exit="exit"
                   className={cn(
-                    "glass-strong relative flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-5 overflow-y-auto overscroll-contain rounded-3xl p-6 shadow-[0_0_80px_-30px_rgb(6_182_212/0.5)] outline-none sm:p-7",
+                    "glass-strong relative flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-5 overflow-y-auto overscroll-contain rounded-3xl p-6 shadow-[0_0_80px_-30px_rgb(100_0_35/0.5)] outline-none sm:p-7",
                     width,
                     className,
                   )}
@@ -115,12 +115,12 @@ export function MotionDrawer({ open, onOpenChange, title, description, children,
                 animate="animate"
                 exit="exit"
                 className={cn(
-                  "glass-strong fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-6 overflow-y-auto rounded-l-3xl border-l border-cyan-400/20 p-6 outline-none sm:p-7",
+                  "glass-strong fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-6 overflow-y-auto rounded-l-3xl border-l border-brand/20 p-6 outline-none sm:p-7",
                   className,
                 )}
               >
                 <div className="flex flex-col gap-1 pr-10">
-                  <DialogPrimitive.Title className="text-xs font-bold tracking-[0.14em] text-cyan-600 uppercase dark:text-cyan-300">
+                  <DialogPrimitive.Title className="text-xs font-bold tracking-[0.14em] text-brand uppercase">
                     {title}
                   </DialogPrimitive.Title>
                   <DialogPrimitive.Description className={description ? "text-sm text-muted-foreground" : "sr-only"}>

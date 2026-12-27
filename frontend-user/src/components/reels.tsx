@@ -41,13 +41,13 @@ export function ReelsStrip({ studioId, items, studioName }: { studioId: string; 
             <button
               type="button"
               onClick={() => setStart(i)}
-              className="group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl bg-slate-900 text-left shadow-lg"
+              className="group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl bg-stone-900 text-left shadow-lg"
               aria-label={`${i + 1}-reelsni ko'rish`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side */}
               <img src={item.image} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
-              <span className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/20" aria-hidden />
-              <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-slate-950/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
+              <span className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-transparent to-stone-950/20" aria-hidden />
+              <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-stone-950/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
                 <PlayIcon className="size-3 fill-current" aria-hidden /> {clock(item.duration)}
               </span>
               <span className="absolute inset-x-2.5 bottom-2.5 flex flex-col gap-1">
@@ -78,7 +78,7 @@ export function EngagedPhotoGrid({ studioId, items, studioName }: { studioId: st
             <button type="button" onClick={() => setStart(i)} className="group relative block size-full overflow-hidden rounded-2xl" aria-label={`${i + 1}-rasmni ochish`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side */}
               <img src={img.image} alt="" className="aspect-[4/3] size-full object-cover transition duration-500 group-hover:scale-105" />
-              <span className="absolute right-2 bottom-2 flex items-center gap-2 rounded-full bg-slate-950/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
+              <span className="absolute right-2 bottom-2 flex items-center gap-2 rounded-full bg-stone-950/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
                 <span className="flex items-center gap-0.5"><ThumbsUpIcon className="size-3" aria-hidden /> {compact(img.engagement.like_count)}</span>
                 <span className="flex items-center gap-0.5"><MessageCircleIcon className="size-3" aria-hidden /> {compact(img.engagement.comment_count)}</span>
               </span>
@@ -243,7 +243,7 @@ function Slide({
 
   return (
     <section className="relative flex h-dvh snap-start snap-always items-center justify-center">
-      <div className="relative h-full w-full max-w-[min(100vw,calc(100dvh*9/16))] overflow-hidden bg-slate-950 sm:rounded-none">
+      <div className="relative h-full w-full max-w-[min(100vw,calc(100dvh*9/16))] overflow-hidden bg-stone-950 sm:rounded-none">
         {item.kind === "VIDEO" && item.video ? (
           <>
             <video
@@ -317,7 +317,7 @@ function Action({
 }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={on} className="flex flex-col items-center gap-1 drop-shadow-lg">
-      <motion.span whileTap={{ scale: 0.8 }} className={cn("inline-flex size-12 items-center justify-center rounded-full bg-black/35 backdrop-blur transition", on && "text-cyan-300")}>
+      <motion.span whileTap={{ scale: 0.8 }} className={cn("inline-flex size-12 items-center justify-center rounded-full bg-black/35 backdrop-blur transition", on && "text-amber-300")}>
         {children}
       </motion.span>
       <span className="text-xs font-bold tabular-nums">{compact(count)}</span>
@@ -394,7 +394,7 @@ function CommentsSheet({ studioId, itemId, onClose }: { studioId: string; itemId
             onChange={(ev) => setText(ev.target.value)}
             placeholder="Izoh yozing…"
             aria-label="Izoh"
-            className="h-11 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-cyan-500/40"
+            className="h-11 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-brand/40"
           />
           <button type="submit" disabled={!text.trim() || add.isPending} aria-label="Yuborish" className="brand-gradient inline-flex size-11 items-center justify-center rounded-xl text-white disabled:opacity-50">
             <SendIcon className="size-4" />

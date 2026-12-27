@@ -131,7 +131,7 @@ function ServiceBody({ data, initialDate }: { data: ProviderDetail; initialDate:
               Narx: <b>{formatMoney(provider.base_price)} dan</b>
             </span>
             {provider.phone_number && (
-              <a href={`tel:${provider.phone_number}`} className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+              <a href={`tel:${provider.phone_number}`} className="flex items-center gap-1 font-semibold text-brand">
                 <PhoneIcon className="size-4" aria-hidden /> {formatPhone(provider.phone_number)}
               </a>
             )}
@@ -176,7 +176,7 @@ function ServiceBody({ data, initialDate }: { data: ProviderDetail; initialDate:
                 onClick={() => setSelected(iso)}
                 className={cn(
                   "flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-bold transition sm:aspect-[1.4]",
-                  past ? "text-muted-foreground/50" : free ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-slate-500/15 text-muted-foreground",
+                  past ? "text-muted-foreground/50" : free ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-stone-500/15 text-muted-foreground",
                   selected === iso && "ring-2 ring-brand",
                 )}
               >
@@ -213,7 +213,7 @@ function ServiceBody({ data, initialDate }: { data: ProviderDetail; initialDate:
                       busy && "cursor-not-allowed opacity-50",
                     )}
                   >
-                    <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-slate-800 to-blue-600 text-white">
+                    <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-stone-800 to-grad-2 text-white">
                       {c.image ? (
                         // eslint-disable-next-line @next/next/no-img-element -- proxied media
                         <img src={c.image} alt="" className="size-full object-cover" />
@@ -289,7 +289,7 @@ function PackageCard({ pkg, on, onClick }: { pkg: ServicePackage; on: boolean; o
         onClick={onClick}
         className={cn("flex w-full gap-3 rounded-2xl border p-3 text-left transition", on ? "border-brand bg-brand/5 ring-2 ring-brand/30" : "border-border hover:border-brand/40")}
       >
-        <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-fuchsia-500 to-cyan-500 text-white">
+        <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-grad-2 to-amber-600 text-white">
           {pkg.image ? (
             // eslint-disable-next-line @next/next/no-img-element -- proxied media
             <img src={pkg.image} alt="" className="size-full object-cover" />

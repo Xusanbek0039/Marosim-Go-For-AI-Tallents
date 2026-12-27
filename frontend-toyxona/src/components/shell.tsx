@@ -48,7 +48,7 @@ export function Logo({ className }: { className?: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
       <img src={withBase("/brand/logo-icon.png")} alt="" className="h-7 w-auto" />
       <span className="text-base font-extrabold tracking-tight whitespace-nowrap">
-        Marosim<span className="bg-gradient-to-r from-emerald-600 to-amber-500 bg-clip-text text-transparent">To&apos;yxona</span>
+        Marosim<span className="text-accent">To&apos;yxona</span>
       </span>
     </span>
   );
@@ -66,7 +66,7 @@ export function ThemeToggle() {
       aria-label={dark ? "Yorug' rejim" : "Qorong'i rejim"}
       className="lg-chip inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
     >
-      {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-zinc-700" />)}
+      {mounted && (dark ? <SunIcon className="size-4 text-amber-400" /> : <MoonIcon className="size-4 text-stone-700" />)}
     </motion.button>
   );
 }

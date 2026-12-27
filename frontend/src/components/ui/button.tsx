@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "brand-gradient text-white shadow-[0_10px_24px_-12px_rgb(37_99_235/0.85)] hover:shadow-[0_14px_30px_-12px_rgb(6_182_212/0.7)] hover:brightness-110",
+          "brand-gradient text-white shadow-[0_10px_24px_-12px_rgb(100_0_35/0.85)] hover:shadow-[0_14px_30px_-12px_rgb(100_0_35/0.7)] hover:brightness-110",
         outline:
           "glass hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:

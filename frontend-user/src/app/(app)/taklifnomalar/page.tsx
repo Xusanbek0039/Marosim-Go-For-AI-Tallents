@@ -464,11 +464,11 @@ function Editor({
               {errors.cover_image && <p className="text-xs font-medium text-danger">{errors.cover_image}</p>}
             </div>
             <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" className="size-4 accent-rose-600" checked={form.show_countdown} onChange={(e) => set("show_countdown", e.target.checked)} />
+              <input type="checkbox" className="size-4 accent-brand" checked={form.show_countdown} onChange={(e) => set("show_countdown", e.target.checked)} />
               Tantanagacha qolgan vaqtni ko&apos;rsatish
             </label>
             <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" className="size-4 accent-rose-600" checked={form.rsvp_enabled} onChange={(e) => set("rsvp_enabled", e.target.checked)} />
+              <input type="checkbox" className="size-4 accent-brand" checked={form.rsvp_enabled} onChange={(e) => set("rsvp_enabled", e.target.checked)} />
               Mehmonlar javob yubora olsin (keladi / kelmaydi)
             </label>
           </Card>

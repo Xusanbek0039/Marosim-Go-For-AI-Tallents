@@ -4,11 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ==========================================================================
-   MarosimGo Admin & Super Admin — "Emerald Executive" Motion UI
-   Light: Crisp Pearl #F6F7F9 · Emerald #059669 · Teal #0D9488
-   Dark:  Deep Carbon #090D12 · Luminous Emerald #10B981 · Teal #14B8A6
-   ========================================================================== */
+/* MarosimGo Admin & Super Admin — ilova (apk/*/src/styles.css) bilan bir xil ranglar.
+   Yorug': fon #FBF9F6 · to'q qizil #640023 → jigarrang #9B4500 · yashil #00603A
+   Tungi:  fon #141513 · #8A1538 → #B95A10 · shaftoli #FFB68E */
 
 @theme inline {
   --color-background: var(--background);
@@ -16,6 +14,17 @@
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --color-brand: var(--brand);
+  --color-grad-1: var(--grad-1);
+  --color-grad-2: var(--grad-2);
+  --color-info: var(--info);
+  --color-booked: var(--booked);
+  /* yashil — ilovadagi #00603a oilasi (Tailwind emerald o'rniga) */
+  --color-emerald-300: #91d5ac;
+  --color-emerald-400: #5fb98a;
+  --color-emerald-500: #1f8a5c;
+  --color-emerald-600: #0b7549;
+  --color-emerald-700: #00603a;
+  --color-emerald-800: #004d2e;
   --color-brand-2: var(--brand-2);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -45,44 +54,48 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --shadow-glow: 0 0 40px -12px rgb(16 185 129 / 0.45);
+  --shadow-glow: 0 0 40px -12px rgb(155 69 0 / 0.35);
   --shadow-glass: var(--glass-shadow);
 }
 
 :root {
   color-scheme: light dark;
   --radius: 0.9rem;
-  --brand: #059669;
-  --brand-2: #0d9488;
-  --success: #047857;
+  --brand: #640023;
+  --brand-2: #9b4500;
+  --success: #00603a;
   --warning: #b45309;
 
-  --background: #f6f7f9;
-  --foreground: #0f172a;
-  --card: rgb(255 255 255 / 0.86);
-  --card-foreground: #0f172a;
-  --popover: rgb(255 255 255 / 0.97);
-  --popover-foreground: #0f172a;
-  --primary: #059669;
+  --background: #fbf9f6;
+  --grad-1: #640023;
+  --grad-2: #9b4500;
+  --info: #0369a1;
+  --booked: #9d1f47;
+  --foreground: #1b1c1a;
+  --card: rgb(255 255 255 / 0.92);
+  --card-foreground: #1b1c1a;
+  --popover: rgb(255 255 255 / 0.98);
+  --popover-foreground: #1b1c1a;
+  --primary: #640023;
   --primary-foreground: #ffffff;
-  --secondary: #e2e8f0;
-  --secondary-foreground: #0f172a;
-  --muted: rgb(15 23 42 / 0.05);
-  --muted-foreground: #475569;
-  --accent: rgb(5 150 105 / 0.09);
-  --accent-foreground: #065f46;
-  --destructive: #dc2626;
-  --border: rgb(15 23 42 / 0.08);
-  --input: rgb(15 23 42 / 0.14);
-  --ring: #059669;
+  --secondary: #eae8e5;
+  --secondary-foreground: #1b1c1a;
+  --muted: rgb(27 28 26 / 0.05);
+  --muted-foreground: #5f5a54;
+  --accent: rgb(155 69 0 / 0.09);
+  --accent-foreground: #640023;
+  --destructive: #ba1a1a;
+  --border: rgb(79 60 45 / 0.16);
+  --input: rgb(79 60 45 / 0.24);
+  --ring: #640023;
 
-  --glass-bg: rgb(255 255 255 / 0.84);
-  --glass-strong: rgb(255 255 255 / 0.95);
-  --glass-border: rgb(15 23 42 / 0.08);
-  --glass-shadow: 0 18px 44px -28px rgb(15 23 42 / 0.24), 0 2px 8px -3px rgb(15 23 42 / 0.05);
-  --aurora-1: rgb(5 150 105 / 0.11);
-  --aurora-2: rgb(13 148 136 / 0.1);
-  --scrollbar-thumb: rgb(100 116 139 / 0.42);
+  --glass-bg: rgb(255 255 255 / 0.9);
+  --glass-strong: rgb(255 255 255 / 0.96);
+  --glass-border: rgb(79 60 45 / 0.16);
+  --glass-shadow: 0 18px 44px -30px rgb(60 20 10 / 0.26), 0 2px 8px -4px rgb(27 28 26 / 0.06);
+  --aurora-1: rgb(100 0 35 / 0.05);
+  --aurora-2: rgb(155 69 0 / 0.05);
+  --scrollbar-thumb: rgb(109 104 98 / 0.42);
   --scrollbar-track: transparent;
   accent-color: var(--brand);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -90,37 +103,41 @@
 
 .dark {
   color-scheme: dark;
-  --brand: #10b981;
-  --brand-2: #14b8a6;
-  --success: #34d399;
-  --warning: #fbbf24;
+  --brand: #ffb68e;
+  --brand-2: #f5b65a;
+  --success: #91d5ac;
+  --warning: #f5b65a;
 
-  --background: #090d12;
-  --foreground: #e2e8f0;
-  --card: rgb(17 24 39 / 0.72);
-  --card-foreground: #f8fafc;
-  --popover: rgb(15 23 42 / 0.96);
-  --popover-foreground: #f1f5f9;
-  --primary: #10b981;
-  --primary-foreground: #042f2e;
-  --secondary: rgb(148 163 184 / 0.14);
-  --secondary-foreground: #e2e8f0;
-  --muted: rgb(148 163 184 / 0.09);
-  --muted-foreground: #94a3b8;
-  --accent: rgb(16 185 129 / 0.16);
-  --accent-foreground: #a7f3d0;
-  --destructive: #f87171;
-  --border: rgb(148 163 184 / 0.14);
-  --input: rgb(148 163 184 / 0.2);
-  --ring: #10b981;
+  --background: #141513;
+  --grad-1: #8a1538;
+  --grad-2: #b95a10;
+  --info: #7cc4f5;
+  --booked: #cf4b74;
+  --foreground: #e4e2df;
+  --card: rgb(27 28 26 / 0.9);
+  --card-foreground: #e4e2df;
+  --popover: rgb(34 35 33 / 0.98);
+  --popover-foreground: #e4e2df;
+  --primary: #ffb68e;
+  --primary-foreground: #3a0a12;
+  --secondary: rgb(228 226 223 / 0.12);
+  --secondary-foreground: #e4e2df;
+  --muted: rgb(228 226 223 / 0.08);
+  --muted-foreground: #a8a29b;
+  --accent: rgb(255 182 142 / 0.14);
+  --accent-foreground: #ffdbc9;
+  --destructive: #ffb4ab;
+  --border: rgb(228 226 223 / 0.13);
+  --input: rgb(228 226 223 / 0.2);
+  --ring: #ffb68e;
 
-  --glass-bg: rgb(15 23 32 / 0.78);
-  --glass-strong: rgb(15 23 32 / 0.92);
-  --glass-border: rgb(16 185 129 / 0.14);
-  --glass-shadow: 0 22px 54px -24px rgb(0 0 0 / 0.85), 0 1px 0 0 rgb(255 255 255 / 0.04) inset;
-  --aurora-1: rgb(16 185 129 / 0.18);
-  --aurora-2: rgb(20 184 166 / 0.12);
-  --scrollbar-thumb: rgb(148 163 184 / 0.35);
+  --glass-bg: rgb(27 28 26 / 0.9);
+  --glass-strong: rgb(34 35 33 / 0.96);
+  --glass-border: rgb(228 226 223 / 0.12);
+  --glass-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.85), 0 1px 0 0 rgb(255 255 255 / 0.04) inset;
+  --aurora-1: rgb(138 21 56 / 0.14);
+  --aurora-2: rgb(185 90 16 / 0.09);
+  --scrollbar-thumb: rgb(161 155 148 / 0.35);
   --scrollbar-track: transparent;
   accent-color: var(--brand);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -171,7 +188,7 @@
     cursor: pointer;
   }
   ::selection {
-    background: rgb(16 185 129 / 0.28);
+    background: rgb(155 69 0 / 0.24);
   }
 }
 
@@ -191,11 +208,11 @@
 }
 
 @utility brand-gradient {
-  background-image: linear-gradient(135deg, #059669, #0d9488);
+  background-image: linear-gradient(120deg, var(--grad-1), var(--grad-2));
 }
 
 @utility text-brand-gradient {
-  background-image: linear-gradient(90deg, #059669, #14b8a6);
+  background-image: linear-gradient(90deg, var(--brand), var(--brand-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -491,6 +508,6 @@
 }
 
 :root {
-  --lg-accent: #059669;
-  --lg-accent-dark: #34d399;
+  --lg-accent: #640023;
+  --lg-accent-dark: #ffb68e;
 }

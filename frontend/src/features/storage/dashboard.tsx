@@ -34,7 +34,7 @@ interface QueueItem {
 }
 
 const QUEUE_STATUS: Record<QueueItem["status"], { label: string; className: string }> = {
-  UPLOADING: { label: "Yuklanmoqda", className: "bg-sky-500/14 text-sky-700 dark:text-sky-300" },
+  UPLOADING: { label: "Yuklanmoqda", className: "bg-info/14 text-info" },
   FAILED: { label: "Xato", className: "bg-red-500/14 text-red-700 dark:text-red-300" },
   EXPIRED: { label: "Muddati o'tgan", className: "bg-amber-500/16 text-amber-700 dark:text-amber-300" },
 };

@@ -57,7 +57,7 @@ export function BillingBanner() {
             </p>
             <Link
               href="/galichka"
-              className="inline-flex h-9 items-center rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-4 text-sm font-bold text-white"
+              className="inline-flex h-9 items-center rounded-xl bg-gradient-to-r from-grad-1 to-grad-2 px-4 text-sm font-bold text-white"
             >
               To&apos;lash
             </Link>

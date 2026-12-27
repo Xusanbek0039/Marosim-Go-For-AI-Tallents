@@ -2,15 +2,26 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* MarosimGo "Silk & Atelier" — warm editorial celebration Motion UI for regular users.
-   Light: Warm Alabaster #FAF7F2 · Rose Crimson #BE123C · Champagne Gold #D97706
-   Dark:  Midnight Velvet #0C0A09 · Luminous Rose #FB7185 · Warm Gold #F59E0B */
+/* MarosimGo Mijoz — ilova (apk/*/src/styles.css) bilan bir xil ranglar.
+   Yorug': fon #FBF9F6 · to'q qizil #640023 → jigarrang #9B4500 · yashil #00603A
+   Tungi:  fon #141513 · #8A1538 → #B95A10 · shaftoli #FFB68E */
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
+  --color-grad-1: var(--grad-1);
+  --color-grad-2: var(--grad-2);
+  --color-info: var(--info);
+  --color-booked: var(--booked);
+  /* yashil — ilovadagi #00603a oilasi (Tailwind emerald o'rniga) */
+  --color-emerald-300: #91d5ac;
+  --color-emerald-400: #5fb98a;
+  --color-emerald-500: #1f8a5c;
+  --color-emerald-600: #0b7549;
+  --color-emerald-700: #00603a;
+  --color-emerald-800: #004d2e;
   --color-accent: var(--accent);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -24,24 +35,28 @@
 
 :root {
   color-scheme: light dark;
-  --background: #faf7f2;
-  --foreground: #1c1917;
-  --brand: #be123c;
-  --accent: #d97706;
-  --muted: rgb(28 25 23 / 0.05);
-  --muted-foreground: #57534e;
-  --border: rgb(28 25 23 / 0.09);
-  --input: rgb(28 25 23 / 0.14);
-  --success: #047857;
+  --background: #fbf9f6;
+  --grad-1: #640023;
+  --grad-2: #9b4500;
+  --info: #0369a1;
+  --booked: #9d1f47;
+  --foreground: #1b1c1a;
+  --brand: #640023;
+  --accent: #9b4500;
+  --muted: rgb(27 28 26 / 0.05);
+  --muted-foreground: #5f5a54;
+  --border: rgb(79 60 45 / 0.16);
+  --input: rgb(79 60 45 / 0.24);
+  --success: #00603a;
   --warning: #b45309;
-  --danger: #dc2626;
-  --glass-bg: rgb(255 255 255 / 0.84);
-  --glass-strong: rgb(255 253 250 / 0.94);
-  --glass-border: rgb(28 25 23 / 0.08);
-  --glass-shadow: 0 20px 50px -28px rgb(120 53 15 / 0.22), 0 2px 10px -4px rgb(28 25 23 / 0.06);
-  --aurora-1: rgb(190 18 60 / 0.11);
-  --aurora-2: rgb(217 119 6 / 0.12);
-  --scrollbar-thumb: rgb(120 113 108 / 0.45);
+  --danger: #ba1a1a;
+  --glass-bg: rgb(255 255 255 / 0.9);
+  --glass-strong: rgb(255 255 255 / 0.96);
+  --glass-border: rgb(79 60 45 / 0.16);
+  --glass-shadow: 0 18px 44px -30px rgb(60 20 10 / 0.26), 0 2px 8px -4px rgb(27 28 26 / 0.06);
+  --aurora-1: rgb(100 0 35 / 0.05);
+  --aurora-2: rgb(155 69 0 / 0.05);
+  --scrollbar-thumb: rgb(109 104 98 / 0.42);
   --scrollbar-track: transparent;
   accent-color: var(--brand);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -49,24 +64,28 @@
 
 .dark {
   color-scheme: dark;
-  --background: #0c0a09;
-  --foreground: #f5f5f4;
-  --brand: #fb7185;
-  --accent: #f59e0b;
-  --muted: rgb(245 245 244 / 0.07);
-  --muted-foreground: #a8a29e;
-  --border: rgb(245 245 244 / 0.11);
-  --input: rgb(245 245 244 / 0.16);
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --glass-bg: rgb(23 20 18 / 0.82);
-  --glass-strong: rgb(28 25 23 / 0.94);
-  --glass-border: rgb(251 191 36 / 0.13);
-  --glass-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.85), 0 1px 0 0 rgb(251 191 36 / 0.06) inset;
-  --aurora-1: rgb(225 29 72 / 0.18);
-  --aurora-2: rgb(245 158 11 / 0.14);
-  --scrollbar-thumb: rgb(168 162 158 / 0.35);
+  --background: #141513;
+  --grad-1: #8a1538;
+  --grad-2: #b95a10;
+  --info: #7cc4f5;
+  --booked: #cf4b74;
+  --foreground: #e4e2df;
+  --brand: #ffb68e;
+  --accent: #ffb68e;
+  --muted: rgb(228 226 223 / 0.08);
+  --muted-foreground: #a8a29b;
+  --border: rgb(228 226 223 / 0.13);
+  --input: rgb(228 226 223 / 0.2);
+  --success: #91d5ac;
+  --warning: #f5b65a;
+  --danger: #ffb4ab;
+  --glass-bg: rgb(27 28 26 / 0.9);
+  --glass-strong: rgb(34 35 33 / 0.96);
+  --glass-border: rgb(228 226 223 / 0.12);
+  --glass-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.85), 0 1px 0 0 rgb(255 255 255 / 0.04) inset;
+  --aurora-1: rgb(138 21 56 / 0.14);
+  --aurora-2: rgb(185 90 16 / 0.09);
+  --scrollbar-thumb: rgb(161 155 148 / 0.35);
   --scrollbar-track: transparent;
   accent-color: var(--brand);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -109,7 +128,7 @@
     cursor: pointer;
   }
   ::selection {
-    background: rgb(190 18 60 / 0.22);
+    background: rgb(155 69 0 / 0.24);
   }
 }
 
@@ -130,7 +149,7 @@
 }
 
 @utility brand-gradient {
-  background-image: linear-gradient(135deg, #be123c 0%, #e11d48 52%, #d97706 100%);
+  background-image: linear-gradient(120deg, var(--grad-1), var(--grad-2));
 }
 
 @utility surface-lift {
@@ -157,7 +176,7 @@
   }
 }
 .mg-scan {
-  background: linear-gradient(transparent, rgb(225 29 72 / 0.32), rgb(217 119 6 / 0.2), transparent) 0 0 / 100% 40% no-repeat;
+  background: linear-gradient(transparent, rgb(138 21 56 / 0.32), rgb(185 90 16 / 0.2), transparent) 0 0 / 100% 40% no-repeat;
   animation: mg-scan 0.8s linear infinite;
 }
 .mg-bag {
@@ -457,6 +476,12 @@
 }
 
 :root {
-  --lg-accent: #52525b;
-  --lg-accent-dark: #d4d4d8;
+  --lg-accent: #640023;
+  --lg-accent-dark: #ffb68e;
+}
+
+/* doim qora fondagi oynalar (kamera, qo'llanma): yorug' rejimda ham och urg'u rangi */
+.on-dark {
+  --brand: #ffb68e;
+  --accent: #ffb68e;
 }

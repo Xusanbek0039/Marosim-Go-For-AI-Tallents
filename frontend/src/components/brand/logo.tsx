@@ -11,7 +11,7 @@ export function LogoMark({ className }: { className?: string }) {
       width={580}
       height={464}
       priority
-      className={cn("h-9 w-auto drop-shadow-[0_6px_18px_rgb(6_182_212/0.35)]", className)}
+      className={cn("h-9 w-auto drop-shadow-[0_6px_18px_rgb(100_0_35/0.35)]", className)}
     />
   );
 }

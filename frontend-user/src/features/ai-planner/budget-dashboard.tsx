@@ -123,8 +123,8 @@ function DashboardBody({ planId, s }: { planId: string; s: Summary }) {
           <span className="flex flex-wrap gap-3 text-xs text-muted-foreground" aria-hidden>
             <Legend className="bg-emerald-500" label="Platforma narxi" />
             <Legend className="bg-amber-400" label="Taxminiy" />
-            <Legend className="bg-slate-400/60" label="Oraliq (yuqori chegara)" />
-            {s.actual_total && <Legend className="bg-blue-600" label="Haqiqiy to'lov" />}
+            <Legend className="bg-stone-400/60" label="Oraliq (yuqori chegara)" />
+            {s.actual_total && <Legend className="bg-booked" label="Haqiqiy to'lov" />}
           </span>
         </div>
         <ul className="flex flex-col gap-3">
@@ -146,11 +146,11 @@ function DashboardBody({ planId, s }: { planId: string; s: Summary }) {
                 >
                   <motion.span className="h-full bg-emerald-500" initial={{ width: 0 }} animate={{ width: `${verified}%` }} transition={{ duration: 0.5 }} />
                   <motion.span className="h-full bg-amber-400" initial={{ width: 0 }} animate={{ width: `${estimated}%` }} transition={{ duration: 0.5 }} />
-                  <motion.span className="h-full bg-slate-400/60" initial={{ width: 0 }} animate={{ width: `${range}%` }} transition={{ duration: 0.5 }} />
+                  <motion.span className="h-full bg-stone-400/60" initial={{ width: 0 }} animate={{ width: `${range}%` }} transition={{ duration: 0.5 }} />
                 </div>
                 {s.actual_total && (
                   <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-                    <motion.span className="block h-full bg-blue-600" initial={{ width: 0 }} animate={{ width: `${actual}%` }} transition={{ duration: 0.5 }} />
+                    <motion.span className="block h-full bg-booked" initial={{ width: 0 }} animate={{ width: `${actual}%` }} transition={{ duration: 0.5 }} />
                   </div>
                 )}
               </li>

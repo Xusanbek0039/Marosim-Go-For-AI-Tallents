@@ -139,7 +139,7 @@ function ProviderCard({ provider, date }: { provider: ServiceProvider; date: str
         ) : (
           <Icon className="absolute right-4 bottom-3 size-16 text-white/30" aria-hidden />
         )}
-        <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-800 shadow">{cat.short}</span>
+        <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-stone-800 shadow">{cat.short}</span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="flex items-center gap-1.5 text-lg font-bold">
@@ -155,7 +155,7 @@ function ProviderCard({ provider, date }: { provider: ServiceProvider; date: str
         <StatsLine stats={provider.stats} />
         <div className="mt-auto flex items-center justify-between pt-2 text-sm">
           <span className="font-bold">{formatMoney(provider.base_price)} dan</span>
-          <span className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+          <span className="flex items-center gap-1 font-semibold text-brand">
             Buyurtma <ChevronRightIcon className="size-4 transition group-hover:translate-x-0.5" />
           </span>
         </div>

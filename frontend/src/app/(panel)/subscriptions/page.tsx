@@ -59,7 +59,7 @@ const ORDERING = [
   { value: "-price", label: "Narxi yuqori" },
 ];
 const nativeSelect =
-  "h-11 w-full rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-slate-950/40";
+  "h-11 w-full rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-stone-950/40";
 
 const errorText = (e: unknown, fallback: string) =>
   e instanceof ApiError ? (Object.values(e.fieldErrors)[0] as string | undefined) ?? e.message : fallback;
@@ -72,10 +72,10 @@ function StateBadge({ state }: { state: SubscriptionState }) {
 function SummaryCards() {
   const { data } = useSummary();
   const cards = [
-    { label: "To'lov kutayotgan", value: data ? String(data.pending) : "—", icon: HourglassIcon, tone: "from-amber-500 to-orange-500" },
-    { label: "Faol obunachilar", value: data ? String(data.active) : "—", icon: CrownIcon, tone: "from-blue-600 to-cyan-500" },
-    { label: "Shu oy tushum", value: data ? formatMoney(data.revenue_month) : "—", icon: CoinsIcon, tone: "from-emerald-500 to-teal-500" },
-    { label: "Jami tushum", value: data ? formatMoney(data.revenue_total) : "—", icon: WalletIcon, tone: "from-violet-500 to-fuchsia-500" },
+    { label: "To'lov kutayotgan", value: data ? String(data.pending) : "—", icon: HourglassIcon, tone: "from-amber-700 to-amber-600" },
+    { label: "Faol obunachilar", value: data ? String(data.active) : "—", icon: CrownIcon, tone: "from-grad-1 to-grad-2" },
+    { label: "Shu oy tushum", value: data ? formatMoney(data.revenue_month) : "—", icon: CoinsIcon, tone: "from-emerald-700 to-emerald-500" },
+    { label: "Jami tushum", value: data ? formatMoney(data.revenue_total) : "—", icon: WalletIcon, tone: "from-grad-2 to-amber-600" },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -301,7 +301,7 @@ function GrantDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
                 key={p.id}
                 type="button"
                 onClick={() => setPlanId(p.id)}
-                className={cn("rounded-2xl border p-3 text-left transition", planId === p.id ? "border-cyan-500 bg-cyan-500/10" : "border-border hover:bg-muted/60")}
+                className={cn("rounded-2xl border p-3 text-left transition", planId === p.id ? "border-brand bg-brand/10" : "border-border hover:bg-muted/60")}
               >
                 <p className="text-sm font-bold">{p.name}</p>
                 <p className="text-xs text-muted-foreground tabular-nums">{formatMoney(p.price)}</p>

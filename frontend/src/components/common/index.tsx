@@ -25,7 +25,7 @@ export function GlassCard({
       {...(interactive ? cardHover : {})}
       className={cn(
         "glass rounded-3xl p-5 transition-[border-color,box-shadow] duration-300 sm:p-6",
-        interactive && "hover:border-cyan-400/35 hover:shadow-glow",
+        interactive && "hover:border-brand/35 hover:shadow-glow",
         className,
       )}
       {...props}
@@ -86,12 +86,12 @@ export function UserAvatar({
 }
 
 const ROLE_STYLES: Record<Role, string> = {
-  SUPER_ADMIN: "bg-violet-500/14 text-violet-700 dark:text-violet-300",
-  ADMIN: "bg-blue-500/14 text-blue-700 dark:text-blue-300",
-  STUDIO: "bg-cyan-500/14 text-cyan-800 dark:text-cyan-300",
+  SUPER_ADMIN: "bg-brand/14 text-brand",
+  ADMIN: "bg-emerald-500/14 text-emerald-700 dark:text-emerald-300",
+  STUDIO: "bg-info/14 text-info",
   VENUE_OWNER: "bg-amber-500/14 text-amber-800 dark:text-amber-300",
-  SERVICE_PROVIDER: "bg-fuchsia-500/14 text-fuchsia-800 dark:text-fuchsia-300",
-  USER: "bg-slate-500/12 text-slate-700 dark:text-slate-300",
+  SERVICE_PROVIDER: "bg-booked/14 text-booked dark:text-rose-300",
+  USER: "bg-stone-500/12 text-stone-700 dark:text-stone-300",
 };
 
 export function RoleBadge({ role }: { role: Role }) {
@@ -128,7 +128,7 @@ export function EmptyState({
 }) {
   return (
     <motion.div variants={fadeUp} initial="initial" animate="animate" className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-      <div className="flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-500/15 to-cyan-400/15 text-cyan-600 dark:text-cyan-300">
+      <div className="flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-grad-1/15 to-grad-2/15 text-brand">
         <InboxIcon className="size-7" aria-hidden />
       </div>
       <h3 className="text-lg font-bold">{title}</h3>

@@ -21,13 +21,13 @@ const KEYWORDS: Record<SnippetLanguage, string[]> = {
 const SLASH_COMMENTS: SnippetLanguage[] = ["javascript", "kotlin", "swift", "dart"];
 
 const TOKEN_CLASS = {
-  comment: "text-slate-400 italic dark:text-slate-500",
-  key: "text-sky-700 dark:text-sky-300",
+  comment: "text-stone-400 italic dark:text-stone-500",
+  key: "text-info",
   string: "text-emerald-700 dark:text-emerald-300",
-  number: "text-orange-600 dark:text-orange-300",
-  keyword: "text-violet-700 font-semibold dark:text-violet-300",
+  number: "text-amber-600 dark:text-amber-300",
+  keyword: "text-brand font-semibold",
   placeholder: "rounded bg-amber-400/15 text-amber-700 dark:text-amber-300",
-  flag: "text-cyan-700 dark:text-cyan-300",
+  flag: "text-brand",
   plain: "",
 } as const;
 type TokenKind = keyof typeof TOKEN_CLASS;
@@ -137,7 +137,7 @@ export function CodeBlock({
 }) {
   const tokens = useMemo(() => tokenize(code, language), [code, language]);
   return (
-    <div className={cn("group relative overflow-hidden rounded-2xl border border-glass-border bg-slate-50/80 dark:bg-slate-950/60", className)}>
+    <div className={cn("group relative overflow-hidden rounded-2xl border border-glass-border bg-stone-50/80 dark:bg-stone-950/60", className)}>
       <div className="flex items-center justify-between border-b border-glass-border px-4 py-2">
         <span className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">{language}</span>
         <CopyButton text={code} />

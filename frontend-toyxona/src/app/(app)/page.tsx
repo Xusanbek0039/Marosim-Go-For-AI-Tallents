@@ -55,9 +55,9 @@ function VenueCard({ venue, index }: { venue: Venue; index: number }) {
     <motion.li initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: index * 0.04 } }}>
       <Link
         href={`/venues/${venue.id}`}
-        className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-cyan-400/40"
+        className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-brand/40"
       >
-        <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-blue-600/80 to-cyan-500/70">
+        <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-grad-1/80 to-grad-2/70">
           {venue.cover_image ? (
             // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
             <img src={venue.cover_image} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
@@ -89,7 +89,7 @@ function VenueCard({ venue, index }: { venue: Venue; index: number }) {
           </dl>
           <div className="mt-auto flex items-center justify-between text-sm">
             <span className="text-muted-foreground">{venue.membership_role ? MEMBER_ROLES[venue.membership_role].label : ""}</span>
-            <span className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+            <span className="flex items-center gap-1 font-semibold text-brand">
               Boshqarish <ChevronRightIcon className="size-4 transition group-hover:translate-x-0.5" />
             </span>
           </div>

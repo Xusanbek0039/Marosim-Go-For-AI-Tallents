@@ -222,7 +222,7 @@ export default function StudioHomePage() {
                 >
                   <div className="flex items-center gap-2">
                   <Link href={`/ceremonies/${c.id}`} className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-3 transition hover:bg-muted/60">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-grad-1 to-grad-2 text-white">
                       <CalendarHeartIcon className="size-5" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -241,7 +241,7 @@ export default function StudioHomePage() {
                   {c.status !== "ARCHIVED" && (
                     <Link
                       href={`/ceremonies/${c.id}#media`}
-                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-blue-500/10 px-3 text-xs font-bold text-blue-700 transition hover:bg-blue-500/20 dark:text-cyan-300"
+                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-brand/10 px-3 text-xs font-bold text-brand transition hover:bg-brand/20"
                     >
                       <CloudUploadIcon className="size-4" aria-hidden />
                       <span className="hidden sm:inline">Video yuklash</span>

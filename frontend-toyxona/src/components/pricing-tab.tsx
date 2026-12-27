@@ -328,7 +328,7 @@ export function PricingTab({ venue }: { venue: Venue }) {
         <ul className="flex flex-col">
           {data.map((r) => (
             <li key={r.id} className={cn("flex flex-wrap items-center gap-3 border-t border-border/70 py-3 first:border-t-0", !r.is_active && "opacity-60")}>
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-grad-1 to-grad-2 text-white">
                 <TagIcon className="size-4" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">

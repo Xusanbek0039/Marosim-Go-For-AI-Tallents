@@ -114,7 +114,7 @@ function ThreadDialog({ id, staff, onClose }: { id: string | null; staff: boolea
                   <div
                     className={cn(
                       "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap",
-                      m.is_mine ? "bg-gradient-to-r from-blue-600 to-cyan-600 text-white" : m.is_staff_reply ? "bg-cyan-500/10" : "bg-muted",
+                      m.is_mine ? "bg-gradient-to-r from-grad-1 to-grad-2 text-white" : m.is_staff_reply ? "bg-brand/10" : "bg-muted",
                     )}
                   >
                     {m.body}
@@ -155,9 +155,9 @@ function ThreadDialog({ id, staff, onClose }: { id: string | null; staff: boolea
 function SummaryCards() {
   const { data } = useStaffSummary();
   const cards = [
-    { label: "Javob kutayotgan", value: data?.open, icon: MailQuestionIcon, tone: "from-amber-500 to-orange-500" },
-    { label: "Javob berilgan", value: data?.answered, icon: MailCheckIcon, tone: "from-emerald-500 to-teal-500" },
-    { label: "Yopilgan", value: data?.closed, icon: InboxIcon, tone: "from-slate-500 to-slate-600" },
+    { label: "Javob kutayotgan", value: data?.open, icon: MailQuestionIcon, tone: "from-amber-700 to-amber-600" },
+    { label: "Javob berilgan", value: data?.answered, icon: MailCheckIcon, tone: "from-emerald-700 to-emerald-500" },
+    { label: "Yopilgan", value: data?.closed, icon: InboxIcon, tone: "from-stone-500 to-stone-600" },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-3">
@@ -239,7 +239,7 @@ function InboxTab({ seesAdmins }: { seesAdmins: boolean }) {
                     <StatusBadge status={t.status} />
                     <p className="mt-1 truncate text-xs text-muted-foreground">{t.handled_by_name ? `Javob: ${t.handled_by_name}` : formatDateTime(t.last_message_at)}</p>
                   </div>
-                  {t.audience === "SUPER_ADMIN" && <span className="rounded-full bg-violet-500/14 px-2.5 py-0.5 text-xs font-bold text-violet-700 dark:text-violet-300">Admin → Super Admin</span>}
+                  {t.audience === "SUPER_ADMIN" && <span className="rounded-full bg-brand/14 px-2.5 py-0.5 text-xs font-bold text-brand">Admin → Super Admin</span>}
                 </button>
               </motion.li>
             ))}
@@ -406,7 +406,7 @@ function ApplicationDialog({ row, onClose }: { row: PartnerApplication | null; o
             </div>
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Telefon</p>
-              <a href={`tel:${row.phone_number}`} className="inline-flex items-center gap-1.5 font-semibold text-cyan-700 hover:underline dark:text-cyan-300">
+              <a href={`tel:${row.phone_number}`} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline">
                 <PhoneIcon className="size-3.5" aria-hidden /> {formatPhone(row.phone_number)}
               </a>
             </div>
@@ -424,7 +424,7 @@ function ApplicationDialog({ row, onClose }: { row: PartnerApplication | null; o
             <Label htmlFor="ap-status">Holat</Label>
             <select
               id="ap-status"
-              className="h-11 w-full rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-ring dark:bg-slate-950/40"
+              className="h-11 w-full rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-ring dark:bg-stone-950/40"
               value={value.status}
               onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
             >
@@ -492,7 +492,7 @@ function ApplicationsTab() {
             {data.results.map((a) => (
               <li key={a.id}>
                 <button type="button" onClick={() => setOpen(a)} className="flex w-full flex-wrap items-center gap-x-5 gap-y-1 px-5 py-4 text-left transition hover:bg-muted/50">
-                  {a.kind === "STUDIO" ? <VideoIcon className="size-5 shrink-0 text-cyan-600" aria-hidden /> : <CastleIcon className="size-5 shrink-0 text-amber-600" aria-hidden />}
+                  {a.kind === "STUDIO" ? <VideoIcon className="size-5 shrink-0 text-brand" aria-hidden /> : <CastleIcon className="size-5 shrink-0 text-amber-600" aria-hidden />}
                   <div className="min-w-48 flex-1">
                     <p className="truncate font-semibold">{a.business_name}</p>
                     <p className="truncate text-xs text-muted-foreground">

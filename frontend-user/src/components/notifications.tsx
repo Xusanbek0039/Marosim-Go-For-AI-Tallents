@@ -52,7 +52,7 @@ export function NotificationBell() {
       >
         <BellIcon className="size-5" aria-hidden />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full brand-gradient px-1 text-[10px] font-bold text-white">
             {unread}
           </span>
         )}
@@ -96,7 +96,7 @@ export function BackupBanner() {
         <b>Akkauntingiz Backup rejimida.</b> Bepul muddat tugadi. Video va rasmlaringiz o&apos;chirilmagan, xavfsiz saqlanmoqda,
         lekin ularni Premium obuna bilan qayta ko&apos;rasiz.
       </p>
-      <Link href="/obuna" className="inline-flex h-10 items-center rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 text-sm font-bold text-white">
+      <Link href="/obuna" className="inline-flex h-10 items-center rounded-xl bg-gradient-to-r from-amber-700 to-amber-600 px-4 text-sm font-bold text-white">
         Premium olish
       </Link>
     </div>

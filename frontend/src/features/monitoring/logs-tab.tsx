@@ -144,8 +144,8 @@ export function LogsTab() {
                   <motion.tr
                     key={log.id}
                     layout="position"
-                    initial={{ opacity: 0, backgroundColor: "rgba(6,182,212,0.14)" }}
-                    animate={{ opacity: 1, backgroundColor: "rgba(6,182,212,0)" }}
+                    initial={{ opacity: 0, backgroundColor: "rgba(155,69,0,0.14)" }}
+                    animate={{ opacity: 1, backgroundColor: "rgba(155,69,0,0)" }}
                     transition={{ duration: 0.8 }}
                     className="border-t border-border/70"
                   >

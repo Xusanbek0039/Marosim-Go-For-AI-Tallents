@@ -75,14 +75,14 @@ function VenueHeader({ venue }: { venue: Venue }) {
 
   return (
     <Card className="overflow-hidden p-0 sm:p-0">
-      <div className="relative h-40 bg-gradient-to-br from-blue-600/85 to-cyan-500/75 sm:h-52">
+      <div className="relative h-40 bg-gradient-to-br from-grad-1/85 to-grad-2/75 sm:h-52">
         {venue.cover_image ? (
           // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
           <img src={venue.cover_image} alt="" className="size-full object-cover" />
         ) : (
           <Building2Icon className="absolute right-6 bottom-4 size-24 text-white/20" aria-hidden />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent" />
         {editable && (
           <>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
@@ -437,7 +437,7 @@ function HallsTab({ venue }: { venue: Venue }) {
                 animate={{ opacity: 1, y: 0 }}
                 className={cn("flex items-center gap-3 rounded-2xl border border-glass-border bg-muted/40 p-4", !h.is_active && "opacity-60")}
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-grad-1 to-grad-2 text-white">
                   <LayersIcon className="size-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">

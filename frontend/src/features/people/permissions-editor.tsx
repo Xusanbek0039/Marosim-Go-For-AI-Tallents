@@ -74,7 +74,7 @@ export function PermissionsEditor({
               <button
                 type="button"
                 onClick={() => setModule(items, !all)}
-                className="text-xs font-semibold text-brand hover:underline dark:text-cyan-300"
+                className="text-xs font-semibold text-brand hover:underline"
               >
                 {all ? "Hammasini olish" : "Hammasi"}
               </button>
@@ -96,7 +96,7 @@ export function PermissionsEditor({
                   <span
                     className={cn(
                       "flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors",
-                      on ? "border-transparent bg-gradient-to-br from-blue-600 to-cyan-500 text-white" : "border-input",
+                      on ? "border-transparent bg-gradient-to-br from-grad-1 to-grad-2 text-white" : "border-input",
                     )}
                   >
                     {on && (

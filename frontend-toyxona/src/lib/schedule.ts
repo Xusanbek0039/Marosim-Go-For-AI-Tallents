@@ -95,8 +95,8 @@ export const EVENT_SHORT: Record<BookingEventType, string> = {
 export const SLOT_TONE = {
   FREE: { label: "Bo'sh", className: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300", dot: "bg-emerald-500" },
   REQUESTED: { label: "So'rov", className: "bg-amber-500/18 text-amber-800 dark:text-amber-300", dot: "bg-amber-500" },
-  CONFIRMED: { label: "Band", className: "bg-blue-600/18 text-blue-800 dark:text-blue-300", dot: "bg-blue-600" },
-  BLOCKED: { label: "Yopiq", className: "bg-slate-500/20 text-slate-700 dark:text-slate-300", dot: "bg-slate-500" },
+  CONFIRMED: { label: "Band", className: "bg-booked/18 text-booked dark:text-rose-300", dot: "bg-booked" },
+  BLOCKED: { label: "Yopiq", className: "bg-stone-500/20 text-stone-700 dark:text-stone-300", dot: "bg-stone-500" },
 } as const;
 
 export const hhmm = (t: string) => t.slice(0, 5);

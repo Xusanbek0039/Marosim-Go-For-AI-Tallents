@@ -229,7 +229,7 @@ export function VideoPlayer({
           type="button"
           onClick={toggle}
           aria-label="Ijro etish"
-          className="absolute flex size-20 items-center justify-center rounded-full bg-white/90 text-blue-700 shadow-2xl transition hover:scale-105"
+          className="absolute flex size-20 items-center justify-center rounded-full bg-white/90 text-[#640023] shadow-2xl transition hover:scale-105"
         >
           <PlayIcon className="ml-1 size-9 fill-current" />
         </button>
@@ -258,7 +258,7 @@ export function VideoPlayer({
         >
           <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/25 transition-[height] group-hover/bar:h-1.5">
             <div className="absolute inset-y-0 left-0 rounded-full bg-white/35" style={{ width: `${buffered * 100}%` }} />
-            <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" style={{ width: `${progress}%` }} />
+            <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-grad-1 to-grad-2" style={{ width: `${progress}%` }} />
           </div>
           <div
             className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow transition-transform group-hover/bar:scale-125"
@@ -293,7 +293,7 @@ export function VideoPlayer({
                 el.volume = Number(e.target.value);
                 el.muted = el.volume === 0;
               }}
-              className="hidden w-0 accent-cyan-400 transition-all group-hover/vol:w-20 sm:block"
+              className="hidden w-0 accent-brand transition-all group-hover/vol:w-20 sm:block"
             />
           </div>
           <span className="ml-1 text-xs font-semibold tabular-nums sm:text-sm">

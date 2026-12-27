@@ -51,14 +51,14 @@ function StudioDetail() {
             // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
             <img src={cover} alt="" className="size-full object-cover" />
           ) : (
-            <span className="flex size-full items-center justify-center bg-gradient-to-br from-fuchsia-600/25 to-cyan-500/25 text-cyan-600">
+            <span className="flex size-full items-center justify-center bg-gradient-to-br from-grad-2/25 to-amber-600/25 text-brand">
               <CameraIcon className="size-12" aria-hidden />
             </span>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 to-transparent" aria-hidden />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 to-transparent" aria-hidden />
           <div className="absolute inset-x-5 bottom-4 flex flex-wrap items-end justify-between gap-2">
             <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow sm:text-3xl">{studio.name} <PaidBadge verified={studio.is_verified} /></h1>
-            <StatsLine stats={studio.stats} light className="rounded-full bg-slate-950/45 px-3 py-1.5 backdrop-blur" />
+            <StatsLine stats={studio.stats} light className="rounded-full bg-stone-950/45 px-3 py-1.5 backdrop-blur" />
           </div>
         </div>
         <div className="flex flex-col gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
@@ -67,7 +67,7 @@ function StudioDetail() {
               <MapPinIcon className="size-4 shrink-0" aria-hidden /> {studio.address}
             </span>
             {studio.phone_number && (
-              <a href={`tel:${studio.phone_number}`} className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+              <a href={`tel:${studio.phone_number}`} className="flex items-center gap-1 font-semibold text-brand">
                 <PhoneIcon className="size-4" aria-hidden /> {formatPhone(studio.phone_number)}
               </a>
             )}
@@ -76,7 +76,7 @@ function StudioDetail() {
           {studio.chat_enabled ? (
             <Link
               href={`/xabarlar?studio=${studio.id}`}
-              className="brand-gradient inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-white shadow-[0_10px_24px_-12px_rgb(37_99_235/0.85)] transition hover:brightness-110 sm:w-max"
+              className="brand-gradient inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-white shadow-[0_10px_24px_-12px_rgb(100_0_35/0.85)] transition hover:brightness-110 sm:w-max"
             >
               <MessageCircleIcon className="size-4" aria-hidden /> Studiyaga yozish
             </Link>
@@ -175,7 +175,7 @@ function BusyCalendar({ id }: { id: string }) {
                   "flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-bold sm:aspect-[1.4]",
                   {
                     past: "text-muted-foreground/50",
-                    off: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
+                    off: "bg-stone-500/15 text-stone-600 dark:text-stone-300",
                     busy: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
                     free: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
                   }[state],
@@ -195,7 +195,7 @@ function BusyCalendar({ id }: { id: string }) {
       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-emerald-500/40" /> Bo&apos;sh</span>
         <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-amber-500/40" /> Band (ish kuni)</span>
-        <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-slate-500/40" /> Dam olish</span>
+        <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-stone-500/40" /> Dam olish</span>
       </div>
     </Card>
   );

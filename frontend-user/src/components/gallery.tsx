@@ -30,7 +30,7 @@ function Thumb({ ceremonyId, media, className }: { ceremonyId: string; media: My
   const [loaded, setLoaded] = useState(false);
   const Icon = media.kind === "VIDEO" ? FilmIcon : ImageIcon;
   return failed ? (
-    <span className={cn("flex items-center justify-center bg-gradient-to-br from-blue-600/25 to-cyan-500/25 text-cyan-700 dark:text-cyan-300", className)}>
+    <span className={cn("flex items-center justify-center bg-gradient-to-br from-grad-1/25 to-grad-2/25 text-brand", className)}>
       <Icon className="size-8" aria-hidden />
     </span>
   ) : (
@@ -79,7 +79,7 @@ function Viewer({
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col bg-slate-950/92 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex flex-col bg-stone-950/92 backdrop-blur-md"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -115,11 +115,11 @@ function Viewer({
           >
             {media.kind === "VIDEO" && media.processing ? (
               <div className="flex max-w-sm flex-col items-center gap-3 rounded-2xl bg-white/5 p-8 text-center text-white">
-                <Loader2Icon className="size-10 animate-spin text-cyan-300" aria-hidden />
+                <Loader2Icon className="size-10 animate-spin text-amber-300" aria-hidden />
                 <p className="font-semibold">Video tayyorlanmoqda{media.progress != null && <span className="tabular-nums"> — {media.progress}%</span>}</p>
                 {media.progress != null && (
                   <div className="h-1.5 w-56 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-cyan-300 transition-[width] duration-700" style={{ width: `${Math.max(3, media.progress)}%` }} />
+                    <div className="h-full rounded-full bg-amber-300 transition-[width] duration-700" style={{ width: `${Math.max(3, media.progress)}%` }} />
                   </div>
                 )}
                 <p className="text-sm text-white/70">
@@ -218,12 +218,12 @@ export function Gallery({ ceremonyId, isOwner }: { ceremonyId: string; isOwner: 
                 <li key={m.id}>
                   <button type="button" onClick={() => setOpen(ordered.indexOf(m))} className="group relative block aspect-video w-full overflow-hidden rounded-2xl">
                     <Thumb ceremonyId={ceremonyId} media={m} className="size-full transition duration-500 group-hover:scale-105" />
-                    <span className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent" />
-                    <span className="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-blue-700 shadow-xl transition group-hover:scale-110">
+                    <span className="absolute inset-0 bg-gradient-to-t from-stone-950/60 to-transparent" />
+                    <span className="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#640023] shadow-xl transition group-hover:scale-110">
                       <PlayIcon className="ml-0.5 size-6 fill-current" />
                     </span>
                     {m.processing && (
-                      <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-slate-950/70 px-2 py-0.5 text-[11px] font-semibold text-white">
+                      <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-stone-950/70 px-2 py-0.5 text-[11px] font-semibold text-white">
                         <Loader2Icon className="size-3 animate-spin" /> Tayyorlanmoqda{m.progress != null && <span className="tabular-nums"> {m.progress}%</span>}
                       </span>
                     )}

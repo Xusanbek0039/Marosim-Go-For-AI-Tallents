@@ -94,7 +94,7 @@ export default function RegisterPage() {
         </Button>
         <p className="text-center text-sm text-muted-foreground">
           Hisobingiz bormi?{" "}
-          <Link href="/login" className="font-semibold text-brand hover:underline dark:text-cyan-300">
+          <Link href="/login" className="font-semibold text-brand hover:underline">
             Kirish
           </Link>
         </p>

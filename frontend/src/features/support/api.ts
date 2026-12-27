@@ -52,7 +52,7 @@ export interface SupportSummary {
 export const STATUS: Record<TicketStatus, { label: string; className: string }> = {
   OPEN: { label: "Javob kutilmoqda", className: "bg-amber-500/16 text-amber-700 dark:text-amber-300" },
   ANSWERED: { label: "Javob berildi", className: "bg-emerald-500/16 text-emerald-700 dark:text-emerald-300" },
-  CLOSED: { label: "Yopilgan", className: "bg-slate-500/14 text-slate-700 dark:text-slate-300" },
+  CLOSED: { label: "Yopilgan", className: "bg-stone-500/14 text-stone-700 dark:text-stone-300" },
 };
 
 export const AUTHOR_ROLES: Partial<Record<Role, string>> = {
@@ -146,7 +146,7 @@ export interface PartnerApplication {
 export const APPLICATION_KIND: Record<ApplicationKind, string> = { STUDIO: "Video studiya", VENUE: "To'yxona" };
 export const APPLICATION_STATUS: Record<ApplicationStatus, { label: string; className: string }> = {
   NEW: { label: "Yangi", className: "bg-amber-500/16 text-amber-700 dark:text-amber-300" },
-  IN_REVIEW: { label: "Ko'rib chiqilmoqda", className: "bg-blue-500/14 text-blue-700 dark:text-blue-300" },
+  IN_REVIEW: { label: "Ko'rib chiqilmoqda", className: "bg-info/14 text-info" },
   APPROVED: { label: "Qabul qilindi", className: "bg-emerald-500/16 text-emerald-700 dark:text-emerald-300" },
   REJECTED: { label: "Rad etildi", className: "bg-red-500/14 text-red-700 dark:text-red-300" },
 };

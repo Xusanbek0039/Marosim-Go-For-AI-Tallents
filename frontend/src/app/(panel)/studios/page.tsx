@@ -47,7 +47,7 @@ function Cover({ studio, className }: { studio: Studio; className?: string }) {
           <VideoIcon className="size-9" aria-hidden />
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 to-transparent" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-t from-stone-950/40 to-transparent" aria-hidden />
     </div>
   );
 }

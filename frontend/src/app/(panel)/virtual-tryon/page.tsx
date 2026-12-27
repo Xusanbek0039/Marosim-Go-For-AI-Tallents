@@ -139,7 +139,7 @@ function LooksTab() {
               className={cn(
                 "rounded-xl px-3 py-1.5 text-xs font-semibold transition",
                 mediaFilter === key
-                  ? "bg-brand text-white"
+                  ? "brand-gradient text-white"
                   : "border border-glass-border bg-background/60 text-muted-foreground hover:text-foreground",
               )}
             >
@@ -185,7 +185,7 @@ function LooksTab() {
                 />
                 {look.video && (
                   <>
-                    <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-brand/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                    <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full brand-gradient px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
                       <VideoIcon className="size-3.5" />
                       Video
                     </span>
@@ -282,9 +282,9 @@ function LooksTab() {
                       onClick={() => handleDeleteLook(look)}
                     >
                       {deleteLook.isPending && deleteLook.variables === look.id ? (
-                        <Loader2Icon className="size-3.5 animate-spin text-rose-500" />
+                        <Loader2Icon className="size-3.5 animate-spin text-red-500" />
                       ) : (
-                        <Trash2Icon className="size-3.5 text-rose-500" />
+                        <Trash2Icon className="size-3.5 text-red-500" />
                       )}
                     </Button>
                   )}
@@ -359,7 +359,7 @@ function LooksTab() {
                       type="button"
                       disabled={deleteLook.isPending && deleteLook.variables === preview.id}
                       onClick={() => handleDeleteLook(preview)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-50"
                     >
                       {deleteLook.isPending && deleteLook.variables === preview.id ? (
                         <Loader2Icon className="size-3.5 animate-spin" />
@@ -566,7 +566,7 @@ function GarmentsTab() {
                     className={cn(
                       "rounded-lg px-2.5 py-1 text-xs font-bold transition",
                       sizes.includes(s)
-                        ? "bg-blue-600 text-white"
+                        ? "brand-gradient text-white"
                         : "border border-glass-border bg-background/60 text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -694,14 +694,14 @@ function GarmentsTab() {
                     g.approval_status === "APPROVED"
                       ? "bg-emerald-500/90 text-white"
                       : g.approval_status === "REJECTED"
-                        ? "bg-rose-500/90 text-white"
+                        ? "bg-red-600/90 text-white"
                         : "bg-amber-500/90 text-white",
                   )}
                 >
                   {g.approval_status}
                 </span>
                 {g.ai_ready && (
-                  <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-blue-600/90 px-2 py-0.5 text-[11px] font-bold text-white">
+                  <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full brand-gradient px-2 py-0.5 text-[11px] font-bold text-white">
                     <SparklesIcon className="size-3" /> AI
                   </span>
                 )}
@@ -738,7 +738,7 @@ function GarmentsTab() {
                         })
                       }
                     >
-                      <Trash2Icon className="size-3.5 text-rose-500" />
+                      <Trash2Icon className="size-3.5 text-red-500" />
                     </Button>
                   )}
                 </div>

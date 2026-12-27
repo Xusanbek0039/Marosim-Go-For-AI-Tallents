@@ -90,7 +90,7 @@ export function ImageUpload({
     <Field label={label} error={localError ?? error} htmlFor={id}>
       <div
         className={cn(
-          "flex items-center gap-4 rounded-2xl border-[1.5px] border-dashed border-cyan-500/40 bg-cyan-500/[0.04] p-3.5 transition hover:border-cyan-500/70",
+          "flex items-center gap-4 rounded-2xl border-[1.5px] border-dashed border-brand/40 bg-brand/[0.04] p-3.5 transition hover:border-brand/70",
         )}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
@@ -100,7 +100,7 @@ export function ImageUpload({
       >
         <div
           className={cn(
-            "flex size-16 shrink-0 items-center justify-center overflow-hidden bg-cyan-500/12 text-cyan-600 dark:text-cyan-300",
+            "flex size-16 shrink-0 items-center justify-center overflow-hidden bg-brand/12 text-brand",
             rounded === "full" ? "rounded-full" : "rounded-2xl",
           )}
         >

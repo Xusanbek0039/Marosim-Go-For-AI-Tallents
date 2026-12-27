@@ -38,7 +38,7 @@ export const STATUS: Record<DeletionStatus, { label: string; className: string }
   PENDING: { label: "Kutilmoqda", className: "bg-amber-500/16 text-amber-700 dark:text-amber-300" },
   APPROVED: { label: "O'chirildi", className: "bg-emerald-500/16 text-emerald-700 dark:text-emerald-300" },
   REJECTED: { label: "Rad etilgan", className: "bg-red-500/14 text-red-700 dark:text-red-300" },
-  CANCELLED: { label: "Studiya qaytarib oldi", className: "bg-slate-500/14 text-slate-700 dark:text-slate-300" },
+  CANCELLED: { label: "Studiya qaytarib oldi", className: "bg-stone-500/14 text-stone-700 dark:text-stone-300" },
 };
 
 const summaryKey = ["admin/media-deletion-requests", "summary"] as const;

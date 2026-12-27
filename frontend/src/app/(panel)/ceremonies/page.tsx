@@ -24,11 +24,11 @@ const ORDERING = [
   { value: "-created_at", label: "Yaratilgan (yangi)" },
 ];
 const STATUS_TONE: Record<CeremonyStatus, string> = {
-  DRAFT: "bg-slate-500/14 text-slate-700 dark:text-slate-300",
-  UPLOADING: "bg-sky-500/14 text-sky-700 dark:text-sky-300",
+  DRAFT: "bg-stone-500/14 text-stone-700 dark:text-stone-300",
+  UPLOADING: "bg-info/14 text-info",
   PROCESSING: "bg-amber-500/16 text-amber-700 dark:text-amber-300",
   READY: "bg-emerald-500/14 text-emerald-700 dark:text-emerald-300",
-  ARCHIVED: "bg-slate-500/14 text-slate-600 dark:text-slate-400",
+  ARCHIVED: "bg-stone-500/14 text-stone-600 dark:text-stone-400",
 };
 
 function StatusPill({ status }: { status: CeremonyStatus }) {

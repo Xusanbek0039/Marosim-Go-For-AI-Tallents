@@ -217,7 +217,7 @@ function RoundAction({
       className={cn(
         "grid size-9 place-items-center rounded-full transition-colors disabled:opacity-50",
         active
-          ? "brand-gradient text-white shadow-[0_8px_20px_-8px_rgb(190_18_60/0.8)]"
+          ? "brand-gradient text-white shadow-[0_8px_20px_-8px_rgb(100_0_35/0.8)]"
           : "bg-white/90 text-stone-700 shadow-[0_4px_12px_-6px_rgb(28_25_23/0.35)] hover:bg-white hover:text-stone-950",
       )}
     >
@@ -250,7 +250,7 @@ function StoreCard({
       className={cn(
         "mg-card group relative isolate flex h-full flex-col overflow-hidden rounded-[28px] border transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1",
         "border-black/[0.06] bg-white shadow-[0_18px_40px_-30px_rgb(28_25_23/0.45)] dark:border-white/[0.06] dark:bg-[#161214] dark:shadow-[0_24px_50px_-30px_rgb(0_0_0/0.9)]",
-        selected && "border-brand/60 shadow-[0_26px_60px_-30px_rgb(190_18_60/0.75)] ring-2 ring-brand/40 dark:border-brand/60",
+        selected && "border-brand/60 shadow-[0_26px_60px_-30px_rgb(100_0_35/0.75)] ring-2 ring-brand/40 dark:border-brand/60",
       )}
     >
       {/* vitrina: rasmlar oq fonda, shuning uchun ikkala mavzuda ham yorug' panelda turadi (oq fon panelga singib ketadi) */}
@@ -265,7 +265,7 @@ function StoreCard({
 
         <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-2">
           <RoundAction label={garment.is_favorite ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish"} onClick={onFavorite}>
-            <HeartIcon className={cn("size-4 transition", garment.is_favorite && "fill-rose-500 text-rose-500")} />
+            <HeartIcon className={cn("size-4 transition", garment.is_favorite && "fill-red-500 text-red-500")} />
           </RoundAction>
           <RoundAction label={selected ? "Kiyinish xonasida" : "Kiyib ko'rish"} active={selected} onClick={tryOn} disabled={disabled}>
             <HangerIcon className="size-[18px]" />
@@ -277,7 +277,7 @@ function StoreCard({
             "Namuna"
           ) : (
             <>
-              <SparklesIcon className="size-3 text-rose-600" /> AI
+              <SparklesIcon className="size-3 text-brand" /> AI
             </>
           )}
         </span>

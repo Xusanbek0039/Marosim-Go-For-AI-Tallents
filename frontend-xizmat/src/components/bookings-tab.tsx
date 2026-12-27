@@ -185,7 +185,7 @@ export function BookingsTab({ provider }: { provider: Provider }) {
                   onClick={() => setSelected(iso)}
                   className={cn(
                     "flex min-h-16 flex-col gap-1 rounded-xl border p-1 text-left transition sm:min-h-20 sm:p-1.5",
-                    selected === iso ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-cyan-400/50",
+                    selected === iso ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-brand/50",
                     d.getMonth() !== cursor.m && "opacity-40",
                     past && "bg-muted/40",
                   )}
@@ -284,7 +284,7 @@ function BookingDetails({ b }: { b: Booking }) {
           <UserIcon className="size-3.5" aria-hidden /> {b.contact_name || b.requester?.full_name || "—"}
         </span>
         {phone && (
-          <a href={`tel:${phone}`} onClick={(e) => e.stopPropagation()} className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+          <a href={`tel:${phone}`} onClick={(e) => e.stopPropagation()} className="flex items-center gap-1 font-semibold text-brand">
             <PhoneIcon className="size-3.5" aria-hidden /> {formatPhone(phone)}
           </a>
         )}
@@ -398,7 +398,7 @@ function DayPanel({ provider, date, day, capacity, today }: { provider: Provider
       </div>
 
       {day.block && (
-        <p className="rounded-2xl bg-slate-500/10 p-3 text-sm">
+        <p className="rounded-2xl bg-stone-500/10 p-3 text-sm">
           Bu kunda ishlamaysiz{day.block.provider_note && <span className="text-muted-foreground"> · {day.block.provider_note}</span>}. Mijozlar bu kunni band qila olmaydi.
         </p>
       )}
@@ -410,7 +410,7 @@ function DayPanel({ provider, date, day, capacity, today }: { provider: Provider
       {day.confirmed.length > 0 && (
         <ul className="flex flex-col gap-2">
           {day.confirmed.map((b) => (
-            <li key={b.id} className="flex flex-wrap items-start gap-3 rounded-2xl bg-blue-600/[0.07] p-3">
+            <li key={b.id} className="flex flex-wrap items-start gap-3 rounded-2xl bg-info/[0.07] p-3">
               <div className="flex w-16 shrink-0 items-center gap-1.5 pt-0.5 text-sm font-bold tabular-nums">
                 <ClockIcon className="size-4 opacity-60" aria-hidden /> {hhmm(b.start_time) || "—"}
               </div>

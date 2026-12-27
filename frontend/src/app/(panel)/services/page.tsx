@@ -96,7 +96,7 @@ function Cover({ provider, className }: { provider: AdminServiceProvider; classN
           <Icon className="size-9" aria-hidden />
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 to-transparent" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-t from-stone-950/45 to-transparent" aria-hidden />
     </div>
   );
 }
@@ -158,7 +158,7 @@ function Gallery({ provider, editable }: { provider: AdminServiceProvider; edita
                     type="button"
                     aria-label="Rasmni o'chirish"
                     onClick={() => remove.mutate(img.id, { onError: (e) => toast.error(errorText(e, "O'chirilmadi")) })}
-                    className="absolute top-1.5 right-1.5 inline-flex size-7 items-center justify-center rounded-full bg-slate-950/70 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
+                    className="absolute top-1.5 right-1.5 inline-flex size-7 items-center justify-center rounded-full bg-stone-950/70 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
                   >
                     <XIcon className="size-4" />
                   </button>
@@ -422,7 +422,7 @@ function ServicesContent() {
                 <button type="button" onClick={() => setViewingId(provider.id)} className="relative text-left" aria-label={`${provider.name}: batafsil`}>
                   <Cover provider={provider} className="h-32" />
                   <span className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                    <span className="inline-flex h-6 items-center rounded-full bg-white/85 px-2.5 text-xs font-bold text-slate-800">{CATEGORY_LABELS[provider.category]}</span>
+                    <span className="inline-flex h-6 items-center rounded-full bg-white/85 px-2.5 text-xs font-bold text-stone-800">{CATEGORY_LABELS[provider.category]}</span>
                     <PublicationBadge status={provider.publication_status} />
                   </span>
                 </button>

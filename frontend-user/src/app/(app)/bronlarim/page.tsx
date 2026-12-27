@@ -75,7 +75,7 @@ function ServiceBookings() {
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <h2 className="text-lg font-bold">Kortej va dekoratsiya</h2>
-        <Link href="/xizmatlar" className="text-sm font-semibold text-brand dark:text-cyan-300">
+        <Link href="/xizmatlar" className="text-sm font-semibold text-brand">
           Xizmat tanlash
         </Link>
       </div>

@@ -148,7 +148,7 @@ function StorageBar({ studioId }: { studioId: string }) {
     <div className="flex flex-col gap-2 rounded-2xl bg-muted/60 px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="flex items-center gap-1.5 font-semibold">
-          <HardDriveIcon className="size-4 text-cyan-600 dark:text-cyan-300" aria-hidden />
+          <HardDriveIcon className="size-4 text-brand" aria-hidden />
           Portfolio joyi {data.storage === "DRIVE" ? "(Google Drive)" : ""}
         </span>
         <span className="tabular-nums text-muted-foreground">
@@ -193,7 +193,7 @@ function ReelsGrid({
           <button
             type="button"
             onClick={onUpload}
-            className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-cyan-500/40 bg-cyan-500/5 text-sm font-semibold text-cyan-700 transition hover:bg-cyan-500/10 dark:text-cyan-300"
+            className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-brand/40 bg-brand/5 text-sm font-semibold text-brand transition hover:bg-brand/10"
           >
             <UploadIcon className="size-7" aria-hidden />
             Reels qo&apos;shish
@@ -215,12 +215,12 @@ function ReelsGrid({
             <button
               type="button"
               onClick={() => onOpen(item)}
-              className="group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl bg-slate-900 text-left"
+              className="group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl bg-stone-900 text-left"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side */}
               <img src={item.image} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
-              <span className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/30" aria-hidden />
-              <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-slate-950/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
+              <span className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-transparent to-stone-950/30" aria-hidden />
+              <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-stone-950/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
                 <PlayIcon className="size-3 fill-current" aria-hidden /> {clock(item.duration)}
               </span>
               {locked && (
@@ -302,7 +302,7 @@ function PhotosGrid({
                   {/* eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side */}
                   <img src={img.image} alt="" className="size-full object-cover transition group-hover:scale-105" />
                   {verified && (
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 to-transparent px-2 pt-6 pb-1.5">
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-950/75 to-transparent px-2 pt-6 pb-1.5">
                       <Stats item={img} light />
                     </span>
                   )}
@@ -398,7 +398,7 @@ function ReelUploadForm({ studioId, onDone }: { studioId: string; onDone: () => 
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="relative flex aspect-[9/16] w-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted text-muted-foreground hover:border-cyan-500"
+          className="relative flex aspect-[9/16] w-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted text-muted-foreground hover:border-brand"
           aria-label="Video tanlash"
         >
           {preview && !problem ? (

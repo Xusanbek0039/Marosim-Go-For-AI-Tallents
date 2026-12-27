@@ -122,7 +122,7 @@ function ResultCard({ row, date, onPick }: { row: SearchResult; date: string; on
           // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
           <img src={cover} alt="" className="size-full object-cover" />
         ) : (
-          <span className="flex size-full items-center justify-center bg-gradient-to-br from-blue-600/20 to-cyan-500/20 text-cyan-600">
+          <span className="flex size-full items-center justify-center bg-gradient-to-br from-grad-1/20 to-grad-2/20 text-brand">
             <BuildingIcon className="size-10" aria-hidden />
           </span>
         )}
@@ -198,13 +198,13 @@ function ResultCard({ row, date, onPick }: { row: SearchResult; date: string; on
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1 text-sm">
           {venue.phone_number ? (
-            <a href={`tel:${venue.phone_number}`} className="flex items-center gap-1.5 font-semibold text-brand dark:text-cyan-300">
+            <a href={`tel:${venue.phone_number}`} className="flex items-center gap-1.5 font-semibold text-brand">
               <PhoneIcon className="size-4" aria-hidden /> {formatPhone(venue.phone_number)}
             </a>
           ) : (
             <span />
           )}
-          <Link href={`/toyxonalar/${venue.id}?date=${date}`} className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+          <Link href={`/toyxonalar/${venue.id}?date=${date}`} className="flex items-center gap-1 font-semibold text-brand">
             Batafsil va kalendar <ChevronRightIcon className="size-4" />
           </Link>
         </div>

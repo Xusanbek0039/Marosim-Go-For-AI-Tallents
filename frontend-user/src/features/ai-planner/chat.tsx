@@ -252,7 +252,7 @@ function AssistantBubble({ message, conversationId, onPlanSaved }: { message: Me
       </div>
 
       {hasProposal && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-cyan-400/30 bg-cyan-500/[0.06] p-3 text-sm">
+        <div className="flex flex-col gap-2 rounded-2xl border border-brand/30 bg-brand/[0.06] p-3 text-sm">
           {data.event_plan && (
             <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
               {data.event_plan.event_type && <span>{EVENT_TYPE_LABELS[data.event_plan.event_type]}</span>}

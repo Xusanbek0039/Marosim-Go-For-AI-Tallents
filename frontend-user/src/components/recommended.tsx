@@ -13,7 +13,7 @@ function Strip({ title, href, children }: { title: string; href: string; childre
     <section className="flex flex-col gap-2" aria-label={title}>
       <div className="flex items-center justify-between px-1">
         <h2 className="text-base font-bold">{title}</h2>
-        <Link href={href} className="flex items-center gap-0.5 text-sm font-semibold text-brand dark:text-cyan-300">
+        <Link href={href} className="flex items-center gap-0.5 text-sm font-semibold text-brand">
           Barchasi <ChevronRightIcon className="size-4" />
         </Link>
       </div>

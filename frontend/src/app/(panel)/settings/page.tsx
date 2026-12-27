@@ -114,7 +114,7 @@ export default function SettingsPage() {
                       <motion.span
                         layoutId="theme-active"
                         transition={spring.sidebar}
-                        className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-600"
+                        className="absolute inset-0 rounded-2xl bg-gradient-to-br from-grad-1 to-grad-2"
                         aria-hidden
                       />
                     )}
@@ -139,7 +139,7 @@ export default function SettingsPage() {
             </label>
           </section>
 
-          <section className="flex flex-col gap-2 rounded-2xl border border-cyan-500/25 bg-cyan-500/[0.06] p-4 text-sm">
+          <section className="flex flex-col gap-2 rounded-2xl border border-brand/25 bg-brand/[0.06] p-4 text-sm">
             <h2 className="font-bold">Xavfsizlik</h2>
             <p className="text-muted-foreground">
               Sessiya tokenlari brauzer skriptlari o&apos;qiy olmaydigan httpOnly cookie&apos;larda saqlanadi. Har bir

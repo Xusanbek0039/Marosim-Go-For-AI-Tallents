@@ -209,7 +209,7 @@ function ItemForm({ plan, item, onDone }: { plan: Plan; item: BudgetItem | null;
                 const on = v.package_includes.includes(c);
                 return (
                   <label key={c} className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold">
-                    <input type="checkbox" className="accent-blue-600" checked={on} onChange={() => set("package_includes", on ? v.package_includes.filter((p) => p !== c) : [...v.package_includes, c])} />
+                    <input type="checkbox" className="accent-brand" checked={on} onChange={() => set("package_includes", on ? v.package_includes.filter((p) => p !== c) : [...v.package_includes, c])} />
                     {CATEGORY_LABELS[c]}
                   </label>
                 );
@@ -220,7 +220,7 @@ function ItemForm({ plan, item, onDone }: { plan: Plan; item: BudgetItem | null;
       ) : (
         <>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-blue-600" checked={v.per_guest} onChange={(e) => set("per_guest", e.target.checked)} />
+            <input type="checkbox" className="size-4 accent-brand" checked={v.per_guest} onChange={(e) => set("per_guest", e.target.checked)} />
             Kishi boshiga (mehmonlar soniga ko&apos;paytiriladi{plan.guest_count ? `: ${plan.guest_count}` : " — mehmonlar sonini kiriting"})
           </label>
           {!v.per_guest && (
@@ -246,7 +246,7 @@ function ItemForm({ plan, item, onDone }: { plan: Plan; item: BudgetItem | null;
             </Field>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-blue-600" checked={v.is_included_in_package} onChange={(e) => set("is_included_in_package", e.target.checked)} />
+            <input type="checkbox" className="size-4 accent-brand" checked={v.is_included_in_package} onChange={(e) => set("is_included_in_package", e.target.checked)} />
             To&apos;yxona paketiga kiritilgan (0 so&apos;m deb hisoblanadi)
           </label>
         </>

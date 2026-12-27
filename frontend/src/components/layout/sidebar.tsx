@@ -200,7 +200,7 @@ function ProfileChip({ collapsed }: { collapsed: boolean }) {
         collapsed && "justify-center p-2",
       )}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-500 text-sm font-bold text-white">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-700 to-emerald-500 text-sm font-bold text-white">
         {(me.first_name[0] ?? "") + (me.last_name[0] ?? "")}
       </span>
       {!collapsed && (

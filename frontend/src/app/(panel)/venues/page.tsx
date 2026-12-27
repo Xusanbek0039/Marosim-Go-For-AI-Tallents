@@ -94,7 +94,7 @@ function Cover({ venue, className }: { venue: AdminVenue; className?: string }) 
           <Building2Icon className="size-9" aria-hidden />
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 to-transparent" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-t from-stone-950/45 to-transparent" aria-hidden />
     </div>
   );
 }
@@ -157,7 +157,7 @@ function Gallery({ venue, editable }: { venue: AdminVenue; editable: boolean }) 
                     type="button"
                     aria-label="Rasmni o'chirish"
                     onClick={() => remove.mutate(img.id, { onError: (e) => toast.error(errorText(e, "O'chirilmadi")) })}
-                    className="absolute top-1.5 right-1.5 inline-flex size-7 items-center justify-center rounded-full bg-slate-950/70 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
+                    className="absolute top-1.5 right-1.5 inline-flex size-7 items-center justify-center rounded-full bg-stone-950/70 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
                   >
                     <XIcon className="size-4" />
                   </button>

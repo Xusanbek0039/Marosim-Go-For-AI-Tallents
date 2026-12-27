@@ -99,14 +99,14 @@ export function OverviewTab({
 
   const t = data.totals;
   const stats: Stat[] = [
-    { label: "Jami so'rovlar", value: t.total, hint: `oxirgi daqiqada ${formatNumber(t.rpm_last_minute)} ta`, icon: ActivityIcon, tint: "bg-gradient-to-br from-blue-600 to-blue-400" },
-    { label: "Muvaffaqiyatli", value: t.success, hint: t.success_rate === null ? "hali so'rov yo'q" : `${t.success_rate}% (2xx/3xx)`, icon: CheckCircle2Icon, tint: "bg-gradient-to-br from-emerald-600 to-teal-400" },
-    { label: "Mijoz xatolari", value: t.client_errors, hint: `${pct(t.client_errors, t.total)} · 4xx, shundan ${formatNumber(t.throttled)} ta 429`, icon: AlertTriangleIcon, tint: "bg-gradient-to-br from-amber-500 to-orange-400" },
-    { label: "Server xatolari", value: t.server_errors, hint: `${pct(t.server_errors, t.total)} · 5xx`, icon: AlertOctagonIcon, tint: "bg-gradient-to-br from-red-600 to-rose-400" },
-    { label: "O'rtacha javob vaqti", value: t.avg_ms, suffix: "ms", format: fmtMs, hint: "server ichidagi to'liq ishlov", icon: TimerIcon, tint: "bg-gradient-to-br from-cyan-600 to-cyan-400" },
-    { label: "P95 kechikish", value: t.p95_ms, suffix: "ms", format: fmtMs, hint: "so'rovlarning 95% shundan tezroq", icon: GaugeIcon, tint: "bg-gradient-to-br from-sky-600 to-indigo-500" },
-    { label: "Daqiqasiga so'rov", value: t.rpm, format: fmtRate, hint: "tanlangan oraliq bo'yicha o'rtacha", icon: ZapIcon, tint: "bg-gradient-to-br from-indigo-600 to-blue-500" },
-    { label: "Faol endpointlar", value: t.active_endpoints, hint: `${formatNumber(t.documented_endpoints)} ta hujjatlashtirilgan`, icon: LayersIcon, tint: "bg-gradient-to-br from-teal-600 to-cyan-500" },
+    { label: "Jami so'rovlar", value: t.total, hint: `oxirgi daqiqada ${formatNumber(t.rpm_last_minute)} ta`, icon: ActivityIcon, tint: "bg-gradient-to-br from-grad-1 to-grad-2" },
+    { label: "Muvaffaqiyatli", value: t.success, hint: t.success_rate === null ? "hali so'rov yo'q" : `${t.success_rate}% (2xx/3xx)`, icon: CheckCircle2Icon, tint: "bg-gradient-to-br from-emerald-700 to-emerald-500" },
+    { label: "Mijoz xatolari", value: t.client_errors, hint: `${pct(t.client_errors, t.total)} · 4xx, shundan ${formatNumber(t.throttled)} ta 429`, icon: AlertTriangleIcon, tint: "bg-gradient-to-br from-amber-700 to-amber-600" },
+    { label: "Server xatolari", value: t.server_errors, hint: `${pct(t.server_errors, t.total)} · 5xx`, icon: AlertOctagonIcon, tint: "bg-gradient-to-br from-red-700 to-red-500" },
+    { label: "O'rtacha javob vaqti", value: t.avg_ms, suffix: "ms", format: fmtMs, hint: "server ichidagi to'liq ishlov", icon: TimerIcon, tint: "bg-gradient-to-br from-grad-1 to-grad-2" },
+    { label: "P95 kechikish", value: t.p95_ms, suffix: "ms", format: fmtMs, hint: "so'rovlarning 95% shundan tezroq", icon: GaugeIcon, tint: "bg-gradient-to-br from-grad-1 to-grad-2" },
+    { label: "Daqiqasiga so'rov", value: t.rpm, format: fmtRate, hint: "tanlangan oraliq bo'yicha o'rtacha", icon: ZapIcon, tint: "bg-gradient-to-br from-grad-1 to-grad-2" },
+    { label: "Faol endpointlar", value: t.active_endpoints, hint: `${formatNumber(t.documented_endpoints)} ta hujjatlashtirilgan`, icon: LayersIcon, tint: "bg-gradient-to-br from-grad-1 to-grad-2" },
   ];
   const maxStatus = Math.max(1, ...data.status_codes.map((s) => s.count));
   const s = data.security;
@@ -128,14 +128,14 @@ export function OverviewTab({
         <GlassCard className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold">Trafik</h2>
-            <ChartLegend items={[{ label: "Jami", color: "#2563eb" }, { label: "4xx", color: "#f59e0b" }, { label: "5xx", color: "#ef4444" }]} />
+            <ChartLegend items={[{ label: "Jami", color: "#2b84b8" }, { label: "4xx", color: "#d98a1c" }, { label: "5xx", color: "#d0342c" }]} />
           </div>
           <TrafficChart key={data.window} series={data.series} bucket={data.bucket} />
         </GlassCard>
         <GlassCard className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold">O&apos;rtacha kechikish</h2>
-            <ChartLegend items={[{ label: "avg ms", color: "#06b6d4" }]} />
+            <ChartLegend items={[{ label: "avg ms", color: "#c8691c" }]} />
           </div>
           <LatencyChart key={data.window} series={data.series} bucket={data.bucket} />
         </GlassCard>
@@ -202,7 +202,7 @@ export function OverviewTab({
                   <motion.div
                     className={cn(
                       "h-full rounded-full",
-                      row.status_code >= 500 ? "bg-red-500" : row.status_code >= 400 ? "bg-amber-500" : "bg-gradient-to-r from-blue-600 to-cyan-400",
+                      row.status_code >= 500 ? "bg-red-500" : row.status_code >= 400 ? "bg-amber-500" : "bg-gradient-to-r from-grad-1 to-grad-2",
                     )}
                     initial={{ width: 0 }}
                     animate={{ width: `${Math.max(3, (row.count / maxStatus) * 100)}%` }}
@@ -215,7 +215,7 @@ export function OverviewTab({
 
           <GlassCard className="flex flex-col gap-3">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <ShieldAlertIcon className="size-5 text-cyan-600 dark:text-cyan-300" aria-hidden /> Autentifikatsiya xavfsizligi
+              <ShieldAlertIcon className="size-5 text-brand" aria-hidden /> Autentifikatsiya xavfsizligi
             </h2>
             <div className="grid grid-cols-2 gap-3">
               {[

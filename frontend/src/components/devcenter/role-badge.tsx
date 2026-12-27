@@ -18,12 +18,12 @@ const ROLE_SHORT: Record<ApiRole, string> = { PUBLIC: "PUB", USER: "USER", STUDI
 
 const ROLE_STYLES: Record<ApiRole, string> = {
   PUBLIC: "border-emerald-400/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  USER: "border-sky-400/40 bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  STUDIO: "border-cyan-400/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
+  USER: "border-stone-400/40 bg-stone-500/10 text-stone-700 dark:text-stone-300",
+  STUDIO: "border-info/40 bg-info/10 text-info",
   VENUE_OWNER: "border-amber-400/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  SERVICE_PROVIDER: "border-fuchsia-400/40 bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300",
-  ADMIN: "border-blue-400/40 bg-blue-500/10 text-blue-700 dark:text-blue-300",
-  SUPER_ADMIN: "border-violet-400/40 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  SERVICE_PROVIDER: "border-booked/40 bg-booked/10 text-booked dark:text-rose-300",
+  ADMIN: "border-amber-700/40 bg-amber-700/10 text-amber-800 dark:text-amber-300",
+  SUPER_ADMIN: "border-brand/40 bg-brand/10 text-brand",
 };
 
 export function RoleBadge({ role, compact, className }: { role: ApiRole; compact?: boolean; className?: string }) {

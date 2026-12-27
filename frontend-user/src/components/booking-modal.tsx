@@ -100,7 +100,7 @@ function BookingForm({ target, onDone, defaults }: { target: BookingTarget; onDo
   };
 
   const summary = (
-    <div className="flex flex-col gap-2 rounded-2xl border border-cyan-400/30 bg-cyan-500/[0.07] p-4 text-sm">
+    <div className="flex flex-col gap-2 rounded-2xl border border-brand/30 bg-brand/[0.07] p-4 text-sm">
       <p className="text-base font-bold">
         {target.venueName} · {target.hallName}
       </p>

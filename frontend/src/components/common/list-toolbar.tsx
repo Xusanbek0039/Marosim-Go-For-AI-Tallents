@@ -43,7 +43,7 @@ export function ListToolbar({ search, onSearch, placeholder, filters = [], value
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder}
-          className="h-11 w-full rounded-xl border border-input bg-white/60 pr-10 pl-10 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 dark:bg-slate-950/40 dark:focus-visible:border-cyan-400/70"
+          className="h-11 w-full rounded-xl border border-input bg-white/60 pr-10 pl-10 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 dark:bg-stone-950/40 dark:focus-visible:border-brand/70"
         />
         {draft && (
           <button

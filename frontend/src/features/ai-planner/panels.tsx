@@ -41,22 +41,22 @@ import {
 } from "./api";
 
 const nativeSelect =
-  "h-10 rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-slate-950/40";
+  "h-10 rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-stone-950/40";
 const onError = (e: unknown) => toast.error(e instanceof ApiError ? e.message : "Amal bajarilmadi");
 
 const STATUS_TONE: Record<string, string> = {
   SUCCESS: "bg-emerald-500/14 text-emerald-700 dark:text-emerald-300",
   FALLBACK: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
   ERROR: "bg-red-500/14 text-red-700 dark:text-red-300",
-  BLOCKED: "bg-slate-500/14 text-slate-700 dark:text-slate-300",
+  BLOCKED: "bg-stone-500/14 text-stone-700 dark:text-stone-300",
   OPEN: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
-  IN_REVIEW: "bg-blue-500/14 text-blue-700 dark:text-blue-300",
+  IN_REVIEW: "bg-info/14 text-info",
   RESOLVED: "bg-emerald-500/14 text-emerald-700 dark:text-emerald-300",
-  REJECTED: "bg-slate-500/14 text-slate-700 dark:text-slate-300",
-  DRAFT: "bg-slate-500/14 text-slate-700 dark:text-slate-300",
-  TESTED: "bg-blue-500/14 text-blue-700 dark:text-blue-300",
+  REJECTED: "bg-stone-500/14 text-stone-700 dark:text-stone-300",
+  DRAFT: "bg-stone-500/14 text-stone-700 dark:text-stone-300",
+  TESTED: "bg-info/14 text-info",
   ACTIVE: "bg-emerald-500/14 text-emerald-700 dark:text-emerald-300",
-  ARCHIVED: "bg-slate-500/10 text-slate-600 dark:text-slate-400",
+  ARCHIVED: "bg-stone-500/10 text-stone-600 dark:text-stone-400",
 };
 
 function Pill({ value, label }: { value: string; label?: string }) {
@@ -341,7 +341,7 @@ function ConversationDrawer({ id, onClose }: { id: string | null; onClose: () =>
         <div className="flex flex-col gap-2">
           <p className="text-xs text-muted-foreground">{data.user?.label} {data.user?.phone_masked && `· ${data.user.phone_masked}`}</p>
           {data.messages.map((m) => (
-            <div key={m.id} className={cn("rounded-2xl p-3 text-sm whitespace-pre-line", m.role === "user" ? "ml-6 bg-blue-500/10" : "mr-6 bg-muted/70")}>
+            <div key={m.id} className={cn("rounded-2xl p-3 text-sm whitespace-pre-line", m.role === "user" ? "ml-6 bg-brand/10" : "mr-6 bg-muted/70")}>
               <span className="mb-1 flex flex-wrap gap-2 text-[11px] text-muted-foreground">
                 {m.role} · {formatDateTime(m.created_at)} {m.status !== "OK" && <Pill value={m.status === "FAILED" ? "ERROR" : m.status} label={`${m.status} ${m.error_code}`} />}
                 {m.feedback && <span>baho: {m.feedback}</span>}

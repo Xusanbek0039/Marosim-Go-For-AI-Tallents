@@ -25,7 +25,7 @@ const TONES = {
     icon: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
     button: "bg-amber-700 text-white hover:bg-amber-800",
   },
-  default: { icon: "bg-blue-500/12 text-blue-600 dark:text-blue-300", button: "" },
+  default: { icon: "bg-info/12 text-info", button: "" },
 };
 
 export function ConfirmDialog({
@@ -46,7 +46,7 @@ export function ConfirmDialog({
           <AlertPrimitive.Portal forceMount>
             <AlertPrimitive.Overlay asChild forceMount>
               <motion.div
-                className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-sm"
+                className="fixed inset-0 z-50 bg-stone-950/45 backdrop-blur-sm"
                 variants={overlayVariants}
                 initial="initial"
                 animate="animate"

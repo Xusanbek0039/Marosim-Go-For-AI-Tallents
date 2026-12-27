@@ -141,7 +141,7 @@ function JobRow({ job, onCancel }: { job: Job; onCancel: () => void }) {
         </div>
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={job.file.name}>
           <motion.div
-            className={cn("h-full rounded-full", job.state === "error" ? "bg-danger" : job.state === "cancelled" ? "bg-slate-400" : "brand-gradient")}
+            className={cn("h-full rounded-full", job.state === "error" ? "bg-danger" : job.state === "cancelled" ? "bg-stone-400" : "brand-gradient")}
             animate={{ width: `${job.state === "done" ? 100 : pct}%` }}
             transition={{ ease: "easeOut", duration: 0.3 }}
           />
@@ -300,12 +300,12 @@ export function MediaCard({ ceremony }: { ceremony: Ceremony }) {
           }}
           className={cn(
             "flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed px-6 py-8 text-center transition",
-            dragging ? "border-accent bg-cyan-500/10" : "border-glass-border bg-muted/30",
+            dragging ? "border-accent bg-brand/10" : "border-glass-border bg-muted/30",
           )}
         >
           <motion.span
             animate={dragging ? { y: -4, scale: 1.08 } : { y: 0, scale: 1 }}
-            className="flex size-14 items-center justify-center rounded-3xl brand-gradient text-white shadow-[0_12px_30px_-14px_rgb(37_99_235/0.9)]"
+            className="flex size-14 items-center justify-center rounded-3xl brand-gradient text-white shadow-[0_12px_30px_-14px_rgb(100_0_35/0.9)]"
           >
             <CloudUploadIcon className="size-7" aria-hidden />
           </motion.span>

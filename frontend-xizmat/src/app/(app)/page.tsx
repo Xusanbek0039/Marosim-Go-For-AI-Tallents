@@ -59,7 +59,7 @@ function ProviderCard({ provider, index }: { provider: Provider; index: number }
     <motion.li initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: index * 0.04 } }}>
       <Link
         href={`/providers/${provider.id}`}
-        className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-cyan-400/40"
+        className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-brand/40"
       >
         <div className={cn("relative h-32 w-full overflow-hidden bg-gradient-to-br", cat.gradient)}>
           {provider.cover_image ? (
@@ -94,7 +94,7 @@ function ProviderCard({ provider, index }: { provider: Provider; index: number }
           </dl>
           <div className="mt-auto flex items-center justify-between text-sm">
             <span className="text-muted-foreground">{provider.membership_role ? MEMBER_ROLES[provider.membership_role].label : ""}</span>
-            <span className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+            <span className="flex items-center gap-1 font-semibold text-brand">
               Boshqarish <ChevronRightIcon className="size-4 transition group-hover:translate-x-0.5" />
             </span>
           </div>

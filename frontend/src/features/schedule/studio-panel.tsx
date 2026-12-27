@@ -138,7 +138,7 @@ export function StudioPortfolio({ studio, editable }: { studio: Studio; editable
                     aria-label="Rasmni o'chirish"
                     onClick={() => remove.mutate(img.id, { onError: (e) => toast.error(errorText(e, "O'chirilmadi")) })}
                     className={cn(
-                      "absolute top-1.5 right-1.5 inline-flex size-7 items-center justify-center rounded-full bg-slate-950/70 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100",
+                      "absolute top-1.5 right-1.5 inline-flex size-7 items-center justify-center rounded-full bg-stone-950/70 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100",
                     )}
                   >
                     <XIcon className="size-4" />

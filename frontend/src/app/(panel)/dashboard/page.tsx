@@ -77,28 +77,28 @@ function DashboardContent() {
       value: t.users,
       hint: `oxirgi 30 kunda +${formatNumber(t.new_users_30d)}`,
       icon: UsersIcon,
-      tint: "bg-gradient-to-br from-blue-600 to-blue-400",
+      tint: "bg-gradient-to-br from-grad-1 to-grad-2",
     },
     {
       label: "Adminlar",
       value: t.admins,
       hint: "panelga kirish huquqi bor",
       icon: ShieldCheckIcon,
-      tint: "bg-gradient-to-br from-indigo-600 to-blue-500",
+      tint: "bg-gradient-to-br from-grad-1 to-grad-2",
     },
     {
       label: "Studiyalar",
       value: t.studios,
       hint: `${formatNumber(t.active_studios)} tasi faol`,
       icon: VideoIcon,
-      tint: "bg-gradient-to-br from-cyan-600 to-cyan-400",
+      tint: "bg-gradient-to-br from-grad-1 to-grad-2",
     },
     {
       label: "Faol foydalanuvchilar",
       value: t.active_users,
       hint: t.users ? `umumiydan ${Math.round((t.active_users / t.users) * 100)}%` : "hali foydalanuvchi yo'q",
       icon: ActivityIcon,
-      tint: "bg-gradient-to-br from-teal-600 to-cyan-500",
+      tint: "bg-gradient-to-br from-grad-1 to-grad-2",
     },
   ];
   const maxRole = Math.max(1, ...data.role_distribution.map((r) => r.count));
@@ -126,7 +126,7 @@ function DashboardContent() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">Oxirgi qo&apos;shilgan profillar</h2>
             {can("users.view") && (
-              <Link href="/users" className="text-sm font-semibold text-brand hover:underline dark:text-cyan-300">
+              <Link href="/users" className="text-sm font-semibold text-brand hover:underline">
                 Barchasi →
               </Link>
             )}
@@ -174,7 +174,7 @@ function DashboardContent() {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400"
+                  className="h-full rounded-full bg-gradient-to-r from-grad-1 to-grad-2"
                   initial={{ width: 0 }}
                   animate={{ width: `${Math.max(3, (r.count / maxRole) * 100)}%` }}
                   transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}

@@ -8,10 +8,10 @@ import type { Paginated } from "@/lib/api/types";
 export type BackupStatus = "NO_VIDEO" | "TRIAL" | "PREMIUM" | "BACKUP";
 
 export const STATUS: Record<BackupStatus, { label: string; className: string }> = {
-  TRIAL: { label: "Bepul muddatda", className: "bg-sky-500/15 text-sky-700 dark:text-sky-300" },
+  TRIAL: { label: "Bepul muddatda", className: "bg-info/15 text-info" },
   PREMIUM: { label: "Premium", className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
   BACKUP: { label: "Backupda", className: "bg-red-500/15 text-red-700 dark:text-red-300" },
-  NO_VIDEO: { label: "Video yo'q", className: "bg-slate-500/15 text-slate-600 dark:text-slate-300" },
+  NO_VIDEO: { label: "Video yo'q", className: "bg-stone-500/15 text-stone-600 dark:text-stone-300" },
 };
 
 export const REASON: Record<string, string> = {

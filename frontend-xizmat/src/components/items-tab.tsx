@@ -198,7 +198,7 @@ export function PackagesTab({ provider }: { provider: Provider }) {
                 animate={{ opacity: 1, y: 0 }}
                 className={cn("flex gap-3 rounded-2xl border border-glass-border bg-muted/40 p-4", !p.is_active && "opacity-60")}
               >
-                <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-fuchsia-500 to-cyan-500 text-white">
+                <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-grad-2 to-amber-600 text-white">
                   {p.image ? (
                     // eslint-disable-next-line @next/next/no-img-element -- proxied media
                     <img src={p.image} alt="" className="size-full object-cover" />
@@ -394,7 +394,7 @@ export function CarsTab({ provider }: { provider: Provider }) {
                 animate={{ opacity: 1, y: 0 }}
                 className={cn("flex gap-3 rounded-2xl border border-glass-border bg-muted/40 p-4", !c.is_active && "opacity-60")}
               >
-                <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800 to-blue-600 text-white">
+                <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-stone-800 to-grad-2 text-white">
                   {c.image ? (
                     // eslint-disable-next-line @next/next/no-img-element -- proxied media
                     <img src={c.image} alt="" className="size-full object-cover" />

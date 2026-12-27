@@ -39,7 +39,7 @@ export const VENUE_TYPE_LABELS: Record<VenueType, string> = {
 };
 
 export const PUBLICATION: Record<PublicationStatus, { label: string; className: string }> = {
-  PRIVATE: { label: "Yopiq", className: "bg-slate-500/14 text-slate-700 dark:text-slate-300" },
+  PRIVATE: { label: "Yopiq", className: "bg-stone-500/14 text-stone-700 dark:text-stone-300" },
   PENDING_APPROVAL: { label: "Tasdiq kutmoqda", className: "bg-amber-500/16 text-amber-700 dark:text-amber-300" },
   APPROVED: { label: "Ommaga ochiq", className: "bg-emerald-500/16 text-emerald-700 dark:text-emerald-300" },
   REJECTED: { label: "Rad etilgan", className: "bg-red-500/14 text-red-700 dark:text-red-300" },

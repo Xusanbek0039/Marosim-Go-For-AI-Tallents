@@ -126,7 +126,7 @@ export function VenueSchedule({ venueId, canManage }: { venueId: string; canMana
             const tone = past
               ? "text-muted-foreground/50"
               : sessionsTotal && taken >= sessionsTotal
-                ? "bg-slate-500/20 text-muted-foreground"
+                ? "bg-stone-500/20 text-muted-foreground"
                 : taken
                   ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                   : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300";
@@ -137,7 +137,7 @@ export function VenueSchedule({ venueId, canManage }: { venueId: string; canMana
       <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
         <span className="flex items-center gap-1"><i className="size-2.5 rounded bg-emerald-500/40" /> Bo&apos;sh</span>
         <span className="flex items-center gap-1"><i className="size-2.5 rounded bg-amber-500/40" /> Qisman band</span>
-        <span className="flex items-center gap-1"><i className="size-2.5 rounded bg-slate-500/40" /> To&apos;liq band</span>
+        <span className="flex items-center gap-1"><i className="size-2.5 rounded bg-stone-500/40" /> To&apos;liq band</span>
       </div>
 
       {day && data && (

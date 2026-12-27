@@ -34,7 +34,7 @@ export function StatsLine({ stats, className, light }: { stats?: Stats; classNam
         <span className={light ? "text-white/75" : "text-muted-foreground"}>({stats.rating_count})</span>
       </span>
       <span className="inline-flex items-center gap-1">
-        <HeartIcon className="size-3.5 fill-rose-500 text-rose-500" aria-hidden />
+        <HeartIcon className="size-3.5 fill-red-500 text-red-500" aria-hidden />
         {stats.like_count}
       </span>
     </span>

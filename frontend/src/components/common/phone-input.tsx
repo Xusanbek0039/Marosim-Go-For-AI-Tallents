@@ -22,7 +22,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Props>(function PhoneInpu
   return (
     <div
       className={cn(
-        "flex h-11 w-full items-center overflow-hidden rounded-xl border border-input bg-white/60 transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/20 has-[input[aria-invalid=true]]:border-destructive dark:bg-slate-950/40 dark:focus-within:border-cyan-400/70",
+        "flex h-11 w-full items-center overflow-hidden rounded-xl border border-input bg-white/60 transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/20 has-[input[aria-invalid=true]]:border-destructive dark:bg-stone-950/40 dark:focus-within:border-brand/70",
         className,
       )}
     >

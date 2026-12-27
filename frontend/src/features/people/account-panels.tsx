@@ -120,7 +120,7 @@ function FolderRow({ userId, folder, canEdit }: { userId: string; folder: Folder
   const Icon = folder.access_role === "OWNER" ? FolderHeartIcon : FolderOpenIcon;
   return (
     <div className="flex items-center gap-3 rounded-xl bg-muted/40 px-3 py-2.5 text-sm">
-      <Icon className="size-5 shrink-0 text-cyan-600 dark:text-cyan-300" aria-hidden />
+      <Icon className="size-5 shrink-0 text-brand" aria-hidden />
       {editing ? (
         <form
           className="flex flex-1 items-center gap-1.5"

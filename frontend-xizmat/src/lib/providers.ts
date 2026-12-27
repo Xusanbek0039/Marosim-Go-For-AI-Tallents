@@ -40,19 +40,19 @@ export const CATEGORY: Record<ServiceCategory, { label: string; short: string; h
     label: "Kortej",
     short: "Kortej",
     hint: "To'y korteji: mashinalar soatbay, haydovchi va bezak bilan",
-    gradient: "from-slate-800 to-blue-600",
+    gradient: "from-stone-800 to-grad-2",
   },
   HOME_DECOR: {
     label: "Kelin-kuyov uyi dekoratsiyasi",
     short: "Uy dekoratsiyasi",
     hint: "Kelin-kuyov xonasi va uyini bezash paketlari",
-    gradient: "from-rose-500 to-amber-400",
+    gradient: "from-grad-1 to-amber-600",
   },
   BIRTHDAY_DECOR: {
     label: "Tug'ilgan kun dekoratsiyasi",
     short: "Tug'ilgan kun",
     hint: "Sharlar, fotozona, stol bezagi va tabrik dekoratsiyalari",
-    gradient: "from-fuchsia-500 to-cyan-400",
+    gradient: "from-grad-2 to-amber-600",
   },
 };
 

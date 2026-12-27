@@ -40,7 +40,7 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const nativeSelect =
-  "h-11 w-full rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-slate-950/40";
+  "h-11 w-full rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-stone-950/40";
 const MONTHS = ["Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"];
 const monthLabel = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
 const num = (v: number | string) => Number(v) || 0;
@@ -56,20 +56,20 @@ const AUDIENCE = { USER: "Foydalanuvchi Premium", STUDIO: "Studiyalar (150 000/o
 function StatCards({ r }: { r: FinanceReport }) {
   const profit = num(r.profit);
   const cards = [
-    { label: "Kirim", value: formatMoney(r.income.total), icon: ArrowDownRightIcon, tone: "from-emerald-500 to-teal-500" },
-    { label: "Chiqim", value: formatMoney(r.expenses.total), icon: ArrowUpRightIcon, tone: "from-rose-500 to-orange-500" },
+    { label: "Kirim", value: formatMoney(r.income.total), icon: ArrowDownRightIcon, tone: "from-emerald-700 to-emerald-500" },
+    { label: "Chiqim", value: formatMoney(r.expenses.total), icon: ArrowUpRightIcon, tone: "from-red-700 to-red-500" },
     {
       label: profit >= 0 ? "Sof foyda" : "Zarar",
       value: formatMoney(profit),
       icon: WalletIcon,
-      tone: profit >= 0 ? "from-blue-600 to-cyan-500" : "from-red-600 to-rose-500",
+      tone: profit >= 0 ? "from-grad-1 to-grad-2" : "from-red-700 to-red-500",
     },
     {
       label: "Bizneslardan oylik to'lov",
       value: formatMoney(r.receivables.monthly_recurring),
       hint: `${r.receivables.paying_venues} to'yxona · ${r.receivables.paying_studios} studiya · ${r.receivables.paying_providers ?? 0} xizmat to'lagan`,
       icon: BuildingIcon,
-      tone: "from-violet-500 to-fuchsia-500",
+      tone: "from-grad-2 to-amber-600",
     },
   ];
   return (
@@ -92,8 +92,8 @@ function StatCards({ r }: { r: FinanceReport }) {
 
 // ================================================================ trend chart
 const SERIES = [
-  { key: "income" as const, label: "Kirim", cls: "fill-[#257de0] dark:fill-[#338ced]", dot: "bg-[#257de0] dark:bg-[#338ced]" },
-  { key: "expense" as const, label: "Chiqim", cls: "fill-[#f47230] dark:fill-[#e76624]", dot: "bg-[#f47230] dark:bg-[#e76624]" },
+  { key: "income" as const, label: "Kirim", cls: "fill-[#9d1f47] dark:fill-[#cf4b74]", dot: "bg-[#9d1f47] dark:bg-[#cf4b74]" },
+  { key: "expense" as const, label: "Chiqim", cls: "fill-[#c8691c] dark:fill-[#d9792c]", dot: "bg-[#c8691c] dark:bg-[#d9792c]" },
 ];
 
 function TrendChart({ trend }: { trend: FinanceReport["trend"] }) {

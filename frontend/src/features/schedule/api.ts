@@ -18,9 +18,9 @@ export const WEEKDAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
 export const BOOKING_STATUS: Record<VenueBooking["status"], { label: string; className: string }> = {
   REQUESTED: { label: "So'rov", className: "bg-amber-500/16 text-amber-700 dark:text-amber-300" },
   CONFIRMED: { label: "Tasdiqlangan", className: "bg-emerald-500/16 text-emerald-700 dark:text-emerald-300" },
-  BLOCKED: { label: "Yopiq", className: "bg-slate-500/16 text-slate-700 dark:text-slate-300" },
+  BLOCKED: { label: "Yopiq", className: "bg-stone-500/16 text-stone-700 dark:text-stone-300" },
   REJECTED: { label: "Rad etilgan", className: "bg-red-500/14 text-red-700 dark:text-red-300" },
-  CANCELLED: { label: "Bekor qilingan", className: "bg-slate-500/14 text-slate-600 dark:text-slate-400" },
+  CANCELLED: { label: "Bekor qilingan", className: "bg-stone-500/14 text-stone-600 dark:text-stone-400" },
 };
 
 // ----------------------------------------------------------- venue schedule

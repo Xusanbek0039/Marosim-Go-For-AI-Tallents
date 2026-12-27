@@ -101,10 +101,10 @@ export function DevOverview() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Operatsiyalar" value={t.operations} hint={`OpenAPI ${data.openapi_version} · API ${data.api_version}`} icon={ListTreeIcon} tint="bg-gradient-to-br from-blue-600 to-cyan-500" />
-        <Stat label="Hujjatlashtirilgan" value={t.documented} hint={`${t.documentation_missing} ta — Documentation Missing`} icon={CheckCircle2Icon} tint="bg-gradient-to-br from-emerald-500 to-teal-500" />
-        <Stat label="Tekshirish kerak" value={t.review_required} hint="Ruxsat avtomatik aniqlanmagan endpointlar" icon={ShieldAlertIcon} tint="bg-gradient-to-br from-amber-500 to-orange-500" />
-        <Stat label="24 soatda chaqirilgan" value={t.called_24h} hint="Haqiqiy so'rovlar jurnali asosida" icon={RadioIcon} tint="bg-gradient-to-br from-violet-600 to-fuchsia-500" />
+        <Stat label="Operatsiyalar" value={t.operations} hint={`OpenAPI ${data.openapi_version} · API ${data.api_version}`} icon={ListTreeIcon} tint="bg-gradient-to-br from-grad-1 to-grad-2" />
+        <Stat label="Hujjatlashtirilgan" value={t.documented} hint={`${t.documentation_missing} ta — Documentation Missing`} icon={CheckCircle2Icon} tint="bg-gradient-to-br from-emerald-700 to-emerald-500" />
+        <Stat label="Tekshirish kerak" value={t.review_required} hint="Ruxsat avtomatik aniqlanmagan endpointlar" icon={ShieldAlertIcon} tint="bg-gradient-to-br from-amber-700 to-amber-600" />
+        <Stat label="24 soatda chaqirilgan" value={t.called_24h} hint="Haqiqiy so'rovlar jurnali asosida" icon={RadioIcon} tint="bg-gradient-to-br from-grad-2 to-amber-600" />
       </div>
 
       <GlassCard className="flex flex-col gap-4">
@@ -117,7 +117,7 @@ export function DevOverview() {
             <Link
               key={role}
               href={`/developer/${slugOf(role)}`}
-              className="group flex flex-col gap-2 rounded-2xl border border-glass-border bg-muted/40 p-4 transition hover:border-cyan-400/40 hover:bg-muted/70"
+              className="group flex flex-col gap-2 rounded-2xl border border-glass-border bg-muted/40 p-4 transition hover:border-brand/40 hover:bg-muted/70"
             >
               <RoleBadge role={role} className="self-start" />
               <span className="text-2xl font-extrabold tabular-nums">{count}</span>
@@ -142,24 +142,24 @@ export function DevOverview() {
           <h2 className="flex items-center gap-2 text-base font-bold"><ClockIcon className="size-4" /> Oxirgi o&apos;zgarish</h2>
           {data.last_change ? <ChangeSummary entry={data.last_change} /> : <p className="text-sm text-muted-foreground">Changelog bo&apos;sh</p>}
           <div className="mt-auto flex flex-wrap gap-3 text-xs font-semibold">
-            <Link href="/developer/changelog" className="text-brand hover:underline dark:text-cyan-300">Changelog →</Link>
-            <a href={data.docs_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline dark:text-cyan-300">
+            <Link href="/developer/changelog" className="text-brand hover:underline">Changelog →</Link>
+            <a href={data.docs_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
               <BookOpenIcon className="size-3.5" /> Swagger
             </a>
-            <a href={data.schema_url} target="_blank" rel="noreferrer" className="text-brand hover:underline dark:text-cyan-300">OpenAPI schema</a>
+            <a href={data.schema_url} target="_blank" rel="noreferrer" className="text-brand hover:underline">OpenAPI schema</a>
           </div>
         </GlassCard>
       </div>
 
       <GlassCard className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white"><SmartphoneIcon className="size-5" /></span>
+          <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-grad-1 to-grad-2 text-white"><SmartphoneIcon className="size-5" /></span>
           <div>
             <p className="font-bold">Mobil ilova dasturchilari uchun</p>
             <p className="text-xs text-muted-foreground">User va Studio mobil API — mavjud va rejalashtirilgan funksiyalar alohida.</p>
           </div>
         </div>
-        <Link href="/developer/mobile" className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-4 py-2 text-sm font-semibold text-white shadow-lg">Mobile API →</Link>
+        <Link href="/developer/mobile" className="rounded-xl bg-gradient-to-r from-grad-1 to-grad-2 px-4 py-2 text-sm font-semibold text-white shadow-lg">Mobile API →</Link>
       </GlassCard>
     </>
   );
@@ -175,7 +175,7 @@ function Breakdown({ values, labels }: { values: Partial<Record<string, number>>
           <li key={key} className="flex flex-col gap-1">
             <div className="flex justify-between text-xs"><span className="text-muted-foreground">{label}</span><b className="tabular-nums">{n}</b></div>
             <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-500" initial={{ width: 0 }} animate={{ width: `${(n / total) * 100}%` }} transition={{ duration: 0.6 }} />
+              <motion.div className="h-full rounded-full bg-gradient-to-r from-grad-1 to-grad-2" initial={{ width: 0 }} animate={{ width: `${(n / total) * 100}%` }} transition={{ duration: 0.6 }} />
             </div>
           </li>
         );
@@ -203,7 +203,7 @@ export function RoleEndpoints({ role }: { role?: ApiRole }) {
 // ---------------------------------------------------------------- mobile
 const FEATURE_STATUS: Record<MobileFeature["status"], { label: string; className: string }> = {
   AVAILABLE: { label: "Mavjud", className: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300" },
-  PLANNED: { label: "PLANNED", className: "bg-slate-500/12 text-slate-600 dark:text-slate-300" },
+  PLANNED: { label: "PLANNED", className: "bg-stone-500/12 text-stone-600 dark:text-stone-300" },
   INCOMPLETE: { label: "Endpoint yo'qolgan", className: "bg-red-500/12 text-red-700 dark:text-red-300" },
 };
 

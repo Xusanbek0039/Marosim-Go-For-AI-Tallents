@@ -42,7 +42,7 @@ export function AnimatedTabs<T extends string>({
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 shadow-[0_8px_22px_-12px_rgb(6_182_212/0.8)]"
+                className="absolute inset-0 rounded-xl bg-gradient-to-r from-grad-1 to-grad-2 shadow-[0_8px_22px_-12px_rgb(100_0_35/0.8)]"
                 transition={spring.sidebar}
                 aria-hidden
               />
@@ -68,10 +68,10 @@ export function AnimatedTabs<T extends string>({
 
 // ----------------------------------------------------------------- badges
 const METHOD_STYLES: Record<string, string> = {
-  GET: "bg-blue-500/14 text-blue-700 dark:text-blue-300",
+  GET: "bg-info/14 text-info",
   POST: "bg-emerald-500/14 text-emerald-700 dark:text-emerald-300",
   PUT: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
-  PATCH: "bg-violet-500/14 text-violet-700 dark:text-violet-300",
+  PATCH: "bg-brand/14 text-brand",
   DELETE: "bg-red-500/14 text-red-700 dark:text-red-300",
 };
 
@@ -96,7 +96,7 @@ export function StatusCode({ code }: { code: number }) {
       : code >= 400
         ? "bg-amber-500/14 text-amber-700 dark:text-amber-300"
         : code >= 300
-          ? "bg-slate-500/14 text-slate-700 dark:text-slate-300"
+          ? "bg-stone-500/14 text-stone-700 dark:text-stone-300"
           : "bg-emerald-500/14 text-emerald-700 dark:text-emerald-300";
   return <span className={cn("inline-flex h-6 items-center rounded-md px-2 font-mono text-xs font-bold tabular-nums", tone)}>{code}</span>;
 }
@@ -105,7 +105,7 @@ const ENDPOINT_STATUS: Record<EndpointStatus, { label: string; dot: string; text
   healthy: { label: "Sog'lom", dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-300" },
   degraded: { label: "Sekin / xatoli", dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-300" },
   failing: { label: "Ishlamayapti", dot: "bg-red-500", text: "text-red-700 dark:text-red-300" },
-  idle: { label: "Trafik yo'q", dot: "bg-slate-400", text: "text-muted-foreground" },
+  idle: { label: "Trafik yo'q", dot: "bg-stone-400", text: "text-muted-foreground" },
 };
 
 export function EndpointStatusBadge({ status }: { status: EndpointStatus }) {
@@ -137,7 +137,7 @@ const HEALTH: Record<HealthLevel, { label: string; dot: string; ring: string; te
     ring: "border-red-500/30 bg-red-500/10",
     text: "text-red-700 dark:text-red-300",
   },
-  unknown: { label: "Tekshirilmoqda…", dot: "bg-slate-400", ring: "border-glass-border bg-muted/60", text: "text-muted-foreground" },
+  unknown: { label: "Tekshirilmoqda…", dot: "bg-stone-400", ring: "border-glass-border bg-muted/60", text: "text-muted-foreground" },
 };
 
 export function HealthPill({ level, detail }: { level: HealthLevel; detail?: string }) {

@@ -69,7 +69,7 @@ export function GalleryTab({ venue }: { venue: Venue }) {
           }}
           className={cn(
             "flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed px-6 py-7 text-center transition",
-            dragging ? "border-accent bg-cyan-500/10" : "border-glass-border bg-muted/30",
+            dragging ? "border-accent bg-brand/10" : "border-glass-border bg-muted/30",
           )}
         >
           <span className="flex size-12 items-center justify-center rounded-2xl brand-gradient text-white">
@@ -117,7 +117,7 @@ export function GalleryTab({ venue }: { venue: Venue }) {
                     aria-label="Rasmni o'chirish"
                     disabled={remove.isPending && remove.variables === img.id}
                     onClick={() => remove.mutate(img.id, { onSuccess: () => toast.success("Rasm o'chirildi"), onError: (e) => toast.error(errorText(e, "O'chirilmadi")) })}
-                    className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full bg-slate-950/70 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
+                    className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full bg-stone-950/70 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
                   >
                     <Trash2Icon className="size-4" />
                   </button>

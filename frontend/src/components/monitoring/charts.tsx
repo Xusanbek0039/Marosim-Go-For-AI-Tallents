@@ -275,9 +275,9 @@ function ChartFrame({
 export function TrafficChart({ series, bucket }: { series: Series; bucket: MonitoringOverview["bucket"] }) {
   const layers = useMemo<Layer[]>(
     () => [
-      { key: "total", label: "Jami", color: "#2563eb", values: series.map((p) => p.total), area: true },
-      { key: "client", label: "4xx", color: "#f59e0b", values: series.map((p) => p.client_errors), area: true },
-      { key: "server", label: "5xx", color: "#ef4444", values: series.map((p) => p.server_errors), area: true },
+      { key: "total", label: "Jami", color: "#2b84b8", values: series.map((p) => p.total), area: true },
+      { key: "client", label: "4xx", color: "#d98a1c", values: series.map((p) => p.client_errors), area: true },
+      { key: "server", label: "5xx", color: "#d0342c", values: series.map((p) => p.server_errors), area: true },
     ],
     [series],
   );
@@ -286,7 +286,7 @@ export function TrafficChart({ series, bucket }: { series: Series; bucket: Monit
 
 export function LatencyChart({ series, bucket }: { series: Series; bucket: MonitoringOverview["bucket"] }) {
   const layers = useMemo<Layer[]>(
-    () => [{ key: "avg", label: "O'rtacha", color: "#06b6d4", values: series.map((p) => p.avg_ms), area: true }],
+    () => [{ key: "avg", label: "O'rtacha", color: "#c8691c", values: series.map((p) => p.avg_ms), area: true }],
     [series],
   );
   return <ChartFrame series={series} bucket={bucket} layers={layers} unit=" ms" emptyLabel="Kechikish ma'lumoti yo'q" />;

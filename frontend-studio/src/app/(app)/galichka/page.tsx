@@ -61,7 +61,7 @@ function PurchasePanel({ target }: { target: Target }) {
       <h2 className="text-lg font-bold">Premium uchun to&apos;lash</h2>
       {!s.purchase_enabled ? <p>Sotib olish vaqtincha o&apos;chirilgan.</p> : s.plans.length === 0 ? <p>Hozircha sotuvda tarif yo&apos;q.</p> : <>
         <div className="grid gap-3 sm:grid-cols-2">{s.plans.map((p) => <button key={p.id} type="button" aria-pressed={planId === p.id}
-          className={`rounded-2xl border p-4 text-left ${planId === p.id ? "border-cyan-500 ring-2 ring-cyan-500" : "border-border"}`} onClick={() => setPlanId(p.id)}>
+          className={`rounded-2xl border p-4 text-left ${planId === p.id ? "border-brand ring-2 ring-brand" : "border-border"}`} onClick={() => setPlanId(p.id)}>
           <span className="block font-bold">{p.name}</span><span className="text-sm">{formatMoney(p.price)} · {p.duration_months} oy{p.duration_months > 1 && ` (oyiga ${formatMoney(Number(p.price) / p.duration_months)})`}</span>
         </button>)}</div>
         {planId && <>

@@ -44,7 +44,7 @@ function InvitationCard({ invitation }: { invitation: Invitation }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: 30 }}
-      className="flex flex-wrap items-center gap-3 rounded-2xl border border-cyan-400/30 bg-cyan-500/[0.07] p-4"
+      className="flex flex-wrap items-center gap-3 rounded-2xl border border-brand/30 bg-brand/[0.07] p-4"
     >
       <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl brand-gradient text-white">
         <MailOpenIcon className="size-5" aria-hidden />
@@ -88,12 +88,12 @@ function FolderCard({ ceremony: c }: { ceremony: MyCeremony }) {
     );
 
   return (
-    <div className="glass group relative flex h-full flex-col gap-3 rounded-3xl p-5 transition hover:-translate-y-0.5 hover:border-cyan-400/40">
+    <div className="glass group relative flex h-full flex-col gap-3 rounded-3xl p-5 transition hover:-translate-y-0.5 hover:border-brand/40">
       <div className="flex items-start justify-between gap-3">
         <span
           className={cn(
             "flex size-12 items-center justify-center rounded-2xl text-white shadow-lg",
-            owner ? "bg-gradient-to-br from-amber-500 to-rose-500" : "bg-gradient-to-br from-blue-600 to-cyan-500",
+            owner ? "bg-gradient-to-br from-amber-600 to-grad-1" : "bg-gradient-to-br from-grad-1 to-grad-2",
           )}
         >
           {owner ? <FolderHeartIcon className="size-6" aria-hidden /> : <FolderOpenIcon className="size-6" aria-hidden />}
@@ -148,7 +148,7 @@ function FolderCard({ ceremony: c }: { ceremony: MyCeremony }) {
               {formatEventDate(c.event_date)} · {c.studio.name}
             </p>
           </div>
-          <span className="mt-auto flex items-center gap-1 text-sm font-semibold text-brand dark:text-cyan-300">
+          <span className="mt-auto flex items-center gap-1 text-sm font-semibold text-brand">
             Papkani ochish <ChevronRightIcon className="size-4 transition group-hover:translate-x-0.5" />
           </span>
         </Link>
@@ -189,7 +189,7 @@ const QUICK_ACTIONS = [
     title: "AI Fashion Studio",
     desc: "Kamerada haqiqiy kiyimlarni o'zingizda kiyib ko'ring",
     icon: SparklesIcon,
-    accent: "from-rose-600 via-pink-600 to-amber-500",
+    accent: "from-grad-1 via-grad-2 to-amber-600",
     featured: true,
   },
   {
@@ -197,7 +197,7 @@ const QUICK_ACTIONS = [
     title: "AI Maslahatchi",
     desc: "Byudjet va to'y rejasini soniyalarda tuzing",
     icon: BotIcon,
-    accent: "from-amber-500 to-orange-600",
+    accent: "from-amber-700 to-amber-600",
     featured: false,
   },
   {
@@ -205,7 +205,7 @@ const QUICK_ACTIONS = [
     title: "To'yxonalar",
     desc: "Zallar, narxlar va bo'sh sanalarni solishtiring",
     icon: CastleIcon,
-    accent: "from-emerald-500 to-teal-600",
+    accent: "from-emerald-700 to-emerald-500",
     featured: false,
   },
   {
@@ -213,7 +213,7 @@ const QUICK_ACTIONS = [
     title: "Studiyalar",
     desc: "Foto va video ustalarini tanlang",
     icon: CameraIcon,
-    accent: "from-violet-600 to-rose-500",
+    accent: "from-grad-2 to-grad-1",
     featured: false,
   },
 ] as const;
@@ -252,7 +252,7 @@ export default function HomePage() {
                   className={cn(
                     "surface-lift group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-3xl p-5",
                     item.featured
-                      ? "brand-gradient text-white shadow-[0_20px_45px_-20px_rgb(190_18_60/0.8)]"
+                      ? "brand-gradient text-white shadow-[0_20px_45px_-20px_rgb(100_0_35/0.8)]"
                       : "glass hover:border-brand/35",
                   )}
                 >

@@ -560,7 +560,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
     <div className="flex flex-col gap-3">
       <FittingRoomHeader selected={selected} onClose={closeRoom} />
 
-      <div ref={stageRef} className="relative aspect-[3/4] w-full overflow-hidden rounded-[26px] bg-neutral-950 shadow-[0_30px_70px_-40px_rgb(15_23_42/0.9)] ring-1 ring-white/10">
+      <div ref={stageRef} className="relative aspect-[3/4] w-full overflow-hidden rounded-[26px] bg-neutral-950 shadow-[0_30px_70px_-40px_rgb(40_20_15/0.9)] ring-1 ring-white/10">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={
@@ -650,7 +650,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                   : look
                     ? "bg-emerald-400"
                     : camera
-                      ? "bg-sky-400"
+                      ? "bg-amber-400"
                       : "bg-white/50",
               )}
             />
@@ -697,7 +697,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
 
         {recordingSec !== null && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/25 text-white">
-            <span className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-4 py-1.5 text-sm font-bold shadow-lg">
+            <span className="inline-flex items-center gap-2 rounded-full brand-gradient px-4 py-1.5 text-sm font-bold shadow-lg">
               <span className="size-2.5 animate-pulse rounded-full bg-white" />
               Video yozilmoqda · {recordingSec}s
             </span>
@@ -739,7 +739,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
               className={cn(
                 "grid size-16 place-items-center rounded-full shadow-xl ring-4 ring-white/30 transition active:scale-90",
                 camera.purpose === "video"
-                  ? "bg-rose-600 text-white"
+                  ? "brand-gradient text-white"
                   : "bg-white text-neutral-900",
               )}
             >
@@ -767,7 +767,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
                 <label className="mt-3 flex items-start gap-2 text-xs">
                   <input
                     type="checkbox"
-                    className="mt-0.5 size-4 accent-rose-500"
+                    className="mt-0.5 size-4 accent-brand"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
                   />
@@ -810,7 +810,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
               </>
             )}
             {cameraError && (
-              <p className="mt-2 text-xs text-rose-300">{cameraError}</p>
+              <p className="mt-2 text-xs text-red-300">{cameraError}</p>
             )}
           </div>
         )}
@@ -877,7 +877,7 @@ function SnapshotAiStudio({ status }: { status: AiStatus }) {
           ) : (
             <Link
               href="/obuna"
-              className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-3.5 text-sm font-bold text-white"
+              className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-700 to-amber-600 px-3.5 text-sm font-bold text-white"
             >
               <CrownIcon className="size-4" aria-hidden /> Video · Premium
             </Link>
@@ -1439,7 +1439,7 @@ function RealtimeAiStudio({ status }: { status: AiStatus }) {
       {/* -------------------------------------------------- stage */}
       <section
         aria-label="Jonli AI kiyib ko'rish"
-        className="relative overflow-hidden rounded-3xl bg-neutral-950 shadow-[0_30px_80px_-40px_rgb(15_23_42/0.8)] ring-1 ring-white/10"
+        className="relative overflow-hidden rounded-3xl bg-neutral-950 shadow-[0_30px_80px_-40px_rgb(40_20_15/0.8)] ring-1 ring-white/10"
       >
         <div className="relative aspect-[3/4] w-full sm:aspect-video">
           {/* The AI stream is the result. The raw camera is shown only before AI starts, and labelled as such. */}
@@ -1772,7 +1772,7 @@ function StageOverlay({
           <label className="flex items-start gap-2 text-left text-white">
             <input
               type="checkbox"
-              className="mt-0.5 size-4 accent-blue-500"
+              className="mt-0.5 size-4 accent-brand"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
             />
@@ -2273,7 +2273,7 @@ function FittingRoomHeader({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="brand-gradient grid size-9 shrink-0 place-items-center rounded-full text-white shadow-[0_8px_20px_-8px_rgb(190_18_60/0.8)]">
+        <span className="brand-gradient grid size-9 shrink-0 place-items-center rounded-full text-white shadow-[0_8px_20px_-8px_rgb(100_0_35/0.8)]">
           <HangerIcon className="size-[18px]" />
         </span>
         <div className="min-w-0">
@@ -2454,7 +2454,7 @@ function SavedLooks({ isPremium = false }: { isPremium?: boolean }) {
                       href={aiApi.downloadUrl(look.id)}
                       download={`marosimgo-look-${look.id.slice(0, 8)}.${look.video ? "mp4" : "jpg"}`}
                       aria-label="Yuklab olish"
-                      className="rounded-full bg-white/15 p-1.5 text-white transition hover:bg-blue-500/80"
+                      className="rounded-full bg-white/15 p-1.5 text-white transition hover:bg-white/30"
                     >
                       <DownloadIcon className="size-3.5" />
                     </a>

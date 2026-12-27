@@ -28,7 +28,7 @@ export function CeremonyDetail() {
       ) : (
         <>
           <Card className="relative overflow-hidden">
-            <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-cyan-500/20 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-brand/20 blur-3xl" />
             <div className="relative flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={STATUS_TONE[data.status]}>{STATUS_LABELS[data.status]}</Badge>
@@ -60,7 +60,7 @@ export function CeremonyDetail() {
           <div className={data.access_role === "OWNER" ? "grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]" : ""}>
             <Card className="flex flex-col gap-3 self-start">
               <h2 className="flex items-center gap-2 text-base font-bold">
-                <HeartIcon className="size-4 text-pink-500" /> Ishtirokchilar
+                <HeartIcon className="size-4 text-red-500" /> Ishtirokchilar
               </h2>
               <ul className="flex flex-col gap-2">
                 {data.participants.map((p, i) => (

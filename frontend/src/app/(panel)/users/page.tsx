@@ -174,7 +174,7 @@ function UsersContent() {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0, transition: { ...spring.soft, delay: i * 0.025 } }}
                       exit={{ opacity: 0 }}
-                      className="cursor-pointer border-t border-border/70 transition-colors hover:bg-blue-500/[0.06]"
+                      className="cursor-pointer border-t border-border/70 transition-colors hover:bg-brand/[0.06]"
                       onClick={() => setViewing(user)}
                     >
                       <td className="px-3 py-3">

@@ -114,7 +114,7 @@ export function PersonDrawer({
             first={person.first_name}
             last={person.last_name}
             src={person.profile_picture}
-            className="size-24 text-2xl ring-4 ring-cyan-400/40 ring-offset-4 ring-offset-transparent"
+            className="size-24 text-2xl ring-4 ring-brand/40 ring-offset-4 ring-offset-transparent"
           />
         </motion.div>
         <h3 className="text-xl font-extrabold">{person.full_name} <PaidBadge verified={person.is_verified} /></h3>
@@ -161,7 +161,7 @@ export function PersonDrawer({
             {canReveal && person.pinfl_masked && (
               <button
                 type="button"
-                className="inline-flex size-7 items-center justify-center rounded-lg text-brand hover:bg-muted dark:text-cyan-300"
+                className="inline-flex size-7 items-center justify-center rounded-lg text-brand hover:bg-muted"
                 aria-label={plain ? "JSHSHIRni yashirish" : "To'liq JSHSHIRni ko'rsatish"}
                 disabled={reveal.isPending}
                 onClick={() => {
@@ -194,7 +194,7 @@ export function PersonDrawer({
           <div className="flex flex-wrap gap-1.5">
             {person.permissions.length === 0 && <span className="text-sm text-muted-foreground">Ruxsat berilmagan</span>}
             {person.permissions.map((p) => (
-              <span key={p} className="rounded-full bg-blue-500/12 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300">
+              <span key={p} className="rounded-full bg-info/12 px-2.5 py-1 text-xs font-semibold text-info">
                 {p}
               </span>
             ))}

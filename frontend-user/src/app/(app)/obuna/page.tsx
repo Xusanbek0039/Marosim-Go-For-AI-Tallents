@@ -45,7 +45,7 @@ export default function SubscriptionPage() {
 
       {/* current state */}
       <Card className="flex flex-wrap items-center gap-4">
-        <span className={cn("flex size-12 items-center justify-center rounded-2xl text-white", s.clean_access ? "brand-gradient" : "bg-slate-500/60")}>
+        <span className={cn("flex size-12 items-center justify-center rounded-2xl text-white", s.clean_access ? "brand-gradient" : "bg-stone-500/60")}>
           <CrownIcon className="size-6" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
@@ -185,7 +185,7 @@ function Compare({ plans, freeViewers }: { plans: Plan[]; freeViewers: number })
 function Perk({ icon: Icon, children }: { icon: typeof CheckIcon; children: React.ReactNode }) {
   return (
     <li className="flex items-center gap-2">
-      <Icon className="size-4 shrink-0 text-cyan-600 dark:text-cyan-300" aria-hidden /> {children}
+      <Icon className="size-4 shrink-0 text-brand" aria-hidden /> {children}
     </li>
   );
 }

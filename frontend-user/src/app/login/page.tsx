@@ -87,7 +87,7 @@ function LoginForm() {
       {APP.allowRegister && (
         <p className="text-center text-sm text-muted-foreground">
           Hisobingiz yo&apos;qmi?{" "}
-          <Link href="/register" className="font-semibold text-brand hover:underline dark:text-cyan-300">
+          <Link href="/register" className="font-semibold text-brand hover:underline">
             Ro&apos;yxatdan o&apos;ting
           </Link>
         </p>

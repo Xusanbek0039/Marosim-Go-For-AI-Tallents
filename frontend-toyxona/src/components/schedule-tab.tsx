@@ -263,7 +263,7 @@ function MonthGrid({
             onClick={() => onSelect(iso)}
             className={cn(
               "flex min-h-16 flex-col gap-1 rounded-xl border p-1 text-left transition sm:min-h-24 sm:p-1.5",
-              selected === iso ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-cyan-400/50",
+              selected === iso ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-brand/50",
               outside && "opacity-40",
               past && "bg-muted/40",
             )}
@@ -330,7 +330,7 @@ function ListView({ bookings }: { bookings: Booking[] }) {
             {b.guest_count ? ` · ${b.guest_count} kishi` : ""}
           </span>
           {(b.contact_phone || b.requester?.phone_number) && (
-            <a href={`tel:${b.contact_phone || b.requester?.phone_number}`} className="font-semibold text-brand dark:text-cyan-300">
+            <a href={`tel:${b.contact_phone || b.requester?.phone_number}`} className="font-semibold text-brand">
               {formatPhone(b.contact_phone || b.requester?.phone_number)}
             </a>
           )}
@@ -487,7 +487,7 @@ function DayPanel({
                               {st.entry.contact_name || st.entry.requester?.full_name || "—"}
                             </span>
                             {(st.entry.contact_phone || st.entry.requester?.phone_number) && (
-                              <a href={`tel:${st.entry.contact_phone || st.entry.requester?.phone_number}`} className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+                              <a href={`tel:${st.entry.contact_phone || st.entry.requester?.phone_number}`} className="flex items-center gap-1 font-semibold text-brand">
                                 <PhoneIcon className="size-3.5" aria-hidden />
                                 {formatPhone(st.entry.contact_phone || st.entry.requester?.phone_number)}
                               </a>

@@ -24,7 +24,7 @@ const TONE: Record<Kind, string> = {
   past: "text-muted-foreground/50",
   ceremony: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   busy: "bg-red-500/15 text-red-700 dark:text-red-300",
-  off: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
+  off: "bg-stone-500/15 text-stone-600 dark:text-stone-300",
   free: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
 };
 
@@ -106,7 +106,7 @@ function StudioCalendar({ membership }: { membership: MyStudioMembership }) {
       ) : (
         <div className={cn("grid grid-cols-7 gap-1.5 text-center transition-opacity", schedule.isFetching && "opacity-60")}>
           {WEEKDAYS.map((w, i) => (
-            <span key={w} className={cn("pb-1 text-[11px] font-bold uppercase", s?.off_weekdays.includes(i) ? "text-slate-500" : i >= 5 ? "text-accent" : "text-muted-foreground")}>
+            <span key={w} className={cn("pb-1 text-[11px] font-bold uppercase", s?.off_weekdays.includes(i) ? "text-stone-500" : i >= 5 ? "text-accent" : "text-muted-foreground")}>
               {w}
             </span>
           ))}
@@ -125,9 +125,9 @@ function StudioCalendar({ membership }: { membership: MyStudioMembership }) {
                 onClick={() => setPicked(iso)}
                 title={s?.notes[iso]}
                 className={cn(
-                  "relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-bold transition enabled:hover:ring-2 enabled:hover:ring-cyan-500/50 sm:aspect-[1.4]",
+                  "relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-bold transition enabled:hover:ring-2 enabled:hover:ring-brand/50 sm:aspect-[1.4]",
                   TONE[kind],
-                  iso === today && "ring-2 ring-cyan-500",
+                  iso === today && "ring-2 ring-brand",
                 )}
               >
                 {d}
@@ -154,7 +154,7 @@ function StudioCalendar({ membership }: { membership: MyStudioMembership }) {
                 onClick={() => toggleWeekday(w)}
                 className={cn(
                   "rounded-xl border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-60",
-                  on ? "border-slate-500 bg-slate-500/15" : "border-border hover:bg-muted",
+                  on ? "border-stone-500 bg-stone-500/15" : "border-border hover:bg-muted",
                 )}
               >
                 {name}

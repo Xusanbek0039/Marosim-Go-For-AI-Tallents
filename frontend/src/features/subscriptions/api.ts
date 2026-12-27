@@ -74,10 +74,10 @@ type Tone = string;
 export const STATE: Record<SubscriptionState, { label: string; className: Tone }> = {
   PENDING: { label: "To'lov kutilmoqda", className: "bg-amber-500/16 text-amber-700 dark:text-amber-300" },
   ACTIVE: { label: "Faol", className: "bg-emerald-500/16 text-emerald-700 dark:text-emerald-300" },
-  SCHEDULED: { label: "Navbatda", className: "bg-blue-500/14 text-blue-700 dark:text-blue-300" },
-  EXPIRED: { label: "Tugagan", className: "bg-slate-500/14 text-slate-700 dark:text-slate-300" },
+  SCHEDULED: { label: "Navbatda", className: "bg-info/14 text-info" },
+  EXPIRED: { label: "Tugagan", className: "bg-stone-500/14 text-stone-700 dark:text-stone-300" },
   REJECTED: { label: "Rad etilgan", className: "bg-red-500/14 text-red-700 dark:text-red-300" },
-  CANCELLED: { label: "Bekor qilingan", className: "bg-slate-500/14 text-slate-700 dark:text-slate-300" },
+  CANCELLED: { label: "Bekor qilingan", className: "bg-stone-500/14 text-stone-700 dark:text-stone-300" },
 };
 
 export const PAYMENT_METHODS: Record<PaymentMethod, string> = {

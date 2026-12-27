@@ -171,14 +171,14 @@ function EndpointDetail({ endpoint, baseUrl }: { endpoint: EndpointDoc; baseUrl:
         <div className="rounded-2xl bg-muted/60 p-3">
           <p className="text-xs text-muted-foreground">Autentifikatsiya</p>
           <p className="mt-1 flex items-center gap-1.5 text-sm font-bold">
-            {endpoint.auth_required ? <LockIcon className="size-4 text-blue-600 dark:text-blue-300" /> : <GlobeIcon className="size-4 text-emerald-600 dark:text-emerald-300" />}
+            {endpoint.auth_required ? <LockIcon className="size-4 text-info" /> : <GlobeIcon className="size-4 text-emerald-600 dark:text-emerald-300" />}
             {endpoint.auth_required ? "Talab qilinadi" : "Ochiq"}
           </p>
         </div>
         <div className="rounded-2xl bg-muted/60 p-3">
           <p className="text-xs text-muted-foreground">Rollar</p>
           <p className="mt-1 flex items-center gap-1.5 text-sm font-bold">
-            <ShieldCheckIcon className="size-4 shrink-0 text-violet-600 dark:text-violet-300" />
+            <ShieldCheckIcon className="size-4 shrink-0 text-brand" />
             {endpoint.allowed_roles.length ? `${endpoint.allowed_roles.length} ta rol` : "Aniqlanmagan"}
           </p>
           {endpoint.required_permissions.length > 0 && (
@@ -346,7 +346,7 @@ export function EndpointsTab({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Yo'l, tavsif yoki teg bo'yicha qidirish"
-            className="h-11 w-full rounded-xl border border-input bg-white/60 pr-10 pl-10 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 dark:bg-slate-950/40 dark:focus-visible:border-cyan-400/70"
+            className="h-11 w-full rounded-xl border border-input bg-white/60 pr-10 pl-10 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 dark:bg-stone-950/40 dark:focus-visible:border-brand/70"
           />
           {query && (
             <button
@@ -368,7 +368,7 @@ export function EndpointsTab({
               onClick={() => toggleMethod(m)}
               className={cn(
                 "rounded-lg border px-2 py-1 font-mono text-[11px] font-bold transition",
-                methods.has(m) ? "border-cyan-400/60 bg-cyan-500/12 text-foreground" : "border-glass-border text-muted-foreground hover:text-foreground",
+                methods.has(m) ? "border-brand/60 bg-brand/12 text-foreground" : "border-glass-border text-muted-foreground hover:text-foreground",
               )}
             >
               {m}
@@ -379,7 +379,7 @@ export function EndpointsTab({
           <span>
             {formatNumber(filtered.length)} / {formatNumber(data.count)} endpoint · OpenAPI {data.openapi_version}
           </span>
-          <a href={data.docs_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline dark:text-cyan-300">
+          <a href={data.docs_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
             <BookOpenIcon className="size-3.5" /> Swagger
           </a>
         </p>
@@ -401,7 +401,7 @@ export function EndpointsTab({
                   {active && (
                     <motion.span
                       layoutId="endpoint-active"
-                      className="absolute inset-0 rounded-xl border border-cyan-400/40 bg-cyan-500/[0.08]"
+                      className="absolute inset-0 rounded-xl border border-brand/40 bg-brand/[0.08]"
                       transition={spring.sidebar}
                       aria-hidden
                     />
@@ -426,7 +426,7 @@ export function EndpointsTab({
                     <span
                       className={cn(
                         "size-2 rounded-full",
-                        { healthy: "bg-emerald-500", degraded: "bg-amber-500", failing: "bg-red-500", idle: "bg-slate-300 dark:bg-slate-600" }[e.status],
+                        { healthy: "bg-emerald-500", degraded: "bg-amber-500", failing: "bg-red-500", idle: "bg-stone-300 dark:bg-stone-600" }[e.status],
                       )}
                       aria-hidden
                     />

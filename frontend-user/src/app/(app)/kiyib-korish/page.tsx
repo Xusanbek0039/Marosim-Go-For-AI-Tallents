@@ -157,7 +157,7 @@ function Thumb({ garment, className }: { garment: Garment; className?: string })
       className={cn(
         "relative block shrink-0 overflow-hidden",
         // Covers are transparent cut-outs: a soft studio backdrop that works in both themes.
-        "bg-[radial-gradient(120%_80%_at_50%_15%,rgb(37_99_235/0.14),transparent_60%),radial-gradient(90%_60%_at_50%_100%,rgb(6_182_212/0.12),transparent_70%)]",
+        "bg-[radial-gradient(120%_80%_at_50%_15%,rgb(100_0_35/0.14),transparent_60%),radial-gradient(90%_60%_at_50%_100%,rgb(100_0_35/0.12),transparent_70%)]",
         className,
       )}
     >
@@ -166,7 +166,7 @@ function Thumb({ garment, className }: { garment: Garment; className?: string })
         <img
           src={garment.cover_image}
           alt=""
-          className="size-full object-contain p-3 drop-shadow-[0_14px_18px_rgb(15_23_42/0.28)] transition-transform duration-500 group-hover:scale-[1.04]"
+          className="size-full object-contain p-3 drop-shadow-[0_14px_18px_rgb(40_20_15/0.28)] transition-transform duration-500 group-hover:scale-[1.04]"
           loading="lazy"
         />
       ) : (
@@ -191,7 +191,7 @@ function GarmentCard({
     <div
       className={cn(
         "glass group relative overflow-hidden rounded-3xl ring-2 transition hover:-translate-y-0.5",
-        selected ? "ring-brand shadow-[0_18px_40px_-20px_rgb(37_99_235/0.8)]" : "ring-transparent",
+        selected ? "ring-brand shadow-[0_18px_40px_-20px_rgb(100_0_35/0.8)]" : "ring-transparent",
       )}
     >
       <button type="button" onClick={onSelect} aria-pressed={selected} className="block w-full text-left">

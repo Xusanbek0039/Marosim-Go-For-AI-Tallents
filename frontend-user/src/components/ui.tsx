@@ -20,7 +20,7 @@ export const fadeUp = {
 type Variant = "primary" | "outline" | "ghost" | "danger";
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "brand-gradient text-white shadow-[0_12px_28px_-12px_rgb(190_18_60/0.75)] hover:brightness-110 disabled:opacity-60",
+    "brand-gradient text-white shadow-[0_12px_28px_-12px_rgb(100_0_35/0.75)] hover:brightness-110 disabled:opacity-60",
   outline: "glass hover:border-brand/35 hover:bg-muted disabled:opacity-50",
   ghost: "hover:bg-muted disabled:opacity-50",
   danger: "bg-red-500/10 text-danger hover:bg-red-500/20 disabled:opacity-50",
@@ -57,7 +57,7 @@ export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInp
   return (
     <input
       className={cn(
-        "h-11 w-full rounded-xl border border-input bg-white/60 px-3.5 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 aria-invalid:border-danger dark:bg-slate-950/40",
+        "h-11 w-full rounded-xl border border-input bg-white/60 px-3.5 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 aria-invalid:border-danger dark:bg-stone-950/40",
         className,
       )}
       {...props}
@@ -69,7 +69,7 @@ export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<H
   return (
     <textarea
       className={cn(
-        "min-h-24 w-full rounded-xl border border-input bg-white/60 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 dark:bg-slate-950/40",
+        "min-h-24 w-full rounded-xl border border-input bg-white/60 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 dark:bg-stone-950/40",
         className,
       )}
       {...props}
@@ -81,7 +81,7 @@ export function Select({ className, ...props }: React.SelectHTMLAttributes<HTMLS
   return (
     <select
       className={cn(
-        "h-11 w-full rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 dark:bg-slate-950/40",
+        "h-11 w-full rounded-xl border border-input bg-white/60 px-3 text-sm outline-none focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/20 dark:bg-stone-950/40",
         className,
       )}
       {...props}
@@ -131,7 +131,7 @@ export function Card({ className, children, ...props }: React.ComponentProps<typ
 export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "brand" | "success" | "warning" | "danger"; children: React.ReactNode }) {
   const tones = {
     neutral: "bg-stone-500/12 text-stone-700 dark:text-stone-300",
-    brand: "bg-rose-500/14 text-rose-700 dark:text-rose-300",
+    brand: "bg-brand/12 text-brand",
     success: "bg-emerald-500/14 text-emerald-700 dark:text-emerald-300",
     warning: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
     danger: "bg-red-500/14 text-red-700 dark:text-red-300",
@@ -161,7 +161,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <div className="flex size-14 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-500/15 to-cyan-400/15 text-cyan-600 dark:text-cyan-300">
+      <div className="flex size-14 items-center justify-center rounded-3xl bg-gradient-to-br from-grad-1/15 to-grad-2/15 text-brand">
         <InboxIcon className="size-6" aria-hidden />
       </div>
       <h3 className="text-base font-bold">{title}</h3>
@@ -214,7 +214,7 @@ export function Modal({
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-stone-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

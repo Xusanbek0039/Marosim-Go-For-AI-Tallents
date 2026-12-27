@@ -38,12 +38,12 @@ export function initials(first?: string, last?: string) {
 
 /** Deterministic avatar gradient per id. */
 const GRADIENTS = [
-  "from-blue-600 to-cyan-500",
-  "from-indigo-600 to-blue-500",
-  "from-cyan-600 to-teal-500",
-  "from-sky-600 to-indigo-500",
-  "from-blue-700 to-sky-500",
-  "from-teal-600 to-cyan-400",
+  "from-grad-1 to-grad-2",
+  "from-grad-2 to-amber-600",
+  "from-emerald-700 to-emerald-500",
+  "from-stone-700 to-grad-2",
+  "from-grad-1 to-booked",
+  "from-stone-800 to-stone-500",
 ];
 export function avatarGradient(id: string) {
   let hash = 0;

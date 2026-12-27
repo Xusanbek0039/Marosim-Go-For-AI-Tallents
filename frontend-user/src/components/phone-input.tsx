@@ -36,7 +36,7 @@ export function PhoneInput({
   return (
     <div
       className={cn(
-        "flex h-11 w-full items-center overflow-hidden rounded-xl border border-input bg-white/60 transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/20 has-[input[aria-invalid=true]]:border-danger dark:bg-slate-950/40",
+        "flex h-11 w-full items-center overflow-hidden rounded-xl border border-input bg-white/60 transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/20 has-[input[aria-invalid=true]]:border-danger dark:bg-stone-950/40",
         className,
       )}
     >

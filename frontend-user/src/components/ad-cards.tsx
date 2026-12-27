@@ -15,21 +15,21 @@ export function StudioAdCard({ studio, top }: { studio: PublicStudio; top?: bool
   const cover = studioCover(studio);
   const thumbs = studio.images.slice(1, 4);
   return (
-    <Link href={`/studiyalar/${studio.id}`} className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-cyan-400/40">
+    <Link href={`/studiyalar/${studio.id}`} className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-brand/40">
       <div className="relative h-48 overflow-hidden bg-muted">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
           <img src={cover} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
         ) : (
-          <span className="flex size-full items-center justify-center bg-gradient-to-br from-fuchsia-600/25 to-cyan-500/25 text-cyan-600">
+          <span className="flex size-full items-center justify-center bg-gradient-to-br from-grad-2/25 to-amber-600/25 text-brand">
             <CameraIcon className="size-10" aria-hidden />
           </span>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/10 to-transparent" aria-hidden />
         {top && <span className="absolute top-3 left-3 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-bold text-white shadow">★ Eng yaxshi</span>}
         <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2">
           <p className="truncate text-lg font-extrabold text-white drop-shadow">{studio.name} <PaidBadge verified={studio.is_verified} /></p>
-          <StatsLine stats={studio.stats} light className="shrink-0 rounded-full bg-slate-950/45 px-2.5 py-1 backdrop-blur" />
+          <StatsLine stats={studio.stats} light className="shrink-0 rounded-full bg-stone-950/45 px-2.5 py-1 backdrop-blur" />
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
@@ -46,7 +46,7 @@ export function StudioAdCard({ studio, top }: { studio: PublicStudio; top?: bool
             ))}
           </div>
         )}
-        <span className="mt-auto flex items-center gap-1 text-sm font-semibold text-brand dark:text-cyan-300">
+        <span className="mt-auto flex items-center gap-1 text-sm font-semibold text-brand">
           Ishlari va bo&apos;sh kunlari <ChevronRightIcon className="size-4 transition group-hover:translate-x-0.5" />
         </span>
       </div>
@@ -59,21 +59,21 @@ export function StudioAdCard({ studio, top }: { studio: PublicStudio; top?: bool
 export function VenueAdCard({ venue, top }: { venue: PublicVenue; top?: boolean }) {
   const cover = venue.cover_image ?? venue.images[0]?.image ?? null;
   return (
-    <Link href={`/toyxonalar/${venue.id}`} className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-cyan-400/40">
+    <Link href={`/toyxonalar/${venue.id}`} className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-brand/40">
       <div className="relative h-40 overflow-hidden bg-muted">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
           <img src={cover} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
         ) : (
-          <span className="flex size-full items-center justify-center bg-gradient-to-br from-blue-600/20 to-cyan-500/20 text-cyan-600">
+          <span className="flex size-full items-center justify-center bg-gradient-to-br from-grad-1/20 to-grad-2/20 text-brand">
             <BuildingIcon className="size-10" aria-hidden />
           </span>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/10 to-transparent" aria-hidden />
         {top && <span className="absolute top-3 left-3 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-bold text-white shadow">★ Eng yaxshi</span>}
         <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2">
           <p className="truncate text-base font-extrabold text-white drop-shadow">{venue.name} <PaidBadge verified={venue.is_verified} /></p>
-          <StatsLine stats={venue.stats} light className="shrink-0 rounded-full bg-slate-950/45 px-2.5 py-1 backdrop-blur" />
+          <StatsLine stats={venue.stats} light className="shrink-0 rounded-full bg-stone-950/45 px-2.5 py-1 backdrop-blur" />
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4 text-sm">
@@ -90,7 +90,7 @@ export function VenueAdCard({ venue, top }: { venue: PublicVenue; top?: boolean 
           </span>
           <b>{venueFromPrice(venue)}</b>
         </p>
-        <span className="mt-auto flex items-center gap-1 pt-1 font-semibold text-brand dark:text-cyan-300">
+        <span className="mt-auto flex items-center gap-1 pt-1 font-semibold text-brand">
           Grafik va izohlar <ChevronRightIcon className="size-4 transition group-hover:translate-x-0.5" />
         </span>
       </div>

@@ -40,7 +40,7 @@ import { listContainer, spring, stagger } from "@/motion/tokens";
 
 const STATUS: Record<StorageStatus | "NOT_CONFIGURED", { label: string; tone: string; dot: string; icon: LucideIcon }> = {
   CONNECTED: { label: "Ulangan", tone: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", dot: "bg-emerald-500", icon: CheckCircle2Icon },
-  DISCONNECTED: { label: "Ulanmagan", tone: "border-glass-border bg-muted/60 text-muted-foreground", dot: "bg-slate-400", icon: UnplugIcon },
+  DISCONNECTED: { label: "Ulanmagan", tone: "border-glass-border bg-muted/60 text-muted-foreground", dot: "bg-stone-400", icon: UnplugIcon },
   RECONNECT_REQUIRED: { label: "Qayta ulash kerak", tone: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300", dot: "bg-amber-500", icon: AlertTriangleIcon },
   ERROR: { label: "Xatolik", tone: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300", dot: "bg-red-500", icon: AlertTriangleIcon },
   NOT_CONFIGURED: { label: "Sozlanmagan", tone: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300", dot: "bg-red-500", icon: AlertTriangleIcon },
@@ -180,7 +180,7 @@ function StorageContent() {
         <GlassCard className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-lg">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-grad-1 to-grad-2 text-white shadow-lg">
                 <HardDriveIcon className="size-6" aria-hidden />
               </span>
               <div>
@@ -205,7 +205,7 @@ function StorageContent() {
                 {conn.scopes.length === 0
                   ? "—"
                   : conn.scopes.map((s) => (
-                      <span key={s} className="rounded-full bg-blue-500/12 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+                      <span key={s} className="rounded-full bg-info/12 px-2 py-0.5 text-[11px] font-semibold text-info">
                         {SCOPE_LABELS[s] ?? s}
                       </span>
                     ))}
@@ -235,7 +235,7 @@ function StorageContent() {
                 <>
                   <div className="h-2 overflow-hidden rounded-full bg-muted">
                     <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400"
+                      className="h-full rounded-full bg-gradient-to-r from-grad-1 to-grad-2"
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.max(2, ((lastTest.quota_usage ?? 0) / lastTest.quota_limit) * 100)}%` }}
                       transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
@@ -276,7 +276,7 @@ function StorageContent() {
         <div className="flex flex-col gap-5">
           <GlassCard className="flex flex-col gap-3">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <ShieldCheckIcon className="size-5 text-cyan-600 dark:text-cyan-300" aria-hidden /> Server sozlamasi
+              <ShieldCheckIcon className="size-5 text-brand" aria-hidden /> Server sozlamasi
             </h2>
             {cfg.issues.length > 0 ? (
               <ul className="flex flex-col gap-2">
@@ -306,7 +306,7 @@ function StorageContent() {
 
           <GlassCard className="flex flex-col gap-2 text-sm text-muted-foreground">
             <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
-              <CloudIcon className="size-5 text-blue-600 dark:text-blue-300" aria-hidden /> Xavfsizlik
+              <CloudIcon className="size-5 text-info" aria-hidden /> Xavfsizlik
             </h2>
             <p>Refresh token faqat serverda, shifrlangan holda saqlanadi va bu sahifaga hech qachon yuborilmaydi.</p>
             <p>

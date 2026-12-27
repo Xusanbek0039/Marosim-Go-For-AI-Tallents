@@ -56,10 +56,10 @@ function StatusBadge({ status }: { status: BackupStatus }) {
 function Summary({ onPick, active }: { onPick: (s: BackupStatus | "") => void; active: string }) {
   const { data } = useBackupSummary();
   const cards: { key: BackupStatus; label: string; icon: typeof ArchiveIcon; tone: string }[] = [
-    { key: "TRIAL", label: "Bepul muddatda", icon: HourglassIcon, tone: "from-sky-500 to-cyan-500" },
-    { key: "PREMIUM", label: "Premium", icon: CrownIcon, tone: "from-emerald-500 to-teal-500" },
-    { key: "BACKUP", label: "Backupda", icon: ArchiveIcon, tone: "from-rose-500 to-red-600" },
-    { key: "NO_VIDEO", label: "Hali video yo'q", icon: VideoOffIcon, tone: "from-slate-500 to-slate-600" },
+    { key: "TRIAL", label: "Bepul muddatda", icon: HourglassIcon, tone: "from-grad-1 to-grad-2" },
+    { key: "PREMIUM", label: "Premium", icon: CrownIcon, tone: "from-emerald-700 to-emerald-500" },
+    { key: "BACKUP", label: "Backupda", icon: ArchiveIcon, tone: "from-red-700 to-red-500" },
+    { key: "NO_VIDEO", label: "Hali video yo'q", icon: VideoOffIcon, tone: "from-stone-500 to-stone-600" },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

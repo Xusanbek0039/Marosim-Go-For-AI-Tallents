@@ -128,7 +128,7 @@ export function ServiceSchedule({ providerId, canManage }: { providerId: string;
               iso < today
                 ? "text-muted-foreground/50"
                 : blocked || taken >= capacity
-                  ? "bg-slate-500/20 text-muted-foreground"
+                  ? "bg-stone-500/20 text-muted-foreground"
                   : taken
                     ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                     : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300";

@@ -94,7 +94,7 @@ function VenueDetail() {
               Narx: <b>{venueFromPrice(venue)}</b>
             </span>
             {venue.phone_number && (
-              <a href={`tel:${venue.phone_number}`} className="flex items-center gap-1 font-semibold text-brand dark:text-cyan-300">
+              <a href={`tel:${venue.phone_number}`} className="flex items-center gap-1 font-semibold text-brand">
                 <PhoneIcon className="size-4" aria-hidden /> {formatPhone(venue.phone_number)}
               </a>
             )}
@@ -150,7 +150,7 @@ function VenueDetail() {
             const tone = past
               ? "text-muted-foreground/50"
               : free === 0
-                ? "bg-slate-500/15 text-muted-foreground"
+                ? "bg-stone-500/15 text-muted-foreground"
                 : free === sessionCount
                   ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                   : "bg-amber-500/15 text-amber-700 dark:text-amber-300";
@@ -175,7 +175,7 @@ function VenueDetail() {
         <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-emerald-500/40" /> Hammasi bo&apos;sh</span>
           <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-amber-500/40" /> Qisman bo&apos;sh</span>
-          <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-slate-500/30" /> Band</span>
+          <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-stone-500/30" /> Band</span>
         </div>
 
         {hall && (

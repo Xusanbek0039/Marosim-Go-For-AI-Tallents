@@ -54,7 +54,7 @@ const STEPS: GuideStep[] = [
           <span className="brand-gradient absolute top-3 right-3 rounded-full px-2 py-0.5 text-[9px] font-bold text-white">
             Tanlandi
           </span>
-          <div className="flex aspect-[3/4] items-center justify-center rounded-xl bg-white/90 text-brand">
+          <div className="flex aspect-[3/4] items-center justify-center rounded-xl bg-white/90 text-[#640023]">
             <ShirtIcon className="size-9" />
           </div>
           <div className="mt-2 h-2 w-20 rounded-full bg-white/80" />
@@ -89,7 +89,7 @@ const STEPS: GuideStep[] = [
           <span className="absolute top-2 left-2 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
             Yorug&apos; joy
           </span>
-          <span className="absolute right-2 bottom-2 rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+          <span className="absolute right-2 bottom-2 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
             Tik holat
           </span>
         </div>
@@ -139,7 +139,7 @@ const STEPS: GuideStep[] = [
           <PlayIcon className="size-3.5 fill-current text-brand" /> MarosimGo Player (0.5x)
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-white">
-          <DownloadIcon className="size-3.5 text-sky-400" /> Yuklab olish
+          <DownloadIcon className="size-3.5 text-amber-300" /> Yuklab olish
         </span>
         <span className="brand-gradient inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-white shadow">
           <ShoppingBagIcon className="size-3.5" /> Sotib olish
@@ -162,7 +162,7 @@ const STEPS: GuideStep[] = [
         {[
           { icon: <SunIcon className="size-4 text-amber-400" />, label: "Oldindan yorug'lik" },
           { icon: <SparklesIcon className="size-4 text-brand" />, label: "Toza orqa fon" },
-          { icon: <VideoIcon className="size-4 text-sky-400" />, label: "Sekin harakat" },
+          { icon: <VideoIcon className="size-4 text-amber-300" />, label: "Sekin harakat" },
           { icon: <CheckCircle2Icon className="size-4 text-emerald-400" />, label: "Aniq kadr" },
         ].map((item) => (
           <div key={item.label} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-semibold text-white">
@@ -233,7 +233,7 @@ export function StudioHelpButton() {
                   exit={{ opacity: 0, scale: 0.96, y: 10 }}
                   transition={{ duration: 0.2 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="glass relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-neutral-950 text-white shadow-2xl"
+                  className="on-dark glass relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-neutral-950 text-white shadow-2xl"
                 >
                   {/* Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3.5">

@@ -95,7 +95,7 @@ export function PlanForm({
         <Input id="pf-date" type="date" value={v.event_date} onChange={(e) => set("event_date", e.target.value)} aria-invalid={Boolean(errors.event_date)} />
       </Field>
       <label className="flex items-center gap-2 text-sm sm:col-span-2">
-        <input type="checkbox" className="size-4 accent-blue-600" checked={v.date_is_approximate} onChange={(e) => set("date_is_approximate", e.target.checked)} />
+        <input type="checkbox" className="size-4 accent-brand" checked={v.date_is_approximate} onChange={(e) => set("date_is_approximate", e.target.checked)} />
         Sana taxminiy
       </label>
       {v.date_is_approximate && (

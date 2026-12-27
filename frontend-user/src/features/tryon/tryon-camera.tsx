@@ -185,7 +185,7 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
       role="dialog"
       aria-modal="true"
       aria-label="Kamerada kiyib ko'rish"
-      className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-slate-950 text-white"
+      className="on-dark fixed inset-0 z-[60] flex flex-col overflow-hidden bg-stone-950 text-white"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -200,8 +200,8 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
         className="absolute inset-0"
         style={{ transform: mirrored ? "scaleX(-1)" : undefined }}
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-slate-950/70 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-stone-950/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-stone-950/90 via-stone-950/55 to-transparent" />
 
       {/* TOP */}
       <header className="relative z-10 flex items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
@@ -217,14 +217,14 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
       {/* CENTER overlays */}
       <div className="relative z-10 flex flex-1 items-center justify-center px-6">
         {starting && !error && (
-          <div className="flex flex-col items-center gap-3 rounded-3xl bg-slate-950/60 px-6 py-5 text-center backdrop-blur-md">
+          <div className="flex flex-col items-center gap-3 rounded-3xl bg-stone-950/60 px-6 py-5 text-center backdrop-blur-md">
             <Loader2Icon className="size-7 animate-spin text-accent" />
             <p className="text-sm font-semibold">Kamera va tana kuzatuvi ishga tushirilmoqda…</p>
-            <p className="max-w-64 text-xs text-slate-300">Brauzer so&apos;rasa, kameraga ruxsat bering. Tasvir qurilmangizdan chiqmaydi.</p>
+            <p className="max-w-64 text-xs text-stone-300">Brauzer so&apos;rasa, kameraga ruxsat bering. Tasvir qurilmangizdan chiqmaydi.</p>
           </div>
         )}
         {error && (
-          <div role="alert" className="flex max-w-sm flex-col items-center gap-4 rounded-3xl bg-slate-950/80 px-6 py-6 text-center backdrop-blur-md">
+          <div role="alert" className="flex max-w-sm flex-col items-center gap-4 rounded-3xl bg-stone-950/80 px-6 py-6 text-center backdrop-blur-md">
             <CameraIcon className="size-8 text-red-300" />
             <p className="text-sm font-semibold leading-relaxed">{error.message}</p>
             <div className="flex gap-2">
@@ -249,7 +249,7 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             role="status"
-            className="relative z-10 mx-auto mb-3 max-w-sm rounded-2xl bg-slate-950/70 px-4 py-2 text-center text-[13px] font-medium backdrop-blur-md"
+            className="relative z-10 mx-auto mb-3 max-w-sm rounded-2xl bg-stone-950/70 px-4 py-2 text-center text-[13px] font-medium backdrop-blur-md"
           >
             {status.hint}
           </motion.p>
@@ -268,7 +268,7 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
               onClick={() => setCategory(c.slug)}
               className={cn(
                 "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition",
-                c.slug === category ? "brand-gradient text-white" : "bg-white/10 text-slate-200 hover:bg-white/20",
+                c.slug === category ? "brand-gradient text-white" : "bg-white/10 text-stone-200 hover:bg-white/20",
               )}
             >
               {c.name}
@@ -278,7 +278,7 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
 
         <ul className="flex snap-x gap-2.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none]" aria-label="Kiyimlar ro'yxati">
           {garments.isPending && [0, 1, 2, 3].map((i) => <li key={i} className="h-36 w-28 shrink-0 animate-pulse rounded-2xl bg-white/10" />)}
-          {!garments.isPending && list.length === 0 && <li className="px-1 py-6 text-sm text-slate-300">Bu bo&apos;limda hozircha kiyim yo&apos;q.</li>}
+          {!garments.isPending && list.length === 0 && <li className="px-1 py-6 text-sm text-stone-300">Bu bo&apos;limda hozircha kiyim yo&apos;q.</li>}
           {list.map((g) => {
             const active = g.id === selected.id;
             const loading = status?.loadingGarmentId === g.id;
@@ -299,16 +299,16 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
                       // eslint-disable-next-line @next/next/no-img-element -- user media from the API
                       <img src={g.cover_image} alt="" className="size-full object-contain p-1.5 drop-shadow-[0_8px_10px_rgb(0_0_0/0.45)]" loading="lazy" />
                     ) : (
-                      <ShirtIcon className="absolute inset-0 m-auto size-8 text-slate-400" />
+                      <ShirtIcon className="absolute inset-0 m-auto size-8 text-stone-400" />
                     )}
                     {loading && (
-                      <span className="absolute inset-0 grid place-items-center bg-slate-950/50">
+                      <span className="absolute inset-0 grid place-items-center bg-stone-950/50">
                         <Loader2Icon className="size-5 animate-spin" />
                       </span>
                     )}
                   </span>
                   <span className="truncate px-2 pt-1.5 text-[12px] font-semibold">{g.name}</span>
-                  <span className="px-2 pb-2 text-[11px] text-slate-300">{formatMoney(g.price)}</span>
+                  <span className="px-2 pb-2 text-[11px] text-stone-300">{formatMoney(g.price)}</span>
                 </button>
               </li>
             );
@@ -336,17 +336,17 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
           </RoundButton>
         </div>
         <p className="truncate px-6 text-center text-sm font-semibold">
-          {current.name} <span className="font-normal text-slate-300">· {formatMoney(current.price)}</span>
+          {current.name} <span className="font-normal text-stone-300">· {formatMoney(current.price)}</span>
         </p>
       </section>
 
       <Sheet open={details} onClose={() => setDetails(false)} title={current.name}>
         <p className="text-lg font-bold">{formatMoney(current.price)}</p>
-        {current.studio_name && <p className="text-sm text-slate-300">{current.studio_name}</p>}
-        {current.description && <p className="text-sm leading-relaxed text-slate-200">{current.description}</p>}
+        {current.studio_name && <p className="text-sm text-stone-300">{current.studio_name}</p>}
+        {current.description && <p className="text-sm leading-relaxed text-stone-200">{current.description}</p>}
         {current.sizes.length > 0 && (
           <div>
-            <p className="mb-1.5 text-xs font-semibold text-slate-400 uppercase">O&apos;lchamlar</p>
+            <p className="mb-1.5 text-xs font-semibold text-stone-400 uppercase">O&apos;lchamlar</p>
             <div className="flex flex-wrap gap-1.5">
               {current.sizes.map((s) => (
                 <span key={s} className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-semibold">{s}</span>
@@ -356,7 +356,7 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
         )}
         {current.colors.length > 0 && (
           <div>
-            <p className="mb-1.5 text-xs font-semibold text-slate-400 uppercase">Ranglar</p>
+            <p className="mb-1.5 text-xs font-semibold text-stone-400 uppercase">Ranglar</p>
             <div className="flex flex-wrap gap-2">
               {current.colors.map((c) => (
                 <span key={c.name} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-xs font-semibold">
@@ -367,7 +367,7 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
             </div>
           </div>
         )}
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-stone-400">
           Kiyim tanangiz harakatiga moslashtirilgan 2D qatlam sifatida ko&apos;rsatiladi. Aniq o&apos;lcham uchun do&apos;kon bilan bog&apos;laning.
         </p>
       </Sheet>
@@ -377,7 +377,7 @@ export function TryOnCamera({ initialCategory, initialGarment, onClose }: Props)
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
             <img src={shot.url} alt={`${current.name} kiyib ko'rilgan rasm`} className="max-h-[50dvh] w-full rounded-2xl object-contain" />
-            <p className="text-xs text-slate-400">Rasm hech qayerga yuborilmaydi — faqat siz yuklab olsangiz qurilmangizda saqlanadi.</p>
+            <p className="text-xs text-stone-400">Rasm hech qayerga yuborilmaydi — faqat siz yuklab olsangiz qurilmangizda saqlanadi.</p>
             <div className="flex gap-2">
               <a
                 href={shot.url}
@@ -412,7 +412,7 @@ function RoundButton({
       aria-label={label}
       title={label}
       className={cn(
-        "grid size-11 place-items-center rounded-full bg-slate-950/50 text-white backdrop-blur-md transition hover:bg-slate-950/70 focus-visible:ring-4 focus-visible:ring-accent/50 focus-visible:outline-none disabled:opacity-40",
+        "grid size-11 place-items-center rounded-full bg-stone-950/50 text-white backdrop-blur-md transition hover:bg-stone-950/70 focus-visible:ring-4 focus-visible:ring-accent/50 focus-visible:outline-none disabled:opacity-40",
         className,
       )}
       {...props}
@@ -438,11 +438,11 @@ function StatusPill({ status }: { status: EngineStatus | null }) {
     }
   }
   return (
-    <div role="status" aria-live="polite" className="flex min-w-0 items-center gap-2 rounded-full bg-slate-950/50 px-3 py-2 text-xs font-semibold backdrop-blur-md">
+    <div role="status" aria-live="polite" className="flex min-w-0 items-center gap-2 rounded-full bg-stone-950/50 px-3 py-2 text-xs font-semibold backdrop-blur-md">
       <span className={cn("size-2 shrink-0 rounded-full", tone, status?.phase === "running" && status.tracking === "tracking" && "animate-pulse")} />
       <span className="truncate">{label}</span>
-      {status?.phase === "running" && status.fps > 0 && <span className="text-slate-400 tabular-nums">{status.fps} FPS</span>}
-      {status?.economy && <span className="text-slate-400">· tejamkor</span>}
+      {status?.phase === "running" && status.fps > 0 && <span className="text-stone-400 tabular-nums">{status.fps} FPS</span>}
+      {status?.economy && <span className="text-stone-400">· tejamkor</span>}
     </div>
   );
 }
@@ -458,7 +458,7 @@ function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () 
     <AnimatePresence>
       {open && (
         <motion.div
-          className="absolute inset-0 z-20 flex items-end justify-center bg-slate-950/50 sm:items-center"
+          className="absolute inset-0 z-20 flex items-end justify-center bg-stone-950/50 sm:items-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -468,14 +468,14 @@ function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () 
             role="dialog"
             aria-label={title}
             data-tryon-sheet
-            className="flex max-h-[85dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-3xl bg-slate-900/95 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:rounded-3xl"
+            className="flex max-h-[85dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-3xl bg-stone-900/95 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:rounded-3xl"
             initial={{ y: 40 }}
             animate={{ y: 0, transition: { type: "spring", stiffness: 380, damping: 34 } }}
             exit={{ y: 30, opacity: 0 }}
           >
             <div className="flex items-center justify-between gap-3">
               <h2 className="truncate text-base font-bold">{title}</h2>
-              <button type="button" onClick={onClose} aria-label="Yopish" className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10">
+              <button type="button" onClick={onClose} aria-label="Yopish" className="rounded-lg p-1.5 text-stone-300 hover:bg-white/10">
                 <XIcon className="size-5" />
               </button>
             </div>

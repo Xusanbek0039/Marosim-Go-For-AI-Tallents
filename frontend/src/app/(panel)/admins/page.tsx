@@ -221,7 +221,7 @@ function AdminsContent() {
                   <button
                     type="button"
                     onClick={() => setPerms(admin)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/12 px-3 py-1 text-xs font-bold text-blue-700 transition hover:bg-blue-500/20 dark:text-blue-300"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand/12 px-3 py-1 text-xs font-bold text-brand transition hover:bg-brand/20"
                   >
                     <KeyRoundIcon className="size-3.5" aria-hidden />
                     {admin.permissions.length} ta ruxsat
