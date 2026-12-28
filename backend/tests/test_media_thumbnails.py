@@ -65,3 +65,12 @@ def test_small_original_is_not_upscaled(media, client_media):
     Image.new("RGB", (200, 100), "blue").save(media / "venues" / "small.png", "PNG")
     res = client_media.get("/media/_w720/venues/small.png")
     assert Image.open(io.BytesIO(body(res))).size == (200, 100)
+
+
+@pytest.mark.django_db
+def test_original_catalog_image_is_long_lived_but_other_uploads_are_not(media, client_media):
+    (media / "avatars").mkdir()
+    Image.new("RGB", (50, 50), "red").save(media / "avatars" / "me.webp", "WEBP")
+    assert client_media.get("/media/venues/cover.webp")["Cache-Control"] == "public, max-age=604800"
+    assert not client_media.get("/media/avatars/me.webp").has_header("Cache-Control")
+    assert client_media.get("/media/venues/missing.webp").status_code == 404

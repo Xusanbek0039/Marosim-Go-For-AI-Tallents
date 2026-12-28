@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { AlertTriangleIcon, InboxIcon, Loader2Icon, RotateCwIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
@@ -141,8 +142,7 @@ export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "bran
 
 export function Avatar({ first, last, src, className }: { first?: string; last?: string; src?: string | null; className?: string }) {
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element -- proxied media, already re-encoded server-side
-    <img src={src} alt="" className={cn("size-10 shrink-0 rounded-full object-cover", className)} />
+    <MediaImage src={src} width={320} alt="" className={cn("size-10 shrink-0 rounded-full object-cover", className)} />
   ) : (
     <span
       aria-hidden

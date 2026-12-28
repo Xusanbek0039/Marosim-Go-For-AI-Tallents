@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { PaidBadge } from "@/components/paid-badge";
 
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, MapPinIcon, PhoneIcon, UsersIcon } from "lucide-react";
@@ -73,8 +74,7 @@ function VenueDetail() {
 
       <Card className="flex flex-col gap-4 overflow-hidden p-0 sm:p-0">
         {cover && (
-          // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-          <img src={cover} alt="" className="h-56 w-full object-cover sm:h-72" />
+          <MediaImage src={cover} width={720} priority alt="" className="h-56 w-full object-cover sm:h-72" />
         )}
         <div className="flex flex-col gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">

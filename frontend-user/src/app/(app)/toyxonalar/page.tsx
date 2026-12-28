@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { BuildingIcon, ChevronRightIcon, MapPinIcon, PhoneIcon, SearchIcon, UsersIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -119,8 +120,7 @@ function ResultCard({ row, date, onPick }: { row: SearchResult; date: string; on
     <div className="glass flex flex-col overflow-hidden rounded-3xl sm:flex-row">
       <Link href={`/toyxonalar/${venue.id}?date=${date}`} className="relative block h-44 shrink-0 bg-muted sm:h-auto sm:w-64">
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-          <img src={cover} alt="" className="size-full object-cover" />
+          <MediaImage src={cover} width={480} alt="" className="size-full object-cover" />
         ) : (
           <span className="flex size-full items-center justify-center bg-gradient-to-br from-grad-1/20 to-grad-2/20 text-brand">
             <BuildingIcon className="size-10" aria-hidden />

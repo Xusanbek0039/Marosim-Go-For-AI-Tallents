@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { PaidBadge } from "@/components/paid-badge";
 
 import { BuildingIcon, CameraIcon, ChevronRightIcon, MapPinIcon, UsersIcon } from "lucide-react";
@@ -18,8 +19,7 @@ export function StudioAdCard({ studio, top }: { studio: PublicStudio; top?: bool
     <Link href={`/studiyalar/${studio.id}`} className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-brand/40">
       <div className="relative h-48 overflow-hidden bg-muted">
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-          <img src={cover} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+          <MediaImage src={cover} width={480} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
         ) : (
           <span className="flex size-full items-center justify-center bg-gradient-to-br from-grad-2/25 to-amber-600/25 text-brand">
             <CameraIcon className="size-10" aria-hidden />
@@ -41,8 +41,7 @@ export function StudioAdCard({ studio, top }: { studio: PublicStudio; top?: bool
         {thumbs.length > 0 && (
           <div className="grid grid-cols-3 gap-1.5">
             {thumbs.map((img) => (
-              // eslint-disable-next-line @next/next/no-img-element -- proxied media
-              <img key={img.id} src={img.image} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
+              <MediaImage key={img.id} src={img.image} width={320} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
             ))}
           </div>
         )}
@@ -62,8 +61,7 @@ export function VenueAdCard({ venue, top }: { venue: PublicVenue; top?: boolean 
     <Link href={`/toyxonalar/${venue.id}`} className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5 hover:border-brand/40">
       <div className="relative h-40 overflow-hidden bg-muted">
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-          <img src={cover} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+          <MediaImage src={cover} width={480} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
         ) : (
           <span className="flex size-full items-center justify-center bg-gradient-to-br from-grad-1/20 to-grad-2/20 text-brand">
             <BuildingIcon className="size-10" aria-hidden />

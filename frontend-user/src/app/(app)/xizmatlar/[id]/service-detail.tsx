@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import {
   ArrowLeftIcon,
   CarFrontIcon,
@@ -108,8 +109,7 @@ function ServiceBody({ data, initialDate }: { data: ProviderDetail; initialDate:
 
       <Card className="flex flex-col gap-4 overflow-hidden p-0 sm:p-0">
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-          <img src={cover} alt="" className="h-56 w-full object-cover sm:h-72" />
+          <MediaImage src={cover} width={720} priority alt="" className="h-56 w-full object-cover sm:h-72" />
         ) : (
           <div className={cn("h-32 bg-gradient-to-br", CATEGORY[provider.category].gradient)} />
         )}
@@ -215,8 +215,7 @@ function ServiceBody({ data, initialDate }: { data: ProviderDetail; initialDate:
                   >
                     <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-stone-800 to-grad-2 text-white">
                       {c.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- proxied media
-                        <img src={c.image} alt="" className="size-full object-cover" />
+                        <MediaImage src={c.image} width={320} alt="" className="size-full object-cover" />
                       ) : (
                         <CarFrontIcon className="size-7" aria-hidden />
                       )}
@@ -291,8 +290,7 @@ function PackageCard({ pkg, on, onClick }: { pkg: ServicePackage; on: boolean; o
       >
         <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-grad-2 to-amber-600 text-white">
           {pkg.image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- proxied media
-            <img src={pkg.image} alt="" className="size-full object-cover" />
+            <MediaImage src={pkg.image} width={320} alt="" className="size-full object-cover" />
           ) : (
             <PackageIcon className="size-6" aria-hidden />
           )}

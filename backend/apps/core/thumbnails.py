@@ -1,6 +1,6 @@
 """Resized copies of public catalog images: ``GET /media/_w<width>/<path>``.
 
-The mobile app's cards show a venue cover at ~400 CSS px, yet the stored originals are up to 1024 px
+Cards in the mobile app and the user cabinet show a venue cover at ~400 CSS px, yet the originals are up to 1024 px
 (120-220 KB). On a slow mobile link those time out; a 480 px copy is a quarter of the bytes.
 
 * Only files under ``MEDIA_ROOT`` (already public through ``/media/``) — never ``PRIVATE_MEDIA_ROOT``.
@@ -20,6 +20,7 @@ from django.core.exceptions import SuspiciousFileOperation
 from django.http import FileResponse, Http404
 from django.utils._os import safe_join
 from django.views.decorators.http import require_safe
+from django.views.static import serve
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 logger = logging.getLogger("apps.core")
@@ -29,6 +30,8 @@ IMAGE_SUFFIXES = {".webp", ".jpg", ".jpeg", ".png"}
 CACHE_DIR = "_thumbs"
 MAX_AGE = 7 * 24 * 3600
 QUALITY = 80
+#: Public catalog folders. Uploads get a new random name, so a changed photo is a new URL.
+CATALOG_DIRS = ("venues/", "studios/", "services/", "tryon/")
 
 
 def _source(path: str) -> Path:
@@ -72,4 +75,12 @@ def media_thumbnail(request, width: str, path: str):
         _render(source, target, width)
     response = FileResponse(target.open("rb"), content_type="image/webp")
     response["Cache-Control"] = f"public, max-age={MAX_AGE}"
+    return response
+
+
+def media_file(request, path: str):
+    """The original file. Catalog images may be cached for a week; other uploads keep the default."""
+    response = serve(request, path, document_root=settings.MEDIA_ROOT)
+    if path.startswith(CATALOG_DIRS) and Path(path).suffix.lower() in IMAGE_SUFFIXES:
+        response["Cache-Control"] = f"public, max-age={MAX_AGE}"
     return response

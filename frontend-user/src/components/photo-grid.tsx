@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { useState } from "react";
 
 import { Modal } from "./ui";
@@ -14,8 +15,7 @@ export function PhotoGrid({ images, title }: { images: { id: string; image: stri
         {images.map((img, i) => (
           <li key={img.id} className={i === 0 ? "col-span-2 row-span-2" : undefined}>
             <button type="button" onClick={() => setOpen(img.image)} className="block size-full overflow-hidden rounded-2xl" aria-label={`${i + 1}-rasmni ochish`}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side */}
-              <img src={img.image} alt="" className="aspect-[4/3] size-full object-cover transition duration-500 hover:scale-105" />
+              <MediaImage src={img.image} width={i === 0 ? 720 : 480} alt="" className="aspect-[4/3] size-full object-cover transition duration-500 hover:scale-105" />
             </button>
           </li>
         ))}

@@ -3,6 +3,7 @@
 /* AI Fashion Studio do'kon qismi: kiyim kartochkalari to'ri (yurak, "kiyib ko'rish" ilgichi,
  * burchakdagi kengayuvchi savat tugmasi) va kiyinish xonasi uchun kichik bloklar. */
 
+import { MediaImage } from "@/components/media-image";
 import { HeartIcon, ShirtIcon, ShoppingBagIcon, SparklesIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useRef, useState } from "react";
@@ -290,11 +291,9 @@ function StoreCard({
           className="absolute inset-0 block disabled:cursor-wait"
         >
           {garment.cover_image || garment.ai_reference_image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- media from the API
-            <img
-              src={garment.cover_image ?? garment.ai_reference_image ?? ""}
+            <MediaImage
+              src={garment.cover_image ?? garment.ai_reference_image ?? ""} width={480}
               alt=""
-              loading="lazy"
               className="absolute inset-0 m-auto h-[86%] w-[80%] object-contain mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06] group-hover:-rotate-[1.2deg]"
             />
           ) : (

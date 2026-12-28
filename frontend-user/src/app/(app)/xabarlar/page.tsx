@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { ArrowLeftIcon, CameraIcon, MessageCircleIcon, SendIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,8 +16,7 @@ import { type ChatStudio, useMyChats, useMyThread, useSendToStudio } from "@/lib
 
 function StudioAvatar({ studio }: { studio: ChatStudio }) {
   return studio.profile_picture ? (
-    // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-    <img src={studio.profile_picture} alt="" className="size-10 shrink-0 rounded-full object-cover" />
+    <MediaImage src={studio.profile_picture} width={320} alt="" className="size-10 shrink-0 rounded-full object-cover" />
   ) : (
     <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-grad-2/25 to-amber-600/25 text-brand">
       <CameraIcon className="size-5" aria-hidden />

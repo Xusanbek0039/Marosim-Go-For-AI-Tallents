@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -44,8 +45,7 @@ export function ReelsStrip({ studioId, items, studioName }: { studioId: string; 
               className="group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl bg-stone-900 text-left shadow-lg"
               aria-label={`${i + 1}-reelsni ko'rish`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side */}
-              <img src={item.image} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+              <MediaImage src={item.image} width={480} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-transparent to-stone-950/20" aria-hidden />
               <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-stone-950/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
                 <PlayIcon className="size-3 fill-current" aria-hidden /> {clock(item.duration)}
@@ -76,8 +76,7 @@ export function EngagedPhotoGrid({ studioId, items, studioName }: { studioId: st
         {items.map((img, i) => (
           <li key={img.id} className={i === 0 ? "col-span-2 row-span-2" : undefined}>
             <button type="button" onClick={() => setStart(i)} className="group relative block size-full overflow-hidden rounded-2xl" aria-label={`${i + 1}-rasmni ochish`}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side */}
-              <img src={img.image} alt="" className="aspect-[4/3] size-full object-cover transition duration-500 group-hover:scale-105" />
+              <MediaImage src={img.image} width={i === 0 ? 720 : 480} alt="" className="aspect-[4/3] size-full object-cover transition duration-500 group-hover:scale-105" />
               <span className="absolute right-2 bottom-2 flex items-center gap-2 rounded-full bg-stone-950/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
                 <span className="flex items-center gap-0.5"><ThumbsUpIcon className="size-3" aria-hidden /> {compact(img.engagement.like_count)}</span>
                 <span className="flex items-center gap-0.5"><MessageCircleIcon className="size-3" aria-hidden /> {compact(img.engagement.comment_count)}</span>
@@ -275,8 +274,8 @@ function Slide({
             </button>
           </>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-          <img src={item.image} alt="" className="size-full object-contain" />
+          // eslint-disable-next-line @next/next/no-img-element -- full screen: the original, not a small copy
+          <img loading="lazy" decoding="async" src={item.image} alt="" className="size-full object-contain" />
         )}
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-24 pb-6 pr-20 text-white">

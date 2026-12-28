@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { PaidBadge } from "@/components/paid-badge";
 
 import { ArrowLeftIcon, BadgeCheckIcon, CameraIcon, ChevronLeftIcon, ChevronRightIcon, ClapperboardIcon, MapPinIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
@@ -48,8 +49,7 @@ function StudioDetail() {
       <Card className="flex flex-col gap-4 overflow-hidden p-0 sm:p-0">
         <div className="relative h-56 bg-muted sm:h-72">
           {cover ? (
-            // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-            <img src={cover} alt="" className="size-full object-cover" />
+            <MediaImage src={cover} width={720} priority alt="" className="size-full object-cover" />
           ) : (
             <span className="flex size-full items-center justify-center bg-gradient-to-br from-grad-2/25 to-amber-600/25 text-brand">
               <CameraIcon className="size-12" aria-hidden />

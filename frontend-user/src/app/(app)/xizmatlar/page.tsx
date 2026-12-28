@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { CakeIcon, CarFrontIcon, ChevronRightIcon, HomeIcon, LayoutGridIcon, MapPinIcon, SearchIcon, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -134,8 +135,7 @@ function ProviderCard({ provider, date }: { provider: ServiceProvider; date: str
     <Link href={href} className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5">
       <div className={cn("relative h-40 bg-gradient-to-br", cat.gradient)}>
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- proxied media, re-encoded server-side
-          <img src={cover} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+          <MediaImage src={cover} width={480} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
         ) : (
           <Icon className="absolute right-4 bottom-3 size-16 text-white/30" aria-hidden />
         )}

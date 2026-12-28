@@ -165,6 +165,12 @@ def test_portfolio_goes_to_drive(client_for, anon, studio, monkeypatch, settings
     got = anon.get(res.data["image"])
     assert got.status_code == 200 and b"".join(got.streaming_content) == blobs["drive-0"]
     assert anon.get(res.data["image"].replace("/main/", "/poster/")).status_code == 404
+    assert got["Cache-Control"] == "private, max-age=3600"  # public file: the browser keeps it
+    studio.is_active = False
+    studio.save()
+    assert owner.get(res.data["image"])["Cache-Control"] == "no-store"  # only the team sees it now
+    studio.is_active = True
+    studio.save()
 
     with django_capture_on_commit_callbacks(execute=True):
         assert owner.delete(f"/api/v1/studios/me/{studio.pk}/images/{item.pk}/").status_code == 204

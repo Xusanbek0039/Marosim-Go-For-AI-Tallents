@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImage } from "@/components/media-image";
 import { CameraIcon, HeartIcon, ShieldCheckIcon, ShirtIcon, SparklesIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -162,12 +163,10 @@ function Thumb({ garment, className }: { garment: Garment; className?: string })
       )}
     >
       {garment.cover_image ? (
-        // eslint-disable-next-line @next/next/no-img-element -- media from the API
-        <img
-          src={garment.cover_image}
+        <MediaImage
+          src={garment.cover_image} width={480}
           alt=""
           className="size-full object-contain p-3 drop-shadow-[0_14px_18px_rgb(40_20_15/0.28)] transition-transform duration-500 group-hover:scale-[1.04]"
-          loading="lazy"
         />
       ) : (
         <ShirtIcon className="absolute inset-0 m-auto size-6 text-muted-foreground" />

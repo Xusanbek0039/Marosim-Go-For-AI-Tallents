@@ -547,6 +547,7 @@ class PortfolioFileView(APIView):
                 response[key] = value
             response["Accept-Ranges"] = "bytes"
         response["Cache-Control"] = "private, max-age=3600"
+        response.public_file = public  # hidden items stay no-store (core middleware)
         response["X-Content-Type-Options"] = "nosniff"
         response["Content-Disposition"] = "inline"
         return response

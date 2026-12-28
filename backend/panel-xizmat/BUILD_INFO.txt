@@ -1,3 +1,3 @@
 MarosimGo Xizmat cabinet — static build
-Built: 2026-12-27T17:10:13.090Z
+Built: 2026-12-28T05:26:35.691Z
 Do not edit: regenerate with `npm run build:panel` in frontend-xizmat/.
