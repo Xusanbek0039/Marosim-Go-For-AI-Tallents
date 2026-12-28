@@ -4,7 +4,7 @@
 
 /* MarosimGo Xizmat — mobil ilova bilan bir xil ranglar.
    Yorug': fon #FBF9F6 · to'q qizil #640023 → jigarrang #9B4500 · yashil #00603A
-   Tungi:  fon #141513 · #8A1538 → #B95A10 · shaftoli #FFB68E */
+   Tungi:  fon sof qora #000000 · #8A1538 → #B95A10 · shaftoli #FFB68E */
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -64,7 +64,7 @@
 
 .dark {
   color-scheme: dark;
-  --background: #141513;
+  --background: #000000;
   --grad-1: #8a1538;
   --grad-2: #b95a10;
   --info: #7cc4f5;
@@ -83,8 +83,8 @@
   --glass-strong: rgb(34 35 33 / 0.96);
   --glass-border: rgb(228 226 223 / 0.12);
   --glass-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.85), 0 1px 0 0 rgb(255 255 255 / 0.04) inset;
-  --aurora-1: rgb(138 21 56 / 0.14);
-  --aurora-2: rgb(185 90 16 / 0.09);
+  --aurora-1: transparent;
+  --aurora-2: transparent;
   --scrollbar-thumb: rgb(161 155 148 / 0.35);
   --scrollbar-track: transparent;
   accent-color: var(--brand);

@@ -19,6 +19,36 @@ export function toUzE164(raw: string): string {
   return digits ? `${PHONE_PREFIX}${digits.slice(0, 9)}` : "";
 }
 
+/** "901234567" → "90 123 45 67" (partial input formats as it is typed). */
+export const groupPhone = (d: string) => [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(" ");
+
+/**
+ * One edit of the field: `prev` is the local digits before it, `text`/`caret` the raw input after it.
+ * Returns the new local digits and the caret position in the grouped text, so editing in the middle
+ * does not throw the caret to the end.
+ */
+export function editPhone(prev: string, text: string, caret: number, inputType = "") {
+  let digits = text.replace(/\D/g, "");
+  let before = text.slice(0, caret).replace(/\D/g, "").length;
+  if (inputType === "deleteContentBackward" && digits === prev && before > 0) {
+    // Backspace hit a space: remove the digit in front of it, otherwise the caret gets stuck.
+    digits = digits.slice(0, before - 1) + digits.slice(before);
+    before -= 1;
+  } else if (digits.length > 9 && digits.length === prev.length + 1) {
+    // A 10th digit is ignored; it must not push out one already typed.
+    digits = prev;
+    before = Math.max(0, before - 1);
+  } else if (digits.length > 9 || text.trim().startsWith("+")) {
+    // A whole number pasted or autofilled, with or without the country code.
+    digits = toUzE164(text).slice(PHONE_PREFIX.length);
+    before = digits.length;
+  }
+  const grouped = groupPhone(digits);
+  let position = 0;
+  for (let n = 0; n < before && position < grouped.length; position++) if (grouped[position] !== " ") n++;
+  return { digits, position };
+}
+
 export const phoneSchema = z
   .string()
   .trim()

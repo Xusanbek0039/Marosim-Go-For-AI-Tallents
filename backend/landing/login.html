@@ -10,6 +10,13 @@
 .signin input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line-d);background:#ffffff0d;font-size:16px;color:var(--on-dark);outline:none;transition:border-color .2s}
 .signin input:focus{border-color:var(--rose)}
 .signin .pw{position:relative}
+.signin .tel{display:flex;align-items:center;overflow:hidden;border-radius:14px;border:1px solid var(--line-d);background:var(--field);color:var(--on-dark);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;transition:border-color .2s}
+.signin .tel:focus-within{border-color:var(--rose)}
+.signin .tel.bad{border-color:var(--bad)}
+.signin .tel .pre{display:flex;align-items:center;gap:8px;padding-left:14px;user-select:none}
+.signin .tel svg{width:27px;height:18px;flex:none;border-radius:4px;box-shadow:0 0 0 1px #8886}
+.signin .tel input{flex:1;min-width:0;padding:14px 14px 14px 8px;border:0;border-radius:0;background:transparent;font-weight:600}
+.signin .tel input::placeholder{font-weight:400}
 .signin .pw button{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:var(--rose);padding:6px}
 .signin .btn{justify-content:center;width:100%}
 .signin .btn[disabled]{opacity:.6;pointer-events:none}
@@ -31,7 +38,7 @@ html[data-theme=dark] body.dark{background:#141513}
 <a class="brand" href="/" aria-label="MarosimGo bosh sahifa"><img src="/img/logo-icon.png" width="32" height="26" alt=""><span>Marosim<b>Go</b></span></a>
 <form id="f" novalidate>
   <div><h1>Kirish</h1><p class="lead">Barcha kabinetlar uchun bitta kirish — tizim sizni o‘z kabinetingizga olib boradi.</p></div>
-  <label>Telefon raqam<input id="phone" name="phone_number" type="tel" inputmode="tel" autocomplete="username" placeholder="+998 90 123 45 67" required></label>
+  <label>Telefon raqam<span class="tel" id="tel"><span class="pre" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><rect width="24" height="5" fill="#0099b5"/><rect y="11" width="24" height="5" fill="#1eb53a"/><path d="M0 5.25h24M0 10.75h24" stroke="#ce1126" stroke-width=".5"/><circle cx="4" cy="2.5" r="1.7" fill="#fff"/><circle cx="4.7" cy="2.5" r="1.7" fill="#0099b5"/></svg>+998</span><input id="phone" name="phone_number" type="tel" inputmode="numeric" autocomplete="username" placeholder="90 123 45 67" aria-describedby="err" required></span></label>
   <label>Parol<span class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" id="toggle" aria-label="Parolni ko‘rsatish">Ko‘rsatish</button></span></label>
   <p id="err" class="err" role="alert" hidden></p>
   <button id="submit" class="btn btn-rose" type="submit">Kirish <span class="arr">→</span></button>
@@ -44,6 +51,47 @@ html[data-theme=dark] body.dark{background:#141513}
   var HOME = { SUPER_ADMIN: "/superadmin", ADMIN: "/admin", STUDIO: "/studio", VENUE_OWNER: "/toyxona", SERVICE_PROVIDER: "/xizmat", USER: "/userlogin" };
   var form = document.getElementById("f"), err = document.getElementById("err"), btn = document.getElementById("submit");
   var pw = document.getElementById("password");
+  // Phone field: "+998" is fixed, only the 9 local digits are typed.
+  // Same behaviour as the panels' <PhoneInput> (frontend-*/src/components/phone-input.tsx) — keep in sync.
+  var tel = document.getElementById("phone"), telBox = document.getElementById("tel"), digits = "";
+  function local(raw) {
+    var text = raw.trim(), own = text.indexOf("+998") === 0;
+    var d = (own ? text.slice(4) : text).replace(/\D/g, "");
+    // 998 + 9 digits is international; a 9-digit local number may itself start with "99 8".
+    if (!own && d.length >= 12 && d.indexOf("998") === 0) d = d.slice(3);
+    return d.slice(0, 9);
+  }
+  function group(d) {
+    return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(" ");
+  }
+  function telBad(bad) {
+    telBox.classList.toggle("bad", bad);
+    if (bad) tel.setAttribute("aria-invalid", "true");
+    else tel.removeAttribute("aria-invalid");
+  }
+  tel.addEventListener("input", function (e) {
+    var text = tel.value, caret = tel.selectionStart == null ? text.length : tel.selectionStart;
+    var next = text.replace(/\D/g, ""), before = text.slice(0, caret).replace(/\D/g, "").length;
+    if (e.inputType === "deleteContentBackward" && next === digits && before > 0) {
+      // Backspace hit a space: remove the digit in front of it.
+      next = next.slice(0, before - 1) + next.slice(before);
+      before--;
+    } else if (next.length > 9 && next.length === digits.length + 1) {
+      // A 10th digit is ignored; it must not push out one already typed.
+      next = digits;
+      before = Math.max(0, before - 1);
+    } else if (next.length > 9 || text.trim().charAt(0) === "+") {
+      // A whole number pasted or autofilled, with or without the country code.
+      next = local(text);
+      before = next.length;
+    }
+    digits = next;
+    var out = group(digits), pos = 0;
+    for (var n = 0; n < before && pos < out.length; pos++) if (out.charAt(pos) !== " ") n++;
+    tel.value = out;
+    if (document.activeElement === tel) tel.setSelectionRange(pos, pos);
+    telBad(false);
+  });
   document.getElementById("toggle").onclick = function () {
     var show = pw.type === "password";
     pw.type = show ? "text" : "password";
@@ -73,15 +121,22 @@ html[data-theme=dark] body.dark{background:#141513}
   form.onsubmit = function (e) {
     e.preventDefault();
     err.hidden = true;
-    var phone = document.getElementById("phone").value.trim();
-    if (!phone || !pw.value) return fail("Telefon raqam va parolni kiriting.");
+    digits = local(tel.value); // also covers a value the browser restored without an input event
+    tel.value = group(digits);
+    telBad(false);
+    if (!digits || !pw.value) return fail("Telefon raqam va parolni kiriting.");
+    if (digits.length !== 9) {
+      telBad(true);
+      tel.focus();
+      return fail("Telefon raqamni to‘liq kiriting: +998 dan keyin 9 ta raqam.");
+    }
     btn.disabled = true;
     csrf().then(function (token) {
       return fetch("/api/v1/auth/login/", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRFToken": token },
-        body: JSON.stringify({ phone_number: phone, password: pw.value }),
+        body: JSON.stringify({ phone_number: "+998" + digits, password: pw.value }),
       });
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });

@@ -8,7 +8,7 @@ import { Suspense, useState } from "react";
 import { toast } from "sonner";
 
 import { AuthFrame } from "@/components/auth-frame";
-import { PhoneInput } from "@/components/phone-input";
+import { isUzPhone, PhoneInput } from "@/components/phone-input";
 import { Button, Field, Input } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { APP } from "@/lib/app-config";
@@ -31,6 +31,11 @@ function LoginForm() {
     setError(null);
     if (!phone.trim() || !password) {
       setError("Telefon raqam va parolni kiriting.");
+      controls.start(shake);
+      return;
+    }
+    if (!isUzPhone(phone)) {
+      setError("Telefon raqamni to'liq kiriting: +998 dan keyin 9 ta raqam.");
       controls.start(shake);
       return;
     }

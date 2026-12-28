@@ -175,7 +175,7 @@ const PANELS = [
   { name: "frontend-user", subtitle: "", icon: "", themeDefault: "system" },
   { name: "frontend-studio", subtitle: "Studiya kabineti", icon: "camera", themeDefault: "system" },
   { name: "frontend-toyxona", subtitle: "To'yxona kabineti", icon: "castle", themeDefault: "system" },
-  { name: "frontend-xizmat", subtitle: "Xizmat kabineti", icon: "car", themeDefault: "system" },
+  { name: "frontend-xizmat", subtitle: "Xizmat kabineti", icon: "car", themeDefault: "system", darkBg: "#000000" },
 ];
 
 const START = "<!-- mg-loader:start -->", END = "<!-- mg-loader:end -->";
@@ -195,7 +195,7 @@ mkdirSync(join(here, "dist"), { recursive: true });
 writeFileSync(join(here, "dist", "logo.svg"), staticLogo);
 for (const p of PANELS) {
   const block = loaderHtml({ subtitle: p.subtitle, icon: p.icon, themeKey: "theme", themeDefault: p.themeDefault, scriptUrl: "/mg-loader/great-vibes.woff2" });
-  writeFileSync(join(here, "dist", `${p.name}.html`), block);
+  writeFileSync(join(here, "dist", `${p.name}.html`), p.darkBg ? block.replace("#mgl{--bg:#141513", `#mgl{--bg:${p.darkBg}`) : block);
   const pub = join(repo, p.name, "public", "mg-loader");
   mkdirSync(pub, { recursive: true });
   writeFileSync(join(pub, "logo.svg"), staticLogo);
