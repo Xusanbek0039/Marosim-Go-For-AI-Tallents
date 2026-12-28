@@ -10,6 +10,7 @@ import {
   busy, confirmSheet, emptyState, errorState, formatDate, formatMoney, html, icon, img, sheet, skeletonCards, stagger,
   toast,
 } from "../ui.js";
+import { openGuide } from "./guide.js";
 
 const MAX_SIDE = 1280; // backend baribir 1024 px gacha kichraytiradi; trafikni tejash uchun telefonda siqamiz
 const CONSENT_KEY = "mg_tryon_consent";
@@ -18,72 +19,176 @@ let aiEnabled = true; // status kelguncha bloklamaymiz; server baribir aniq xato
 const listOf = (data) => (Array.isArray(data) ? data : data?.results || []);
 
 // ------------------------------------------------------------------ katalog
+// Tanlangan bo'lim va qidiruv "Obrazlarim" dan qaytganda ham saqlanadi.
+const state = { category: "", q: "" };
+let cache = null; // { at, garments, order }
+const CACHE_MS = 5 * 60 * 1000;
+
+/** Qidiruv uchun: katta-kichik harf va har xil tutuq belgilari (o' oʻ o‘) farq qilmasin. */
+const fold = (v) => String(v || "").toLowerCase().replace(/['‘’ʻʼ`]/g, "");
+const haystack = (g) => fold([g.name, g.category?.name, g.material, g.brand, ...(g.colors || []).map((c) => c.name)].join(" "));
+
+async function loadCatalog() {
+  if (cache && Date.now() - cache.at < CACHE_MS) return cache;
+  // Bo'limlar ro'yxati faqat tartib uchun kerak: kelmasa ham liboslar ko'rinaveradi.
+  const [garments, cats] = await Promise.all([tryon.garments(), tryon.categories().catch(() => [])]);
+  cache = { at: Date.now(), garments, order: listOf(cats).map((c) => c.slug) };
+  return cache;
+}
+
+/** Faqat ichida libosi bor bo'limlar, server tartibida; soni ro'yxatdagi haqiqiy liboslar soni. */
+function groupCategories({ garments, order }) {
+  const map = new Map();
+  for (const g of garments) {
+    const c = g.category;
+    if (!c) continue;
+    if (!map.has(c.slug)) map.set(c.slug, { slug: c.slug, name: c.name, count: 0, cover: g.cover_image || g.ai_reference_image });
+    map.get(c.slug).count += 1;
+  }
+  const rank = (c) => { const i = order.indexOf(c.slug); return i < 0 ? order.length : i; };
+  return [...map.values()].sort((a, b) => rank(a) - rank(b));
+}
+
+const garmentCard = (g, showCategory) => html`<button type="button" data-g="${g.id}" class="card pressable text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col">
+  <span class="relative block w-full aspect-[3/4] bg-white"><span class="absolute inset-2">${img(g.cover_image || g.ai_reference_image, g.name, "w-full h-full object-contain", 180)}</span></span>
+  <span class="flex-1 w-full p-gutter-md flex flex-col gap-0.5 border-t border-light-outline-variant">
+    ${showCategory && g.category ? html`<span class="font-body text-body-sm text-light-outline truncate">${g.category.name}</span>` : ""}
+    <span class="font-title text-title-sm line-clamp-2">${g.name}</span>
+    <span class="mt-auto pt-gutter-xs font-label text-label-lg text-light-secondary tabular-nums">${g.price ? formatMoney(g.price) : g.studio_name || ""}</span>
+  </span>
+</button>`;
+
 export async function render(ctx) {
   const { view, nav } = ctx;
-  let category = "";
+  const topBtn = "pressable flex items-center justify-center gap-gutter-xs px-gutter-sm h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg";
 
   view.innerHTML = String(html`
-    <section class="anim-fade-up flex items-center justify-between gap-gutter-sm">
-      <p class="font-body text-body-sm text-light-outline">Libosni tanlang va o'z suratingizda ko'ring</p>
-      <button id="looks" class="pressable shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high border border-light-outline-variant font-label text-label-lg">${icon("photo_library", "text-title-sm")} Obrazlarim</button>
+    <section class="anim-fade-up flex flex-col gap-gutter-md">
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button id="guide" class="${topBtn}">${icon("play_circle", "text-title-md text-brand-orange", true)} Qanday ishlaydi?</button>
+        <button id="looks" class="${topBtn}">${icon("photo_library", "text-title-md text-brand-orange")} Obrazlarim</button>
+      </div>
+      <div id="status" class="empty:hidden"></div>
+      <div class="relative flex items-center">
+        ${icon("search", "text-light-outline absolute left-3 pointer-events-none")}
+        <input id="q" type="search" enterkeyhint="search" aria-label="Libos qidirish" placeholder="Libos nomi, rangi yoki matosi" value="${state.q}" class="w-full pl-10 pr-gutter-lg py-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder-light-outline font-body text-body-md outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pink/30" />
+      </div>
     </section>
-    <div id="status"></div>
-    <div id="cats" class="flex gap-gutter-xs overflow-x-auto no-scrollbar -mx-page-margin px-page-margin"></div>
-    <div id="grid">${skeletonCards(2, "h-56")}</div>
+    <div id="cats" class="hidden sticky z-20 -mx-page-margin bg-light-surface flex items-center"></div>
+    <section id="list" class="flex flex-col gap-gutter-md">
+      <p id="count" class="flex items-center justify-between font-body text-body-sm text-light-outline empty:hidden" aria-live="polite"></p>
+      <div id="grid" class="grid grid-cols-2 gap-gutter-md"></div>
+    </section>
   `);
-  view.querySelector("#looks").onclick = () => nav("looks");
+  const $ = (sel) => view.querySelector(sel);
+  $("#looks").onclick = () => nav("looks");
+  $("#guide").onclick = () => openGuide();
 
-  // holat va limit
+  const bar = $("#cats");
+  const grid = $("#grid");
+  const header = document.querySelector("#app header");
+  bar.style.top = `${(header?.offsetHeight || 0) - 1}px`;
+  let quota = "";
+  let data = null;
+  let cats = [];
+
   tryon.status().then((st) => {
     aiEnabled = st.enabled;
     if (!ctx.isActive()) return;
     const q = st.quota || {};
-    view.querySelector("#status").innerHTML = String(html`<div class="anim-fade-up flex items-center gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant">
-      <span class="w-2.5 h-2.5 rounded-full ${st.enabled ? "bg-light-tertiary pulse-dot" : "bg-light-error"}"></span>
-      <span class="font-body text-body-sm text-light-on-surface-variant flex-1">${st.enabled ? "AI kiyib ko'rish ishlamoqda" : "AI kiyib ko'rish hozircha yoqilmagan"}</span>
-      ${st.enabled && q.photo_limit ? html`<span class="font-mono text-mono-sm text-light-outline">${q.photo_left}/${q.photo_limit}</span>` : ""}
-    </div>`);
+    if (!st.enabled) {
+      $("#status").innerHTML = String(html`<p class="flex items-center gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-error">${icon("info", "text-title-md")} AI kiyib ko'rish hozircha yoqilmagan</p>`);
+    } else if (q.photo_limit) {
+      quota = `AI limiti: ${q.photo_left}/${q.photo_limit}`;
+      if (data) draw();
+    }
   }).catch(() => {});
 
-  // kategoriyalar
-  tryon.categories().then((cats) => {
-    if (!ctx.isActive()) return;
-    const items = listOf(cats).filter((c) => c.garment_count > 0);
-    if (!items.length) return;
-    const box = view.querySelector("#cats");
-    const chip = (slug, name) => html`<button data-cat="${slug}" class="pressable shrink-0 px-gutter-md py-gutter-xs rounded-full border font-label text-label-lg ${slug === category ? "grad text-light-on-primary border-transparent" : "bg-light-surface-container-lowest border-light-outline-variant"}">${name}</button>`;
-    const draw = () => {
-      box.innerHTML = String(html`${chip("", "Barchasi")}${items.map((c) => chip(c.slug, c.name))}`);
-      box.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => { category = b.dataset.cat; draw(); load(); }));
-    };
+  function drawCategories() {
+    bar.classList.toggle("hidden", cats.length < 2);
+    const chip = (slug, name, count) => html`<button type="button" data-cat="${slug}" class="pressable shrink-0 h-11 px-gutter-lg rounded-full border font-label text-label-lg flex items-center gap-gutter-xs">${name}<span class="opacity-70 tabular-nums">${count}</span></button>`;
+    bar.innerHTML = String(html`
+      <button type="button" id="all-cats" aria-label="Barcha bo'limlar" class="pressable shrink-0 w-11 h-11 ml-page-margin my-gutter-sm rounded-full bg-light-surface-container-high border border-light-outline-variant flex items-center justify-center">${icon("grid_view", "text-title-md")}</button>
+      <div id="chips" class="flex-1 min-w-0 flex gap-gutter-sm overflow-x-auto no-scrollbar px-gutter-md py-gutter-sm" style="-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px);mask-image:linear-gradient(90deg,transparent,#000 12px)">
+        ${chip("", "Barchasi", data.garments.length)}${cats.map((c) => chip(c.slug, c.name, c.count))}
+      </div>`);
+    bar.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => pick(b.dataset.cat)));
+    bar.querySelector("#all-cats").onclick = categorySheet;
+    paintCategories(false);
+  }
+
+  /** Tugmalar qayta chizilmaydi (qator boshiga sakramasin), tanlangani qator o'rtasiga suriladi. */
+  function paintCategories(smooth = true) {
+    const chips = bar.querySelector("#chips");
+    chips?.querySelectorAll("[data-cat]").forEach((b) => {
+      const on = b.dataset.cat === state.category;
+      b.setAttribute("aria-pressed", String(on));
+      for (const c of ["grad", "text-light-on-primary", "border-transparent"]) b.classList.toggle(c, on);
+      for (const c of ["bg-light-surface-container-lowest", "border-light-outline-variant"]) b.classList.toggle(c, !on);
+      if (on) chips.scrollTo({ left: b.offsetLeft - chips.offsetLeft - (chips.clientWidth - b.offsetWidth) / 2, behavior: smooth ? "smooth" : "auto" });
+    });
+  }
+
+  function pick(slug) {
+    state.category = slug;
+    paintCategories();
     draw();
-  }).catch(() => {});
+    // Pastga tushib turib bo'lim almashtirilsa, yangi ro'yxat boshidan ko'rinsin.
+    const top = $("#list").getBoundingClientRect().top + window.scrollY - (header?.offsetHeight || 0) - bar.offsetHeight;
+    if (window.scrollY > top) window.scrollTo(0, top);
+  }
 
-  const grid = view.querySelector("#grid");
+  function categorySheet() {
+    const tile = (slug, name, count, cover) => {
+      const on = slug === state.category;
+      return html`<button type="button" data-pick="${slug}" aria-pressed="${String(on)}" class="pressable flex items-center gap-gutter-sm p-gutter-sm rounded-lg border-2 text-left ${on ? "border-light-secondary bg-light-surface-container-low" : "border-light-outline-variant bg-light-surface-container-lowest"}">
+        <span class="shrink-0 w-14 h-[72px] rounded-md overflow-hidden bg-white flex items-center justify-center">${cover ? img(cover, "", "w-full h-full object-contain", 56) : icon("apps", "text-[#640023]")}</span>
+        <span class="min-w-0 flex flex-col"><span class="font-title text-label-lg break-words">${name}</span><span class="font-body text-body-sm text-light-outline">${count} ta</span></span>
+      </button>`;
+    };
+    const s = sheet("Bo'limlar", html`<div class="grid gap-gutter-sm" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${tile("", "Barchasi", data.garments.length)}${cats.map((c) => tile(c.slug, c.name, c.count, c.cover))}</div>`);
+    s.el.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => { s.close(); pick(b.dataset.pick); }));
+  }
+
+  function draw() {
+    const words = fold(state.q).split(/\s+/).filter(Boolean);
+    const found = data.garments.filter((g) => (!state.category || g.category?.slug === state.category) && words.every((w) => haystack(g).includes(w)));
+    $("#count").innerHTML = String(html`<span>${found.length} ta libos</span><span class="tabular-nums">${quota}</span>`);
+    grid.className = found.length ? "grid grid-cols-2 gap-gutter-md" : "";
+    if (!found.length) {
+      const none = !data.garments.length;
+      grid.innerHTML = String(none
+        ? emptyState("checkroom", "Liboslar hali yo'q", "Tez orada AI bilan kiyib ko'rish mumkin bo'lgan liboslar qo'shiladi.")
+        : emptyState("search_off", "Libos topilmadi", "Boshqa so'z yozing yoki hamma liboslarni ko'ring.",
+          html`<button id="reset" class="pressable mt-gutter-sm px-gutter-lg py-gutter-md rounded-md grad text-light-on-primary font-label text-label-lg">Hammasini ko'rsatish</button>`));
+      const reset = grid.querySelector("#reset");
+      if (reset) reset.onclick = () => { state.q = ""; $("#q").value = ""; pick(""); };
+      return;
+    }
+    grid.innerHTML = String(html`${found.map((g) => garmentCard(g, !state.category))}`);
+    const byId = new Map(found.map((g) => [String(g.id), g]));
+    grid.querySelectorAll("[data-g]").forEach((el) => (el.onclick = () => tryOnSheet(byId.get(el.dataset.g), nav)));
+  }
+
+  $("#q").oninput = (e) => { state.q = e.target.value.trim(); if (data) draw(); };
+  $("#q").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); }; // klaviatura yopilsin
+
   async function load() {
-    grid.innerHTML = String(skeletonCards(2, "h-56"));
+    grid.className = "grid grid-cols-2 gap-gutter-md";
+    grid.innerHTML = String(html`${[0, 1, 2, 3].map(() => html`<div class="skeleton h-72 w-full"></div>`)}`);
     try {
-      const garments = listOf(await tryon.garments({ category }));
+      const loaded = await loadCatalog();
       if (!ctx.isActive()) return;
-      if (!garments.length) {
-        grid.innerHTML = String(emptyState("checkroom", "Liboslar hali yo'q", "Tez orada AI bilan kiyib ko'rish mumkin bo'lgan liboslar qo'shiladi."));
-        return;
-      }
-      grid.innerHTML = String(html`<div id="g" class="grid grid-cols-2 gap-gutter-md">${garments.map((g) => html`
-        <article data-g="${g.id}" class="card pressable bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col">
-          <div class="relative aspect-[3/4] bg-light-surface-container">
-            ${img(g.cover_image || g.ai_reference_image, g.name, "w-full h-full object-cover", 180)}
-            <span class="absolute top-2 left-2 font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-black/55 text-white flex items-center gap-1">${icon("auto_awesome", "text-[14px]", true)} AI</span>
-          </div>
-          <div class="p-gutter-sm flex flex-col gap-0.5">
-            <h3 class="font-title text-title-sm line-clamp-2">${g.name}</h3>
-            <p class="font-mono text-mono-sm text-light-outline">${g.price ? formatMoney(g.price) : g.studio_name || ""}</p>
-          </div>
-        </article>`)}</div>`);
-      const byId = Object.fromEntries(garments.map((g) => [g.id, g]));
-      grid.querySelectorAll("[data-g]").forEach((el) => (el.onclick = () => tryOnSheet(byId[el.dataset.g], nav)));
-      stagger(grid.querySelector("#g"));
+      data = loaded;
+      cats = groupCategories(data);
+      if (!cats.some((c) => c.slug === state.category)) state.category = "";
+      drawCategories();
+      draw();
+      stagger(grid);
+      setTimeout(() => grid.classList.remove("stagger"), 1200); // keyingi filtrlar kutmasdan chiqsin
     } catch (err) {
+      if (!ctx.isActive()) return;
+      grid.className = "";
       grid.innerHTML = String(errorState(err));
       grid.querySelector("#retry-btn").onclick = load;
     }
@@ -182,6 +287,8 @@ function tryOnSheet(garment, nav) {
       </div>`);
       bindLookActions(result, r.look_id);
       result.querySelector("#to-looks").onclick = () => { s.close(); nav("looks"); };
+      // Rasm yuklanmaguncha balandligi 0: kutmasak, natija ekran pastida qolib ketadi.
+      await result.querySelector("img").decode().catch(() => {});
       result.scrollIntoView({ behavior: "smooth", block: "start" });
       toast("Tayyor!", "success");
     } catch (err) {

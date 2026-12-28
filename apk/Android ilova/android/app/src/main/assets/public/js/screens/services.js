@@ -1,4 +1,4 @@
-/** Xizmatlar: kortej, kelin-kuyov uyi dekoratsiyasi, tug'ilgan kun dekoratsiyasi вЂ” katalog, tafsilot va buyurtma. */
+/** Xizmatlar: kortej, kelin-kuyov uyi dekoratsiyasi, tug'ilgan kun dekoratsiyasi — katalog, tafsilot va buyurtma. */
 import { auth, services } from "../api.js";
 import {
   addDaysIso, busy, emptyState, errorState, field, formatMoney, formatPhone, html, icon, img, mountCalendar, normalizePhone, raw, sheet,
@@ -34,13 +34,13 @@ export const featureChips = (features = []) => (features.length
 
 const serviceCard = (p, kind) => html`<article data-service="${p.id}" class="card pressable bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
   <div class="relative overflow-hidden">
-    ${img(p.cover_image || p.images?.[0]?.image, p.name, "img-zoom w-full h-44 object-cover", 360)}
+    ${img(p.cover_image || p.images?.[0]?.image, p.name, "img-zoom w-full h-44 object-cover", 240)}
     <span class="absolute top-3 left-3 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant font-label text-label-sm flex items-center gap-1">${icon(KINDS[kind]?.icon || "storefront", "text-[16px] text-brand-pink", true)}${(p.categories || [p.category]).map((c) => KINDS[c]?.label).filter(Boolean).join(" + ")}</span>
   </div>
   <div class="p-gutter-lg flex flex-col gap-gutter-sm">
     <div class="min-w-0">
       <h2 class="font-title text-title-md text-light-on-surface flex items-center gap-gutter-xs">${p.name} ${p.is_verified ? icon("verified", "text-body-md text-brand-verified", true) : ""}</h2>
-      <p class="font-body text-body-sm text-light-outline">${[REGIONS[p.region], p.district].filter(Boolean).join(" вЂў ")}</p>
+      <p class="font-body text-body-sm text-light-outline">${[REGIONS[p.region], p.district].filter(Boolean).join(" • ")}</p>
     </div>
     ${p.description ? html`<p class="font-body text-body-sm text-light-on-surface-variant line-clamp-2">${p.description}</p>` : ""}
     <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
@@ -85,7 +85,7 @@ export async function detail(ctx) {
   const packages = data.packages || [];
   const photos = [p.cover_image, ...(p.images || []).map((x) => x.image)].filter(Boolean);
   const days = avail.days || {};
-  // Kortej: mijoz mashinani o'zi tanlamaydi вЂ” nechta mashina va qanday imkoniyatlar kerakligini belgilaydi,
+  // Kortej: mijoz mashinani o'zi tanlamaydi — nechta mashina va qanday imkoniyatlar kerakligini belgilaydi,
   // qaysi mashinalar chiqishini guruh hal qiladi. Bitta kortej kuniga bitta buyurtmaga band bo'ladi.
   const offered = [...new Set(cars.flatMap((c) => c.features || []))].filter((f) => FEATURES[f]);
   const sel = { date: "", pkg: "", need: cars.length ? 1 : 0, feats: new Set() };
@@ -93,7 +93,7 @@ export async function detail(ctx) {
   view.innerHTML = String(html`
     <section class="-mx-page-margin -mt-gutter-lg">
       <div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar">${photos.length
-        ? photos.map((src) => html`<div class="snap-center shrink-0 w-full h-60">${img(src, p.name, "w-full h-full object-cover")}</div>`)
+        ? photos.map((src) => html`<div class="snap-center shrink-0 w-full h-60">${img(src, p.name, "w-full h-full object-cover", 360)}</div>`)
         : html`<div class="w-full h-48">${img(null, "", "w-full h-full")}</div>`}</div>
       ${photos.length > 1 ? html`<p class="text-center font-body text-[12px] text-light-outline pt-1">${icon("swipe", "text-[14px] align-[-2px]")} ${photos.length} ta rasm</p>` : ""}
     </section>
@@ -106,7 +106,7 @@ export async function detail(ctx) {
     </section>
 
     ${cars.length ? html`<section class="flex flex-col gap-gutter-md">
-      <div><h2 class="font-title text-title-md">Kortej buyurtmasi</h2><p class="font-body text-body-sm text-light-outline">Nechta mashina va qanday imkoniyatlar kerakligini belgilang вЂ” qaysi mashinalar chiqishini guruh hal qiladi</p></div>
+      <div><h2 class="font-title text-title-md">Kortej buyurtmasi</h2><p class="font-body text-body-sm text-light-outline">Nechta mashina va qanday imkoniyatlar kerakligini belgilang — qaysi mashinalar chiqishini guruh hal qiladi</p></div>
       <div class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
         <div><p class="font-title text-title-sm">Mashinalar soni</p><p class="font-body text-[12px] text-light-outline">Guruhda ${cars.length} ta mashina bor</p></div>
         <div class="flex items-center gap-gutter-sm">
@@ -125,7 +125,7 @@ export async function detail(ctx) {
           <div class="w-28 shrink-0 bg-light-surface-container">${img(c.image, `${c.brand} ${c.model}`, "w-full h-full object-cover min-h-[100px]", 112)}</div>
           <div class="p-gutter-md flex-1 min-w-0 flex flex-col gap-1">
             <p class="font-title text-title-sm">${c.brand} ${c.model}</p>
-            <p class="font-body text-[12px] text-light-outline">${[c.color, c.year, c.seats ? `${c.seats} o'rin` : "", `kamida ${c.min_hours} soat`].filter(Boolean).join(" В· ")}</p>
+            <p class="font-body text-[12px] text-light-outline">${[c.color, c.year, c.seats ? `${c.seats} o'rin` : "", `kamida ${c.min_hours} soat`].filter(Boolean).join(" · ")}</p>
             <p class="font-mono text-mono-sm text-brand-pink">${formatMoney(c.hourly_price)} / soat</p>
             ${featureChips(c.features)}
           </div>
@@ -184,7 +184,7 @@ export async function detail(ctx) {
       if (sel.need) Object.assign(body, { cars_needed: sel.need, required_features: [...sel.feats] });
       const q = await services.quote(p.id, body);
       if (my !== quoteSeq) return;
-      label.textContent = `${sel.date ? new Date(`${sel.date}T00:00:00`).getDate() + "-" + MON[Number(sel.date.slice(5, 7)) - 1] + " В· " : ""}${sel.need ? `${sel.need} ta mashina В· ` : ""}${q.hours ? `${q.hours} soat В· ` : ""}taxminiy narx`;
+      label.textContent = `${sel.date ? new Date(`${sel.date}T00:00:00`).getDate() + "-" + MON[Number(sel.date.slice(5, 7)) - 1] + " · " : ""}${sel.need ? `${sel.need} ta mashina · ` : ""}${q.hours ? `${q.hours} soat · ` : ""}taxminiy narx`;
       sum.textContent = formatMoney(q.price);
     } catch { /* narx ixtiyoriy */ }
   };
@@ -268,7 +268,7 @@ const what = (b) => [
   b.package?.name,
   b.cars_needed ? `${b.cars_needed} ta mashina` : "",
   (b.cars || []).map((c) => `${c.brand} ${c.model}`).join(", "),
-].filter(Boolean).join(" В· ") || "Xizmat";
+].filter(Boolean).join(" · ") || "Xizmat";
 const wantedFeatures = (b) => [...new Set([...(b.required_features || []), ...(b.cars || []).flatMap((c) => c.features || [])])];
 const statusBadge = (label, tone) => {
   const tones = { success: "text-light-tertiary", warning: "text-light-secondary", danger: "text-light-error", neutral: "text-light-outline" };
@@ -283,12 +283,12 @@ export function serviceBookingCard(b, formatDate) {
         <div class="w-10 h-10 rounded-full grad-br text-light-on-primary flex items-center justify-center shrink-0">${icon(KINDS[b.provider?.category]?.icon || "storefront", "text-title-md", true)}</div>
         <div class="min-w-0">
           <h2 class="font-title text-title-md text-light-on-surface truncate">${b.provider?.name}</h2>
-          <p class="font-body text-body-sm text-light-outline">${formatDate(b.date)}${b.start_time ? ` вЂў ${String(b.start_time).slice(0, 5)}` : ""} вЂў ${KINDS[b.provider?.category]?.label || "Xizmat"}</p>
+          <p class="font-body text-body-sm text-light-outline">${formatDate(b.date)}${b.start_time ? ` • ${String(b.start_time).slice(0, 5)}` : ""} • ${KINDS[b.provider?.category]?.label || "Xizmat"}</p>
         </div>
       </div>
       ${statusBadge(label, tone)}
     </header>
-    <p class="font-body text-body-md text-light-on-surface-variant">${what(b)} вЂў ${SERVICE_EVENTS[b.event_type] || ""}</p>
+    <p class="font-body text-body-md text-light-on-surface-variant">${what(b)} • ${SERVICE_EVENTS[b.event_type] || ""}</p>
     ${wantedFeatures(b).length ? featureChips(wantedFeatures(b)) : ""}
     <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
       <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">${b.quoted_price ? `Jami: ${formatMoney(b.quoted_price)}` : "Narx kelishiladi"}</span>
@@ -312,7 +312,7 @@ export function serviceBookingSheet(b, reload, { confirmSheet, formatDate }) {
     ${hint ? html`<p class="font-body text-body-md text-light-on-surface-variant">${hint}</p>` : ""}
     <div class="flex flex-col">${rows.map(([k, v]) => html`<div class="flex items-start justify-between gap-gutter-md py-gutter-sm border-b border-light-outline-variant"><span class="font-body text-body-sm text-light-outline shrink-0">${k}</span><span class="font-title text-title-sm text-right">${v}</span></div>`)}</div>
     ${b.required_features?.length ? html`<div class="flex flex-col gap-gutter-xs"><p class="font-label text-label-sm text-light-outline">Kerakli imkoniyatlar</p>${featureChips(b.required_features)}</div>` : ""}
-    ${(b.cars || []).length ? html`<div class="flex flex-col gap-gutter-sm">${b.cars.map((c) => html`<div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-1"><p class="font-title text-title-sm">${c.brand} ${c.model}${c.color ? ` В· ${c.color}` : ""}</p>${featureChips(c.features)}</div>`)}</div>` : ""}
+    ${(b.cars || []).length ? html`<div class="flex flex-col gap-gutter-sm">${b.cars.map((c) => html`<div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-1"><p class="font-title text-title-sm">${c.brand} ${c.model}${c.color ? ` · ${c.color}` : ""}</p>${featureChips(c.features)}</div>`)}</div>` : ""}
     ${b.note ? html`<p class="font-body text-body-sm text-light-on-surface-variant p-gutter-sm rounded-md bg-light-surface-container-low">${b.note}</p>` : ""}
     <div class="grid ${canCancel && b.provider?.phone_number ? "grid-cols-2" : "grid-cols-1"} gap-gutter-sm">
       ${b.provider?.phone_number ? html`<a href="tel:${b.provider.phone_number}" class="pressable py-gutter-md rounded-md bg-light-surface-container-high border border-light-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-xs">${icon("call", "text-title-sm text-light-tertiary")} Qo'ng'iroq</a>` : ""}

@@ -271,7 +271,17 @@ export const planner = {
 export const tryon = {
   status: () => api.get("/virtual-tryon/ai/status/"),
   categories: () => api.get("/virtual-tryon/categories/"),
-  garments: (params) => api.get("/virtual-tryon/garments/", { ai: 1, page_size: 50, ...params }),
+  /** AI tayyor liboslarning hammasi (sahifalab): bo'limlar va qidiruv telefonning o'zida, kutmasdan ishlaydi. */
+  async garments() {
+    const out = [];
+    for (let page = 1; page <= 5; page++) {
+      const d = await api.get("/virtual-tryon/garments/", { ai: 1, page_size: 100, page });
+      if (Array.isArray(d)) return d;
+      out.push(...(d?.results || []));
+      if (!d?.next) break;
+    }
+    return out;
+  },
   /** photo — File (JPEG). AI 20–90 soniya ishlashi mumkin, shuning uchun uzun timeout. */
   render(garmentId, photo) {
     const form = new FormData();

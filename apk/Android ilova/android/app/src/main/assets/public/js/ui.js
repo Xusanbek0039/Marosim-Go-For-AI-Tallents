@@ -240,6 +240,31 @@ export function sheet(title, body, { onClose } = {}) {
   return api;
 }
 
+/** Butun ekranli oyna (video qo'llanma). Telefonning "Orqaga" tugmasi sheet kabi yopadi. Qaytaradi: { el, close }. */
+export function fullscreen(body, { onClose, label = "" } = {}) {
+  const wrap = document.createElement("div");
+  wrap.className = "anim-fade-in fixed inset-0 z-[60] flex flex-col text-white";
+  wrap.style.background = "#141513";
+  wrap.setAttribute("role", "dialog");
+  wrap.setAttribute("aria-modal", "true");
+  wrap.setAttribute("aria-label", label);
+  wrap.innerHTML = String(body);
+  document.getElementById("overlay-root").appendChild(wrap);
+  const api = {
+    el: wrap,
+    close() {
+      const i = openSheets.indexOf(api);
+      if (i < 0) return;
+      openSheets.splice(i, 1);
+      onClose?.();
+      wrap.remove();
+    },
+  };
+  openSheets.push(api);
+  wrap.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) api.close(); });
+  return api;
+}
+
 export function confirmSheet(title, text, okLabel = "Tasdiqlash", danger = false) {
   return new Promise((resolve) => {
     let answered = false;

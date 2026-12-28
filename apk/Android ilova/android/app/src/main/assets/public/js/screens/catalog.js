@@ -167,7 +167,7 @@ export async function render(ctx) {
 
 const venueCard = (v, i) => html`<article data-venue="${v.id}" class="card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
   <div class="relative overflow-hidden">
-    ${img(v.cover_image || v.images?.[0]?.image, v.name, "img-zoom w-full h-44 object-cover", 360)}
+    ${img(v.cover_image || v.images?.[0]?.image, v.name, "img-zoom w-full h-44 object-cover", 240)}
     ${i === 0 ? html`<span class="absolute top-3 left-3 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm">Top tanlov</span>` : ""}
   </div>
   <div class="p-gutter-lg flex flex-col gap-gutter-sm">
@@ -192,7 +192,7 @@ const venueCard = (v, i) => html`<article data-venue="${v.id}" class="card bg-li
 const studioCard = (s) => {
   const cover = s.images?.[0]?.image || s.profile_picture;
   return html`<article data-studio="${s.id}" class="card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
-    <div class="relative overflow-hidden">${img(cover, s.name, "img-zoom w-full h-36 object-cover", 360)}
+    <div class="relative overflow-hidden">${img(cover, s.name, "img-zoom w-full h-36 object-cover", 240)}
       ${s.reels?.length ? html`<span class="absolute top-3 right-3 px-gutter-sm py-gutter-xs rounded-full bg-black/60 text-white font-label text-label-sm flex items-center gap-gutter-xs">${icon("movie", "text-body-md")} ${s.reels.length} reels</span>` : ""}
     </div>
     <div class="p-gutter-lg flex flex-col gap-gutter-sm">
@@ -217,7 +217,7 @@ function carousel(images, alt) {
   if (!images.length) return html`<div class="rounded-lg overflow-hidden">${img(null, alt, "w-full h-56")}</div>`;
   return html`<div class="relative -mx-page-margin">
     <div id="carousel" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth">
-      ${images.map((src) => html`<div class="snap-center shrink-0 w-full px-page-margin"><div class="rounded-lg overflow-hidden">${img(src, alt, "w-full h-56 object-cover")}</div></div>`)}
+      ${images.map((src) => html`<div class="snap-center shrink-0 w-full px-page-margin"><div class="rounded-lg overflow-hidden">${img(src, alt, "w-full h-56 object-cover", 360)}</div></div>`)}
     </div>
     ${images.length > 1 ? html`<div id="dots" class="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">${images.map((_, i) => html`<span class="h-1.5 rounded-full bg-white shadow transition-all duration-300 ${i === 0 ? "w-5" : "w-1.5 opacity-60"}"></span>`)}</div>` : ""}
   </div>`;

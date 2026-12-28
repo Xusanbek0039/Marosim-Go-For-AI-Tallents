@@ -1,8 +1,8 @@
 // Android ilovalarning loading ekrani: ovozli MarosimGO videosi (video/intro.mp4, tungi mavzuda intro-dark.mp4).
 //   node tools/mg-loader/apk-video.mjs
 // Har ilovaning www/index.html iga <!-- mg-loader:start/end --> orasiga yozadi va videolarni www/assets ga ko'chiradi.
-// Sahifa tayyor bo'lganda window.MGLoader.ready() ni chaqiradi; loading video tugagach yopiladi. Ilova tayyor
-// bo'lsa, ekranga bosib o'tkazib yuboriladi. Video ochilmasa, logo va nuqtalar ko'rinadi.
+// Sahifa tayyor bo'lganda window.MGLoader.ready() ni chaqiradi; loading faqat video tugagach yopiladi:
+// ekranga bosish uni o'tkazib yubormaydi. Video ochilmasa, logo va nuqtalar ko'rinadi.
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,7 +56,6 @@ v.addEventListener("timeupdate",function(){if(v.currentTime>3)el.classList.add("
 v.addEventListener("ended",end);
 v.addEventListener("error",function(){if(gone)return;if(started)end();else fail()});
 document.addEventListener("visibilitychange",function(){if(document.hidden)v.muted=true});
-el.addEventListener("click",function(){if(ready){v.pause();hide()}});
 el.insertBefore(v,el.firstChild);v.src=theme==="dark"?"assets/intro-dark.mp4":"assets/intro.mp4";
 var p=v.play();if(p)p.catch(function(){if(gone||failed)return;v.muted=true;var q=v.play();if(q)q.catch(fail)});
 setTimeout(fail,3500);setTimeout(end,8500);setTimeout(hide,15000);

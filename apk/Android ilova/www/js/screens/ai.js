@@ -3,6 +3,7 @@ import {
   badge, countUp, daysUntil, emptyState, errorState, formatDate, formatMoney, formatMoneyShort, html, icon, sheet,
   skeletonCards, skeletonRows, stagger,
 } from "../ui.js";
+import { openGuide } from "./guide.js";
 import { newPlanSheet, PLAN_EVENT } from "./home.js";
 
 const BUDGET_STATE = {
@@ -73,7 +74,8 @@ export async function render(ctx) {
         <div class="p-gutter-lg flex flex-col gap-gutter-sm">
           <header class="flex items-center justify-between gap-gutter-sm"><h2 class="font-title text-title-md">Kiyib ko'rish (Virtual)</h2>${icon("checkroom", "text-brand-orange")}</header>
           <p class="font-body text-body-md text-light-on-surface-variant">Kelin-kuyov liboslari va milliy choponlarni o'z suratingizda sinab ko'ring.</p>
-          <footer class="pt-gutter-sm border-t border-light-outline-variant flex justify-end">
+          <footer class="pt-gutter-sm border-t border-light-outline-variant flex justify-end gap-gutter-sm">
+            <button id="tryon-guide" class="pressable px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high border border-light-outline-variant font-label text-label-lg flex items-center gap-gutter-xs">${icon("play_circle", "text-title-md", true)} Qanday ishlaydi?</button>
             <button id="tryon" class="pressable px-gutter-lg py-gutter-sm rounded-md grad text-light-on-primary font-label text-label-lg">Sinab ko'rish</button>
           </footer>
         </div>
@@ -84,6 +86,7 @@ export async function render(ctx) {
   view.querySelector("#plans").onclick = () => nav("plans");
   view.querySelector("#new-plan").onclick = () => newPlanSheet(nav);
   view.querySelector("#tryon").onclick = () => nav("tryon");
+  view.querySelector("#tryon-guide").onclick = () => openGuide({ onStart: () => nav("tryon") });
   view.querySelectorAll("[data-web]").forEach((b) => (b.onclick = () => webFeatureSheet(b.dataset.name, b.dataset.web)));
 
   planner.status().then((st) => {
